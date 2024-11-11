@@ -1,22 +1,20 @@
-use crate::tetris::Vector2I;
+use crate::tetris::{get_rotated_points, get_y_range, Vector2I};
 
-use super::BlockShape;
+use super::{shape::BlockShape, YRange};
 
 const MAX_BLOCK_ROTATION: usize = 4;
 
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vector2I; S]; MAX_BLOCK_ROTATION]; N],
+    y_ranges: [YRange; N],
 }
 
 impl<const S: usize, const N: usize> BlockPoints<S, N> {
     pub const fn new(block_shapes: [BlockShape<S>; N]) -> Self {
-        let mut points = [[[Vector2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
-        let mut i = 0;
-        while i < N {
-            points[i] = Self::get_all_rotations(&block_shapes[i]);
-            i += 1;
+        Self {
+            points: Self::create_points(&block_shapes),
+            y_ranges: Self::create_y_ranges(&block_shapes),
         }
-        Self { points }
     }
 
     pub fn get_points(
@@ -27,20 +25,33 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         self.points.get(index)?.get(rotation).cloned()
     }
 
-    const fn get_rotated(
-        points: &[Vector2I; S],
-        offset: Vector2I,
-    ) -> [Vector2I; S] {
-        let mut rotated_points = [Vector2I::ZERO; S];
-        let mut i = 0;
-        while i < S {
-            rotated_points[i] = points[i].get_rotated_clockwise(offset);
-            i += 1;
-        }
-        rotated_points
+    pub fn get_y_range(&self, index: usize) -> Option<YRange> {
+        self.y_ranges.get(index).cloned()
     }
 
-    const fn get_all_rotations(
+    const fn create_y_ranges(block_shapes: &[BlockShape<S>; N]) -> [YRange; N] {
+        let mut y_ranges = [YRange::ZERO; N];
+        let mut i = 0;
+        while i < N {
+            y_ranges[i] = get_y_range(&block_shapes[i].points);
+            i += 1;
+        }
+        y_ranges
+    }
+
+    const fn create_points(
+        block_shapes: &[BlockShape<S>; N],
+    ) -> [[[Vector2I; S]; MAX_BLOCK_ROTATION]; N] {
+        let mut points = [[[Vector2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
+        let mut i = 0;
+        while i < N {
+            points[i] = Self::create_all_rotations(&block_shapes[i]);
+            i += 1;
+        }
+        points
+    }
+
+    const fn create_all_rotations(
         shape: &BlockShape<S>,
     ) -> [[Vector2I; S]; MAX_BLOCK_ROTATION] {
         let mut all_rotations = [[Vector2I::ZERO; S]; MAX_BLOCK_ROTATION];
@@ -48,7 +59,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         let mut i = 0;
         while i < MAX_BLOCK_ROTATION {
             all_rotations[i] = points;
-            points = Self::get_rotated(&points, shape.rotation_offset);
+            points = get_rotated_points(&points, &shape.rotation_offset);
             i += 1;
         }
         all_rotations
@@ -59,12 +70,18 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
 mod tests {
     use super::*;
 
+    use crate::tetris::create_points;
+
     use pretty_assertions::assert_eq;
 
-    const fn some_points<const N: usize>(
+    fn some_points<const N: usize>(
         points: [(i32, i32); N],
     ) -> Option<[Vector2I; N]> {
-        Some(Vector2I::create_points(points))
+        Some(create_points(points))
+    }
+
+    fn some_y_range(min: i32, max: i32) -> Option<YRange> {
+        Some(YRange { min, max })
     }
 
     #[test]
@@ -87,5 +104,20 @@ mod tests {
         assert_eq!(BLOCKS.get_points(1, 4), None);
 
         assert_eq!(BLOCKS.get_points(2, 0), None);
+    }
+
+    #[test]
+    fn test_get_y_range() {
+        const BLOCKS: BlockPoints<2, 2> = BlockPoints::new([
+            BlockShape::new(create_points([(1, 2), (3, 0)]), None),
+            BlockShape::new(
+                create_points([(6, 3), (6, 1)]),
+                Some(Vector2I::new(1, 0)),
+            ),
+        ]);
+
+        assert_eq!(BLOCKS.get_y_range(0), some_y_range(0, 2));
+        assert_eq!(BLOCKS.get_y_range(1), some_y_range(1, 3));
+        assert_eq!(BLOCKS.get_y_range(2), None);
     }
 }
