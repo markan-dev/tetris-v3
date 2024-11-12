@@ -1,13 +1,9 @@
-pub(crate) use blocks::*;
-
-mod blocks;
-
 use crate::tetris::{Controller, GameConfig, Ui};
 use rand::RngCore;
 
 use super::{
-    block, get_translated_points, Bag, BlockName, Board, FallingBlock,
-    Vector2I, YRange,
+    block, get_translated_points, Bag, BlockGenerator, BlockName, Board,
+    FallingBlock, HoldBlock, Vector2I, YRange,
 };
 
 pub struct Game<
@@ -19,9 +15,10 @@ pub struct Game<
     const NEXT_BLOCKS_COUNT: usize,
 > {
     config: &'static GameConfig<BLOCK_SIZE, BLOCKS_COUNT>,
-    bag: Bag<BlockName>,
-    blocks: GameBlocks<BLOCK_SIZE, NEXT_BLOCKS_COUNT>,
     board: Board<BOARD_WIDTH, BOARD_HEIGHT>,
+    block_generator: BlockGenerator<NEXT_BLOCKS_COUNT>,
+    falling_block: FallingBlock<BLOCK_SIZE>,
+    hold_brick: HoldBlock,
     ui: Box<dyn Ui>,
 }
 
@@ -47,27 +44,24 @@ impl<
         rng: Box<dyn RngCore>,
         ui: Box<dyn Ui>,
     ) -> Self {
+        let mut block_generator = BlockGenerator::new(&config.block_names, rng);
         let mut game = Game {
             config,
-            bag: Bag::<BlockName>::new(&config.block_names, rng),
-            blocks: GameBlocks::default(),
             board: Board::new(),
+            block_generator,
+            falling_block: FallingBlock::default(),
+            hold_brick: HoldBlock::new(),
             ui,
         };
-        game.init();
+        game.generate_falling_block();
         game
     }
 
-    fn init(&mut self) {
-        let block_name = self.bag.next();
-        self.blocks.falling_block = self.create_falling_block(block_name);
-        self.init_next_block_names();
-    }
-
-    fn init_next_block_names(&mut self) {
-        for name in &mut self.blocks.next_block_names {
-            *name = self.bag.next();
-        }
+    fn generate_falling_block(&mut self) {
+        let name = self.block_generator.next();
+        let points = self.get_block_points(name, 0);
+        let y_range = self.get_block_y_range(name);
+        self.falling_block = self.create_falling_block(name, points, y_range);
     }
 
     fn get_block_points(
@@ -85,26 +79,12 @@ impl<
         self.config.block_points.get_y_range(name as usize).unwrap()
     }
 
-    fn should_be_moved_up(
-        &self,
+    fn create_falling_block(
+        &mut self,
+        name: BlockName,
         points: [Vector2I; BLOCK_SIZE],
         y_range: YRange,
-        position: Vector2I,
-    ) -> bool {
-        !self
-            .board
-            .points_are_valid(&get_translated_points(points, position))
-            && y_range.min + position.y > 0
-            && y_range.max + position.y > BOARD_OFFSET as i32
-    }
-
-    fn create_falling_block(
-        &self,
-        name: BlockName,
     ) -> FallingBlock<BLOCK_SIZE> {
-        let points = self.get_block_points(name, 0);
-        let y_range = self.get_block_y_range(name);
-
         let mut position = self.config.initial_block_position;
         while (self.should_be_moved_up(points, y_range, position)) {
             position.y -= 1;
@@ -117,6 +97,19 @@ impl<
             rotation: 0,
         }
     }
+
+    fn should_be_moved_up(
+        &self,
+        points: [Vector2I; BLOCK_SIZE],
+        y_range: YRange,
+        position: Vector2I,
+    ) -> bool {
+        !self
+            .board
+            .points_are_valid(&get_translated_points(points, position))
+            && y_range.min + position.y > 0
+            && y_range.max + position.y > BOARD_OFFSET as i32 + 1
+    }
 }
 
 #[cfg(test)]
@@ -124,7 +117,7 @@ mod tests {
     use super::*;
 
     use crate::tetris::{
-        BlockPoints, BlockShape, ControllerMock, GameBlocks, UiMock, Vector2I,
+        BlockPoints, BlockShape, ControllerMock, UiMock, Vector2I,
     };
 
     use pretty_assertions::assert_eq;
@@ -148,18 +141,18 @@ mod tests {
 
         let expected_points =
             &[[None, None, None], [None, None, None], [None, None, None]];
-        let expected_blocks = GameBlocks {
-            falling_block: FallingBlock {
-                name: BlockName::O,
-                points: [Vector2I::new(1, 0)],
-                position: Vector2I::ZERO,
-                rotation: 0,
-            },
-            next_block_names: [BlockName::I, BlockName::I, BlockName::O],
-            hold_block_name: None,
+        let expected_falling_block = FallingBlock {
+            name: BlockName::O,
+            points: [Vector2I::new(1, 0)],
+            position: Vector2I::ZERO,
+            rotation: 0,
         };
+        let expected_queue = [BlockName::I, BlockName::I, BlockName::O];
 
         assert_eq!(game.board.get_points(), expected_points);
-        assert_eq!(game.blocks, expected_blocks);
+        assert_eq!(game.falling_block, expected_falling_block);
+        assert_eq!(game.block_generator.get_queue(), expected_queue);
+        assert_eq!(game.hold_brick.get(), None);
+        assert_eq!(game.hold_brick.can_store(), true);
     }
 }

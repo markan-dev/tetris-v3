@@ -88,9 +88,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
     }
 
     fn remove_line(&mut self, position: usize) {
-        self.points[position]
-            .iter_mut()
-            .for_each(|cell| *cell = None)
+        self.points[position].fill(None);
     }
 
     fn collapse(&mut self, line_positions: &[usize]) {

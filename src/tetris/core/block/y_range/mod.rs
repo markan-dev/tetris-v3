@@ -1,5 +1,3 @@
-use std::usize;
-
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub struct YRange {
     pub min: i32,
