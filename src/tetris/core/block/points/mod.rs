@@ -1,12 +1,12 @@
 use crate::tetris::{get_rotated_points, get_y_range, Vector2I};
 
-use super::{shape::BlockShape, YRange};
+use super::{shape::BlockShape, BlockYRange};
 
 const MAX_BLOCK_ROTATION: usize = 4;
 
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vector2I; S]; MAX_BLOCK_ROTATION]; N],
-    y_ranges: [YRange; N],
+    y_ranges: [BlockYRange; N],
 }
 
 impl<const S: usize, const N: usize> BlockPoints<S, N> {
@@ -25,12 +25,14 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         self.points.get(index)?.get(rotation).cloned()
     }
 
-    pub fn get_y_range(&self, index: usize) -> Option<YRange> {
+    pub fn get_y_range(&self, index: usize) -> Option<BlockYRange> {
         self.y_ranges.get(index).cloned()
     }
 
-    const fn create_y_ranges(block_shapes: &[BlockShape<S>; N]) -> [YRange; N] {
-        let mut y_ranges = [YRange::ZERO; N];
+    const fn create_y_ranges(
+        block_shapes: &[BlockShape<S>; N],
+    ) -> [BlockYRange; N] {
+        let mut y_ranges = [BlockYRange::ZERO; N];
         let mut i = 0;
         while i < N {
             y_ranges[i] = get_y_range(&block_shapes[i].points);
@@ -80,8 +82,8 @@ mod tests {
         Some(create_points(points))
     }
 
-    fn some_y_range(min: i32, max: i32) -> Option<YRange> {
-        Some(YRange { min, max })
+    fn some_y_range(min: i32, max: i32) -> Option<BlockYRange> {
+        Some(BlockYRange { min, max })
     }
 
     #[test]

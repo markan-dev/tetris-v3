@@ -1,6 +1,6 @@
 use std::ops::{Add, AddAssign, Div, Mul, Sub, SubAssign};
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy, Default, PartialOrd, Ord)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Default)]
 pub struct Vector2I {
     pub x: i32,
     pub y: i32,
@@ -73,7 +73,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     #[test]
-    fn test_create_vector() {
+    fn test_new() {
         const VECTOR: Vector2I = Vector2I::new(1, 2);
 
         assert_eq!(VECTOR, Vector2I { x: 1, y: 2 });

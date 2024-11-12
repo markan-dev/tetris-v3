@@ -12,7 +12,6 @@ pub struct Config<const S: usize, const N: usize> {
     pub game: GameConfig<S, N>,
     pub board: BoardConfig,
     pub block: BlockConfig,
-    pub next_blocks_count: usize,
 }
 
 pub const CONFIG: Config<4, 7> = Config {
@@ -56,12 +55,16 @@ pub const CONFIG: Config<4, 7> = Config {
                 None,
             ),
         ]),
-        initial_block_position: Vector2I::new(4, 1),
+        initial_block_position: Vector2I::new(4, 4),
     },
-    block: BlockConfig { size: 4, count: 7 },
+    block: BlockConfig {
+        size: 4,
+        count: 7,
+        queue_size: 3,
+    },
     board: BoardConfig {
         width: 10,
         height: 20,
+        offset: 2,
     },
-    next_blocks_count: 3,
 };

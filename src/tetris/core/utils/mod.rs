@@ -1,4 +1,4 @@
-use super::{Vector2I, YRange};
+use super::{BlockYRange, Vector2I};
 
 pub const fn create_points<const N: usize>(
     points: [(i32, i32); N],
@@ -25,11 +25,11 @@ pub const fn get_rotated_points<const N: usize>(
     rotated_points
 }
 
-pub const fn get_y_range(points: &[Vector2I]) -> YRange {
+pub const fn get_y_range(points: &[Vector2I]) -> BlockYRange {
     if points.is_empty() {
-        return YRange::ZERO;
+        return BlockYRange::ZERO;
     }
-    let mut range = YRange::new(points[0].y);
+    let mut range = BlockYRange::new(points[0].y);
 
     let mut i = 1;
     while i < points.len() {
@@ -62,7 +62,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     #[test]
-    fn test_create_points() {
+    fn test_new() {
         const POINTS: [Vector2I; 3] = create_points([(1, 2), (3, 4), (5, 6)]);
 
         let expected = [
@@ -87,10 +87,10 @@ mod tests {
 
     #[test]
     fn test_get_y_range() {
-        const Y_RANGE: YRange =
+        const Y_RANGE: BlockYRange =
             get_y_range(&create_points([(1, 2), (3, 4), (5, 6)]));
 
-        let expected = YRange { min: 2, max: 6 };
+        let expected = BlockYRange { min: 2, max: 6 };
 
         assert_eq!(Y_RANGE, expected);
     }

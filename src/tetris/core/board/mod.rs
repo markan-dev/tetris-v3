@@ -150,20 +150,12 @@ mod tests {
     }
 
     #[test]
-    fn test_create_board() {
+    fn test_new() {
         let board = Board::<2, 4>::new();
-        let expected = Board {
-            points: [[None; 2]; 4],
-        };
+        let expected_points =
+            &[[None, None], [None, None], [None, None], [None, None]];
 
-        assert_eq!(board, expected);
-    }
-
-    #[test]
-    fn test_get_points() {
-        let board = Board::<2, 4>::new();
-
-        assert_eq!(board.get_points(), &board.points);
+        assert_eq!(board.get_points(), expected_points);
     }
 
     #[test_case(

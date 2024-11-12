@@ -23,15 +23,17 @@ impl<const S: usize> BlockShape<S> {
 
 #[cfg(test)]
 mod tests {
+    use crate::tetris::create_points;
+
     use super::*;
 
     use pretty_assertions::assert_eq;
 
     #[test]
-    fn test_create_block_shape() {
-        const POINTS: [Vector2I; 4] = [Vector2I::new(1, 2); 4];
+    fn test_new() {
+        const POINTS: [Vector2I; 2] = create_points([(1, 2), (3, 4)]);
         const ROTATION_OFFSET: Vector2I = Vector2I::new(0, 1);
-        const SHAPE: BlockShape<4> =
+        const SHAPE: BlockShape<2> =
             BlockShape::new(POINTS, Some(ROTATION_OFFSET));
 
         let expected = BlockShape {
