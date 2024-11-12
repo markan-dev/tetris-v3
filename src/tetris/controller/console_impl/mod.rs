@@ -7,9 +7,3 @@ impl ConsoleControllerImpl {
         Self {}
     }
 }
-
-impl Controller for ConsoleControllerImpl {
-    fn get_input_actions(&mut self) -> Vec<Action> {
-        todo!()
-    }
-}
