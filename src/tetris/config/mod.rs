@@ -1,17 +1,20 @@
 pub(crate) use block::*;
 pub(crate) use board::*;
 pub(crate) use game::*;
+pub(crate) use timer::*;
 
 use super::{create_points, BlockName, BlockPoints, BlockShape, Vector2I};
 
 mod block;
 mod board;
 mod game;
+mod timer;
 
 pub struct Config<const S: usize, const N: usize> {
     pub game: GameConfig<S, N>,
     pub board: BoardConfig,
     pub block: BlockConfig,
+    pub timer: TimerConfig,
 }
 
 pub const CONFIG: Config<4, 7> = Config {
@@ -56,6 +59,7 @@ pub const CONFIG: Config<4, 7> = Config {
             ),
         ]),
         initial_block_position: Vector2I::new(4, 4),
+        board_offset: 2,
     },
     block: BlockConfig {
         size: 4,
@@ -66,5 +70,9 @@ pub const CONFIG: Config<4, 7> = Config {
         width: 10,
         height: 20,
         offset: 2,
+    },
+    timer: TimerConfig {
+        initial: 1000,
+        min: 100,
     },
 };

@@ -1,14 +1,14 @@
 use crate::tetris::Vector2I;
 
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum GameAction {
     Move(Vector2I),
-    RotateClockwise(bool),
+    Rotate(bool),
     HardDrop(bool),
     Hold,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum StateAction {
     Play,
     Pause,
@@ -16,8 +16,8 @@ pub enum StateAction {
     Quit,
 }
 
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Action {
     Game(GameAction),
-    ModifyState(StateAction),
+    State(StateAction),
 }
