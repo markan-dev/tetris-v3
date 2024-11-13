@@ -1,6 +1,6 @@
 use rand::RngCore;
 
-use crate::tetris::Bag;
+use crate::tetris::core::Bag;
 
 use super::BlockName;
 

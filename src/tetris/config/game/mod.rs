@@ -1,4 +1,4 @@
-use crate::tetris::{BlockPoints, Vector2I};
+use crate::tetris::core::{BlockPoints, Vector2I};
 
 use super::BlockName;
 

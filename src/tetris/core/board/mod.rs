@@ -115,9 +115,9 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
 
 #[cfg(test)]
 mod tests {
-    use crate::tetris::create_points;
-
     use super::*;
+
+    use crate::tetris::core::create_points;
 
     use pretty_assertions::assert_eq;
     use test_case::test_case;

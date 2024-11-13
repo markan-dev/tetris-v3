@@ -1,9 +1,13 @@
+use std::time::Duration;
+
 pub(crate) use block::*;
 pub(crate) use board::*;
 pub(crate) use game::*;
 pub(crate) use timer::*;
 
-use super::{create_points, BlockName, BlockPoints, BlockShape, Vector2I};
+use super::core::{
+    create_points, BlockName, BlockPoints, BlockShape, Vector2I,
+};
 
 mod block;
 mod board;
@@ -72,7 +76,7 @@ pub const CONFIG: Config<4, 7> = Config {
         offset: 2,
     },
     timer: TimerConfig {
-        initial: 1000,
-        min: 100,
+        tick_duration: Duration::from_millis(1000),
+        min: Duration::from_millis(100),
     },
 };

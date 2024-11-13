@@ -1,9 +1,4 @@
-pub(crate) use config::*;
-pub(crate) use controller::*;
-pub(crate) use core::*;
-pub(crate) use ui::*;
-
-mod config;
-mod controller;
-mod core;
-mod ui;
+pub(crate) mod config;
+pub(crate) mod core;
+pub(crate) mod input_controller;
+pub(crate) mod ui;

@@ -62,7 +62,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     #[test]
-    fn test_new() {
+    fn test_create_points() {
         const POINTS: [Vector2I; 3] = create_points([(1, 2), (3, 4), (5, 6)]);
 
         let expected = [

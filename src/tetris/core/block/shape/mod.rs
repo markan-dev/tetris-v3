@@ -1,4 +1,4 @@
-use crate::tetris::Vector2I;
+use crate::tetris::core::Vector2I;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BlockShape<const S: usize> {
@@ -23,9 +23,9 @@ impl<const S: usize> BlockShape<S> {
 
 #[cfg(test)]
 mod tests {
-    use crate::tetris::create_points;
-
     use super::*;
+
+    use crate::tetris::core::create_points;
 
     use pretty_assertions::assert_eq;
 

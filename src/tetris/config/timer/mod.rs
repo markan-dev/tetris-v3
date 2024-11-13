@@ -1,4 +1,6 @@
+use std::time::Duration;
+
 pub struct TimerConfig {
-    pub initial: u64,
-    pub min: u64,
+    pub tick_duration: Duration,
+    pub min: Duration,
 }

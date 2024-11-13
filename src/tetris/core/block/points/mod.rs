@@ -1,4 +1,4 @@
-use crate::tetris::{get_rotated_points, get_y_range, Vector2I};
+use crate::tetris::core::{get_rotated_points, get_y_range, Vector2I};
 
 use super::{shape::BlockShape, BlockYRange};
 
@@ -72,7 +72,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
 mod tests {
     use super::*;
 
-    use crate::tetris::create_points;
+    use crate::tetris::core::create_points;
 
     use pretty_assertions::assert_eq;
 

@@ -25,8 +25,9 @@ pub enum StateAction {
 
 pub trait Game {
     fn get_state(&self) -> GameState;
+    fn tick(&mut self);
     fn move_by(&mut self, by: Vector2I);
-    fn rotate(&mut self, counter_clockwise: bool);
+    fn rotate(&mut self, left: bool);
     fn hard_drop(&mut self, lock: bool);
     fn hold(&mut self);
     fn play(&mut self);

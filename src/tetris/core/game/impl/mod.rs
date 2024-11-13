@@ -1,12 +1,19 @@
-use crate::tetris::{
-    config, get_translated_points, BlockGenerator, BlockName, BlockYRange,
-    Board, Controller, FallingBlock, GameConfig, HoldBlock, Ui,
-};
+use std::sync::Arc;
+
 use rand::RngCore;
 
-use super::{GameState, Vector2I};
+use crate::tetris::{
+    config::GameConfig,
+    core::{
+        get_translated_points, BlockGenerator, BlockName, BlockYRange, Board,
+        FallingBlock, HoldBlock,
+    },
+    ui::Ui,
+};
 
-pub struct Game<
+use super::{Game, GameState, Vector2I};
+
+pub struct GameImpl<
     const BLOCK_SIZE: usize,
     const BLOCKS_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -29,14 +36,20 @@ impl<
         const BOARD_WIDTH: usize,
         const BOARD_HEIGHT: usize,
     >
-    Game<BLOCK_SIZE, BLOCKS_COUNT, BLOCK_QUEUE_SIZE, BOARD_WIDTH, BOARD_HEIGHT>
+    GameImpl<
+        BLOCK_SIZE,
+        BLOCKS_COUNT,
+        BLOCK_QUEUE_SIZE,
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+    >
 {
     pub fn new(
         config: &'static GameConfig<BLOCK_SIZE, BLOCKS_COUNT>,
         rng: Box<dyn RngCore>,
         ui: Box<dyn Ui>,
     ) -> Self {
-        let mut game = Game {
+        let mut game = GameImpl {
             config,
             state: GameState::Initialized,
             board: Board::new(),
@@ -52,6 +65,16 @@ impl<
     fn generate_falling_block(&mut self) {
         let name = self.block_generator.next();
         self.falling_block = self.create_falling_block(name);
+        if !self
+            .board
+            .points_are_valid(&self.falling_block.get_points())
+        {
+            self.game_over();
+        }
+    }
+
+    fn game_over(&mut self) {
+        self.state = GameState::Ended;
     }
 
     fn create_falling_block(
@@ -108,11 +131,66 @@ impl<
     }
 }
 
+impl<
+        const BLOCK_SIZE: usize,
+        const BLOCKS_COUNT: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+        const BOARD_WIDTH: usize,
+        const BOARD_HEIGHT: usize,
+    > Game
+    for GameImpl<
+        BLOCK_SIZE,
+        BLOCKS_COUNT,
+        BLOCK_QUEUE_SIZE,
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+    >
+{
+    fn get_state(&self) -> GameState {
+        self.state
+    }
+
+    fn tick(&mut self) {
+        self.move_by(Vector2I::BOTTOM);
+    }
+
+    fn move_by(&mut self, by: Vector2I) {
+        todo!()
+    }
+
+    fn rotate(&mut self, left: bool) {
+        todo!()
+    }
+
+    fn hard_drop(&mut self, lock: bool) {
+        todo!()
+    }
+
+    fn hold(&mut self) {
+        todo!()
+    }
+
+    fn play(&mut self) {
+        self.state = GameState::Active;
+    }
+
+    fn pause(&mut self) {
+        self.state = GameState::Paused;
+    }
+
+    fn resume(&mut self) {
+        self.state = GameState::Active;
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::tetris::{create_points, BlockPoints, BlockShape, UiMock};
-
     use super::*;
+
+    use crate::tetris::{
+        core::{create_points, BlockPoints, BlockShape},
+        ui::UiMock,
+    };
 
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
@@ -132,16 +210,15 @@ mod tests {
         let rng: Box<dyn RngCore> = Box::new(StepRng::new(0, 0));
         let ui: Box<dyn Ui> = Box::new(UiMock::new());
 
-        let game = Game::<1, 2, 3, 3, 3>::new(&CONFIG, rng, ui);
+        let game = GameImpl::<1, 2, 3, 3, 3>::new(&CONFIG, rng, ui);
 
         let expected_points =
             &[[None, None, None], [None, None, None], [None, None, None]];
-        let expected_falling_block = FallingBlock {
-            name: BlockName::O,
-            points: create_points([(1, 0)]),
-            position: Vector2I::ZERO,
-            rotation: 0,
-        };
+        let expected_falling_block = FallingBlock::new(
+            BlockName::O,
+            create_points([(1, 0)]),
+            Vector2I::ZERO,
+        );
         let expected_queue = [BlockName::I, BlockName::I, BlockName::O];
 
         assert_eq!(game.board.get_points(), expected_points);
