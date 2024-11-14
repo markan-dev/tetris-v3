@@ -4,10 +4,11 @@ use super::{Game, GameState};
 use crate::tetris::{
     config::TimerConfig,
     core::{
-        event::{GameAction, StateAction},
+        action::{GameAction, StateAction},
         Action, Timer,
     },
     input_map::{InputKeys, InputMap},
+    ControllerConfig,
 };
 
 pub struct GameController<T> {
@@ -23,15 +24,14 @@ where
     T: Hash + Eq + Copy,
 {
     pub fn new(
-        timer_config: &'static TimerConfig,
-        input_keys: &'static InputKeys<T>,
+        config: &'static ControllerConfig<T>,
         input_getter: Box<dyn Fn() -> Option<T>>,
         time_getter: Box<dyn Fn() -> Duration>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
-            timer: Timer::new(timer_config),
-            input_map: InputMap::new(input_keys),
+            timer: Timer::new(&config.timer),
+            input_map: InputMap::new(&config.input_keys),
             input_getter,
             time_getter,
             game,
@@ -39,7 +39,7 @@ where
     }
 
     pub fn play(&mut self) {
-        self.start_timer();
+        self.reset_timer();
         while (self.update()) {}
     }
 
@@ -50,8 +50,8 @@ where
         continue_updating
     }
 
-    fn start_timer(&mut self) {
-        self.timer.start((self.time_getter)());
+    fn reset_timer(&mut self) {
+        self.timer.reset((self.time_getter)());
     }
 
     fn handle_some_action(&mut self, game_state: GameState) -> bool {
@@ -106,7 +106,10 @@ where
     fn toggle_game_state(&mut self, game_state: GameState) {
         match game_state {
             GameState::Active => self.game.pause(),
-            GameState::Paused => self.game.resume(),
+            GameState::Paused => {
+                self.game.resume();
+                self.reset_timer();
+            }
             _ => (),
         }
     }

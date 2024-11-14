@@ -155,31 +155,34 @@ impl<
     }
 
     fn move_by(&mut self, by: Vector2I) {
-        todo!()
+        println!("Move({:?})\r", by)
     }
 
     fn rotate(&mut self, left: bool) {
-        todo!()
+        println!("Rotate({:?})\r", left)
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        todo!()
+        println!("hard_drop({:?})\r", lock)
     }
 
     fn hold(&mut self) {
-        todo!()
+        println!("hold\r")
     }
 
     fn play(&mut self) {
         self.state = GameState::Active;
+        println!("play\r")
     }
 
     fn pause(&mut self) {
         self.state = GameState::Paused;
+        println!("pause\r")
     }
 
     fn resume(&mut self) {
         self.state = GameState::Active;
+        print!("resume\r")
     }
 }
 
@@ -226,5 +229,50 @@ mod tests {
         assert_eq!(game.block_generator.get_queue(), expected_queue);
         assert_eq!(game.hold_block.get(), None);
         assert_eq!(game.hold_block.can_store(), true);
+    }
+
+    #[test]
+    fn test_get_state() {
+        todo!()
+    }
+
+    #[test]
+    fn test_tick() {
+        todo!()
+    }
+
+    #[test]
+    fn test_move_by() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rotate() {
+        todo!()
+    }
+
+    #[test]
+    fn test_hard_drop() {
+        todo!()
+    }
+
+    #[test]
+    fn test_hold() {
+        todo!()
+    }
+
+    #[test]
+    fn test_play() {
+        todo!()
+    }
+
+    #[test]
+    fn test_pause() {
+        todo!()
+    }
+
+    #[test]
+    fn test_resume() {
+        todo!()
     }
 }

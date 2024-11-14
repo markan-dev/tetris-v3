@@ -111,7 +111,7 @@ mod tests {
     }
 
     #[test]
-    fn test_rotate_clockwise() {
+    fn test_rotate_right() {
         const VECTOR: Vector2I = Vector2I::new(2, 4);
         const OFFSET: Vector2I = Vector2I::new(0, 1);
         const ROTATED_VEC: Vector2I = VECTOR.get_rotated_clockwise(&OFFSET);

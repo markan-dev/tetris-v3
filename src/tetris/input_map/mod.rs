@@ -33,7 +33,7 @@ where
                 Action::Game(GameAction::Move(Vector2I::LEFT)),
             ),
             (
-                input_map.move_down,
+                input_map.soft_drop,
                 Action::Game(GameAction::Move(Vector2I::DOWN)),
             ),
             (
@@ -41,11 +41,11 @@ where
                 Action::Game(GameAction::Move(Vector2I::RIGHT)),
             ),
             (
-                input_map.rotate_clockwise,
+                input_map.rotate_right,
                 Action::Game(GameAction::Rotate(false)),
             ),
             (
-                input_map.rotate_counter_clockwise,
+                input_map.rotate_left,
                 Action::Game(GameAction::Rotate(true)),
             ),
             (
@@ -79,19 +79,19 @@ mod tests {
         "move_left"
     )]
     #[test_case(
-        Some("move_down"),
+        Some("soft_drop"),
         Some(Action::Game(GameAction::Move(Vector2I::DOWN)));
-        "move_down"
+        "soft_drop"
     )]
     #[test_case(
-        Some("rotate_clockwise"),
+        Some("rotate_right"),
         Some(Action::Game(GameAction::Rotate(false)));
-        "rotate_clockwise"
+        "rotate_right"
     )]
     #[test_case(
-        Some("rotate_counter_clockwise"),
+        Some("rotate_left"),
         Some(Action::Game(GameAction::Rotate(true)));
-        "rotate_counter_clockwise"
+        "rotate_left"
     )]
     #[test_case(
         Some("hard_drop"),
@@ -134,10 +134,10 @@ mod tests {
     ) {
         const INPUT_KEYS: InputKeys<&str> = InputKeys {
             move_left: "move_left",
-            move_down: "move_down",
+            soft_drop: "soft_drop",
             move_right: "move_right",
-            rotate_clockwise: "rotate_clockwise",
-            rotate_counter_clockwise: "rotate_counter_clockwise",
+            rotate_right: "rotate_right",
+            rotate_left: "rotate_left",
             hard_drop: "hard_drop",
             locking_hard_drop: "locking_hard_drop",
             hold: "hold",

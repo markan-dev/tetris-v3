@@ -24,7 +24,7 @@ impl Timer {
         }
     }
 
-    pub fn start(&mut self, current_time: Duration) {
+    pub fn reset(&mut self, current_time: Duration) {
         self.last_update_time = current_time;
     }
 
@@ -34,12 +34,12 @@ impl Timer {
         }
         self.time_elapsed += new_time - self.last_update_time;
         self.last_update_time = new_time;
-        if self.time_elapsed >= self.tick_duration {
+        Ok(if self.time_elapsed >= self.tick_duration {
             self.time_elapsed -= self.tick_duration;
-            Ok(true)
+            true
         } else {
-            Ok(false)
-        }
+            false
+        })
     }
 
     pub fn decrement_tick_duration(&mut self, by: Duration) {
@@ -61,6 +61,11 @@ mod tests {
 
     const fn duration(duration: u64) -> Duration {
         Duration::from_millis(duration)
+    }
+
+    #[test]
+    fn test_start() {
+        todo!()
     }
 
     #[test_case([
