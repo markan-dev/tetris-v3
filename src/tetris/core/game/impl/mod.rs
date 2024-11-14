@@ -151,7 +151,7 @@ impl<
     }
 
     fn tick(&mut self) {
-        self.move_by(Vector2I::BOTTOM);
+        self.move_by(Vector2I::DOWN);
     }
 
     fn move_by(&mut self, by: Vector2I) {

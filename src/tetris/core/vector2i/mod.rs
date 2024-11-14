@@ -29,7 +29,7 @@ impl Vector2I {
     pub const LEFT: Vector2I = Self::new(-1, 0);
     pub const RIGHT: Vector2I = Self::new(1, 0);
     pub const TOP: Vector2I = Self::new(0, 1);
-    pub const BOTTOM: Vector2I = Self::new(0, -1);
+    pub const DOWN: Vector2I = Self::new(0, -1);
 }
 
 impl Add for Vector2I {
@@ -113,8 +113,8 @@ mod tests {
     #[test]
     fn test_rotate_clockwise() {
         const VECTOR: Vector2I = Vector2I::new(2, 4);
-        const OFFSET: &Vector2I = &Vector2I::new(0, 1);
-        const ROTATED_VEC: Vector2I = VECTOR.get_rotated_clockwise(OFFSET);
+        const OFFSET: Vector2I = Vector2I::new(0, 1);
+        const ROTATED_VEC: Vector2I = VECTOR.get_rotated_clockwise(&OFFSET);
 
         assert_eq!(ROTATED_VEC, Vector2I::new(-4, 3));
     }

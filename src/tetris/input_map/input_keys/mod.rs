@@ -9,6 +9,5 @@ pub struct InputKeys<T> {
     pub hold: T,
     pub play: T,
     pub pause: T,
-    pub resume: T,
     pub quit: T,
 }

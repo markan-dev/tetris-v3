@@ -88,17 +88,17 @@ mod tests {
         (duration(2), Err(TimerError::BadTime)),
     ]; "smaller new time")]
     fn test_update<const N: usize>(
-        durations_and_results: [(Duration, Result<bool, TimerError>); N],
+        durations_and_expected: [(Duration, Result<bool, TimerError>); N],
     ) {
-        const CONFIG: &TimerConfig = &TimerConfig {
+        const CONFIG: TimerConfig = TimerConfig {
             tick_duration: duration(10),
             min: duration(10),
         };
 
-        let mut timer = Timer::new(CONFIG);
+        let mut timer = Timer::new(&CONFIG);
 
-        for (duration, result) in durations_and_results {
-            assert_eq!(timer.update(duration), result);
+        for (duration, expected) in durations_and_expected {
+            assert_eq!(timer.update(duration), expected);
         }
     }
 
@@ -109,12 +109,12 @@ mod tests {
         by: Duration,
         expected_tick_duration: Duration,
     ) {
-        const CONFIG: &TimerConfig = &TimerConfig {
+        const CONFIG: TimerConfig = TimerConfig {
             tick_duration: duration(10),
             min: duration(2),
         };
 
-        let mut timer = Timer::new(CONFIG);
+        let mut timer = Timer::new(&CONFIG);
         timer.decrement_tick_duration(by);
 
         assert_eq!(timer.tick_duration, expected_tick_duration);

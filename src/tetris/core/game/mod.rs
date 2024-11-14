@@ -1,27 +1,10 @@
-pub(crate) use controller::*;
 pub(crate) use r#impl::*;
 pub(crate) use state::*;
 
 use super::Vector2I;
 
-mod controller;
 mod r#impl;
 mod state;
-
-pub enum GameAction {
-    Move(Vector2I),
-    Rotate(bool),
-    HardDrop(bool),
-    Hold,
-}
-
-#[derive(Debug, PartialEq, Eq, Clone)]
-pub enum StateAction {
-    Play,
-    Pause,
-    Resume,
-    Quit,
-}
 
 pub trait Game {
     fn get_state(&self) -> GameState;

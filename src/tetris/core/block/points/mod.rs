@@ -75,41 +75,65 @@ mod tests {
     use crate::tetris::core::create_points;
 
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
-    fn some_points<const N: usize>(
+    const fn some_points<const N: usize>(
         points: [(i32, i32); N],
     ) -> Option<[Vector2I; N]> {
         Some(create_points(points))
     }
 
-    fn some_y_range(min: i32, max: i32) -> Option<BlockYRange> {
+    const fn some_y_range(min: i32, max: i32) -> Option<BlockYRange> {
         Some(BlockYRange { min, max })
     }
 
-    #[test]
-    fn test_get_points() {
+    #[test_case(
+        0,
+        [
+            (0, some_points([(1, 2)])),
+            (1, some_points([(-2, 1)])),
+            (2, some_points([(-1, -2)])),
+            (3, some_points([(2, -1)])),
+            (4, None),
+        ];
+        "first"
+    )]
+    #[test_case(
+        1,
+        [
+            (0, some_points([(3, 4)])),
+            (1, some_points([(-3, 3)])),
+            (2, some_points([(-2, -3)])),
+            (3, some_points([(4, -2)])),
+            (4, None),
+        ];
+        "second"
+    )]
+    #[test_case(
+        2,
+        [
+            (0, None),
+        ];
+        "non existing"
+    )]
+    fn test_get_points<const N: usize>(
+        index: usize,
+        rotation_and_expected: [(usize, Option<[Vector2I; 1]>); N],
+    ) {
         const BLOCKS: BlockPoints<1, 2> = BlockPoints::new([
             BlockShape::new([Vector2I::new(1, 2)], None),
             BlockShape::new([Vector2I::new(3, 4)], Some(Vector2I::new(1, 0))),
         ]);
 
-        assert_eq!(BLOCKS.get_points(0, 0), some_points([(1, 2)]));
-        assert_eq!(BLOCKS.get_points(0, 1), some_points([(-2, 1)]));
-        assert_eq!(BLOCKS.get_points(0, 2), some_points([(-1, -2)]));
-        assert_eq!(BLOCKS.get_points(0, 3), some_points([(2, -1)]));
-        assert_eq!(BLOCKS.get_points(0, 4), None);
-
-        assert_eq!(BLOCKS.get_points(1, 0), some_points([(3, 4)]));
-        assert_eq!(BLOCKS.get_points(1, 1), some_points([(-3, 3)]));
-        assert_eq!(BLOCKS.get_points(1, 2), some_points([(-2, -3)]));
-        assert_eq!(BLOCKS.get_points(1, 3), some_points([(4, -2)]));
-        assert_eq!(BLOCKS.get_points(1, 4), None);
-
-        assert_eq!(BLOCKS.get_points(2, 0), None);
+        for (rotation, expected) in rotation_and_expected {
+            assert_eq!(BLOCKS.get_points(index, rotation), expected);
+        }
     }
 
-    #[test]
-    fn test_get_y_range() {
+    #[test_case(0, some_y_range(0, 2); "first")]
+    #[test_case(1, some_y_range(1, 3); "second")]
+    #[test_case(2, None; "non existing")]
+    fn test_get_y_range(index: usize, expected: Option<BlockYRange>) {
         const BLOCKS: BlockPoints<2, 2> = BlockPoints::new([
             BlockShape::new(create_points([(1, 2), (3, 0)]), None),
             BlockShape::new(
@@ -118,8 +142,6 @@ mod tests {
             ),
         ]);
 
-        assert_eq!(BLOCKS.get_y_range(0), some_y_range(0, 2));
-        assert_eq!(BLOCKS.get_y_range(1), some_y_range(1, 3));
-        assert_eq!(BLOCKS.get_y_range(2), None);
+        assert_eq!(BLOCKS.get_y_range(index), expected);
     }
 }

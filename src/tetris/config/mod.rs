@@ -2,26 +2,30 @@ use std::time::Duration;
 
 pub(crate) use block::*;
 pub(crate) use board::*;
+pub(crate) use controller::*;
 pub(crate) use game::*;
 pub(crate) use timer::*;
 
-use super::core::{
-    create_points, BlockName, BlockPoints, BlockShape, Vector2I,
-};
-
 mod block;
 mod board;
+mod controller;
 mod game;
 mod timer;
 
-pub struct Config<const S: usize, const N: usize> {
+use super::{
+    core::{create_points, BlockName, BlockPoints, BlockShape, Vector2I},
+    InputKeys,
+};
+use crossterm::event::KeyCode;
+
+pub struct Config<T, const S: usize, const N: usize> {
     pub game: GameConfig<S, N>,
     pub board: BoardConfig,
     pub block: BlockConfig,
-    pub timer: TimerConfig,
+    pub controller: ControllerConfig<T>,
 }
 
-pub const CONFIG: Config<4, 7> = Config {
+pub const CONFIG: Config<KeyCode, 4, 7> = Config {
     game: GameConfig {
         block_names: [
             BlockName::I,
@@ -75,8 +79,23 @@ pub const CONFIG: Config<4, 7> = Config {
         height: 20,
         offset: 2,
     },
-    timer: TimerConfig {
-        tick_duration: Duration::from_millis(1000),
-        min: Duration::from_millis(100),
+    controller: ControllerConfig {
+        input_keys: InputKeys {
+            move_left: KeyCode::Char('4'),
+            move_down: KeyCode::Char('5'),
+            move_right: KeyCode::Char('6'),
+            rotate_clockwise: KeyCode::Char('8'),
+            rotate_counter_clockwise: KeyCode::Char('7'),
+            hard_drop: KeyCode::Char('2'),
+            locking_hard_drop: KeyCode::Char('1'),
+            hold: KeyCode::Char('3'),
+            play: KeyCode::Char('0'),
+            pause: KeyCode::Char('9'),
+            quit: KeyCode::Char('-'),
+        },
+        timer: TimerConfig {
+            tick_duration: Duration::from_millis(1000),
+            min: Duration::from_millis(100),
+        },
     },
 };

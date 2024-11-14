@@ -2,5 +2,4 @@
 pub enum StateAction {
     Play,
     Pause,
-    Resume,
 }
