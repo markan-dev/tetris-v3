@@ -1,3 +1,4 @@
+use crossterm::style::SetColors;
 pub(crate) use r#impl::*;
 pub(crate) use state::*;
 
@@ -8,6 +9,7 @@ mod state;
 
 pub trait Game {
     fn get_state(&self) -> GameState;
+    fn update(&mut self);
     fn tick(&mut self);
     fn move_by(&mut self, by: Vector2I);
     fn rotate(&mut self, left: bool);

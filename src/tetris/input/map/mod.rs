@@ -1,10 +1,9 @@
 pub(crate) use input_keys::*;
-
 mod input_keys;
 
 use std::{collections::HashMap, hash::Hash, process::Output, time::Duration};
 
-use super::{Action, Game, GameAction, StateAction, Vector2I};
+use crate::tetris::{Action, GameAction, StateAction, Vector2I};
 
 pub struct InputMap<T> {
     actions: HashMap<T, Action>,
@@ -66,8 +65,6 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::tetris::input_map;
-
     use super::*;
 
     use pretty_assertions::assert_eq;

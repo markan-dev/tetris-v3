@@ -1,21 +1,11 @@
 use std::{hash::Hash, time::Duration};
 
-use super::{Game, GameState};
-use crate::tetris::{
-    config::TimerConfig,
-    core::{
-        action::{GameAction, StateAction},
-        Action, Timer,
-    },
-    input_map::{InputKeys, InputMap},
-    ControllerConfig,
-};
+use super::{Action, Game, GameAction, GameState, StateAction};
+use crate::tetris::{config::TimerConfig, ControllerConfig, InputMap};
 
 pub struct GameController<T> {
-    timer: Timer,
     input_map: InputMap<T>,
     input_getter: Box<dyn Fn() -> Option<T>>,
-    time_getter: Box<dyn Fn() -> Duration>,
     game: Box<dyn Game>,
 }
 
@@ -26,32 +16,24 @@ where
     pub fn new(
         config: &'static ControllerConfig<T>,
         input_getter: Box<dyn Fn() -> Option<T>>,
-        time_getter: Box<dyn Fn() -> Duration>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
-            timer: Timer::new(&config.timer),
             input_map: InputMap::new(&config.input_keys),
             input_getter,
-            time_getter,
             game,
         }
     }
 
     pub fn play(&mut self) {
-        self.reset_timer();
         while (self.update()) {}
     }
 
     fn update(&mut self) -> bool {
         let game_state = self.game.get_state();
         let continue_updating = self.handle_some_action(game_state);
-        self.handle_timer(game_state);
+        self.game.update();
         continue_updating
-    }
-
-    fn reset_timer(&mut self) {
-        self.timer.reset((self.time_getter)());
     }
 
     fn handle_some_action(&mut self, game_state: GameState) -> bool {
@@ -72,14 +54,6 @@ where
             _ => (),
         };
         true
-    }
-
-    fn handle_timer(&mut self, game_state: GameState) {
-        if self.timer.update((self.time_getter)()).unwrap()
-            && game_state == GameState::Active
-        {
-            self.game.tick();
-        }
     }
 
     fn handle_game_action(&mut self, action: GameAction) {
@@ -108,7 +82,6 @@ where
             GameState::Active => self.game.pause(),
             GameState::Paused => {
                 self.game.resume();
-                self.reset_timer();
             }
             _ => (),
         }

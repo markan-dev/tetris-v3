@@ -19,13 +19,29 @@ use super::{
 use crossterm::event::KeyCode;
 
 pub struct Config<T, const S: usize, const N: usize> {
+    pub controller: ControllerConfig<T>,
     pub game: GameConfig<S, N>,
     pub board: BoardConfig,
     pub block: BlockConfig,
-    pub controller: ControllerConfig<T>,
+    pub timer: TimerConfig,
 }
 
 pub const CONFIG: Config<KeyCode, 4, 7> = Config {
+    controller: ControllerConfig {
+        input_keys: InputKeys {
+            move_left: KeyCode::Left,
+            soft_drop: KeyCode::Down,
+            move_right: KeyCode::Right,
+            rotate_right: KeyCode::Up,
+            rotate_left: KeyCode::Char('z'),
+            hard_drop: KeyCode::Char('x'),
+            locking_hard_drop: KeyCode::Char(' '),
+            hold: KeyCode::Char('c'),
+            play: KeyCode::Enter,
+            pause: KeyCode::Char('p'),
+            quit: KeyCode::Esc,
+        },
+    },
     game: GameConfig {
         block_names: [
             BlockName::I,
@@ -69,33 +85,18 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         initial_block_position: Vector2I::new(4, 4),
         board_offset: 2,
     },
-    block: BlockConfig {
-        size: 4,
-        count: 7,
-        queue_size: 3,
-    },
     board: BoardConfig {
         width: 10,
         height: 20,
         offset: 2,
     },
-    controller: ControllerConfig {
-        input_keys: InputKeys {
-            move_left: KeyCode::Left,
-            soft_drop: KeyCode::Down,
-            move_right: KeyCode::Right,
-            rotate_right: KeyCode::Up,
-            rotate_left: KeyCode::Char('z'),
-            hard_drop: KeyCode::Char('x'),
-            locking_hard_drop: KeyCode::Char(' '),
-            hold: KeyCode::Char('c'),
-            play: KeyCode::Enter,
-            pause: KeyCode::Char('p'),
-            quit: KeyCode::Esc,
-        },
-        timer: TimerConfig {
-            tick_duration: Duration::from_millis(1000),
-            min: Duration::from_millis(100),
-        },
+    block: BlockConfig {
+        size: 4,
+        count: 7,
+        queue_size: 3,
+    },
+    timer: TimerConfig {
+        tick_duration: Duration::from_millis(1000),
+        min_duration: Duration::from_millis(100),
     },
 };

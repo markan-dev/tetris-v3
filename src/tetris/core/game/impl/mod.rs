@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 use rand::RngCore;
 
@@ -9,6 +9,7 @@ use crate::tetris::{
         FallingBlock, HoldBlock,
     },
     ui::Ui,
+    Timer,
 };
 
 use super::{Game, GameState, Vector2I};
@@ -26,6 +27,7 @@ pub struct GameImpl<
     block_generator: BlockGenerator<BLOCK_QUEUE_SIZE>,
     falling_block: FallingBlock<BLOCK_SIZE>,
     hold_block: HoldBlock,
+    timer: Box<dyn Timer>,
     ui: Box<dyn Ui>,
 }
 
@@ -46,6 +48,7 @@ impl<
 {
     pub fn new(
         config: &'static GameConfig<BLOCK_SIZE, BLOCKS_COUNT>,
+        timer: Box<dyn Timer>,
         rng: Box<dyn RngCore>,
         ui: Box<dyn Ui>,
     ) -> Self {
@@ -56,6 +59,7 @@ impl<
             block_generator: BlockGenerator::new(&config.block_names, rng),
             falling_block: FallingBlock::default(),
             hold_block: HoldBlock::new(),
+            timer,
             ui,
         };
         game.generate_falling_block();
@@ -150,49 +154,57 @@ impl<
         self.state
     }
 
+    fn update(&mut self) {
+        if self.timer.update() {
+            self.tick();
+        }
+    }
+
     fn tick(&mut self) {
         self.move_by(Vector2I::DOWN);
     }
 
     fn move_by(&mut self, by: Vector2I) {
-        println!("Move({:?})\r", by)
+        todo!()
     }
 
     fn rotate(&mut self, left: bool) {
-        println!("Rotate({:?})\r", left)
+        todo!()
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        println!("hard_drop({:?})\r", lock)
+        todo!()
     }
 
     fn hold(&mut self) {
-        println!("hold\r")
+        todo!()
     }
 
     fn play(&mut self) {
         self.state = GameState::Active;
-        println!("play\r")
+        self.timer.reset();
     }
 
     fn pause(&mut self) {
         self.state = GameState::Paused;
-        println!("pause\r")
     }
 
     fn resume(&mut self) {
         self.state = GameState::Active;
-        print!("resume\r")
+        self.timer.reset();
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::time::SystemTime;
+
     use super::*;
 
     use crate::tetris::{
         core::{create_points, BlockPoints, BlockShape},
         ui::UiMock,
+        TimerConfig, TimerMock,
     };
 
     use pretty_assertions::assert_eq;
@@ -209,11 +221,18 @@ mod tests {
             initial_block_position: Vector2I::ZERO,
             board_offset: 0,
         };
+        const TIMER_CONFIG: TimerConfig = TimerConfig {
+            tick_duration: Duration::from_millis(1000),
+            min_duration: Duration::from_millis(100),
+        };
 
+        let timer: Box<dyn Timer> = Box::new(TimerMock::new());
         let rng: Box<dyn RngCore> = Box::new(StepRng::new(0, 0));
         let ui: Box<dyn Ui> = Box::new(UiMock::new());
+        let time_getter: Box<dyn Fn() -> Duration> =
+            Box::new(|| Duration::from_millis(100));
 
-        let game = GameImpl::<1, 2, 3, 3, 3>::new(&CONFIG, rng, ui);
+        let game = GameImpl::<1, 2, 3, 3, 3>::new(&CONFIG, timer, rng, ui);
 
         let expected_points =
             &[[None, None, None], [None, None, None], [None, None, None]];
@@ -233,6 +252,11 @@ mod tests {
 
     #[test]
     fn test_get_state() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update() {
         todo!()
     }
 
