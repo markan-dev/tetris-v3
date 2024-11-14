@@ -1,30 +1,21 @@
-use std::time::Duration;
+use std::time::SystemTime;
 
-use crossterm::{
-    event::{poll, read, Event},
-    terminal::enable_raw_mode,
-};
+use crossterm::event::KeyCode;
 use rand::{thread_rng, RngCore};
 use tetris::{
-    ConsoleUiImpl, Game, GameController, GameImpl, Timer, TimerImpl, Ui, CONFIG,
+    ConsoleInputReaderImpl, ConsoleUiImpl, Game, GameController, GameImpl,
+    InputReader, Timer, TimerImpl, Ui, CONFIG,
 };
 
 #[allow(unused)]
 mod tetris;
 
 fn main() {
-    enable_raw_mode().unwrap();
+    let input_reader: Box<dyn InputReader<KeyCode>> =
+        Box::new(ConsoleInputReaderImpl::new());
 
-    let input_getter = Box::new(|| {
-        if poll(Duration::from_millis(8)).unwrap() {
-            if let Event::Key(key) = read().unwrap() {
-                return Some(key.code);
-            }
-        }
-        return None;
-    });
-
-    let timer: Box<dyn Timer> = Box::new(TimerImpl::new(&CONFIG.timer));
+    let timer: Box<dyn Timer> =
+        Box::new(TimerImpl::new(&CONFIG.timer, SystemTime::now));
     let rng: Box<dyn RngCore> = Box::new(thread_rng());
     let ui: Box<dyn Ui> = Box::new(ConsoleUiImpl::new());
     let game: Box<dyn Game> = Box::new(GameImpl::<
@@ -36,7 +27,7 @@ fn main() {
     >::new(&CONFIG.game, timer, rng, ui));
 
     let mut game_controller =
-        GameController::new(&CONFIG.controller, input_getter, game);
+        GameController::new(&CONFIG.controller, input_reader, game);
 
     game_controller.play();
 }

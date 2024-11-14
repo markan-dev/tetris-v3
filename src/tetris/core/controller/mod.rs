@@ -1,11 +1,13 @@
 use std::{hash::Hash, time::Duration};
 
 use super::{Action, Game, GameAction, GameState, StateAction};
-use crate::tetris::{config::TimerConfig, ControllerConfig, InputMap};
+use crate::tetris::{
+    config::TimerConfig, ControllerConfig, InputMap, InputReader,
+};
 
 pub struct GameController<T> {
     input_map: InputMap<T>,
-    input_getter: Box<dyn Fn() -> Option<T>>,
+    input_reader: Box<dyn InputReader<T>>,
     game: Box<dyn Game>,
 }
 
@@ -15,12 +17,12 @@ where
 {
     pub fn new(
         config: &'static ControllerConfig<T>,
-        input_getter: Box<dyn Fn() -> Option<T>>,
+        input_reader: Box<dyn InputReader<T>>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
             input_map: InputMap::new(&config.input_keys),
-            input_getter,
+            input_reader,
             game,
         }
     }
@@ -32,13 +34,19 @@ where
     fn update(&mut self) -> bool {
         let game_state = self.game.get_state();
         let continue_updating = self.handle_some_action(game_state);
-        self.game.update();
+        self.update_game(game_state);
         continue_updating
+    }
+
+    fn update_game(&mut self, game_state: GameState) {
+        if game_state == GameState::Active {
+            self.game.update();
+        }
     }
 
     fn handle_some_action(&mut self, game_state: GameState) -> bool {
         self.input_map
-            .get_action((self.input_getter)())
+            .get_action(self.input_reader.get_char())
             .map_or(true, |a| self.handle_action(a, game_state))
     }
 

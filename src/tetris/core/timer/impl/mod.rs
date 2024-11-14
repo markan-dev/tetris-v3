@@ -9,15 +9,20 @@ pub struct TimerImpl {
     min_duration: Duration,
     last_update_time: SystemTime,
     time_elapsed: Duration,
+    get_time: Box<dyn Fn() -> SystemTime>,
 }
 
 impl TimerImpl {
-    pub fn new(config: &'static TimerConfig) -> Self {
+    pub fn new(
+        config: &'static TimerConfig,
+        get_time: impl Fn() -> SystemTime + 'static,
+    ) -> Self {
         Self {
             tick_duration: config.tick_duration,
             min_duration: config.min_duration,
-            last_update_time: SystemTime::now(),
+            last_update_time: SystemTime::UNIX_EPOCH,
             time_elapsed: Duration::ZERO,
+            get_time: Box::new(get_time),
         }
     }
 }
@@ -25,7 +30,7 @@ impl TimerImpl {
 impl Timer for TimerImpl {
     fn update(&mut self) -> bool {
         self.time_elapsed += self.last_update_time.elapsed().unwrap();
-        self.last_update_time = SystemTime::now();
+        self.last_update_time = (self.get_time)();
         if self.time_elapsed >= self.tick_duration {
             self.time_elapsed -= self.tick_duration;
             true
@@ -35,7 +40,7 @@ impl Timer for TimerImpl {
     }
 
     fn reset(&mut self) {
-        self.last_update_time = SystemTime::now();
+        self.last_update_time = (self.get_time)();
         self.time_elapsed = Duration::ZERO;
     }
 

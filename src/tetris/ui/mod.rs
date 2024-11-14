@@ -1,7 +1,7 @@
-pub(crate) use console_impl::*;
 pub(crate) use mock::*;
+pub(crate) use r#impl::*;
 
-mod console_impl;
+mod r#impl;
 mod mock;
 
 pub trait Ui {}
