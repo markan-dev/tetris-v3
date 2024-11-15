@@ -17,7 +17,7 @@ impl ConsoleInputReaderImpl {
 }
 
 impl InputReader<KeyCode> for ConsoleInputReaderImpl {
-    fn get_char(&self) -> Option<KeyCode> {
+    fn get_char(&mut self) -> Option<KeyCode> {
         if poll(Duration::from_millis(8)).unwrap() {
             if let Event::Key(key) = read().unwrap() {
                 return Some(key.code);

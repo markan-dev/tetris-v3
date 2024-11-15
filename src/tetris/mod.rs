@@ -7,3 +7,6 @@ mod config;
 mod core;
 mod input;
 mod ui;
+
+#[cfg(test)]
+mod test;

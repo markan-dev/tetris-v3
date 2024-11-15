@@ -47,16 +47,13 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
-    const CHAR_ITEMS: [char; 7] = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-    const I32_ITEMS: [i32; 7] = [1, 2, 3, 4, 5, 6, 7];
-
     #[test_case(
-        &CHAR_ITEMS,
+        &['a', 'b', 'c', 'd', 'e', 'f', 'g'],
         &['b', 'c', 'd', 'e', 'f', 'g', 'a', 'c'];
         "char items"
     )]
     #[test_case(
-        &I32_ITEMS,
+        &[1, 2, 3, 4, 5, 6, 7],
         &[2, 3, 4, 5, 6, 7, 1, 3];
         "i32 items"
     )]

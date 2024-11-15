@@ -133,6 +133,10 @@ impl<
             && y_range.min > 0
             && y_range.max > self.config.board_offset as i32 + 1
     }
+
+    fn tick(&mut self) {
+        self.move_by(Vector2I::DOWN);
+    }
 }
 
 impl<
@@ -158,10 +162,6 @@ impl<
         if self.timer.update() {
             self.tick();
         }
-    }
-
-    fn tick(&mut self) {
-        self.move_by(Vector2I::DOWN);
     }
 
     fn move_by(&mut self, by: Vector2I) {
@@ -203,8 +203,8 @@ mod tests {
 
     use crate::tetris::{
         core::{create_points, BlockPoints, BlockShape},
-        ui::UiMock,
-        TimerConfig, TimerMock,
+        test::{TimerMock, UiMock},
+        TimerConfig,
     };
 
     use pretty_assertions::assert_eq;

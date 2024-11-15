@@ -9,34 +9,44 @@ pub struct TimerImpl {
     min_duration: Duration,
     last_update_time: SystemTime,
     time_elapsed: Duration,
-    get_time: Box<dyn Fn() -> SystemTime>,
+    get_time: Box<dyn FnMut() -> SystemTime>,
 }
 
 impl TimerImpl {
     pub fn new(
         config: &'static TimerConfig,
-        get_time: impl Fn() -> SystemTime + 'static,
+        get_time: Box<dyn FnMut() -> SystemTime>,
     ) -> Self {
         Self {
             tick_duration: config.tick_duration,
             min_duration: config.min_duration,
             last_update_time: SystemTime::UNIX_EPOCH,
             time_elapsed: Duration::ZERO,
-            get_time: Box::new(get_time),
+            get_time,
         }
     }
-}
 
-impl Timer for TimerImpl {
-    fn update(&mut self) -> bool {
-        self.time_elapsed += self.last_update_time.elapsed().unwrap();
-        self.last_update_time = (self.get_time)();
+    fn update_elapsed_time(&mut self) {
+        let new_time = (self.get_time)();
+        self.time_elapsed +=
+            new_time.duration_since(self.last_update_time).unwrap();
+        self.last_update_time = new_time;
+    }
+
+    fn is_tick(&mut self) -> bool {
         if self.time_elapsed >= self.tick_duration {
             self.time_elapsed -= self.tick_duration;
             true
         } else {
             false
         }
+    }
+}
+
+impl Timer for TimerImpl {
+    fn update(&mut self) -> bool {
+        self.update_elapsed_time();
+        self.is_tick()
     }
 
     fn reset(&mut self) {
@@ -45,7 +55,7 @@ impl Timer for TimerImpl {
     }
 
     fn decrement_tick_duration(&mut self, by: Duration) {
-        if self.min_duration + by >= self.tick_duration {
+        if self.tick_duration >= self.min_duration + by {
             self.tick_duration -= by;
         } else {
             self.tick_duration = self.min_duration;
@@ -55,22 +65,71 @@ impl Timer for TimerImpl {
 
 #[cfg(test)]
 mod tests {
+    use std::{alloc::System, borrow::Borrow, slice::Iter, time::Instant};
+
     use super::*;
 
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
-    #[test]
-    fn test_update() {
-        todo!()
+    const fn duration(milis: u64) -> Duration {
+        Duration::from_millis(milis)
+    }
+
+    fn create_get_time(duration_step: u64) -> Box<dyn FnMut() -> SystemTime> {
+        let mut tick_duration = 0;
+        Box::new(move || {
+            let time = SystemTime::UNIX_EPOCH + duration(tick_duration);
+            tick_duration += duration_step;
+            time
+        })
+    }
+    const CONFIG: TimerConfig = TimerConfig {
+        tick_duration: duration(10),
+        min_duration: duration(2),
+    };
+
+    #[test_case(
+        3,
+        &[false, false, false, false, true, false, false, true, false];
+        "with overflow"
+    )]
+    #[test_case(
+        5,
+        &[false, false, true, false, true, false];
+        "without overflow"
+    )]
+    fn test_update(duration_step: u64, expected: &[bool]) {
+        let mut timer = TimerImpl::new(&CONFIG, create_get_time(duration_step));
+
+        for expected_value in expected {
+            assert_eq!(timer.update(), *expected_value);
+        }
     }
 
     #[test]
     fn test_reset() {
-        todo!()
+        let update_indexes = &[2];
+        let expected = &[false, false, false, false, true, false, true, false];
+
+        let mut timer = TimerImpl::new(&CONFIG, create_get_time(4));
+
+        for (i, expected_value) in expected.iter().enumerate() {
+            if update_indexes.contains(&i) {
+                timer.reset();
+            }
+            assert_eq!(timer.update(), *expected_value);
+        }
     }
 
-    #[test]
-    fn test_decrement_tick_duration() {
-        todo!()
+    #[test_case(3, 7; "more than min")]
+    #[test_case(8, 2; "exactly min")]
+    #[test_case(10, 2; "less than min")]
+    fn test_decrement_tick_duration(by: u64, expected: u64) {
+        let mut timer = TimerImpl::new(&CONFIG, create_get_time(4));
+
+        timer.decrement_tick_duration(duration(by));
+
+        assert_eq!(timer.tick_duration, duration(expected))
     }
 }

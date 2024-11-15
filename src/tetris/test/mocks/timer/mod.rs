@@ -1,4 +1,4 @@
-use super::Timer;
+use crate::tetris::Timer;
 
 pub struct TimerMock {}
 

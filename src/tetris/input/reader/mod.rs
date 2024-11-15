@@ -8,5 +8,5 @@ pub trait InputReader<T>
 where
     T: Hash + Eq + Copy,
 {
-    fn get_char(&self) -> Option<T>;
+    fn get_char(&mut self) -> Option<T>;
 }

@@ -1,4 +1,4 @@
-use super::Ui;
+use crate::tetris::Ui;
 
 pub struct UiMock {}
 
