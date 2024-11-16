@@ -1,6 +1,6 @@
 use crate::tetris::core::{BlockPoints, Vector2I};
 
-use super::{BlockName, TimerConfig};
+use super::BlockName;
 
 pub struct GameConfig<const S: usize, const N: usize> {
     pub block_names: [BlockName; N],

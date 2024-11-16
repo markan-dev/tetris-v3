@@ -1,4 +1,3 @@
-use crossterm::style::SetColors;
 pub(crate) use r#impl::*;
 pub(crate) use state::*;
 

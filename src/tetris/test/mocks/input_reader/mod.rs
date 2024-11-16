@@ -1,5 +1,3 @@
-use std::{slice::Iter, usize};
-
 use crate::tetris::InputReader;
 
 pub struct InputReaderMock<const N: usize> {

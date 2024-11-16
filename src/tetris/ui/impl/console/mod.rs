@@ -60,7 +60,7 @@ impl<const X: usize, const Y: usize> Ui<X, Y> for ConsoleUiImpl<X, Y> {
     }
 
     fn render(&self) {
-        clear();
+        clear().unwrap();
         Self::render_vertical_border();
         self.buffer.iter().for_each(|row| Self::render_row(row));
         Self::render_vertical_border();
@@ -69,11 +69,6 @@ impl<const X: usize, const Y: usize> Ui<X, Y> for ConsoleUiImpl<X, Y> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use pretty_assertions::assert_eq;
-    use test_case::test_case;
-
     #[test]
     fn test_draw_board() {
         todo!();

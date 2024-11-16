@@ -1,7 +1,7 @@
 pub(crate) use input_keys::*;
 mod input_keys;
 
-use std::{collections::HashMap, hash::Hash, process::Output, time::Duration};
+use std::{collections::HashMap, hash::Hash};
 
 use crate::tetris::{Action, GameAction, StateAction, Vector2I};
 

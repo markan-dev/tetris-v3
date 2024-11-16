@@ -88,7 +88,6 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
     board: BoardConfig {
         width: 10,
         height: 20,
-        offset: 2,
     },
     block: BlockConfig {
         size: 4,

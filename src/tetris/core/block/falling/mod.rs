@@ -1,6 +1,4 @@
-use std::default;
-
-use crate::tetris::core::{get_translated_points, Vector2I};
+use crate::tetris::core::Vector2I;
 
 use super::BlockName;
 

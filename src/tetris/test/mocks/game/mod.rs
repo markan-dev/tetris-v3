@@ -1,9 +1,4 @@
-use std::{
-    cell::{RefCell, RefMut},
-    rc::Rc,
-};
-
-use crossterm::style::SetUnderlineColor;
+use std::{cell::RefCell, rc::Rc};
 
 use crate::tetris::{Game, GameState, Vector2I};
 

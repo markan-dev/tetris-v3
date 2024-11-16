@@ -6,7 +6,6 @@ use tetris::{
     CONFIG,
 };
 
-#[allow(unused)]
 mod tetris;
 
 fn main() {

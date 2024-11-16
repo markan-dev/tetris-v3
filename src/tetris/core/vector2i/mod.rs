@@ -1,4 +1,4 @@
-use std::ops::{Add, AddAssign, Div, Mul, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Sub, SubAssign};
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Default)]
 pub struct Vector2I {
@@ -28,7 +28,6 @@ impl Vector2I {
     pub const ZERO: Vector2I = Self::new(0, 0);
     pub const LEFT: Vector2I = Self::new(-1, 0);
     pub const RIGHT: Vector2I = Self::new(1, 0);
-    pub const TOP: Vector2I = Self::new(0, -1);
     pub const DOWN: Vector2I = Self::new(0, 1);
 }
 

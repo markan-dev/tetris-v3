@@ -9,12 +9,12 @@ impl UiMock {
 }
 
 impl<const X: usize, const Y: usize> Ui<X, Y> for UiMock {
-    fn draw_board(&mut self, board: &[[Option<BlockName>; X]; Y]) {}
+    fn draw_board(&mut self, _board: &[[Option<BlockName>; X]; Y]) {}
 
     fn draw_falling_block(
         &mut self,
-        points: &[Vector2I],
-        name: Option<BlockName>,
+        _points: &[Vector2I],
+        _name: Option<BlockName>,
     ) {
     }
 

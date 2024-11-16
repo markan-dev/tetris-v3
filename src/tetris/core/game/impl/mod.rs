@@ -1,5 +1,3 @@
-use std::{sync::Arc, time::Duration};
-
 use rand::RngCore;
 
 use crate::tetris::{
@@ -105,7 +103,7 @@ impl<
     ) -> FallingBlock<BLOCK_SIZE> {
         let points = self.get_points(name, 0);
         let y_range = self.get_y_range(name);
-        let position = self.compute_initial_position(name, points, y_range);
+        let position = self.compute_initial_position(points, y_range);
         FallingBlock::new(name, points, position)
     }
 
@@ -126,12 +124,11 @@ impl<
 
     fn compute_initial_position(
         &self,
-        name: BlockName,
         points: [Vector2I; BLOCK_SIZE],
         y_range: BlockYRange,
     ) -> Vector2I {
         let mut position = self.config.initial_block_position;
-        while (self.should_be_moved_up(points, y_range, position)) {
+        while self.should_be_moved_up(points, y_range, position) {
             position.y -= 1;
         }
         position
@@ -156,10 +153,12 @@ impl<
     }
 
     fn insert_block(&mut self) {
-        self.board.insert_block(
-            &self.get_translated_falling_block_points(),
-            self.falling_block.name,
-        );
+        self.board
+            .insert_block(
+                &self.get_translated_falling_block_points(),
+                self.falling_block.name,
+            )
+            .unwrap();
     }
 
     fn place_block(&mut self) {
@@ -338,14 +337,11 @@ impl<
 
 #[cfg(test)]
 mod tests {
-    use std::time::SystemTime;
-
     use super::*;
 
     use crate::tetris::{
         core::{create_points, BlockPoints, BlockShape},
         test::{TimerMock, UiMock},
-        TimerConfig,
     };
 
     use pretty_assertions::assert_eq;
@@ -359,11 +355,6 @@ mod tests {
         ]),
         initial_block_position: Vector2I::new(1, 3),
         board_offset: 2,
-    };
-
-    const TIMER_CONFIG: TimerConfig = TimerConfig {
-        tick_duration: Duration::from_millis(1000),
-        min_duration: Duration::from_millis(100),
     };
 
     #[test]
@@ -405,8 +396,8 @@ mod tests {
 
         game.play();
 
-        for i in 0..2 {
-            for i in 0..tick_every {
+        for _ in 0..2 {
+            for _ in 0..tick_every {
                 game.update();
             }
             position.y += 1;

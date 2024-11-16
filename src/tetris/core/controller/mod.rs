@@ -1,9 +1,7 @@
-use std::{hash::Hash, time::Duration};
+use std::hash::Hash;
 
 use super::{Action, Game, GameAction, GameState, StateAction};
-use crate::tetris::{
-    config::TimerConfig, ControllerConfig, InputMap, InputReader,
-};
+use crate::tetris::{ControllerConfig, InputMap, InputReader};
 
 pub struct GameController<T> {
     input_map: InputMap<T>,
@@ -28,7 +26,7 @@ where
     }
 
     pub fn play(&mut self) {
-        while (self.update()) {}
+        while self.update() {}
     }
 
     fn update(&mut self) -> bool {
@@ -100,10 +98,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use std::{
-        cell::{RefCell, RefMut},
-        rc::Rc,
-    };
+    use std::{cell::RefCell, rc::Rc};
 
     use crate::tetris::{
         test::{GameMock, InputReaderMock},
@@ -217,8 +212,7 @@ mod tests {
         expected_state: GameState,
         expected_called_method_names: Vec<&str>,
     ) {
-        let mut called_method_names =
-            Rc::new(RefCell::new(Vec::<String>::new()));
+        let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
         let mut controller = GameController::new(
             &CONFIG,
             Box::new(InputReaderMock::new(key_codes, 10)),

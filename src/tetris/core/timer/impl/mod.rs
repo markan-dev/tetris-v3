@@ -54,7 +54,7 @@ impl TimerImpl {
 
 impl Timer for TimerImpl {
     fn update(&mut self) -> bool {
-        self.update_elapsed_time();
+        self.update_elapsed_time().unwrap();
         self.is_tick()
     }
 
@@ -74,8 +74,6 @@ impl Timer for TimerImpl {
 
 #[cfg(test)]
 mod tests {
-    use std::{alloc::System, borrow::Borrow, slice::Iter, time::Instant};
-
     use super::*;
 
     use pretty_assertions::assert_eq;
