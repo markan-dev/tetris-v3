@@ -258,6 +258,16 @@ impl<
         self.draw_falling_block(true);
         self.ui.render();
     }
+
+    fn hard_drop_to(&mut self, new_position: Vector2I, lock: bool) {
+        self.falling_block.position = new_position;
+        if lock {
+            self.place_block();
+        } else {
+            self.draw_falling_block(true);
+            self.ui.render();
+        }
+    }
 }
 
 impl<
@@ -302,13 +312,11 @@ impl<
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        self.draw_falling_block(false);
-        self.falling_block.position = self.compute_lowest_position();
-        if lock {
+        let new_position = self.compute_lowest_position();
+        if new_position == self.falling_block.position {
             self.place_block();
         } else {
-            self.draw_falling_block(true);
-            self.ui.render();
+            self.hard_drop_to(new_position, lock);
         }
         self.timer.reset();
     }
