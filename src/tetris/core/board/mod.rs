@@ -32,9 +32,9 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
         points: &[Vector2I],
         block_name: BlockName,
     ) -> Result<(), BoardError> {
-        points
-            .iter()
-            .try_for_each(|pos| self.insert(pos, block_name))?;
+        for point in points {
+            self.insert(point, block_name)?
+        }
         Ok(())
     }
 
@@ -84,7 +84,9 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
     }
 
     fn remove_lines(&mut self, line_positions: &[usize]) {
-        line_positions.iter().for_each(|&pos| self.remove_line(pos));
+        for position in line_positions {
+            self.remove_line(*position)
+        }
     }
 
     fn remove_line(&mut self, position: usize) {

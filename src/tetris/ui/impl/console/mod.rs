@@ -12,16 +12,15 @@ impl<const X: usize, const Y: usize> ConsoleUiImpl<X, Y> {
         }
     }
 
-    pub fn get_buffer(&self) -> &[[Option<BlockName>; X]; Y] {
-        &self.buffer
-    }
+    const EMPTY_CHAR: &str = "  ";
+    const FILLED_CHAR: &str = " o";
 
-    fn render_row(row: &[Option<BlockName>; X]) {
-        print!("| {} |\r\n", Self::get_row_content(row));
+    fn render_row(row: String) {
+        print!("*{row} *\r\n");
     }
 
     fn render_vertical_border() {
-        print!("|{}|\r\n", "-".repeat(X * 2 + 2));
+        Self::render_row(" *".repeat(X));
     }
 
     fn get_row_content(row: &[Option<BlockName>; X]) -> String {
@@ -31,7 +30,7 @@ impl<const X: usize, const Y: usize> ConsoleUiImpl<X, Y> {
     }
 
     fn get_point_chars(point: Option<BlockName>) -> &'static str {
-        point.map_or(" .", |_| "[]")
+        point.map_or(Self::EMPTY_CHAR, |_| Self::FILLED_CHAR)
     }
 
     fn at_mut(
@@ -54,33 +53,17 @@ impl<const X: usize, const Y: usize> Ui<X, Y> for ConsoleUiImpl<X, Y> {
         points: &[Vector2I],
         name: Option<BlockName>,
     ) {
-        points
-            .iter()
-            .for_each(|point| *self.at_mut(point).unwrap() = name);
+        for point in points {
+            *self.at_mut(point).unwrap() = name
+        }
     }
 
     fn render(&self) {
         clear().unwrap();
         Self::render_vertical_border();
-        self.buffer.iter().for_each(|row| Self::render_row(row));
+        for row in self.buffer {
+            Self::render_row(Self::get_row_content(&row))
+        }
         Self::render_vertical_border();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn test_draw_board() {
-        todo!();
-    }
-
-    #[test]
-    fn test_draw_block() {
-        todo!();
-    }
-
-    #[test]
-    fn test_render() {
-        todo!();
     }
 }
