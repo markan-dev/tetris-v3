@@ -1,23 +1,26 @@
 use crate::tetris::Timer;
 
-pub struct TimerMock {}
+pub struct TimerMock {
+    tick_every: usize,
+    count: usize,
+}
 
 impl TimerMock {
-    pub fn new() -> Self {
-        Self {}
+    pub fn new(tick_every: usize) -> Self {
+        Self {
+            tick_every,
+            count: 0,
+        }
     }
 }
 
 impl Timer for TimerMock {
     fn update(&mut self) -> bool {
-        unimplemented!()
+        self.count = (self.count + 1) % self.tick_every;
+        self.count == 0
     }
 
-    fn reset(&mut self) {
-        unimplemented!()
-    }
+    fn reset(&mut self) {}
 
-    fn decrement_tick_duration(&mut self, by: std::time::Duration) {
-        unimplemented!()
-    }
+    fn decrement_tick_duration(&mut self, by: std::time::Duration) {}
 }

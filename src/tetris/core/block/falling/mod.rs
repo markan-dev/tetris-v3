@@ -6,7 +6,7 @@ use super::BlockName;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct FallingBlock<const N: usize> {
-    points: [Vector2I; N],
+    pub points: [Vector2I; N],
     pub name: BlockName,
     pub position: Vector2I,
     pub rotation: usize,
@@ -24,10 +24,6 @@ impl<const N: usize> FallingBlock<N> {
             position,
             rotation: 0,
         }
-    }
-
-    pub fn get_points(&self) -> [Vector2I; N] {
-        get_translated_points(self.points, self.position)
     }
 }
 
@@ -64,16 +60,5 @@ mod tests {
             rotation: 0,
         };
         assert_eq!(falling_block, expected_falling_block);
-    }
-
-    fn test_get_points() {
-        let falling_block = FallingBlock::new(
-            BlockName::T,
-            create_points([(1, 2), (3, 4)]),
-            Vector2I::new(2, 7),
-        );
-
-        let expected_points = create_points([(3, 9), (5, 11)]);
-        assert_eq!(falling_block.get_points(), expected_points);
     }
 }

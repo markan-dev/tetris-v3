@@ -82,8 +82,8 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
                 None,
             ),
         ]),
-        initial_block_position: Vector2I::new(4, 4),
-        board_offset: 2,
+        initial_block_position: Vector2I::new(4, 2),
+        board_offset: 1,
     },
     board: BoardConfig {
         width: 10,

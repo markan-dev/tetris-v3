@@ -69,7 +69,7 @@ where
     fn handle_game_action(&mut self, action: GameAction) {
         match action {
             GameAction::Move(by) => self.game.move_by(by),
-            GameAction::Rotate(counter_clk) => self.game.rotate(counter_clk),
+            GameAction::Rotate(left) => self.game.rotate(left),
             GameAction::HardDrop(lock) => self.game.hard_drop(lock),
             GameAction::Hold => self.game.hold(),
         }
@@ -132,7 +132,7 @@ mod tests {
     };
 
     #[test_case(
-        [10],
+        [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         None,
         GameState::Initialized,
         vec![];
@@ -154,7 +154,7 @@ mod tests {
             "Update",
             "MoveBy(Vector2I { x: -1, y: 0 })",
             "Update",
-            "MoveBy(Vector2I { x: 0, y: -1 })",
+            "MoveBy(Vector2I { x: 0, y: 1 })",
             "Update",
             "MoveBy(Vector2I { x: 1, y: 0 })",
             "Update",
@@ -195,7 +195,7 @@ mod tests {
             "Update",
             "MoveBy(Vector2I { x: -1, y: 0 })",
             "Update",
-            "MoveBy(Vector2I { x: 0, y: -1 })",
+            "MoveBy(Vector2I { x: 0, y: 1 })",
             "Update",
             "MoveBy(Vector2I { x: 1, y: 0 })",
             "Update",

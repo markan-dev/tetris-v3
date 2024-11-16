@@ -4,6 +4,11 @@ use crate::tetris::TimerConfig;
 
 use super::Timer;
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum TimerError {
+    BadTime(SystemTime, SystemTime),
+}
+
 pub struct TimerImpl {
     tick_duration: Duration,
     min_duration: Duration,
@@ -26,11 +31,15 @@ impl TimerImpl {
         }
     }
 
-    fn update_elapsed_time(&mut self) {
+    fn update_elapsed_time(&mut self) -> Result<(), TimerError> {
         let new_time = (self.get_time)();
-        self.time_elapsed +=
-            new_time.duration_since(self.last_update_time).unwrap();
+        self.time_elapsed += new_time
+            .duration_since(self.last_update_time)
+            .map_err(|_| {
+                TimerError::BadTime(new_time, self.last_update_time)
+            })?;
         self.last_update_time = new_time;
+        Ok(())
     }
 
     fn is_tick(&mut self) -> bool {
@@ -72,6 +81,11 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
+    const CONFIG: TimerConfig = TimerConfig {
+        tick_duration: duration(10),
+        min_duration: duration(2),
+    };
+
     const fn duration(milis: u64) -> Duration {
         Duration::from_millis(milis)
     }
@@ -84,10 +98,6 @@ mod tests {
             time
         })
     }
-    const CONFIG: TimerConfig = TimerConfig {
-        tick_duration: duration(10),
-        min_duration: duration(2),
-    };
 
     #[test_case(
         3,
