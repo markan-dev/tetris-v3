@@ -12,25 +12,21 @@ impl<const X: usize, const Y: usize> ConsoleUiImpl<X, Y> {
         }
     }
 
-    const EMPTY_CHAR: &str = "  ";
-    const FILLED_CHAR: &str = " o";
+    const EMPTY_PIXEL: &str = " ⚬";
+    const FILLED_PIXEL: &str = " ●";
+    const SQUARE_SIZE: usize = 3;
 
-    fn render_row(row: String) {
-        print!("*{row} *\r\n");
+    fn render_blocks(block_names: &[Option<BlockName>]) -> String {
+        (block_names
+            .iter()
+            .map(|&point| Self::create_pixel(point).repeat(Self::SQUARE_SIZE))
+            .collect::<String>()
+            + "\r\n")
+            .repeat(Self::SQUARE_SIZE)
     }
 
-    fn render_vertical_border() {
-        Self::render_row(" *".repeat(X));
-    }
-
-    fn get_row_content(row: &[Option<BlockName>; X]) -> String {
-        row.iter()
-            .map(|&point| Self::get_point_chars(point))
-            .collect()
-    }
-
-    fn get_point_chars(point: Option<BlockName>) -> &'static str {
-        point.map_or(Self::EMPTY_CHAR, |_| Self::FILLED_CHAR)
+    fn create_pixel(point: Option<BlockName>) -> &'static str {
+        point.map_or(Self::EMPTY_PIXEL, |_| Self::FILLED_PIXEL)
     }
 
     fn at_mut(
@@ -58,12 +54,12 @@ impl<const X: usize, const Y: usize> Ui<X, Y> for ConsoleUiImpl<X, Y> {
         }
     }
 
+    fn draw_next_blocks(&mut self, _blocks: &[(BlockName, &[Vector2I])]) {}
+
     fn render(&self) {
         clear().unwrap();
-        Self::render_vertical_border();
         for row in self.buffer {
-            Self::render_row(Self::get_row_content(&row))
+            print!("{}", Self::render_blocks(&row));
         }
-        Self::render_vertical_border();
     }
 }
