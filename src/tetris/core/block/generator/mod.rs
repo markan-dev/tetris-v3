@@ -31,8 +31,8 @@ impl<const N: usize> BlockGenerator<N> {
         name
     }
 
-    pub fn get_queue(&self) -> [BlockName; N] {
-        self.queue
+    pub fn get_queue(&self) -> &[BlockName; N] {
+        &self.queue
     }
 
     fn fill_queue(&mut self) {
@@ -48,17 +48,6 @@ mod tests {
     use rand::rngs::mock::StepRng;
 
     #[test]
-    fn test_get_queue() {
-        let rng: Box<dyn RngCore> = Box::new(StepRng::new(0, 0));
-        let block_generator = BlockGenerator::<3>::new(
-            &[BlockName::I, BlockName::O, BlockName::J],
-            rng,
-        );
-
-        assert_eq!(block_generator.get_queue(), block_generator.queue);
-    }
-
-    #[test]
     fn test_next() {
         let rng: Box<dyn RngCore> = Box::new(StepRng::new(0, 0));
         let mut block_generator = BlockGenerator::<3>::new(
@@ -67,7 +56,7 @@ mod tests {
         );
 
         let expected_next = BlockName::O;
-        let expected_queue = [BlockName::J, BlockName::I, BlockName::J];
+        let expected_queue = &[BlockName::J, BlockName::I, BlockName::J];
 
         assert_eq!(block_generator.next(), expected_next);
         assert_eq!(block_generator.get_queue(), expected_queue);

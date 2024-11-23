@@ -26,7 +26,7 @@ pub struct GameImpl<
     falling_block: FallingBlock<BLOCK_SIZE>,
     hold_block: HoldBlock,
     timer: Box<dyn Timer>,
-    ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT>>,
+    ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
 }
 
 impl<
@@ -48,7 +48,7 @@ impl<
         config: &'static GameConfig<BLOCK_SIZE, BLOCKS_COUNT>,
         timer: Box<dyn Timer>,
         rng: Box<dyn RngCore>,
-        ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT>>,
+        ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
     ) -> Self {
         let mut game = GameImpl {
             config,
@@ -76,9 +76,10 @@ impl<
         )
     }
 
-    fn generate_falling_block(&mut self, name: BlockName) {
+    fn generate_block(&mut self, name: BlockName) {
         self.falling_block = self.create_falling_block(name);
         self.draw_falling_block(true);
+        self.draw_next_blocks();
         self.ui.render();
         if !self
             .board
@@ -90,7 +91,7 @@ impl<
 
     fn generate_new_block(&mut self) {
         let name = self.block_generator.next();
-        self.generate_falling_block(name);
+        self.generate_block(name);
     }
 
     fn game_over(&mut self) {
@@ -211,7 +212,7 @@ impl<
         if let Some(held_block_name) =
             self.hold_block.store(self.falling_block.name).unwrap()
         {
-            self.generate_falling_block(held_block_name);
+            self.generate_block(held_block_name);
         } else {
             self.generate_new_block();
         }
@@ -238,6 +239,10 @@ impl<
 
     fn draw_board(&mut self) {
         self.ui.draw_board(self.board.get_points());
+    }
+
+    fn draw_next_blocks(&mut self) {
+        self.ui.draw_next_blocks(self.block_generator.get_queue());
     }
 
     fn draw_all(&mut self) {
@@ -394,7 +399,7 @@ mod tests {
             BLOCK_O_POINTS,
             Vector2I::new(1, 3),
         );
-        let expected_queue = [BlockName::Z, BlockName::I, BlockName::Z];
+        let expected_queue = &[BlockName::Z, BlockName::I, BlockName::Z];
 
         assert_eq!(game.get_state(), GameState::Initialized);
         assert_eq!(game.board.get_points(), &[[None; 3]; 9]);

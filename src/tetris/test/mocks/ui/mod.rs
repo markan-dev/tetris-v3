@@ -8,8 +8,17 @@ impl UiMock {
     }
 }
 
-impl<const X: usize, const Y: usize> Ui<X, Y> for UiMock {
-    fn draw_board(&mut self, _board: &[[Option<BlockName>; X]; Y]) {}
+impl<
+        const BOARD_WIDTH: usize,
+        const BOARD_HEIGHT: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+    > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
+{
+    fn draw_board(
+        &mut self,
+        _board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+    ) {
+    }
 
     fn draw_falling_block(
         &mut self,
@@ -17,6 +26,8 @@ impl<const X: usize, const Y: usize> Ui<X, Y> for UiMock {
         _name: Option<BlockName>,
     ) {
     }
+
+    fn draw_next_blocks(&mut self, _blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {}
 
     fn render(&self) {}
 }

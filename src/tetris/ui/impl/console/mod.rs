@@ -1,14 +1,26 @@
 use crate::tetris::{BlockName, Ui, Vector2I};
 use clearscreen::clear;
+use crossterm::style::{Color, StyledContent, Stylize};
 
-pub struct ConsoleUiImpl<const X: usize, const Y: usize> {
-    buffer: [[Option<BlockName>; X]; Y],
+pub struct ConsoleUiImpl<
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+> {
+    buffer: [[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+    next_blocks_buffer: [Option<BlockName>; BLOCK_QUEUE_SIZE],
 }
 
-impl<const X: usize, const Y: usize> ConsoleUiImpl<X, Y> {
+impl<
+        const BOARD_WIDTH: usize,
+        const BOARD_HEIGHT: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+    > ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+{
     pub fn new() -> Self {
         Self {
-            buffer: [[None; X]; Y],
+            buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
+            next_blocks_buffer: [None; BLOCK_QUEUE_SIZE],
         }
     }
 
@@ -19,14 +31,33 @@ impl<const X: usize, const Y: usize> ConsoleUiImpl<X, Y> {
     fn render_blocks(block_names: &[Option<BlockName>]) -> String {
         (block_names
             .iter()
-            .map(|&point| Self::create_pixel(point).repeat(Self::SQUARE_SIZE))
+            .map(|&point| {
+                Self::render_pixel(point)
+                    .to_string()
+                    .repeat(Self::SQUARE_SIZE)
+            })
             .collect::<String>()
             + "\r\n")
             .repeat(Self::SQUARE_SIZE)
     }
 
-    fn create_pixel(point: Option<BlockName>) -> &'static str {
-        point.map_or(Self::EMPTY_PIXEL, |_| Self::FILLED_PIXEL)
+    fn render_pixel(point: Option<BlockName>) -> StyledContent<&'static str> {
+        point.map_or(Self::EMPTY_PIXEL.with(Color::Black), |name| {
+            Self::FILLED_PIXEL.with(Self::get_pixel_color(name))
+        })
+    }
+
+    fn get_pixel_color(name: BlockName) -> Color {
+        match name {
+            BlockName::I => Color::Cyan,
+            BlockName::O => Color::Yellow,
+            BlockName::Z => Color::Red,
+            BlockName::S => Color::Green,
+            BlockName::T => Color::Magenta,
+            BlockName::J => Color::DarkBlue,
+            BlockName::L => Color::DarkYellow,
+            BlockName::None => Color::Black,
+        }
     }
 
     fn at_mut(
@@ -39,8 +70,17 @@ impl<const X: usize, const Y: usize> ConsoleUiImpl<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> Ui<X, Y> for ConsoleUiImpl<X, Y> {
-    fn draw_board(&mut self, board: &[[Option<BlockName>; X]; Y]) {
+impl<
+        const BOARD_WIDTH: usize,
+        const BOARD_HEIGHT: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+    > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+    for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+{
+    fn draw_board(
+        &mut self,
+        board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+    ) {
         self.buffer = *board;
     }
 
@@ -54,7 +94,7 @@ impl<const X: usize, const Y: usize> Ui<X, Y> for ConsoleUiImpl<X, Y> {
         }
     }
 
-    fn draw_next_blocks(&mut self, _blocks: &[(BlockName, &[Vector2I])]) {}
+    fn draw_next_blocks(&mut self, _blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {}
 
     fn render(&self) {
         clear().unwrap();
