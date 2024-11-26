@@ -24,8 +24,8 @@ impl<
         }
     }
 
-    const EMPTY_PIXEL: &str = " ⚬";
-    const FILLED_PIXEL: &str = " ●";
+    const EMPTY_PIXEL: &'static str = " ⚬";
+    const FILLED_PIXEL: &'static str = " ●";
     const SQUARE_SIZE: usize = 3;
 
     fn render_blocks(block_names: &[Option<BlockName>]) -> String {
