@@ -233,7 +233,7 @@ impl<
     fn draw_falling_block(&mut self, use_colors: bool) {
         self.ui.draw_falling_block(
             &self.get_translated_falling_block_points(),
-            (use_colors).then_some(self.falling_block.name),
+            use_colors.then_some(self.falling_block.name),
         );
     }
 
