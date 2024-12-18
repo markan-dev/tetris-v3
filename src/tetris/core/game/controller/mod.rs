@@ -1,7 +1,10 @@
 use std::hash::Hash;
 
-use super::{Action, Game, GameAction, GameState, StateAction};
-use crate::tetris::{ControllerConfig, InputMap, InputReader};
+use crate::tetris::{
+    Action, ControllerConfig, GameAction, InputMap, InputReader, StateAction,
+};
+
+use super::{Game, GameState};
 
 pub struct GameController<T> {
     input_map: InputMap<T>,

@@ -1,8 +1,10 @@
+pub(crate) use controller::*;
 pub(crate) use r#impl::*;
 pub(crate) use state::*;
 
 use super::Vector2I;
 
+mod controller;
 mod r#impl;
 mod state;
 
