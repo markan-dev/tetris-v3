@@ -8,7 +8,7 @@ use crossterm::{
 use crate::tetris::InputReader;
 
 #[derive(Debug, PartialEq, Eq)]
-enum ConsoleInputReader {
+enum ConsoleInputReaderError {
     EnableRawMode,
     Pool,
     Read,
@@ -19,14 +19,14 @@ pub struct ConsoleInputReaderImpl {}
 impl ConsoleInputReaderImpl {
     pub fn new() -> Self {
         enable_raw_mode()
-            .map_err(|_| ConsoleInputReader::EnableRawMode)
+            .map_err(|_| ConsoleInputReaderError::EnableRawMode)
             .unwrap();
         Self {}
     }
 
     fn read() -> Option<KeyCode> {
         if let Event::Key(key) =
-            read().map_err(|_| ConsoleInputReader::Read).unwrap()
+            read().map_err(|_| ConsoleInputReaderError::Read).unwrap()
         {
             return Some(key.code);
         }
@@ -37,7 +37,7 @@ impl ConsoleInputReaderImpl {
 impl InputReader<KeyCode> for ConsoleInputReaderImpl {
     fn get_char(&mut self) -> Option<KeyCode> {
         if poll(Duration::from_millis(8))
-            .map_err(|_| ConsoleInputReader::Pool)
+            .map_err(|_| ConsoleInputReaderError::Pool)
             .unwrap()
         {
             Self::read()
