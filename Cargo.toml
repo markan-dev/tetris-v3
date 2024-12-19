@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-rand = "*"
-crossterm = "*"
-clearscreen = "*"
+rand = "0.8.5"
+crossterm = "0.28.1"
+clearscreen = "3.0.0"
 
 [dev-dependencies]
-test-case = "*"
-pretty_assertions = "*"
+test-case = "3.3.1"
+pretty_assertions = "1.4.1"
