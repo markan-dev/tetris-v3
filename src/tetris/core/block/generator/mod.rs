@@ -21,13 +21,13 @@ impl<const N: usize> BlockGenerator<N> {
 
     pub fn next(&mut self) -> BlockName {
         if N == 0 {
-            return self.bag.next();
+            return *self.bag.next();
         }
         let name = *self.queue.first().unwrap();
         for i in 0..N - 1 {
             self.queue[i] = self.queue[i + 1];
         }
-        self.queue[N - 1] = self.bag.next();
+        self.queue[N - 1] = *self.bag.next();
         name
     }
 
@@ -36,7 +36,7 @@ impl<const N: usize> BlockGenerator<N> {
     }
 
     fn fill_queue(&mut self) {
-        self.queue.fill_with(|| self.bag.next());
+        self.queue.fill_with(|| *self.bag.next());
     }
 }
 

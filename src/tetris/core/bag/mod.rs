@@ -23,15 +23,15 @@ where
         }
     }
 
-    pub fn next(&mut self) -> T {
+    pub fn next(&mut self) -> &T {
         if self.index == 0 {
             self.indices.shuffle(&mut self.rng);
         }
         self.get_next()
     }
 
-    fn get_next(&mut self) -> T {
-        let item = self.items[self.indices[self.index]].clone();
+    fn get_next(&mut self) -> &T {
+        let item = &self.items[self.indices[self.index]];
         self.index = (self.index + 1) % self.items.len();
         item
     }
@@ -64,7 +64,7 @@ mod tests {
         let rng = Box::new(StepRng::new(0, 0));
         let mut bag = Bag::new(items, rng);
         for item in expected_items {
-            assert_eq!(bag.next(), *item);
+            assert_eq!(bag.next(), item);
         }
     }
 }

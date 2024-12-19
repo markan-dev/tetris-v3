@@ -113,14 +113,15 @@ impl<
         name: BlockName,
         rotation: usize,
     ) -> [Vector2I; BLOCK_SIZE] {
-        self.config
+        *self
+            .config
             .block_points
             .get_points(name as usize, rotation)
             .unwrap()
     }
 
     fn get_y_range(&self, name: BlockName) -> BlockYRange {
-        self.config.block_points.get_y_range(name as usize).unwrap()
+        *self.config.block_points.get_y_range(name as usize).unwrap()
     }
 
     fn compute_initial_position(
@@ -290,8 +291,8 @@ impl<
         BOARD_HEIGHT,
     >
 {
-    fn get_state(&self) -> GameState {
-        self.state
+    fn get_state(&self) -> &GameState {
+        &self.state
     }
 
     fn update(&mut self) {
@@ -401,7 +402,7 @@ mod tests {
         );
         let expected_queue = &[BlockName::Z, BlockName::I, BlockName::Z];
 
-        assert_eq!(game.get_state(), GameState::Initialized);
+        assert_eq!(game.get_state(), &GameState::Initialized);
         assert_eq!(game.board.get_points(), &[[None; 3]; 9]);
         assert_eq!(game.falling_block, expected_falling_block);
         assert_eq!(game.block_generator.get_queue(), expected_queue);
@@ -548,7 +549,7 @@ mod tests {
         let mut game = create_game(None);
         game.play();
 
-        assert_eq!(game.get_state(), GameState::Active);
+        assert_eq!(game.get_state(), &GameState::Active);
     }
 
     #[test]
@@ -557,7 +558,7 @@ mod tests {
         game.play();
         game.pause();
 
-        assert_eq!(game.get_state(), GameState::Paused);
+        assert_eq!(game.get_state(), &GameState::Paused);
     }
 
     #[test]
@@ -567,6 +568,6 @@ mod tests {
         game.pause();
         game.resume();
 
-        assert_eq!(game.get_state(), GameState::Active);
+        assert_eq!(game.get_state(), &GameState::Active);
     }
 }

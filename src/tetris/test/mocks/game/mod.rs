@@ -26,17 +26,15 @@ impl GameMock {
     {
         let name = name.to_string();
         self.called_method_names.borrow_mut().push(name.clone());
-        if let Some(method_name) = &self.end_after_method {
-            if name == *method_name {
-                self.state = GameState::Ended;
-            }
+        if Some(name) == self.end_after_method {
+            self.state = GameState::Ended;
         }
     }
 }
 
 impl Game for GameMock {
-    fn get_state(&self) -> GameState {
-        self.state
+    fn get_state(&self) -> &GameState {
+        &self.state
     }
 
     fn update(&mut self) {

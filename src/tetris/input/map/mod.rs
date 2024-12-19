@@ -19,8 +19,8 @@ where
         }
     }
 
-    pub fn get_action(&self, key_code: Option<T>) -> Option<Action> {
-        self.actions.get(&key_code?).cloned()
+    pub fn get_action(&self, key_code: Option<T>) -> Option<&Action> {
+        self.actions.get(&key_code?)
     }
 
     fn create_input_code_to_action(
@@ -72,52 +72,52 @@ mod tests {
 
     #[test_case(
         Some("move_left"),
-        Some(Action::Game(GameAction::Move(Vector2I::LEFT)));
+        Some(&Action::Game(GameAction::Move(Vector2I::LEFT)));
         "move_left"
     )]
     #[test_case(
         Some("soft_drop"),
-        Some(Action::Game(GameAction::Move(Vector2I::DOWN)));
+        Some(&Action::Game(GameAction::Move(Vector2I::DOWN)));
         "soft_drop"
     )]
     #[test_case(
         Some("rotate_right"),
-        Some(Action::Game(GameAction::Rotate(false)));
+        Some(&Action::Game(GameAction::Rotate(false)));
         "rotate_right"
     )]
     #[test_case(
         Some("rotate_left"),
-        Some(Action::Game(GameAction::Rotate(true)));
+        Some(&Action::Game(GameAction::Rotate(true)));
         "rotate_left"
     )]
     #[test_case(
         Some("hard_drop"),
-        Some(Action::Game(GameAction::HardDrop(false)));
+        Some(&Action::Game(GameAction::HardDrop(false)));
         "hard_drop"
     )]
     #[test_case(
         Some("locking_hard_drop"),
-        Some(Action::Game(GameAction::HardDrop(true)));
+        Some(&Action::Game(GameAction::HardDrop(true)));
         "locking_hard_drop"
     )]
     #[test_case(
         Some("hold"),
-        Some(Action::Game(GameAction::Hold));
+        Some(&Action::Game(GameAction::Hold));
         "hold"
     )]
     #[test_case(
         Some("play"),
-        Some(Action::State(StateAction::Play));
+        Some(&Action::State(StateAction::Play));
         "play"
     )]
     #[test_case(
         Some("pause"),
-        Some(Action::State(StateAction::Pause));
+        Some(&Action::State(StateAction::Pause));
         "pause"
     )]
     #[test_case(
         Some("quit"),
-        Some(Action::Quit);
+        Some(&Action::Quit);
         "quit"
     )]
     #[test_case(
@@ -127,7 +127,7 @@ mod tests {
     )]
     fn test_get_action(
         key_code: Option<&str>,
-        expected_action: Option<Action>,
+        expected_action: Option<&Action>,
     ) {
         const INPUT_KEYS: InputKeys<&str> = InputKeys {
             move_left: "move_left",

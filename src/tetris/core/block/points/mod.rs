@@ -27,7 +27,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         &self,
         index: usize,
         rotation: usize,
-    ) -> Result<[Vector2I; S], BlockPointsError> {
+    ) -> Result<&[Vector2I; S], BlockPointsError> {
         self.get_optional_points(index, rotation)
             .ok_or(BlockPointsError::GetPoints(index, rotation))
     }
@@ -36,17 +36,16 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         &self,
         index: usize,
         rotation: usize,
-    ) -> Option<[Vector2I; S]> {
-        self.points.get(index)?.get(rotation).cloned()
+    ) -> Option<&[Vector2I; S]> {
+        self.points.get(index)?.get(rotation)
     }
 
     pub fn get_y_range(
         &self,
         index: usize,
-    ) -> Result<BlockYRange, BlockPointsError> {
+    ) -> Result<&BlockYRange, BlockPointsError> {
         self.y_ranges
             .get(index)
-            .cloned()
             .ok_or(BlockPointsError::GetYRange(index))
     }
 
@@ -98,26 +97,13 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
-    const fn ok_points<const N: usize>(
-        points: [(i32, i32); N],
-    ) -> Result<[Vector2I; N], BlockPointsError> {
-        Ok(create_points(points))
-    }
-
-    const fn ok_y_range(
-        min: i32,
-        max: i32,
-    ) -> Result<BlockYRange, BlockPointsError> {
-        Ok(BlockYRange { min, max })
-    }
-
     #[test_case(
         0,
         [
-            (0, ok_points([(1, 2)])),
-            (1, ok_points([(-2, 1)])),
-            (2, ok_points([(-1, -2)])),
-            (3, ok_points([(2, -1)])),
+            (0, Ok(&create_points([(1, 2)]))),
+            (1, Ok(&create_points([(-2, 1)]))),
+            (2, Ok(&create_points([(-1, -2)]))),
+            (3, Ok(&create_points([(2, -1)]))),
             (4, Err(BlockPointsError::GetPoints(0, 4))),
         ];
         "first"
@@ -125,10 +111,10 @@ mod tests {
     #[test_case(
         1,
         [
-            (0, ok_points([(3, 4)])),
-            (1, ok_points([(-3, 3)])),
-            (2, ok_points([(-2, -3)])),
-            (3, ok_points([(4, -2)])),
+            (0, Ok(&create_points([(3, 4)]))),
+            (1, Ok(&create_points([(-3, 3)]))),
+            (2, Ok(&create_points([(-2, -3)]))),
+            (3, Ok(&create_points([(4, -2)]))),
             (4, Err(BlockPointsError::GetPoints(1, 4))),
         ];
         "second"
@@ -142,7 +128,7 @@ mod tests {
     )]
     fn test_get_points<const N: usize>(
         index: usize,
-        rotation_and_expected: [(usize, Result<[Vector2I; 1], BlockPointsError>);
+        rotation_and_expected: [(usize, Result<&[Vector2I; 1], BlockPointsError>);
             N],
     ) {
         const BLOCKS: BlockPoints<1, 2> = BlockPoints::new([
@@ -155,12 +141,12 @@ mod tests {
         }
     }
 
-    #[test_case(0, ok_y_range(0, 2); "first")]
-    #[test_case(1, ok_y_range(1, 3); "second")]
+    #[test_case(0, Ok(&BlockYRange { min: 0, max: 2 }); "first")]
+    #[test_case(1, Ok(&BlockYRange { min: 1, max: 3 }); "second")]
     #[test_case(2, Err(BlockPointsError::GetYRange(2)); "non existing")]
     fn test_get_y_range(
         index: usize,
-        expected: Result<BlockYRange, BlockPointsError>,
+        expected: Result<&BlockYRange, BlockPointsError>,
     ) {
         const BLOCKS: BlockPoints<2, 2> = BlockPoints::new([
             BlockShape::new(create_points([(1, 2), (3, 0)]), None),

@@ -33,8 +33,8 @@ where
     }
 
     fn update(&mut self) -> bool {
-        if self.handle_some_action(self.game.get_state()) {
-            self.update_game(self.game.get_state());
+        if self.handle_some_action(*self.game.get_state()) {
+            self.update_game(*self.game.get_state());
             true
         } else {
             false
@@ -50,6 +50,7 @@ where
     fn handle_some_action(&mut self, game_state: GameState) -> bool {
         self.input_map
             .get_action(self.input_reader.get_char())
+            .cloned()
             .map_or(true, |a| self.handle_action(a, game_state))
     }
 
@@ -132,21 +133,21 @@ mod tests {
     #[test_case(
         [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         None,
-        GameState::Initialized,
+        &GameState::Initialized,
         vec![];
         "quit"
     )]
     #[test_case(
         [0, 1, 2, 3, 4, 5, 6, 7, 9, 10],
         None,
-        GameState::Initialized,
+        &GameState::Initialized,
         vec![];
         "initialized"
     )]
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
-        GameState::Active,
+        &GameState::Active,
         vec![
             "Play",
             "Update",
@@ -173,21 +174,31 @@ mod tests {
     #[test_case(
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
-        GameState::Paused,
-        vec!["Play", "Update", "Pause"];
+        &GameState::Paused,
+        vec![
+            "Play",
+            "Update",
+            "Pause"
+        ];
         "paused"
     )]
     #[test_case(
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         None,
-        GameState::Active,
-        vec!["Play", "Update", "Pause", "Resume", "Update"];
+        &GameState::Active,
+        vec![
+            "Play",
+            "Update",
+            "Pause", 
+            "Resume",
+            "Update"
+        ];
         "double paused"
     )]
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         Some("Hold"),
-        GameState::Ended,
+        &GameState::Ended,
         vec![
             "Play",
             "Update",
@@ -212,7 +223,7 @@ mod tests {
     fn test_play<const N: usize>(
         key_codes: [i32; N],
         end_on: Option<&str>,
-        expected_state: GameState,
+        expected_state: &GameState,
         expected_called_method_names: Vec<&str>,
     ) {
         let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
