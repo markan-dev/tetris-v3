@@ -351,8 +351,6 @@ impl<
 
 #[cfg(test)]
 mod tests {
-    use std::usize;
-
     use super::*;
 
     use crate::tetris::{

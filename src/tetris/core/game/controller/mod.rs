@@ -1,21 +1,17 @@
-use std::hash::Hash;
-
 use crate::tetris::{
-    Action, ControllerConfig, GameAction, InputMap, InputReader, StateAction,
+    Action, ControllerConfig, GameAction, InputMap, InputReader, KeyId,
+    StateAction,
 };
 
 use super::{Game, GameState};
 
-pub struct GameController<T> {
+pub struct GameController<T: KeyId> {
     input_map: InputMap<T>,
     input_reader: Box<dyn InputReader<T>>,
     game: Box<dyn Game>,
 }
 
-impl<T> GameController<T>
-where
-    T: Hash + Eq + Copy,
-{
+impl<T: KeyId> GameController<T> {
     pub fn new(
         config: &'static ControllerConfig<T>,
         input_reader: Box<dyn InputReader<T>>,
@@ -50,7 +46,7 @@ where
         self.input_map
             .get_action(self.input_reader.get_char())
             .cloned()
-            .map_or(true, |a| self.handle_action(a, game_state))
+            .is_none_or(|a| self.handle_action(a, game_state))
     }
 
     fn handle_action(&mut self, action: Action, game_state: GameState) -> bool {
@@ -105,7 +101,7 @@ mod tests {
 
     use crate::tetris::{
         test::{GameMock, InputReaderMock},
-        InputKeys,
+        Controls,
     };
 
     use super::*;
@@ -114,7 +110,7 @@ mod tests {
     use test_case::test_case;
 
     const CONFIG: ControllerConfig<i32> = ControllerConfig {
-        input_keys: InputKeys {
+        input_keys: Controls {
             move_left: 0,
             soft_drop: 1,
             move_right: 2,
@@ -220,7 +216,7 @@ mod tests {
         "ended"
     )]
     fn test_play<const N: usize>(
-        key_codes: [i32; N],
+        key_ids: [i32; N],
         end_on: Option<&str>,
         expected_state: &GameState,
         expected_called_method_names: Vec<&str>,
@@ -228,7 +224,7 @@ mod tests {
         let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
         let mut controller = GameController::new(
             &CONFIG,
-            Box::new(InputReaderMock::new(key_codes, 10)),
+            Box::new(InputReaderMock::new(key_ids, 10)),
             Box::new(GameMock::new(
                 called_method_names.clone(),
                 end_on.map(String::from),

@@ -1,5 +1,5 @@
-use crate::tetris::InputKeys;
+use crate::tetris::{Controls, KeyId};
 
-pub struct ControllerConfig<T> {
-    pub input_keys: InputKeys<T>,
+pub struct ControllerConfig<T: KeyId> {
+    pub input_keys: Controls<T>,
 }

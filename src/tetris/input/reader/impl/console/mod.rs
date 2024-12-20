@@ -39,6 +39,6 @@ impl InputReader<KeyCode> for ConsoleInputReaderImpl {
         poll(Duration::from_millis(8))
             .map_err(|_| ConsoleInputReaderError::Pool)
             .unwrap()
-            .then(|| Self::read())?
+            .then(Self::read)?
     }
 }

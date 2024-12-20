@@ -1,31 +1,26 @@
-pub(crate) use input_keys::*;
-mod input_keys;
+pub(crate) use controls::*;
+mod controls;
 
-use std::{collections::HashMap, hash::Hash};
+use std::collections::HashMap;
 
 use crate::tetris::{Action, GameAction, StateAction, Vector2I};
 
-pub struct InputMap<T> {
+pub struct InputMap<T: KeyId> {
     actions: HashMap<T, Action>,
 }
 
-impl<T> InputMap<T>
-where
-    T: Hash + Eq + Copy,
-{
-    pub fn new(input_keys: &'static InputKeys<T>) -> Self {
+impl<T: KeyId> InputMap<T> {
+    pub fn new(input_keys: &'static Controls<T>) -> Self {
         Self {
-            actions: Self::create_input_code_to_action(input_keys),
+            actions: Self::create_actions(input_keys),
         }
     }
 
-    pub fn get_action(&self, key_code: Option<T>) -> Option<&Action> {
-        self.actions.get(&key_code?)
+    pub fn get_action(&self, key_id: Option<T>) -> Option<&Action> {
+        self.actions.get(&key_id?)
     }
 
-    fn create_input_code_to_action(
-        input_map: &'static InputKeys<T>,
-    ) -> HashMap<T, Action> {
+    fn create_actions(input_map: &'static Controls<T>) -> HashMap<T, Action> {
         HashMap::from([
             (
                 input_map.move_left,
@@ -125,11 +120,8 @@ mod tests {
         None;
         "not exists"
     )]
-    fn test_get_action(
-        key_code: Option<&str>,
-        expected_action: Option<&Action>,
-    ) {
-        const INPUT_KEYS: InputKeys<&str> = InputKeys {
+    fn test_get_action(key_id: Option<&str>, expected_action: Option<&Action>) {
+        const INPUT_KEYS: Controls<&str> = Controls {
             move_left: "move_left",
             soft_drop: "soft_drop",
             move_right: "move_right",
@@ -145,6 +137,6 @@ mod tests {
 
         let input_map = InputMap::new(&INPUT_KEYS);
 
-        assert_eq!(input_map.get_action(key_code), expected_action);
+        assert_eq!(input_map.get_action(key_id), expected_action);
     }
 }

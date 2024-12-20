@@ -14,11 +14,11 @@ mod timer;
 
 use super::{
     core::{create_points, BlockName, BlockPoints, BlockShape, Vector2I},
-    InputKeys,
+    Controls, KeyId,
 };
 use crossterm::event::KeyCode;
 
-pub struct Config<T, const S: usize, const N: usize> {
+pub struct Config<T: KeyId, const S: usize, const N: usize> {
     pub controller: ControllerConfig<T>,
     pub game: GameConfig<S, N>,
     pub board: BoardConfig,
@@ -28,7 +28,7 @@ pub struct Config<T, const S: usize, const N: usize> {
 
 pub const CONFIG: Config<KeyCode, 4, 7> = Config {
     controller: ControllerConfig {
-        input_keys: InputKeys {
+        input_keys: Controls {
             move_left: KeyCode::Left,
             soft_drop: KeyCode::Down,
             move_right: KeyCode::Right,

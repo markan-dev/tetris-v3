@@ -27,7 +27,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
     pub fn points_are_valid(&self, points: &[Vector2I]) -> bool {
         points
             .iter()
-            .all(|pos| self.at(pos).map_or(false, |pos| pos.is_none()))
+            .all(|pos| self.at(pos).is_some_and(|pos| pos.is_none()))
     }
 
     pub fn insert_block(
@@ -186,7 +186,7 @@ mod tests {
             ],
         };
 
-        assert_eq!(board.points_are_valid(&points), expected);
+        assert_eq!(board.points_are_valid(points), expected);
     }
 
     #[test_case(

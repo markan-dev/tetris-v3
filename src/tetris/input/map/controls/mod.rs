@@ -1,4 +1,8 @@
-pub struct InputKeys<T> {
+use std::hash::Hash;
+
+pub trait KeyId = Hash + Eq + Copy;
+
+pub struct Controls<T: KeyId> {
     pub move_left: T,
     pub soft_drop: T,
     pub move_right: T,

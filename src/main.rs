@@ -1,3 +1,4 @@
+#![feature(trait_alias)]
 use std::time::SystemTime;
 
 use rand::thread_rng;
