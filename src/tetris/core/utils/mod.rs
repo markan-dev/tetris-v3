@@ -29,7 +29,7 @@ pub const fn get_y_range(points: &[Vector2I]) -> BlockYRange {
     if points.is_empty() {
         return BlockYRange::ZERO;
     }
-    let mut range = BlockYRange::new(points[0].y);
+    let mut range = BlockYRange::new(points.first().unwrap().y);
 
     let mut i = 1;
     while i < points.len() {

@@ -24,10 +24,8 @@ impl<const N: usize> BlockGenerator<N> {
             return *self.bag.next();
         }
         let name = *self.queue.first().unwrap();
-        for i in 0..N - 1 {
-            self.queue[i] = self.queue[i + 1];
-        }
-        self.queue[N - 1] = *self.bag.next();
+        self.queue.rotate_left(1);
+        *self.queue.last_mut().unwrap() = *self.bag.next();
         name
     }
 
