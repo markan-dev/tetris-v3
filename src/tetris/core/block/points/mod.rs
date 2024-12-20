@@ -1,12 +1,15 @@
 use crate::tetris::core::{get_rotated_points, get_y_range, Vector2I};
+use thiserror::Error;
 
 use super::{shape::BlockShape, BlockYRange};
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {
+    #[error("Points of brick with index {0} and rotation {1} do not exist")]
     GetPoints(usize, usize),
+    #[error("YRange of brick with index {0} does not exist")]
     GetYRange(usize),
 }
 

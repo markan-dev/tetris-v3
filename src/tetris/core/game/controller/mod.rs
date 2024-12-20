@@ -35,10 +35,9 @@ where
     fn update(&mut self) -> bool {
         if self.handle_some_action(*self.game.get_state()) {
             self.update_game(*self.game.get_state());
-            true
-        } else {
-            false
+            return true;
         }
+        false
     }
 
     fn update_game(&mut self, game_state: GameState) {

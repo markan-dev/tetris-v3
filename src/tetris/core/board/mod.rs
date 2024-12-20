@@ -1,7 +1,10 @@
+use thiserror::Error;
+
 use super::{BlockName, Vector2I};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Error, Debug, PartialEq, Eq)]
 pub enum BoardError {
+    #[error("Trying to insert block which is out of bounds (at: {0:?})")]
     OutOfBounds(Vector2I),
 }
 
@@ -52,10 +55,9 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
     ) -> Result<(), BoardError> {
         if let Some(cell) = self.at_mut(position) {
             *cell = Some(block_name);
-            Ok(())
-        } else {
-            Err(BoardError::OutOfBounds(*position))
+            return Ok(());
         }
+        Err(BoardError::OutOfBounds(*position))
     }
 
     fn at(&self, position: &Vector2I) -> Option<&Option<BlockName>> {

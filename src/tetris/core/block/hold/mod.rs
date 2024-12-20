@@ -1,12 +1,13 @@
 use super::BlockName;
-
+use thiserror::Error;
 pub struct HoldBlock {
     name: Option<BlockName>,
     can_store: bool,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Error, Debug, PartialEq, Eq)]
 pub enum HoldBlockError {
+    #[error("Block cannot be holded")]
     NotAllowed,
 }
 

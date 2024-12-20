@@ -36,13 +36,9 @@ impl ConsoleInputReaderImpl {
 
 impl InputReader<KeyCode> for ConsoleInputReaderImpl {
     fn get_char(&mut self) -> Option<KeyCode> {
-        if poll(Duration::from_millis(8))
+        poll(Duration::from_millis(8))
             .map_err(|_| ConsoleInputReaderError::Pool)
             .unwrap()
-        {
-            Self::read()
-        } else {
-            None
-        }
+            .then(|| Self::read())?
     }
 }

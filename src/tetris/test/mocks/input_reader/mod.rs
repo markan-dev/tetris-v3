@@ -18,11 +18,11 @@ impl<const N: usize> InputReaderMock<N> {
 
 impl<const N: usize> InputReader<i32> for InputReaderMock<N> {
     fn get_char(&mut self) -> Option<i32> {
-        if let Some(char) = self.key_codes.get(self.index) {
+        let key = self.key_codes.get(self.index);
+        if key.is_some() {
             self.index += 1;
-            Some(*char)
-        } else {
-            Some(self.exit_key_code)
+            return key.copied();
         }
+        Some(self.exit_key_code)
     }
 }

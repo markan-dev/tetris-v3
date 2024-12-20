@@ -1,11 +1,14 @@
 use std::time::{Duration, SystemTime};
 
+use thiserror::Error;
+
 use crate::tetris::TimerConfig;
 
 use super::Timer;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Error, Debug, PartialEq, Eq)]
 pub enum TimerError {
+    #[error("Current Time ({0:?}) is earlier than previous time ({1:?})")]
     BadTime(SystemTime, SystemTime),
 }
 
@@ -45,10 +48,9 @@ impl TimerImpl {
     fn is_tick(&mut self) -> bool {
         if self.time_elapsed >= self.tick_duration {
             self.time_elapsed -= self.tick_duration;
-            true
-        } else {
-            false
+            return true;
         }
+        false
     }
 }
 
