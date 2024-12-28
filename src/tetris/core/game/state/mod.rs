@@ -1,7 +1,19 @@
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum GameState {
-    Initialized,
-    Active,
-    Paused,
-    Ended,
+pub(crate) use name::*;
+
+mod name;
+
+pub struct GameState {
+    pub name: GameStateName,
+    pub level: usize,
+    pub score: usize,
+}
+
+impl GameState {
+    pub fn new(level: usize) -> Self {
+        Self {
+            name: GameStateName::Initialized,
+            level,
+            score: 0,
+        }
+    }
 }

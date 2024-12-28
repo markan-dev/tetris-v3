@@ -1,9 +1,9 @@
 use std::{cell::RefCell, rc::Rc};
 
-use crate::tetris::{Game, GameState, Vector2I};
+use crate::tetris::{Game, GameStateName, Vector2I};
 
 pub struct GameMock {
-    state: GameState,
+    state: GameStateName,
     called_method_names: Rc<RefCell<Vec<String>>>,
     end_after_method: Option<String>,
 }
@@ -14,7 +14,7 @@ impl GameMock {
         end_after_method: Option<String>,
     ) -> Self {
         Self {
-            state: GameState::Initialized,
+            state: GameStateName::Initialized,
             called_method_names,
             end_after_method,
         }
@@ -27,13 +27,13 @@ impl GameMock {
         let name = name.to_string();
         self.called_method_names.borrow_mut().push(name.clone());
         if Some(name) == self.end_after_method {
-            self.state = GameState::Ended;
+            self.state = GameStateName::Ended;
         }
     }
 }
 
 impl Game for GameMock {
-    fn get_state(&self) -> &GameState {
+    fn get_state_name(&self) -> &GameStateName {
         &self.state
     }
 
@@ -58,17 +58,17 @@ impl Game for GameMock {
     }
 
     fn play(&mut self) {
-        self.state = GameState::Active;
+        self.state = GameStateName::Active;
         self.add_method_name("Play");
     }
 
     fn pause(&mut self) {
-        self.state = GameState::Paused;
+        self.state = GameStateName::Paused;
         self.add_method_name("Pause");
     }
 
     fn resume(&mut self) {
-        self.state = GameState::Active;
+        self.state = GameStateName::Active;
         self.add_method_name("Resume");
     }
 }

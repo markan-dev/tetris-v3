@@ -3,7 +3,7 @@ use crate::tetris::{
     StateAction,
 };
 
-use super::{Game, GameState};
+use super::{Game, GameStateName};
 
 pub struct GameController<T: KeyId> {
     input_map: InputMap<T>,
@@ -29,29 +29,33 @@ impl<T: KeyId> GameController<T> {
     }
 
     fn update(&mut self) -> bool {
-        if self.handle_some_action(*self.game.get_state()) {
-            self.update_game(*self.game.get_state());
+        if self.handle_some_action(*self.game.get_state_name()) {
+            self.update_game(*self.game.get_state_name());
             return true;
         }
         false
     }
 
-    fn update_game(&mut self, game_state: GameState) {
-        if game_state == GameState::Active {
+    fn update_game(&mut self, state_name: GameStateName) {
+        if state_name == GameStateName::Active {
             self.game.update();
         }
     }
 
-    fn handle_some_action(&mut self, game_state: GameState) -> bool {
+    fn handle_some_action(&mut self, state_name: GameStateName) -> bool {
         self.input_map
             .get_action(self.input_reader.get_char())
             .cloned()
-            .is_none_or(|a| self.handle_action(a, game_state))
+            .is_none_or(|a| self.handle_action(a, state_name))
     }
 
-    fn handle_action(&mut self, action: Action, game_state: GameState) -> bool {
-        match (action, game_state) {
-            (Action::Game(action), GameState::Active) => {
+    fn handle_action(
+        &mut self,
+        action: Action,
+        state_name: GameStateName,
+    ) -> bool {
+        match (action, state_name) {
+            (Action::Game(action), GameStateName::Active) => {
                 self.handle_game_action(action);
             }
             (Action::State(action), state) => {
@@ -75,19 +79,19 @@ impl<T: KeyId> GameController<T> {
     fn handle_state_action(
         &mut self,
         action: StateAction,
-        game_state: GameState,
+        state_name: GameStateName,
     ) {
-        match (action, game_state) {
-            (StateAction::Play, GameState::Initialized) => self.game.play(),
-            (StateAction::Pause, _) => self.toggle_game_state(game_state),
+        match (action, state_name) {
+            (StateAction::Play, GameStateName::Initialized) => self.game.play(),
+            (StateAction::Pause, _) => self.toggle_state_name(state_name),
             _ => (),
         }
     }
 
-    fn toggle_game_state(&mut self, game_state: GameState) {
-        match game_state {
-            GameState::Active => self.game.pause(),
-            GameState::Paused => {
+    fn toggle_state_name(&mut self, state_name: GameStateName) {
+        match state_name {
+            GameStateName::Active => self.game.pause(),
+            GameStateName::Paused => {
                 self.game.resume();
             }
             _ => (),
@@ -128,21 +132,21 @@ mod tests {
     #[test_case(
         [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         None,
-        &GameState::Initialized,
+        &GameStateName::Initialized,
         vec![];
         "quit"
     )]
     #[test_case(
         [0, 1, 2, 3, 4, 5, 6, 7, 9, 10],
         None,
-        &GameState::Initialized,
+        &GameStateName::Initialized,
         vec![];
         "initialized"
     )]
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
-        &GameState::Active,
+        &GameStateName::Active,
         vec![
             "Play",
             "Update",
@@ -169,7 +173,7 @@ mod tests {
     #[test_case(
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
-        &GameState::Paused,
+        &GameStateName::Paused,
         vec![
             "Play",
             "Update",
@@ -180,7 +184,7 @@ mod tests {
     #[test_case(
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         None,
-        &GameState::Active,
+        &GameStateName::Active,
         vec![
             "Play",
             "Update",
@@ -193,7 +197,7 @@ mod tests {
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         Some("Hold"),
-        &GameState::Ended,
+        &GameStateName::Ended,
         vec![
             "Play",
             "Update",
@@ -218,7 +222,7 @@ mod tests {
     fn test_play<const N: usize>(
         key_ids: [i32; N],
         end_on: Option<&str>,
-        expected_state: &GameState,
+        expected_state: &GameStateName,
         expected_called_method_names: Vec<&str>,
     ) {
         let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
@@ -232,7 +236,7 @@ mod tests {
         );
         controller.play();
 
-        assert_eq!(controller.game.get_state(), expected_state);
+        assert_eq!(controller.game.get_state_name(), expected_state);
         assert_eq!(*called_method_names.borrow(), expected_called_method_names);
     }
 }

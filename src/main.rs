@@ -1,10 +1,11 @@
 #![feature(trait_alias)]
+#![allow(unused)]
 use std::time::SystemTime;
 
 use rand::thread_rng;
 use tetris::{
-    ConsoleInputReaderImpl, ConsoleUiImpl, GameController, GameImpl, TimerImpl,
-    CONFIG,
+    ConsoleInputReaderImpl, ConsoleUiImpl, GameController, GameImpl,
+    GameOptions, TimerImpl, CONFIG,
 };
 
 mod tetris;
@@ -21,6 +22,7 @@ fn main() {
             { CONFIG.board.height },
         >::new(
             &CONFIG.game,
+            GameOptions { level: 1 },
             Box::new(TimerImpl::new(&CONFIG.timer, Box::new(SystemTime::now))),
             Box::new(thread_rng()),
             Box::new(ConsoleUiImpl::new()),
