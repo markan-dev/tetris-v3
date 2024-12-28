@@ -1,19 +1,19 @@
 pub(crate) use name::*;
+pub(crate) use stats::*;
 
 mod name;
+mod stats;
 
 pub struct GameState {
     pub name: GameStateName,
-    pub level: usize,
-    pub score: usize,
+    pub stats: GameStats,
 }
 
 impl GameState {
     pub fn new(level: usize) -> Self {
         Self {
             name: GameStateName::Initialized,
-            level,
-            score: 0,
+            stats: GameStats { level, score: 0 },
         }
     }
 }

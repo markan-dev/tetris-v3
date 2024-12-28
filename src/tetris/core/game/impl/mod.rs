@@ -298,6 +298,10 @@ impl<
         &self.state.name
     }
 
+    fn get_stats(&self) -> &super::GameStats {
+        &self.state.stats
+    }
+
     fn update(&mut self) {
         if self.timer.update() {
             self.tick();
@@ -359,6 +363,7 @@ mod tests {
     use crate::tetris::{
         core::{create_points, BlockPoints, BlockShape},
         test::{TimerMock, UiMock},
+        GameStats,
     };
 
     use pretty_assertions::assert_eq;
@@ -405,6 +410,7 @@ mod tests {
         let expected_queue = &[BlockName::Z, BlockName::I, BlockName::Z];
 
         assert_eq!(game.get_state_name(), &GameStateName::Initialized);
+        assert_eq!(game.get_stats(), &GameStats { level: 1, score: 0 });
         assert_eq!(game.board.get_points(), &[[None; 3]; 9]);
         assert_eq!(game.blocks.falling, expected_falling_block);
         assert_eq!(game.blocks.generator.get_queue(), expected_queue);

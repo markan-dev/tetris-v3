@@ -1,6 +1,6 @@
 use std::{cell::RefCell, rc::Rc};
 
-use crate::tetris::{Game, GameStateName, Vector2I};
+use crate::tetris::{Game, GameStateName, GameStats, Vector2I};
 
 pub struct GameMock {
     state: GameStateName,
@@ -35,6 +35,10 @@ impl GameMock {
 impl Game for GameMock {
     fn get_state_name(&self) -> &GameStateName {
         &self.state
+    }
+
+    fn get_stats(&self) -> &GameStats {
+        unimplemented!()
     }
 
     fn update(&mut self) {
