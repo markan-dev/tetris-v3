@@ -57,7 +57,7 @@ impl Game for GameMock {
         self.add_method_name(format!("HardDrop({:?})", lock));
     }
 
-    fn hold(&mut self) {
+    fn hold_and_render(&mut self) {
         self.add_method_name("Hold");
     }
 

@@ -1,9 +1,8 @@
+use super::{Game, GameStateName};
 use crate::tetris::{
     Action, ControllerConfig, GameAction, InputMap, InputReader, KeyId,
     StateAction,
 };
-
-use super::{Game, GameStateName};
 
 pub struct GameController<T: KeyId> {
     input_map: InputMap<T>,
@@ -13,7 +12,7 @@ pub struct GameController<T: KeyId> {
 
 impl<T: KeyId> GameController<T> {
     pub fn new(
-        config: &'static ControllerConfig<T>,
+        config: &ControllerConfig<T>,
         input_reader: Box<dyn InputReader<T>>,
         game: Box<dyn Game>,
     ) -> Self {
@@ -72,7 +71,7 @@ impl<T: KeyId> GameController<T> {
             GameAction::Move(by) => self.game.move_by(by),
             GameAction::Rotate(left) => self.game.rotate(left),
             GameAction::HardDrop(lock) => self.game.hard_drop(lock),
-            GameAction::Hold => self.game.hold(),
+            GameAction::Hold => self.game.hold_and_render(),
         }
     }
 
@@ -103,15 +102,14 @@ impl<T: KeyId> GameController<T> {
 mod tests {
     use std::{cell::RefCell, rc::Rc};
 
+    use pretty_assertions::assert_eq;
+    use test_case::test_case;
+
+    use super::*;
     use crate::tetris::{
         test::{GameMock, InputReaderMock},
         Controls,
     };
-
-    use super::*;
-
-    use pretty_assertions::assert_eq;
-    use test_case::test_case;
 
     const CONFIG: ControllerConfig<i32> = ControllerConfig {
         input_keys: Controls {
@@ -132,21 +130,21 @@ mod tests {
     #[test_case(
         [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         None,
-        &GameStateName::Initialized,
+        GameStateName::Initialized,
         vec![];
         "quit"
     )]
     #[test_case(
         [0, 1, 2, 3, 4, 5, 6, 7, 9, 10],
         None,
-        &GameStateName::Initialized,
+        GameStateName::Initialized,
         vec![];
         "initialized"
     )]
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
-        &GameStateName::Active,
+        GameStateName::Active,
         vec![
             "Play",
             "Update",
@@ -173,7 +171,7 @@ mod tests {
     #[test_case(
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
-        &GameStateName::Paused,
+        GameStateName::Paused,
         vec![
             "Play",
             "Update",
@@ -184,7 +182,7 @@ mod tests {
     #[test_case(
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         None,
-        &GameStateName::Active,
+        GameStateName::Active,
         vec![
             "Play",
             "Update",
@@ -197,7 +195,7 @@ mod tests {
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         Some("Hold"),
-        &GameStateName::Ended,
+        GameStateName::Ended,
         vec![
             "Play",
             "Update",
@@ -222,7 +220,7 @@ mod tests {
     fn test_play<const N: usize>(
         key_ids: [i32; N],
         end_on: Option<&str>,
-        expected_state: &GameStateName,
+        expected_state: GameStateName,
         expected_called_method_names: Vec<&str>,
     ) {
         let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
@@ -236,7 +234,7 @@ mod tests {
         );
         controller.play();
 
-        assert_eq!(controller.game.get_state_name(), expected_state);
+        assert_eq!(controller.game.get_state_name(), &expected_state);
         assert_eq!(*called_method_names.borrow(), expected_called_method_names);
     }
 }

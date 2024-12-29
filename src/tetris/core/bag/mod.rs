@@ -1,20 +1,17 @@
 use rand::{seq::SliceRandom, RngCore};
 
-pub struct Bag<T>
-where
-    T: 'static,
-{
-    items: &'static [T],
+pub struct Bag<'a, T> {
+    items: &'a [T],
     rng: Box<dyn RngCore>,
     indices: Vec<usize>,
     index: usize,
 }
 
-impl<T> Bag<T>
+impl<'a, T> Bag<'a, T>
 where
     T: Clone,
 {
-    pub fn new(items: &'static [T], rng: Box<dyn RngCore>) -> Self {
+    pub fn new(items: &'a [T], rng: Box<dyn RngCore>) -> Self {
         Self {
             items,
             rng,
@@ -39,32 +36,34 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use rand::rngs::mock::StepRng;
     use std::fmt::Debug;
 
     use pretty_assertions::assert_eq;
+    use rand::rngs::mock::StepRng;
     use test_case::test_case;
+
+    use super::*;
 
     #[test_case(
         &['a', 'b', 'c', 'd', 'e', 'f', 'g'],
-        &['b', 'c', 'd', 'e', 'f', 'g', 'a', 'c'];
+        ['b', 'c', 'd', 'e', 'f', 'g', 'a', 'c'];
         "char items"
     )]
     #[test_case(
         &[1, 2, 3, 4, 5, 6, 7],
-        &[2, 3, 4, 5, 6, 7, 1, 3];
+        [2, 3, 4, 5, 6, 7, 1, 3];
         "i32 items"
     )]
-    fn test_next<T>(items: &'static [T], expected_items: &[T])
+    fn test_next<T, const N: usize>(items: &[T], expected_items: [T; N])
     where
-        T: Debug + Clone + PartialEq,
+        T: Debug + Copy + PartialEq + Default,
     {
         let rng = Box::new(StepRng::new(0, 0));
         let mut bag = Bag::new(items, rng);
-        for item in expected_items {
-            assert_eq!(bag.next(), item);
-        }
+
+        let mut actual = [T::default(); N];
+        actual.fill_with(|| *bag.next());
+
+        assert_eq!(actual, expected_items);
     }
 }

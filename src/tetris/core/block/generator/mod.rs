@@ -1,16 +1,15 @@
 use rand::RngCore;
 
+use super::BlockName;
 use crate::tetris::core::Bag;
 
-use super::BlockName;
-
-pub struct BlockGenerator<const N: usize> {
+pub struct BlockGenerator<'a, const N: usize> {
     queue: [BlockName; N],
-    bag: Bag<BlockName>,
+    bag: Bag<'a, BlockName>,
 }
 
-impl<const N: usize> BlockGenerator<N> {
-    pub fn new(names: &'static [BlockName], rng: Box<dyn RngCore>) -> Self {
+impl<'a, const N: usize> BlockGenerator<'a, N> {
+    pub fn new(names: &'a [BlockName], rng: Box<dyn RngCore>) -> Self {
         let mut generator = Self {
             queue: [BlockName::default(); N],
             bag: Bag::new(names, rng),
@@ -40,10 +39,10 @@ impl<const N: usize> BlockGenerator<N> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
+
+    use super::*;
 
     #[test]
     fn test_next() {

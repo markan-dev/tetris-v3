@@ -1,7 +1,7 @@
-use crate::tetris::core::{get_rotated_points, get_y_range, Vector2I};
 use thiserror::Error;
 
 use super::{shape::BlockShape, BlockYRange};
+use crate::tetris::core::{get_rotated_points, get_y_range, Vector2I};
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
@@ -93,55 +93,34 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::tetris::core::create_points;
-
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
-    #[test_case(
-        0,
-        [
-            (0, Ok(&create_points([(1, 2)]))),
-            (1, Ok(&create_points([(-2, 1)]))),
-            (2, Ok(&create_points([(-1, -2)]))),
-            (3, Ok(&create_points([(2, -1)]))),
-            (4, Err(BlockPointsError::GetPoints(0, 4))),
-        ];
-        "first"
-    )]
-    #[test_case(
-        1,
-        [
-            (0, Ok(&create_points([(3, 4)]))),
-            (1, Ok(&create_points([(-3, 3)]))),
-            (2, Ok(&create_points([(-2, -3)]))),
-            (3, Ok(&create_points([(4, -2)]))),
-            (4, Err(BlockPointsError::GetPoints(1, 4))),
-        ];
-        "second"
-    )]
-    #[test_case(
-        2,
-        [
-            (0, Err(BlockPointsError::GetPoints(2, 0))),
-        ];
-        "non existing"
-    )]
-    fn test_get_points<const N: usize>(
+    use super::*;
+    use crate::tetris::core::create_points;
+
+    #[test_case(0, 0, Ok(&create_points([(1, 2)])))]
+    #[test_case(0, 1, Ok(&create_points([(-2, 1)])))]
+    #[test_case(0, 2, Ok(&create_points([(-1, -2)])))]
+    #[test_case(0, 3, Ok(&create_points([(2, -1)])))]
+    #[test_case(0, 4, Err(BlockPointsError::GetPoints(0, 4)))]
+    #[test_case(1, 0, Ok(&create_points([(3, 4)])))]
+    #[test_case(1, 1, Ok(&create_points([(-3, 3)])))]
+    #[test_case(1, 2, Ok(&create_points([(-2, -3)])))]
+    #[test_case(1, 3, Ok(&create_points([(4, -2)])))]
+    #[test_case(1, 4, Err(BlockPointsError::GetPoints(1, 4)))]
+    #[test_case(2, 0, Err(BlockPointsError::GetPoints(2, 0)))]
+    fn test_get_points(
         index: usize,
-        rotation_and_expected: [(usize, Result<&[Vector2I; 1], BlockPointsError>);
-            N],
+        rotation: usize,
+        expected: Result<&[Vector2I; 1], BlockPointsError>,
     ) {
         const BLOCKS: BlockPoints<1, 2> = BlockPoints::new([
             BlockShape::new([Vector2I::new(1, 2)], None),
             BlockShape::new([Vector2I::new(3, 4)], Some(Vector2I::new(1, 0))),
         ]);
 
-        for (rotation, expected) in rotation_and_expected {
-            assert_eq!(BLOCKS.get_points(index, rotation), expected);
-        }
+        assert_eq!(BLOCKS.get_points(index, rotation), expected);
     }
 
     #[test_case(0, Ok(&BlockYRange { min: 0, max: 2 }); "first")]

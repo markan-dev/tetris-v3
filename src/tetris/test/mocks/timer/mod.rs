@@ -22,5 +22,5 @@ impl Timer for TimerMock {
 
     fn reset(&mut self) {}
 
-    fn decrement_tick_duration(&mut self, _by: std::time::Duration) {}
+    fn set_tick_duration(&mut self, _level: usize) {}
 }

@@ -1,5 +1,6 @@
-pub(crate) use config::*;
 pub(crate) use core::*;
+
+pub(crate) use config::*;
 pub(crate) use input::*;
 pub(crate) use ui::*;
 

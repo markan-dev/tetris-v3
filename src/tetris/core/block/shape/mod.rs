@@ -23,11 +23,10 @@ impl<const S: usize> BlockShape<S> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::tetris::core::create_points;
-
     use pretty_assertions::assert_eq;
+
+    use super::*;
+    use crate::tetris::core::create_points;
 
     #[test]
     fn test_new() {

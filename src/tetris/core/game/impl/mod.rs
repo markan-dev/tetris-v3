@@ -1,5 +1,9 @@
 use rand::RngCore;
 
+use super::{
+    Game, GameBlocks, GameComputers, GameOptions, GameState, GameStateName,
+    Vector2I,
+};
 use crate::tetris::{
     config::GameConfig,
     core::{
@@ -7,29 +11,28 @@ use crate::tetris::{
         FallingBlock, HoldBlock,
     },
     ui::Ui,
-    Timer, MAX_BLOCK_ROTATION,
-};
-
-use super::{
-    Game, GameBlocks, GameOptions, GameState, GameStateName, Vector2I,
+    LevelComputer, Timer, MAX_BLOCK_ROTATION,
 };
 
 pub struct GameImpl<
+    'a,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
 > {
-    config: &'static GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
+    config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
     state: GameState,
     board: Board<BOARD_WIDTH, BOARD_HEIGHT>,
-    blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
+    blocks: GameBlocks<'a, BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
+    computers: GameComputers,
     timer: Box<dyn Timer>,
     ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
 }
 
 impl<
+        'a,
         const BLOCK_SIZE: usize,
         const BLOCK_COUNT: usize,
         const BLOCK_QUEUE_SIZE: usize,
@@ -37,6 +40,7 @@ impl<
         const BOARD_HEIGHT: usize,
     >
     GameImpl<
+        'a,
         BLOCK_SIZE,
         BLOCK_COUNT,
         BLOCK_QUEUE_SIZE,
@@ -45,15 +49,17 @@ impl<
     >
 {
     pub fn new(
-        config: &'static GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
+        config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: GameOptions,
+        level_computer: Box<dyn LevelComputer>,
         timer: Box<dyn Timer>,
         rng: Box<dyn RngCore>,
         ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
     ) -> Self {
         let mut game = GameImpl {
             config,
-            state: GameState::new(options.level),
+            state: GameState::new(options.initial_level),
+            computers: GameComputers::new(level_computer),
             board: Board::new(),
             blocks: GameBlocks::new(&config.block_names, rng),
             timer,
@@ -79,7 +85,6 @@ impl<
         self.blocks.falling = self.create_falling_block(name);
         self.draw_falling_block(true);
         self.draw_next_blocks();
-        self.ui.render();
         self.check_game_over();
     }
 
@@ -166,12 +171,27 @@ impl<
             .unwrap();
     }
 
-    fn place_block(&mut self) {
+    fn place_and_render(&mut self) {
         self.insert_block();
-        self.board.collapse_lines();
+        self.collapse_lines();
         self.blocks.hold.reset();
         self.draw_board();
         self.generate_new_block();
+        self.ui.render();
+    }
+
+    fn collapse_lines(&mut self) {
+        let lines = self.board.collapse_lines().len();
+        let level_delta = self.computers.level.compute_level_delta(lines);
+        if level_delta > 0 {
+            self.increase_level(level_delta);
+        }
+    }
+
+    fn increase_level(&mut self, by: usize) {
+        self.state.stats.level += by;
+        self.timer.set_tick_duration(self.state.stats.level);
+        self.draw_level();
     }
 
     fn can_move_by(&self, by: Vector2I) -> bool {
@@ -190,15 +210,15 @@ impl<
 
     fn move_horizontal(&mut self, by: Vector2I) {
         if self.can_move_by(by) {
-            self.move_and_draw(by);
+            self.move_and_render(by);
         }
     }
 
     fn move_vertical(&mut self, by: Vector2I) {
         if self.can_move_by(by) {
-            self.move_and_draw(by);
+            self.move_and_render(by);
         } else {
-            self.place_block();
+            self.place_and_render();
         }
         self.timer.reset();
     }
@@ -249,31 +269,37 @@ impl<
         self.ui.draw_next_blocks(self.blocks.generator.get_queue());
     }
 
+    fn draw_level(&mut self) {
+        self.ui.draw_level(self.state.stats.level);
+    }
+
     fn draw_all(&mut self) {
+        self.draw_level();
         self.draw_board();
         self.draw_falling_block(true);
     }
 
-    fn move_and_draw(&mut self, by: Vector2I) {
+    fn move_and_render(&mut self, by: Vector2I) {
         self.draw_falling_block(false);
         self.blocks.falling.position += by;
         self.draw_falling_block(true);
         self.ui.render();
     }
 
-    fn rotate_and_draw(&mut self, new_rotation: usize) {
+    fn rotate_and_render(&mut self, new_rotation: usize) {
         self.draw_falling_block(false);
         self.blocks.falling.rotation = new_rotation;
         self.draw_falling_block(true);
         self.ui.render();
     }
 
-    fn hard_drop_to(&mut self, new_position: Vector2I, lock: bool) {
+    fn hard_drop_and_render(&mut self, new_position: Vector2I, lock: bool) {
+        self.draw_falling_block(false);
         self.blocks.falling.position = new_position;
+        self.draw_falling_block(true);
         if lock {
-            self.place_block();
+            self.place_and_render();
         } else {
-            self.draw_falling_block(true);
             self.ui.render();
         }
     }
@@ -287,6 +313,7 @@ impl<
         const BOARD_HEIGHT: usize,
     > Game
     for GameImpl<
+        '_,
         BLOCK_SIZE,
         BLOCK_COUNT,
         BLOCK_QUEUE_SIZE,
@@ -320,21 +347,21 @@ impl<
         let new_rotation =
             Self::compute_next_rotation(self.blocks.falling.rotation, left);
         if self.can_rotate(new_rotation) {
-            self.rotate_and_draw(new_rotation);
+            self.rotate_and_render(new_rotation);
         }
     }
 
     fn hard_drop(&mut self, lock: bool) {
         let new_position = self.compute_lowest_position();
         if new_position == self.blocks.falling.position {
-            self.place_block();
+            self.place_and_render();
         } else {
-            self.hard_drop_to(new_position, lock);
+            self.hard_drop_and_render(new_position, lock);
         }
         self.timer.reset();
     }
 
-    fn hold(&mut self) {
+    fn hold_and_render(&mut self) {
         if self.blocks.hold.can_store() {
             self.retrive_hold_block();
             self.ui.render();
@@ -358,17 +385,18 @@ impl<
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::tetris::{
-        core::{create_points, BlockPoints, BlockShape},
-        test::{TimerMock, UiMock},
-        GameStats,
-    };
+    use std::fmt::Debug;
 
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
     use test_case::test_case;
+
+    use super::*;
+    use crate::tetris::{
+        core::{create_points, BlockPoints, BlockShape},
+        test::{LevelComputerMock, TimerMock, UiMock},
+        GameStats,
+    };
 
     const BLOCK_I_POINTS: [Vector2I; 3] =
         create_points([(-1, 0), (0, 0), (1, 0)]);
@@ -388,10 +416,13 @@ mod tests {
         board_offset: 2,
     };
 
-    fn create_game(tick_every: Option<usize>) -> GameImpl<3, 3, 3, 3, 9> {
+    type TestGame = GameImpl<'static, 3, 3, 3, 3, 9>;
+
+    fn create_game(tick_every: Option<usize>) -> TestGame {
         GameImpl::new(
             &CONFIG,
-            GameOptions { level: 1 },
+            GameOptions { initial_level: 1 },
+            Box::new(LevelComputerMock::new()),
             Box::new(TimerMock::new(tick_every.unwrap_or(0))),
             Box::new(StepRng::new(0, 0)),
             Box::new(UiMock::new()),
@@ -407,13 +438,13 @@ mod tests {
             BLOCK_O_POINTS,
             Vector2I::new(1, 3),
         );
-        let expected_queue = &[BlockName::Z, BlockName::I, BlockName::Z];
+        let expected_queue = [BlockName::Z, BlockName::I, BlockName::Z];
 
         assert_eq!(game.get_state_name(), &GameStateName::Initialized);
         assert_eq!(game.get_stats(), &GameStats { level: 1, score: 0 });
         assert_eq!(game.board.get_points(), &[[None; 3]; 9]);
         assert_eq!(game.blocks.falling, expected_falling_block);
-        assert_eq!(game.blocks.generator.get_queue(), expected_queue);
+        assert_eq!(game.blocks.generator.get_queue(), &expected_queue);
         assert_eq!(game.blocks.hold.can_store(), true);
     }
 
@@ -425,157 +456,101 @@ mod tests {
 
         assert_eq!(game.blocks.falling.position, position);
 
-        game.play();
-
-        for _ in 0..2 {
-            (0..tick_every).for_each(|_| game.update());
-            position.y += 1;
-            assert_eq!(game.blocks.falling.position, position);
-        }
-    }
-
-    #[test_case(
-        Vector2I::LEFT,
-        &create_points([
-            (0, 3),
-            (0, 3),
-        ]);
-        "left"
-    )]
-    #[test_case(
-        Vector2I::RIGHT,
-        &create_points([
-            (2, 3),
-            (2, 3),
-        ]);
-        "right"
-    )]
-    #[test_case(
-        Vector2I::DOWN,
-        &create_points([
-            (1, 4),
-            (1, 5),
-        ]);
-        "down"
-    )]
-    fn test_move_by(by: Vector2I, expected_positions: &[Vector2I]) {
-        let mut game = create_game(None);
-
-        for expected_position in expected_positions {
-            game.move_by(by);
-            assert_eq!(game.blocks.falling.position, *expected_position);
-        }
-    }
-
-    #[test]
-    fn test_place() {
-        let mut game = create_game(None);
-
-        assert_eq!(game.blocks.falling.position, Vector2I::new(1, 3));
-        assert_eq!(game.blocks.falling.points, BLOCK_O_POINTS);
-
-        game.hard_drop(true);
-
-        assert_eq!(game.blocks.falling.position, Vector2I::new(1, 3));
-        assert_eq!(game.blocks.falling.points, BLOCK_Z_POINTS);
-
-        game.hard_drop(true);
-
-        assert_eq!(game.blocks.falling.position, Vector2I::new(1, 3));
-        assert_eq!(game.blocks.falling.points, BLOCK_I_POINTS);
-
-        game.hard_drop(true);
-
-        assert_eq!(game.blocks.falling.position, Vector2I::new(1, 3));
-        assert_eq!(game.blocks.falling.points, BLOCK_Z_POINTS);
-
-        game.hard_drop(true);
-
-        assert_eq!(game.blocks.falling.position, Vector2I::new(1, 2));
-        assert_eq!(game.blocks.falling.points, BLOCK_I_POINTS);
-
-        game.hard_drop(true);
-
-        assert_eq!(game.blocks.falling.position, Vector2I::new(1, 1));
-        assert_eq!(game.blocks.falling.points, BLOCK_O_POINTS);
-    }
-
-    #[test_case(false, &[1, 2, 3, 0]; "right")]
-    #[test_case(true, &[3, 2, 1, 0]; "left")]
-    fn test_rotate(left: bool, expected_rotations: &[usize]) {
-        let mut game = create_game(None);
-
-        for expected_rotation in expected_rotations {
-            game.rotate(left);
-            assert_eq!(game.blocks.falling.rotation, *expected_rotation);
-        }
-    }
-
-    #[test]
-    fn test_hard_drop() {
-        let mut game = create_game(None);
-
-        let expected_positions =
-            create_points([(1, 7), (1, 3), (1, 5), (1, 3)]);
-
-        for expected_position in expected_positions {
-            game.hard_drop(false);
-            assert_eq!(game.blocks.falling.position, expected_position)
-        }
-    }
-
-    #[test]
-    fn test_locking_hard_drop() {
-        let mut game = create_game(None);
-
-        let expected_positions =
-            create_points([(1, 7), (1, 3), (1, 5), (1, 3)]);
-
-        for expected_position in expected_positions {
-            game.hard_drop(false);
-            assert_eq!(game.blocks.falling.position, expected_position)
-        }
+        (0..tick_every).for_each(|_| game.update());
+        position.y += 1;
+        assert_eq!(game.blocks.falling.position, position);
     }
 
     #[test]
     fn test_hold() {
         let mut game = create_game(None);
+        let expected = [BLOCK_Z_POINTS, BLOCK_Z_POINTS, BLOCK_O_POINTS];
+        let place_at = [2];
+        let mut actual = [[Vector2I::ZERO; 3]; 3];
 
-        game.hold();
-        assert_eq!(game.blocks.falling.points, BLOCK_Z_POINTS);
+        for (i, item) in actual.iter_mut().enumerate() {
+            if place_at.contains(&i) {
+                game.place_and_render();
+            }
+            game.hold_and_render();
+            *item = game.blocks.falling.points;
+        }
 
-        game.hold();
-        assert_eq!(game.blocks.falling.points, BLOCK_Z_POINTS);
-
-        game.hard_drop(true);
-        game.hold();
-        assert_eq!(game.blocks.falling.points, BLOCK_O_POINTS);
+        assert_eq!(actual, expected);
     }
 
-    #[test]
-    fn test_play() {
+    #[test_case(
+        |game| game.move_by(Vector2I::LEFT),
+        |game| game.blocks.falling.position,
+        create_points([(0, 3), (0, 3)]);
+        "move_left"
+    )]
+    #[test_case(
+        |game| game.move_by(Vector2I::RIGHT),
+        |game| game.blocks.falling.position,
+        create_points([(2, 3), (2, 3)]);
+        "move_right"
+    )]
+    #[test_case(
+        |game| game.move_by(Vector2I::DOWN),
+        |game| game.blocks.falling.position,
+        create_points([(1, 4), (1, 5), (1, 6), (1, 7), (1, 3)]);
+        "move_down"
+    )]
+    #[test_case(
+        |game| game.rotate(true),
+        |game| game.blocks.falling.rotation,
+        [3, 2, 1, 0, 3];
+        "rotate_left"
+    )]
+    #[test_case(
+        |game| game.rotate(false),
+        |game| game.blocks.falling.rotation,
+        [1, 2, 3, 0, 1];
+        "rotate_right"
+    )]
+    #[test_case(
+        |game| game.hard_drop(false),
+        |game| game.blocks.falling.position,
+        create_points([(1, 7), (1, 3), (1, 5), (1, 3)]);
+        "hard_drop"
+    )]
+    #[test_case(
+        |game| game.hard_drop(true),
+        |game| game.blocks.falling.position,
+        create_points([(1, 3), (1, 3), (1, 3), (1, 2)]);
+        "locking_hard_drop"
+    )]
+    fn test_movement<T, F, G, const N: usize>(
+        modifier: F,
+        property_getter: G,
+        expected: [T; N],
+    ) where
+        T: PartialEq + Default + Copy + Debug,
+        F: Fn(&mut TestGame),
+        G: Fn(&mut TestGame) -> T,
+    {
         let mut game = create_game(None);
-        game.play();
 
-        assert_eq!(game.get_state_name(), &GameStateName::Active);
+        let mut actual = [T::default(); N];
+        actual.fill_with(|| {
+            modifier(&mut game);
+            property_getter(&mut game)
+        });
+
+        assert_eq!(actual, expected);
     }
 
-    #[test]
-    fn test_pause() {
+    #[test_case(TestGame::play, GameStateName::Active; "play")]
+    #[test_case(TestGame::pause, GameStateName::Paused; "pause")]
+    #[test_case(TestGame::resume,GameStateName::Active; "resume")]
+    fn test_changing_state(
+        modifier: fn(&mut TestGame),
+        expected: GameStateName,
+    ) {
         let mut game = create_game(None);
-        game.play();
-        game.pause();
+        modifier(&mut game);
 
-        assert_eq!(game.get_state_name(), &GameStateName::Paused);
-    }
-
-    #[test]
-    fn test_resume() {
-        let mut game = create_game(None);
-        game.play();
-        game.pause();
-        game.resume();
-
-        assert_eq!(game.get_state_name(), &GameStateName::Active);
+        assert_eq!(game.get_state_name(), &expected);
     }
 }

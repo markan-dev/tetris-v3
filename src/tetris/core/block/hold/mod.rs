@@ -1,5 +1,6 @@
-use super::BlockName;
 use thiserror::Error;
+
+use super::BlockName;
 pub struct HoldBlock {
     name: Option<BlockName>,
     can_store: bool,
@@ -43,9 +44,9 @@ impl HoldBlock {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
+
+    use super::*;
 
     #[test]
     fn test_usage() {

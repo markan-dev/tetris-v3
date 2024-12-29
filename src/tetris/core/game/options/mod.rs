@@ -1,3 +1,3 @@
 pub struct GameOptions {
-    pub level: usize,
+    pub initial_level: usize,
 }

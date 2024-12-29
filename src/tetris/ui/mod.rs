@@ -19,6 +19,7 @@ pub trait Ui<
         points: &[Vector2I],
         name: Option<BlockName>,
     );
+    fn draw_level(&mut self, level: usize);
     fn draw_next_blocks(&mut self, blocks: &[BlockName; BLOCK_QUEUE_SIZE]);
     fn render(&self);
 }

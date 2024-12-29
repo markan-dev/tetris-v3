@@ -1,6 +1,7 @@
-use crate::tetris::{BlockName, Ui, Vector2I};
 use clearscreen::clear;
 use crossterm::style::{Color, StyledContent, Stylize};
+
+use crate::tetris::{BlockName, Ui, Vector2I};
 
 pub struct ConsoleUiImpl<
     const BOARD_WIDTH: usize,
@@ -9,6 +10,7 @@ pub struct ConsoleUiImpl<
 > {
     buffer: [[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
     next_blocks_buffer: [Option<BlockName>; BLOCK_QUEUE_SIZE],
+    level_buffer: usize,
 }
 
 impl<
@@ -17,18 +19,22 @@ impl<
         const BLOCK_QUEUE_SIZE: usize,
     > ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
 {
-    pub fn new() -> Self {
-        Self {
-            buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
-            next_blocks_buffer: [None; BLOCK_QUEUE_SIZE],
-        }
-    }
-
     const EMPTY_PIXEL: &'static str = " ⚬";
     const FILLED_PIXEL: &'static str = " ●";
     const SQUARE_SIZE: usize = 3;
 
-    fn render_blocks(block_names: &[Option<BlockName>]) -> String {
+    pub fn new() -> Self {
+        println!("Press enter to start...");
+        Self {
+            buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
+            next_blocks_buffer: [None; BLOCK_QUEUE_SIZE],
+            level_buffer: 0,
+        }
+    }
+
+    fn render_blocks<const N: usize>(
+        block_names: &[Option<BlockName>; N],
+    ) -> String {
         (block_names
             .iter()
             .map(|&point| {
@@ -89,17 +95,21 @@ impl<
         points: &[Vector2I],
         name: Option<BlockName>,
     ) {
-        for point in points {
-            *self.at_mut(point).unwrap() = name
-        }
+        points.iter().for_each(|p| *self.at_mut(p).unwrap() = name);
+    }
+
+    fn draw_level(&mut self, level: usize) {
+        self.level_buffer = level;
     }
 
     fn draw_next_blocks(&mut self, _blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {}
 
     fn render(&self) {
         clear().unwrap();
-        for row in self.buffer {
-            print!("{}", Self::render_blocks(&row));
-        }
+        self.buffer
+            .iter()
+            .map(Self::render_blocks)
+            .for_each(|s| print!("{s}"));
+        println!("{}", self.level_buffer);
     }
 }

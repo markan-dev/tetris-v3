@@ -35,17 +35,14 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
         points: &[Vector2I],
         block_name: BlockName,
     ) -> Result<(), BoardError> {
-        for point in points {
-            self.insert(point, block_name)?
-        }
-        Ok(())
+        points.iter().try_for_each(|p| self.insert(p, block_name))
     }
 
     pub fn collapse_lines(&mut self) -> Vec<usize> {
-        let line_positions = self.get_line_positions();
-        self.remove_lines(&line_positions);
-        self.collapse(&line_positions);
-        line_positions
+        let line_indices = self.get_line_indices();
+        self.remove_lines(&line_indices);
+        self.collapse(&line_indices);
+        line_indices
     }
 
     fn insert(
@@ -75,7 +72,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
             .get_mut(position.x as usize)
     }
 
-    fn get_line_positions(&self) -> Vec<usize> {
+    fn get_line_indices(&self) -> Vec<usize> {
         self.points
             .iter()
             .enumerate()
@@ -85,28 +82,26 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
             .collect()
     }
 
-    fn remove_lines(&mut self, line_positions: &[usize]) {
-        for position in line_positions {
-            self.remove_line(*position)
-        }
+    fn remove_lines(&mut self, indices: &[usize]) {
+        indices.iter().for_each(|p| self.remove_line(*p));
     }
 
     fn remove_line(&mut self, position: usize) {
         self.points[position].fill(None);
     }
 
-    fn collapse(&mut self, line_positions: &[usize]) {
-        if line_positions.is_empty() {
+    fn collapse(&mut self, line_indices: &[usize]) {
+        if line_indices.is_empty() {
             return;
         }
-        let mut line_positions_iter = line_positions.iter().rev();
-        let mut destination_i = *line_positions_iter.next().unwrap();
-        let mut line_i = line_positions_iter.next();
+
+        let mut line_indices_iter = line_indices.iter().rev();
+        let mut destination_i = *line_indices_iter.next().unwrap();
 
         for src_i in (0..destination_i).rev() {
-            if let Some(&i) = line_i {
-                if src_i == i {
-                    line_i = line_positions_iter.next();
+            if let Some(i) = line_indices_iter.clone().next() {
+                if src_i == *i {
+                    line_indices_iter.next();
                     continue;
                 }
             }
@@ -119,12 +114,11 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::tetris::core::create_points;
-
     use pretty_assertions::assert_eq;
     use test_case::test_case;
+
+    use super::*;
+    use crate::tetris::core::create_points;
 
     macro_rules! px {
         (I) => {
@@ -156,28 +150,30 @@ mod tests {
     #[test]
     fn test_new() {
         let board = Board::<2, 4>::new();
-        let expected_points =
-            &[[None, None], [None, None], [None, None], [None, None]];
+        let expected_points = [[None, None]; 4];
 
-        assert_eq!(board.get_points(), expected_points);
+        assert_eq!(board.get_points(), &expected_points);
     }
 
     #[test_case(
-        &create_points([(10, 4), (0, 1)]),
+        create_points([(10, 4), (0, 1)]),
         false;
         "out of bounds"
     )]
     #[test_case(
-        &create_points([(0, 0), (1, 0)]),
+        create_points([(0, 0), (1, 0)]),
         false;
         "invalid"
     )]
     #[test_case(
-        &create_points([(1, 2), (0, 2)]),
+        create_points([(1, 2), (0, 2)]),
         true;
         "valid"
     )]
-    fn test_points_are_valid(points: &[Vector2I], expected: bool) {
+    fn test_points_are_valid<const N: usize>(
+        points: [Vector2I; N],
+        expected: bool,
+    ) {
         let board = Board {
             points: [
                 [px!(I), px!(_), px!(J)],
@@ -186,14 +182,14 @@ mod tests {
             ],
         };
 
-        assert_eq!(board.points_are_valid(points), expected);
+        assert_eq!(board.points_are_valid(&points), expected);
     }
 
     #[test_case(
         [
             [px!(_)],
         ],
-        &create_points([(1, 0)]),
+        create_points([(1, 0)]),
         BlockName::T,
         Err(BoardError::OutOfBounds(Vector2I::new(1, 0))),
         [
@@ -209,7 +205,7 @@ mod tests {
             [px!(_), px!(Z), px!(S)],
             [px!(T), px!(_), px!(L)],
         ],
-        &create_points([(1, 2), (1, 3), (1, 4)]),
+        create_points([(1, 2), (1, 3), (1, 4)]),
         BlockName::I,
         Ok(()),
         [
@@ -221,15 +217,15 @@ mod tests {
         ];
         "in bounds"
     )]
-    fn test_insert_block<const X: usize, const Y: usize>(
+    fn test_insert_block<const X: usize, const Y: usize, const N: usize>(
         points: [[Option<BlockName>; X]; Y],
-        block_points: &[Vector2I],
+        block_points: [Vector2I; N],
         block_name: BlockName,
         expected_result: Result<(), BoardError>,
         expected_points: [[Option<BlockName>; X]; Y],
     ) {
         let mut board = Board { points };
-        let result = board.insert_block(block_points, block_name);
+        let result = board.insert_block(&block_points, block_name);
 
         assert_eq!(result, expected_result);
         assert_eq!(board.points, expected_points);
@@ -273,13 +269,13 @@ mod tests {
     )]
     fn test_collapse_lines<const X: usize, const Y: usize>(
         points: [[Option<BlockName>; X]; Y],
-        expected_line_positions: Vec<usize>,
+        expected_line_indices: Vec<usize>,
         expected_points: [[Option<BlockName>; X]; Y],
     ) {
         let mut board = Board { points };
-        let line_positions = board.collapse_lines();
+        let line_indices = board.collapse_lines();
 
-        assert_eq!(line_positions, expected_line_positions);
+        assert_eq!(line_indices, expected_line_indices);
         assert_eq!(board.points, expected_points);
     }
 }

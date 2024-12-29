@@ -48,18 +48,15 @@ pub fn get_translated_points<const N: usize>(
     points: [Vector2I; N],
     position: Vector2I,
 ) -> [Vector2I; N] {
-    let mut translated_points = points;
-    for point in &mut translated_points {
-        *point += position
-    }
-    translated_points
+    let mut translated = [Vector2I::ZERO; N];
+    points.map(|p| p + position)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
+
+    use super::*;
 
     #[test]
     fn test_create_points() {

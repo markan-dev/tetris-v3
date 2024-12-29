@@ -7,6 +7,11 @@ pub struct Vector2I {
 }
 
 impl Vector2I {
+    pub const DOWN: Vector2I = Self::new(0, 1);
+    pub const LEFT: Vector2I = Self::new(-1, 0);
+    pub const RIGHT: Vector2I = Self::new(1, 0);
+    pub const ZERO: Vector2I = Self::new(0, 0);
+
     pub const fn new(x: i32, y: i32) -> Self {
         Self { x, y }
     }
@@ -24,11 +29,6 @@ impl Vector2I {
             y: self.x + offset.y,
         }
     }
-
-    pub const ZERO: Vector2I = Self::new(0, 0);
-    pub const LEFT: Vector2I = Self::new(-1, 0);
-    pub const RIGHT: Vector2I = Self::new(1, 0);
-    pub const DOWN: Vector2I = Self::new(0, 1);
 }
 
 impl Add for Vector2I {
@@ -67,9 +67,9 @@ impl SubAssign for Vector2I {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
+
+    use super::*;
 
     #[test]
     fn test_new() {

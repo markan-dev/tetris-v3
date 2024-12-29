@@ -10,7 +10,7 @@ pub struct InputMap<T: KeyId> {
 }
 
 impl<T: KeyId> InputMap<T> {
-    pub fn new(input_keys: &'static Controls<T>) -> Self {
+    pub fn new(input_keys: &Controls<T>) -> Self {
         Self {
             actions: Self::create_actions(input_keys),
         }
@@ -20,7 +20,7 @@ impl<T: KeyId> InputMap<T> {
         self.actions.get(&key_id?)
     }
 
-    fn create_actions(input_map: &'static Controls<T>) -> HashMap<T, Action> {
+    fn create_actions(input_map: &Controls<T>) -> HashMap<T, Action> {
         HashMap::from([
             (
                 input_map.move_left,
@@ -60,59 +60,59 @@ impl<T: KeyId> InputMap<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
+    use super::*;
+
     #[test_case(
         Some("move_left"),
-        Some(&Action::Game(GameAction::Move(Vector2I::LEFT)));
+        Some(Action::Game(GameAction::Move(Vector2I::LEFT)));
         "move_left"
     )]
     #[test_case(
         Some("soft_drop"),
-        Some(&Action::Game(GameAction::Move(Vector2I::DOWN)));
+        Some(Action::Game(GameAction::Move(Vector2I::DOWN)));
         "soft_drop"
     )]
     #[test_case(
         Some("rotate_right"),
-        Some(&Action::Game(GameAction::Rotate(false)));
+        Some(Action::Game(GameAction::Rotate(false)));
         "rotate_right"
     )]
     #[test_case(
         Some("rotate_left"),
-        Some(&Action::Game(GameAction::Rotate(true)));
+        Some(Action::Game(GameAction::Rotate(true)));
         "rotate_left"
     )]
     #[test_case(
         Some("hard_drop"),
-        Some(&Action::Game(GameAction::HardDrop(false)));
+        Some(Action::Game(GameAction::HardDrop(false)));
         "hard_drop"
     )]
     #[test_case(
         Some("locking_hard_drop"),
-        Some(&Action::Game(GameAction::HardDrop(true)));
+        Some(Action::Game(GameAction::HardDrop(true)));
         "locking_hard_drop"
     )]
     #[test_case(
         Some("hold"),
-        Some(&Action::Game(GameAction::Hold));
+        Some(Action::Game(GameAction::Hold));
         "hold"
     )]
     #[test_case(
         Some("play"),
-        Some(&Action::State(StateAction::Play));
+        Some(Action::State(StateAction::Play));
         "play"
     )]
     #[test_case(
         Some("pause"),
-        Some(&Action::State(StateAction::Pause));
+        Some(Action::State(StateAction::Pause));
         "pause"
     )]
     #[test_case(
         Some("quit"),
-        Some(&Action::Quit);
+        Some(Action::Quit);
         "quit"
     )]
     #[test_case(
@@ -120,7 +120,7 @@ mod tests {
         None;
         "not exists"
     )]
-    fn test_get_action(key_id: Option<&str>, expected_action: Option<&Action>) {
+    fn test_get_action(key_id: Option<&str>, expected_action: Option<Action>) {
         const INPUT_KEYS: Controls<&str> = Controls {
             move_left: "move_left",
             soft_drop: "soft_drop",
@@ -137,6 +137,6 @@ mod tests {
 
         let input_map = InputMap::new(&INPUT_KEYS);
 
-        assert_eq!(input_map.get_action(key_id), expected_action);
+        assert_eq!(input_map.get_action(key_id).copied(), expected_action);
     }
 }

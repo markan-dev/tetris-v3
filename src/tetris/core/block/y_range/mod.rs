@@ -5,6 +5,8 @@ pub struct BlockYRange {
 }
 
 impl BlockYRange {
+    pub const ZERO: Self = BlockYRange { min: 0, max: 0 };
+
     pub const fn new(initial: i32) -> Self {
         Self {
             min: initial,
@@ -18,15 +20,13 @@ impl BlockYRange {
             max: self.max + rhs,
         }
     }
-
-    pub const ZERO: Self = BlockYRange { min: 0, max: 0 };
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
+
+    use super::*;
 
     #[test]
     fn test_new() {

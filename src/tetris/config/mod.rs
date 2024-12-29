@@ -4,26 +4,24 @@ pub(crate) use block::*;
 pub(crate) use board::*;
 pub(crate) use controller::*;
 pub(crate) use game::*;
-pub(crate) use timer::*;
 
 mod block;
 mod board;
 mod controller;
 mod game;
-mod timer;
+
+use crossterm::event::KeyCode;
 
 use super::{
     core::{create_points, BlockName, BlockPoints, BlockShape, Vector2I},
-    Controls, KeyId,
+    Controls, KeyId, LevelComputer,
 };
-use crossterm::event::KeyCode;
 
 pub struct Config<T: KeyId, const S: usize, const N: usize> {
     pub controller: ControllerConfig<T>,
     pub game: GameConfig<S, N>,
     pub board: BoardConfig,
     pub block: BlockConfig,
-    pub timer: TimerConfig,
 }
 
 pub const CONFIG: Config<KeyCode, 4, 7> = Config {
@@ -93,9 +91,5 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         size: 4,
         count: 7,
         queue_size: 3,
-    },
-    timer: TimerConfig {
-        tick_duration: Duration::from_millis(1000),
-        min_duration: Duration::from_millis(100),
     },
 };
