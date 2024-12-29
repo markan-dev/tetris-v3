@@ -1,13 +1,7 @@
-pub(crate) use core::*;
-
-pub(crate) use config::*;
-pub(crate) use input::*;
-pub(crate) use ui::*;
-
-mod config;
-mod core;
-mod input;
-mod ui;
+pub(crate) mod config;
+pub(crate) mod core;
+pub(crate) mod input;
+pub(crate) mod ui;
 
 #[cfg(test)]
-mod test;
+pub(crate) mod test;

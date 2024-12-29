@@ -1,18 +1,13 @@
-pub(crate) use blocks::*;
-pub(crate) use computers::*;
-pub(crate) use controller::*;
-pub(crate) use options::*;
-pub(crate) use r#impl::*;
-pub(crate) use state::*;
+use state::{name::GameStateName, stats::GameStats};
 
-use super::Vector2I;
+use super::vector2i::Vector2I;
 
-mod blocks;
-mod computers;
-mod controller;
-mod r#impl;
-mod options;
-mod state;
+pub(crate) mod blocks;
+pub(crate) mod computers;
+pub(crate) mod controller;
+pub(crate) mod r#impl;
+pub(crate) mod options;
+pub(crate) mod state;
 
 pub trait Game {
     fn get_state_name(&self) -> &GameStateName;

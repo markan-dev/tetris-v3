@@ -26,7 +26,6 @@ impl LevelComputer for FixedLevelComputerImpl {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use test_case::test_case;
 
     use super::*;
 

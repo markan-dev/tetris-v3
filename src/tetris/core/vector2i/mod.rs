@@ -73,9 +73,9 @@ mod tests {
 
     #[test]
     fn test_new() {
-        const VECTOR: Vector2I = Vector2I::new(1, 2);
+        let vector = Vector2I::new(1, 2);
 
-        assert_eq!(VECTOR, Vector2I { x: 1, y: 2 });
+        assert_eq!(vector, Vector2I { x: 1, y: 2 });
     }
 
     #[test]
@@ -111,17 +111,17 @@ mod tests {
 
     #[test]
     fn test_rotate_right() {
-        const VECTOR: Vector2I = Vector2I::new(2, 4);
-        const OFFSET: Vector2I = Vector2I::new(0, 1);
-        const ROTATED_VEC: Vector2I = VECTOR.get_rotated_clockwise(&OFFSET);
+        let vector = Vector2I::new(2, 4);
+        let offset = Vector2I::new(0, 1);
+        let rotated = vector.get_rotated_clockwise(&offset);
 
-        assert_eq!(ROTATED_VEC, Vector2I::new(-4, 3));
+        assert_eq!(rotated, Vector2I::new(-4, 3));
     }
 
     #[test]
     fn test_from_tuple() {
-        const VECTOR: Vector2I = Vector2I::from_tuple((5, 8));
+        let vector = Vector2I::from_tuple((5, 8));
 
-        assert_eq!(VECTOR, Vector2I::new(5, 8));
+        assert_eq!(vector, Vector2I::new(5, 8));
     }
 }

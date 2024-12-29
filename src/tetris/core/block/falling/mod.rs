@@ -1,5 +1,5 @@
-use super::BlockName;
-use crate::tetris::core::Vector2I;
+use super::name::BlockName;
+use crate::tetris::core::vector2i::Vector2I;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct FallingBlock<const N: usize> {
@@ -40,7 +40,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::tetris::core::create_points;
+    use crate::tetris::core::utils::create_points;
 
     #[test]
     fn test_new() {

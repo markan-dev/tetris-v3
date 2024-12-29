@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use super::{BlockName, Vector2I};
+use super::{block::name::BlockName, vector2i::Vector2I};
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BoardError {
@@ -118,7 +118,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::tetris::core::create_points;
+    use crate::tetris::core::utils::create_points;
 
     macro_rules! px {
         (I) => {

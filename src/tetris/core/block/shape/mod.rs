@@ -1,4 +1,4 @@
-use crate::tetris::core::Vector2I;
+use crate::tetris::core::vector2i::Vector2I;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BlockShape<const S: usize> {
@@ -26,19 +26,19 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::tetris::core::create_points;
+    use crate::tetris::core::utils::create_points;
 
     #[test]
     fn test_new() {
-        const POINTS: [Vector2I; 2] = create_points([(1, 2), (3, 4)]);
-        const ROTATION_OFFSET: Vector2I = Vector2I::new(0, 1);
-        const SHAPE: BlockShape<2> =
-            BlockShape::new(POINTS, Some(ROTATION_OFFSET));
+        let points = create_points([(1, 2), (3, 4)]);
+        let rotation_offset = Vector2I::new(0, 1);
+        let shape = BlockShape::new(points, Some(rotation_offset));
 
         let expected = BlockShape {
-            points: POINTS,
-            rotation_offset: ROTATION_OFFSET,
+            points,
+            rotation_offset,
         };
-        assert_eq!(SHAPE, expected);
+
+        assert_eq!(shape, expected);
     }
 }

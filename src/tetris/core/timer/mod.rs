@@ -1,8 +1,4 @@
-pub(crate) use r#impl::*;
-
-mod r#impl;
-
-use std::time::Duration;
+pub(crate) mod r#impl;
 
 pub trait Timer {
     fn update(&mut self) -> bool;

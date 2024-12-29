@@ -1,4 +1,4 @@
-use crate::tetris::LevelComputer;
+use crate::tetris::core::computer::level::LevelComputer;
 
 pub struct LevelComputerMock;
 
@@ -9,7 +9,7 @@ impl LevelComputerMock {
 }
 
 impl LevelComputer for LevelComputerMock {
-    fn compute_level_delta(&mut self, lines: usize) -> usize {
+    fn compute_level_delta(&mut self, _lines: usize) -> usize {
         0
     }
 }

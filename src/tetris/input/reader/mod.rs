@@ -1,8 +1,6 @@
 use std::hash::Hash;
 
-pub(crate) use r#impl::*;
-
-mod r#impl;
+pub(crate) mod r#impl;
 
 pub trait InputReader<T>
 where

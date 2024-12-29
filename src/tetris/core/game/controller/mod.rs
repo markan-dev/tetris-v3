@@ -1,7 +1,14 @@
-use super::{Game, GameStateName};
+use super::{
+    state::{name::GameStateName, stats::GameStats},
+    Game,
+};
 use crate::tetris::{
-    Action, ControllerConfig, GameAction, InputMap, InputReader, KeyId,
-    StateAction,
+    config::controller::ControllerConfig,
+    core::action::{game::GameAction, state::StateAction, Action},
+    input::{
+        map::{controls::KeyId, InputMap},
+        reader::InputReader,
+    },
 };
 
 pub struct GameController<T: KeyId> {
@@ -25,6 +32,10 @@ impl<T: KeyId> GameController<T> {
 
     pub fn play(&mut self) {
         while self.update() {}
+    }
+
+    pub fn get_stats(&self) -> &GameStats {
+        self.game.get_stats()
     }
 
     fn update(&mut self) -> bool {
@@ -107,8 +118,8 @@ mod tests {
 
     use super::*;
     use crate::tetris::{
-        test::{GameMock, InputReaderMock},
-        Controls,
+        input::map::controls::Controls,
+        test::mocks::{game::GameMock, input_reader::InputReaderMock},
     };
 
     const CONFIG: ControllerConfig<i32> = ControllerConfig {

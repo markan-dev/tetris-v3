@@ -1,20 +1,21 @@
-use std::time::Duration;
+pub(crate) mod block;
+pub(crate) mod board;
+pub(crate) mod controller;
+pub(crate) mod game;
 
-pub(crate) use block::*;
-pub(crate) use board::*;
-pub(crate) use controller::*;
-pub(crate) use game::*;
-
-mod block;
-mod board;
-mod controller;
-mod game;
-
+use block::BlockConfig;
+use board::BoardConfig;
+use controller::ControllerConfig;
 use crossterm::event::KeyCode;
+use game::GameConfig;
 
 use super::{
-    core::{create_points, BlockName, BlockPoints, BlockShape, Vector2I},
-    Controls, KeyId, LevelComputer,
+    core::{
+        block::{name::BlockName, points::BlockPoints, shape::BlockShape},
+        utils::create_points,
+        vector2i::Vector2I,
+    },
+    input::map::controls::{Controls, KeyId},
 };
 
 pub struct Config<T: KeyId, const S: usize, const N: usize> {

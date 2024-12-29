@@ -1,10 +1,13 @@
-use crate::tetris::{BlockName, Ui, Vector2I};
+use crate::tetris::{
+    core::{block::name::BlockName, vector2i::Vector2I},
+    ui::Ui,
+};
 
 pub struct UiMock {}
 
 impl UiMock {
     pub fn new() -> Self {
-        UiMock {}
+        Self {}
     }
 }
 
@@ -27,7 +30,7 @@ impl<
     ) {
     }
 
-    fn draw_level(&mut self, level: usize) {}
+    fn draw_level(&mut self, _level: usize) {}
 
     fn draw_next_blocks(&mut self, _blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {}
 

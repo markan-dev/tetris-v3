@@ -1,3 +1,1 @@
-pub(crate) use console::*;
-
-mod console;
+pub(crate) mod console;

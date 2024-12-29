@@ -1,7 +1,10 @@
 use clearscreen::clear;
 use crossterm::style::{Color, StyledContent, Stylize};
 
-use crate::tetris::{BlockName, Ui, Vector2I};
+use crate::tetris::{
+    core::{block::name::BlockName, vector2i::Vector2I},
+    ui::Ui,
+};
 
 pub struct ConsoleUiImpl<
     const BOARD_WIDTH: usize,
@@ -24,7 +27,7 @@ impl<
     const SQUARE_SIZE: usize = 3;
 
     pub fn new() -> Self {
-        println!("Press enter to start...");
+        println!("Press enter to start...\r");
         Self {
             buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
             next_blocks_buffer: [None; BLOCK_QUEUE_SIZE],
@@ -102,7 +105,9 @@ impl<
         self.level_buffer = level;
     }
 
-    fn draw_next_blocks(&mut self, _blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {}
+    fn draw_next_blocks(&mut self, blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {
+        self.next_blocks_buffer = blocks.map(Some);
+    }
 
     fn render(&self) {
         clear().unwrap();
@@ -110,6 +115,6 @@ impl<
             .iter()
             .map(Self::render_blocks)
             .for_each(|s| print!("{s}"));
-        println!("{}", self.level_buffer);
+        println!("Level: {}\r", self.level_buffer);
     }
 }

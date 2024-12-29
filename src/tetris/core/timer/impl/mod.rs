@@ -139,12 +139,13 @@ mod tests {
     #[test_case(3, Duration::from_millis(3))]
     #[test_case(8, Duration::from_millis(8))]
     #[test_case(10, Duration::from_millis(10))]
-    fn test_decrement_tick_duration(initial_level: usize, expected: Duration) {
+    fn test_set_tick_duration(level: usize, expected: Duration) {
         let mut timer = TimerImpl::new(
-            initial_level,
+            1,
             create_time_getter(4),
             create_tick_delay_computer(),
         );
+        timer.set_tick_duration(level);
 
         assert_eq!(timer.tick_duration, expected)
     }

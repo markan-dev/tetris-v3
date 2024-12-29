@@ -1,8 +1,8 @@
-pub(crate) use name::*;
-pub(crate) use stats::*;
+use name::GameStateName;
+use stats::GameStats;
 
-mod name;
-mod stats;
+pub(crate) mod name;
+pub(crate) mod stats;
 
 pub struct GameState {
     pub name: GameStateName,

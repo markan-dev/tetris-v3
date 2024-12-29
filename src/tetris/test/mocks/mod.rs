@@ -1,11 +1,5 @@
-pub(crate) use game::*;
-pub(crate) use input_reader::*;
-pub(crate) use level_computer::*;
-pub(crate) use timer::*;
-pub(crate) use ui::*;
-
-mod game;
-mod input_reader;
-mod level_computer;
-mod timer;
-mod ui;
+pub(crate) mod game;
+pub(crate) mod input_reader;
+pub(crate) mod level_computer;
+pub(crate) mod timer;
+pub(crate) mod ui;

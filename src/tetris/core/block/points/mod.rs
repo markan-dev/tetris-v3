@@ -1,7 +1,10 @@
 use thiserror::Error;
 
-use super::{shape::BlockShape, BlockYRange};
-use crate::tetris::core::{get_rotated_points, get_y_range, Vector2I};
+use super::{shape::BlockShape, y_range::BlockYRange};
+use crate::tetris::core::{
+    utils::{get_rotated_points, get_y_range},
+    vector2i::Vector2I,
+};
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
@@ -97,7 +100,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::tetris::core::create_points;
+    use crate::tetris::core::utils::create_points;
 
     #[test_case(0, 0, Ok(&create_points([(1, 2)])))]
     #[test_case(0, 1, Ok(&create_points([(-2, 1)])))]
@@ -115,12 +118,12 @@ mod tests {
         rotation: usize,
         expected: Result<&[Vector2I; 1], BlockPointsError>,
     ) {
-        const BLOCKS: BlockPoints<1, 2> = BlockPoints::new([
+        let blocks = BlockPoints::new([
             BlockShape::new([Vector2I::new(1, 2)], None),
             BlockShape::new([Vector2I::new(3, 4)], Some(Vector2I::new(1, 0))),
         ]);
 
-        assert_eq!(BLOCKS.get_points(index, rotation), expected);
+        assert_eq!(blocks.get_points(index, rotation), expected);
     }
 
     #[test_case(0, Ok(&BlockYRange { min: 0, max: 2 }); "first")]
@@ -130,7 +133,7 @@ mod tests {
         index: usize,
         expected: Result<&BlockYRange, BlockPointsError>,
     ) {
-        const BLOCKS: BlockPoints<2, 2> = BlockPoints::new([
+        let blocks = BlockPoints::new([
             BlockShape::new(create_points([(1, 2), (3, 0)]), None),
             BlockShape::new(
                 create_points([(6, 3), (6, 1)]),
@@ -138,6 +141,6 @@ mod tests {
             ),
         ]);
 
-        assert_eq!(BLOCKS.get_y_range(index), expected);
+        assert_eq!(blocks.get_y_range(index), expected);
     }
 }

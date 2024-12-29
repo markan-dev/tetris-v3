@@ -1,5 +1,7 @@
-use super::BlockName;
-use crate::tetris::core::{BlockPoints, Vector2I};
+use crate::tetris::core::{
+    block::{name::BlockName, points::BlockPoints},
+    vector2i::Vector2I,
+};
 
 pub struct GameConfig<const S: usize, const N: usize> {
     pub block_names: [BlockName; N],

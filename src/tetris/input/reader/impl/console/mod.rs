@@ -5,7 +5,7 @@ use crossterm::{
     terminal::enable_raw_mode,
 };
 
-use crate::tetris::InputReader;
+use crate::tetris::input::reader::InputReader;
 
 #[derive(Debug, PartialEq, Eq)]
 enum ConsoleInputReaderError {

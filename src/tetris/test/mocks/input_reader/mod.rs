@@ -1,4 +1,4 @@
-use crate::tetris::InputReader;
+use crate::tetris::input::reader::InputReader;
 
 pub struct InputReaderMock<const N: usize> {
     key_ids: [i32; N],

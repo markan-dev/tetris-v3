@@ -1,6 +1,12 @@
 use std::{cell::RefCell, rc::Rc};
 
-use crate::tetris::{Game, GameStateName, GameStats, Vector2I};
+use crate::tetris::core::{
+    game::{
+        state::{name::GameStateName, stats::GameStats},
+        Game,
+    },
+    vector2i::Vector2I,
+};
 
 pub struct GameMock {
     state: GameStateName,

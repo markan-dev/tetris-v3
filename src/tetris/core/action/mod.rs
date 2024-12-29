@@ -1,8 +1,8 @@
-pub(crate) use game::*;
-pub(crate) use state::*;
+use game::GameAction;
+use state::StateAction;
 
-mod game;
-mod state;
+pub(crate) mod game;
+pub(crate) mod state;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Action {

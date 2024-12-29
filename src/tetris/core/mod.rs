@@ -1,19 +1,9 @@
-pub(crate) use action::*;
-pub(crate) use bag::*;
-pub(crate) use block::*;
-pub(crate) use board::*;
-pub(crate) use game::*;
-pub(crate) use level_computer::*;
-pub(crate) use timer::*;
-pub(crate) use utils::*;
-pub(crate) use vector2i::*;
-
-mod action;
-mod bag;
-mod block;
-mod board;
-mod game;
-mod level_computer;
-mod timer;
-mod utils;
-mod vector2i;
+pub(crate) mod action;
+pub(crate) mod bag;
+pub(crate) mod block;
+pub(crate) mod board;
+pub(crate) mod computer;
+pub(crate) mod game;
+pub(crate) mod timer;
+pub(crate) mod utils;
+pub(crate) mod vector2i;

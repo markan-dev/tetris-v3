@@ -1,7 +1,7 @@
 use rand::RngCore;
 
-use super::BlockName;
-use crate::tetris::core::Bag;
+use super::name::BlockName;
+use crate::tetris::core::bag::Bag;
 
 pub struct BlockGenerator<'a, const N: usize> {
     queue: [BlockName; N],

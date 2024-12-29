@@ -30,16 +30,16 @@ mod tests {
 
     #[test]
     fn test_new() {
-        const Y_RANGE: BlockYRange = BlockYRange::new(3);
+        let y_range = BlockYRange::new(3);
 
-        assert_eq!(Y_RANGE, BlockYRange { min: 3, max: 3 });
+        assert_eq!(y_range, BlockYRange { min: 3, max: 3 });
     }
 
     #[test]
     fn test_get_translated() {
-        const Y_RANGE: BlockYRange = BlockYRange::new(3);
-        const TRANSLATED: BlockYRange = Y_RANGE.get_translated(-2);
+        let y_range = BlockYRange::new(3);
+        let translated = y_range.get_translated(-2);
 
-        assert_eq!(TRANSLATED, BlockYRange::new(1));
+        assert_eq!(translated, BlockYRange::new(1));
     }
 }

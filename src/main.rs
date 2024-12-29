@@ -1,14 +1,24 @@
 #![feature(trait_alias)]
-#![allow(unused)]
+#![deny(clippy::all, clippy::correctness)]
+#![warn(clippy::suspicious, clippy::style, clippy::complexity, clippy::perf)]
+
 use std::time::{Duration, SystemTime};
 
 use rand::thread_rng;
 use tetris::{
-    ConsoleInputReaderImpl, ConsoleUiImpl, FixedLevelComputerImpl,
-    GameController, GameImpl, GameOptions, TimerImpl, CONFIG,
+    config::CONFIG,
+    core::{
+        computer::level::r#impl::FixedLevelComputerImpl,
+        game::{
+            controller::GameController, options::GameOptions, r#impl::GameImpl,
+        },
+        timer::r#impl::TimerImpl,
+    },
+    input::reader::r#impl::console::ConsoleInputReaderImpl,
+    ui::r#impl::console::ConsoleUiImpl,
 };
 
-mod tetris;
+pub(crate) mod tetris;
 
 fn main() {
     let input_reader = ConsoleInputReaderImpl::new();
@@ -50,4 +60,5 @@ fn main() {
     );
 
     game_controller.play();
+    println!("{:?}\r", game_controller.get_stats());
 }

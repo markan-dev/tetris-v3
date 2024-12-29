@@ -1,17 +1,26 @@
 use rand::RngCore;
 
 use super::{
-    Game, GameBlocks, GameComputers, GameOptions, GameState, GameStateName,
-    Vector2I,
+    blocks::GameBlocks,
+    computers::GameComputers,
+    options::GameOptions,
+    state::{name::GameStateName, stats::GameStats, GameState},
+    Game,
 };
 use crate::tetris::{
-    config::GameConfig,
+    config::game::GameConfig,
     core::{
-        get_translated_points, BlockGenerator, BlockName, BlockYRange, Board,
-        FallingBlock, HoldBlock,
+        block::{
+            falling::FallingBlock, name::BlockName, points::MAX_BLOCK_ROTATION,
+            y_range::BlockYRange,
+        },
+        board::Board,
+        computer::level::LevelComputer,
+        timer::Timer,
+        utils::get_translated_points,
+        vector2i::Vector2I,
     },
     ui::Ui,
-    LevelComputer, Timer, MAX_BLOCK_ROTATION,
 };
 
 pub struct GameImpl<
@@ -325,7 +334,7 @@ impl<
         &self.state.name
     }
 
-    fn get_stats(&self) -> &super::GameStats {
+    fn get_stats(&self) -> &GameStats {
         &self.state.stats
     }
 
@@ -393,9 +402,13 @@ mod tests {
 
     use super::*;
     use crate::tetris::{
-        core::{create_points, BlockPoints, BlockShape},
-        test::{LevelComputerMock, TimerMock, UiMock},
-        GameStats,
+        core::{
+            block::{points::BlockPoints, shape::BlockShape},
+            utils::create_points,
+        },
+        test::mocks::{
+            level_computer::LevelComputerMock, timer::TimerMock, ui::UiMock,
+        },
     };
 
     const BLOCK_I_POINTS: [Vector2I; 3] =

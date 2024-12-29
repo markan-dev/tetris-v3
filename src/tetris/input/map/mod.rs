@@ -1,9 +1,13 @@
-pub(crate) use controls::*;
-mod controls;
+pub(crate) mod controls;
 
 use std::collections::HashMap;
 
-use crate::tetris::{Action, GameAction, StateAction, Vector2I};
+use controls::{Controls, KeyId};
+
+use crate::tetris::core::{
+    action::{game::GameAction, state::StateAction, Action},
+    vector2i::Vector2I,
+};
 
 pub struct InputMap<T: KeyId> {
     actions: HashMap<T, Action>,
@@ -60,6 +64,7 @@ impl<T: KeyId> InputMap<T> {
 
 #[cfg(test)]
 mod tests {
+    use controls::Controls;
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 

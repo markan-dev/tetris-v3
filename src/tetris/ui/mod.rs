@@ -1,8 +1,6 @@
-pub(crate) use r#impl::*;
+use super::core::{block::name::BlockName, vector2i::Vector2I};
 
-use super::{BlockName, Vector2I};
-
-mod r#impl;
+pub(crate) mod r#impl;
 
 pub trait Ui<
     const BOARD_WIDTH: usize,

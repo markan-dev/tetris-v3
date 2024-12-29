@@ -1,6 +1,7 @@
 use thiserror::Error;
 
-use super::BlockName;
+use super::name::BlockName;
+
 pub struct HoldBlock {
     name: Option<BlockName>,
     can_store: bool,

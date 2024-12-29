@@ -1,4 +1,4 @@
-use crate::tetris::LevelComputer;
+use crate::tetris::core::computer::level::LevelComputer;
 
 pub struct GameComputers {
     pub level: Box<dyn LevelComputer>,

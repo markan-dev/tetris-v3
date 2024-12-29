@@ -1,4 +1,4 @@
-use super::{BlockYRange, Vector2I};
+use super::{block::y_range::BlockYRange, vector2i::Vector2I};
 
 pub const fn create_points<const N: usize>(
     points: [(i32, i32); N],
@@ -48,7 +48,6 @@ pub fn get_translated_points<const N: usize>(
     points: [Vector2I; N],
     position: Vector2I,
 ) -> [Vector2I; N] {
-    let mut translated = [Vector2I::ZERO; N];
     points.map(|p| p + position)
 }
 
@@ -60,14 +59,14 @@ mod tests {
 
     #[test]
     fn test_create_points() {
-        const POINTS: [Vector2I; 3] = create_points([(1, 2), (3, 4), (5, 6)]);
+        let points = create_points([(1, 2), (3, 4), (5, 6)]);
 
         let expected = [
             Vector2I::new(1, 2),
             Vector2I::new(3, 4),
             Vector2I::new(5, 6),
         ];
-        assert_eq!(POINTS, expected);
+        assert_eq!(points, expected);
     }
 
     #[test]
