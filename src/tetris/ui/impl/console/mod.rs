@@ -70,8 +70,8 @@ impl<
         }
     }
 
-    #[allow(clippy::cast_sign_loss)]
     fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockName>> {
+        #[allow(clippy::cast_sign_loss)]
         self.buffer
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)

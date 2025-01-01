@@ -66,15 +66,15 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
         Err(BoardError::OutOfBounds(position))
     }
 
-    #[allow(clippy::cast_sign_loss)]
     fn at(&self, position: Vector2I) -> Option<&Option<BlockName>> {
+        #[allow(clippy::cast_sign_loss)]
         self.points
             .get(position.y as usize)?
             .get(position.x as usize)
     }
 
-    #[allow(clippy::cast_sign_loss)]
     fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockName>> {
+        #[allow(clippy::cast_sign_loss)]
         self.points
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
