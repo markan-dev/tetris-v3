@@ -5,6 +5,7 @@ pub struct GameComputers {
 }
 
 impl GameComputers {
+    #[must_use]
     pub fn new(level_computer: Box<dyn LevelComputer>) -> Self {
         Self {
             level: level_computer,

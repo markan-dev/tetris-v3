@@ -22,10 +22,11 @@ pub struct BlockPoints<const S: usize, const N: usize> {
 }
 
 impl<const S: usize, const N: usize> BlockPoints<S, N> {
-    pub const fn new(block_shapes: [BlockShape<S>; N]) -> Self {
+    #[must_use]
+    pub const fn new(block_shapes: &[BlockShape<S>; N]) -> Self {
         Self {
-            points: Self::create_points(&block_shapes),
-            y_ranges: Self::create_y_ranges(&block_shapes),
+            points: Self::create_points(block_shapes),
+            y_ranges: Self::create_y_ranges(block_shapes),
         }
     }
 
@@ -118,7 +119,7 @@ mod tests {
         rotation: usize,
         expected: Result<&[Vector2I; 1], BlockPointsError>,
     ) {
-        let blocks = BlockPoints::new([
+        let blocks = BlockPoints::new(&[
             BlockShape::new([Vector2I::new(1, 2)], None),
             BlockShape::new([Vector2I::new(3, 4)], Some(Vector2I::new(1, 0))),
         ]);
@@ -133,7 +134,7 @@ mod tests {
         index: usize,
         expected: Result<&BlockYRange, BlockPointsError>,
     ) {
-        let blocks = BlockPoints::new([
+        let blocks = BlockPoints::new(&[
             BlockShape::new(create_points([(1, 2), (3, 0)]), None),
             BlockShape::new(
                 create_points([(6, 3), (6, 1)]),

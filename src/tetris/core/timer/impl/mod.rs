@@ -19,6 +19,7 @@ pub struct TimerImpl {
 }
 
 impl TimerImpl {
+    #[must_use]
     pub fn new(
         initial_level: usize,
         time_getter: Box<dyn FnMut() -> SystemTime>,

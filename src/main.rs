@@ -1,7 +1,16 @@
 #![feature(trait_alias)]
 #![deny(clippy::all, clippy::correctness)]
-#![warn(clippy::suspicious, clippy::style, clippy::complexity, clippy::perf)]
-
+#![warn(
+    clippy::suspicious,
+    clippy::style,
+    clippy::complexity,
+    clippy::perf,
+    clippy::nursery,
+    clippy::cargo,
+    clippy::pedantic
+)]
+#![allow(clippy::missing_panics_doc)]
+#![allow(clippy::missing_errors_doc)]
 use std::time::{Duration, SystemTime};
 
 use rand::thread_rng;
@@ -18,15 +27,21 @@ use tetris::{
     ui::r#impl::console::ConsoleUiImpl,
 };
 
-pub(crate) mod tetris;
+pub mod tetris;
 
 fn main() {
     let input_reader = ConsoleInputReaderImpl::new();
     let initial_level = 1;
     let time_getter = SystemTime::now;
     let tick_duration_computer = |level| {
+        #[allow(clippy::cast_possible_truncation)]
+        #[allow(clippy::cast_precision_loss)]
+        #[allow(clippy::cast_sign_loss)]
+        #[allow(clippy::cast_possible_wrap)]
         Duration::from_millis(
-            ((0.8 - (level - 1) as f64 * 0.007).powi(level as i32 - 1)
+            (((level - 1) as f64)
+                .mul_add(-0.007, 0.8)
+                .powi(level as i32 - 1)
                 * 1000f64) as u64,
         )
     };
@@ -46,7 +61,7 @@ fn main() {
         { CONFIG.board.height },
     >::new(
         &CONFIG.game,
-        GameOptions { initial_level },
+        &GameOptions { initial_level },
         Box::new(level_computer),
         Box::new(timer),
         Box::new(rng),

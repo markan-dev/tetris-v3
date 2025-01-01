@@ -1,4 +1,4 @@
-pub(crate) mod r#impl;
+pub mod r#impl;
 
 pub trait Timer {
     fn update(&mut self) -> bool;

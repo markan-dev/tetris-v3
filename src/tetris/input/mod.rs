@@ -1,2 +1,2 @@
-pub(crate) mod map;
-pub(crate) mod reader;
+pub mod map;
+pub mod reader;

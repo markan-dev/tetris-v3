@@ -1,7 +1,7 @@
-pub(crate) mod config;
-pub(crate) mod core;
-pub(crate) mod input;
-pub(crate) mod ui;
+pub mod config;
+pub mod core;
+pub mod input;
+pub mod ui;
 
 #[cfg(test)]
-pub(crate) mod test;
+pub mod test;

@@ -1,1 +1,1 @@
-pub(crate) mod console;
+pub mod console;

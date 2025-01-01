@@ -7,15 +7,17 @@ pub struct Vector2I {
 }
 
 impl Vector2I {
-    pub const DOWN: Vector2I = Self::new(0, 1);
-    pub const LEFT: Vector2I = Self::new(-1, 0);
-    pub const RIGHT: Vector2I = Self::new(1, 0);
-    pub const ZERO: Vector2I = Self::new(0, 0);
+    pub const DOWN: Self = Self::new(0, 1);
+    pub const LEFT: Self = Self::new(-1, 0);
+    pub const RIGHT: Self = Self::new(1, 0);
+    pub const ZERO: Self = Self::new(0, 0);
 
+    #[must_use]
     pub const fn new(x: i32, y: i32) -> Self {
         Self { x, y }
     }
 
+    #[must_use]
     pub const fn from_tuple(tuple: (i32, i32)) -> Self {
         Self {
             x: tuple.0,
@@ -23,7 +25,8 @@ impl Vector2I {
         }
     }
 
-    pub const fn get_rotated_clockwise(&self, offset: &Vector2I) -> Self {
+    #[must_use]
+    pub const fn get_rotated_clockwise(&self, offset: &Self) -> Self {
         Self {
             x: -self.y + offset.x,
             y: self.x + offset.y,
@@ -32,7 +35,7 @@ impl Vector2I {
 }
 
 impl Add for Vector2I {
-    type Output = Vector2I;
+    type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
         Self {
@@ -49,7 +52,7 @@ impl AddAssign for Vector2I {
 }
 
 impl Sub for Vector2I {
-    type Output = Vector2I;
+    type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
         Self {

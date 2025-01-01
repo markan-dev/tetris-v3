@@ -18,6 +18,7 @@ pub struct GameBlocks<
 impl<'a, const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize>
     GameBlocks<'a, BLOCK_QUEUE_SIZE, BLOCK_SIZE>
 {
+    #[must_use]
     pub fn new(block_names: &'a [BlockName], rng: Box<dyn RngCore>) -> Self {
         Self {
             generator: BlockGenerator::new(block_names, rng),

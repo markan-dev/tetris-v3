@@ -1,7 +1,7 @@
-pub(crate) mod falling;
-pub(crate) mod generator;
-pub(crate) mod hold;
-pub(crate) mod name;
-pub(crate) mod points;
-pub(crate) mod shape;
-pub(crate) mod y_range;
+pub mod falling;
+pub mod generator;
+pub mod hold;
+pub mod name;
+pub mod points;
+pub mod shape;
+pub mod y_range;

@@ -7,6 +7,7 @@ pub struct BlockShape<const S: usize> {
 }
 
 impl<const S: usize> BlockShape<S> {
+    #[must_use]
     pub const fn new(
         points: [Vector2I; S],
         rotation_offset: Option<Vector2I>,

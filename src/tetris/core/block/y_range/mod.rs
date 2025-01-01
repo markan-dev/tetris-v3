@@ -5,8 +5,9 @@ pub struct BlockYRange {
 }
 
 impl BlockYRange {
-    pub const ZERO: Self = BlockYRange { min: 0, max: 0 };
+    pub const ZERO: Self = Self { min: 0, max: 0 };
 
+    #[must_use]
     pub const fn new(initial: i32) -> Self {
         Self {
             min: initial,
@@ -14,6 +15,7 @@ impl BlockYRange {
         }
     }
 
+    #[must_use]
     pub const fn get_translated(self, rhs: i32) -> Self {
         Self {
             min: self.min + rhs,

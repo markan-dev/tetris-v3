@@ -2,12 +2,18 @@
 name = "tetris_v3"
 version = "0.1.0"
 edition = "2021"
+description = "Tetris Game"
+repository = "https://codeberg.org/supersas/tetris_v3"
+readme = "README.md"
+license = "MIT"
+keywords = ["tetris", "game"]
+categories = ["game"]
 
 [dependencies]
 rand = "0.8.5"
 crossterm = "0.28.1"
-clearscreen = "3.0.0"
-thiserror = "2.0.8"
+clearscreen = "4.0.0"
+thiserror = "2.0.9"
 
 [dev-dependencies]
 test-case = "3.3.1"

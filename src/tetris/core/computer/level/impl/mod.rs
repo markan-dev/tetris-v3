@@ -6,7 +6,8 @@ pub struct FixedLevelComputerImpl {
 }
 
 impl FixedLevelComputerImpl {
-    pub fn new(lines_per_level: usize) -> Self {
+    #[must_use]
+    pub const fn new(lines_per_level: usize) -> Self {
         Self {
             lines_per_level,
             line_count: 0,

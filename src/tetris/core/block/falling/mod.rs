@@ -10,7 +10,8 @@ pub struct FallingBlock<const N: usize> {
 }
 
 impl<const N: usize> FallingBlock<N> {
-    pub fn new(
+    #[must_use]
+    pub const fn new(
         name: BlockName,
         points: [Vector2I; N],
         position: Vector2I,

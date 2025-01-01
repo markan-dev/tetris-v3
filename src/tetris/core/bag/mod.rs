@@ -20,14 +20,14 @@ where
         }
     }
 
-    pub fn next(&mut self) -> &T {
+    pub fn get_next(&mut self) -> &T {
         if self.index == 0 {
             self.indices.shuffle(&mut self.rng);
         }
-        self.get_next()
+        self.next()
     }
 
-    fn get_next(&mut self) -> &T {
+    fn next(&mut self) -> &T {
         let item = &self.items[self.indices[self.index]];
         self.index = (self.index + 1) % self.items.len();
         item
@@ -62,7 +62,7 @@ mod tests {
         let mut bag = Bag::new(items, rng);
 
         let mut actual = [T::default(); N];
-        actual.fill_with(|| *bag.next());
+        actual.fill_with(|| *bag.get_next());
 
         assert_eq!(actual, expected_items);
     }

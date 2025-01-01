@@ -2,12 +2,12 @@ use state::{name::GameStateName, stats::GameStats};
 
 use super::vector2i::Vector2I;
 
-pub(crate) mod blocks;
-pub(crate) mod computers;
-pub(crate) mod controller;
-pub(crate) mod r#impl;
-pub(crate) mod options;
-pub(crate) mod state;
+pub mod blocks;
+pub mod computers;
+pub mod controller;
+pub mod r#impl;
+pub mod options;
+pub mod state;
 
 pub trait Game {
     fn get_state_name(&self) -> &GameStateName;

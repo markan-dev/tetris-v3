@@ -1,6 +1,6 @@
 use super::core::{block::name::BlockName, vector2i::Vector2I};
 
-pub(crate) mod r#impl;
+pub mod r#impl;
 
 pub trait Ui<
     const BOARD_WIDTH: usize,

@@ -34,6 +34,7 @@ impl<T: KeyId> GameController<T> {
         while self.update() {}
     }
 
+    #[must_use]
     pub fn get_stats(&self) -> &GameStats {
         self.game.get_stats()
     }
@@ -55,7 +56,7 @@ impl<T: KeyId> GameController<T> {
     fn handle_some_action(&mut self, state_name: GameStateName) -> bool {
         self.input_map
             .get_action(self.input_reader.get_char())
-            .cloned()
+            .copied()
             .is_none_or(|a| self.handle_action(a, state_name))
     }
 
@@ -69,7 +70,7 @@ impl<T: KeyId> GameController<T> {
                 self.handle_game_action(action);
             }
             (Action::State(action), state) => {
-                self.handle_state_action(action, state)
+                self.handle_state_action(action, state);
             }
             (Action::Quit, _) => return false,
             _ => (),

@@ -1,7 +1,7 @@
-pub(crate) mod block;
-pub(crate) mod board;
-pub(crate) mod controller;
-pub(crate) mod game;
+pub mod block;
+pub mod board;
+pub mod controller;
+pub mod game;
 
 use block::BlockConfig;
 use board::BoardConfig;
@@ -51,7 +51,7 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
             BlockName::T,
             BlockName::L,
         ],
-        block_points: BlockPoints::new([
+        block_points: BlockPoints::new(&[
             BlockShape::new(
                 create_points([(-1, 0), (0, 0), (1, 0), (2, 0)]),
                 Some(Vector2I::new(1, 0)),

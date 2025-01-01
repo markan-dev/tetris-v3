@@ -57,9 +57,10 @@ impl<
         BOARD_HEIGHT,
     >
 {
+    #[must_use]
     pub fn new(
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
-        options: GameOptions,
+        options: &GameOptions,
         level_computer: Box<dyn LevelComputer>,
         timer: Box<dyn Timer>,
         rng: Box<dyn RngCore>,
@@ -107,7 +108,7 @@ impl<
     }
 
     fn generate_new_block(&mut self) {
-        let name = self.blocks.generator.next();
+        let name = self.blocks.generator.next_block();
         self.generate_block(name);
     }
 
@@ -164,7 +165,7 @@ impl<
             .board
             .points_are_valid(&get_translated_points(points, position))
             && y_range.min > 0
-            && y_range.max > self.config.board_offset as i32
+            && y_range.max > i32::from(self.config.board_offset)
     }
 
     fn tick(&mut self) {
@@ -232,7 +233,10 @@ impl<
         self.timer.reset();
     }
 
-    fn compute_next_rotation(initial_rotation: usize, left: bool) -> usize {
+    const fn compute_next_rotation(
+        initial_rotation: usize,
+        left: bool,
+    ) -> usize {
         if left {
             (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
         } else {
@@ -380,6 +384,7 @@ impl<
     fn play(&mut self) {
         self.state.name = GameStateName::Active;
         self.timer.reset();
+        self.ui.render();
     }
 
     fn pause(&mut self) {
@@ -420,7 +425,7 @@ mod tests {
 
     const CONFIG: GameConfig<3, 3> = GameConfig {
         block_names: [BlockName::I, BlockName::O, BlockName::Z],
-        block_points: BlockPoints::new([
+        block_points: BlockPoints::new(&[
             BlockShape::new(BLOCK_I_POINTS, None),
             BlockShape::new(BLOCK_O_POINTS, None),
             BlockShape::new(BLOCK_Z_POINTS, None),
@@ -434,7 +439,7 @@ mod tests {
     fn create_game(tick_every: Option<usize>) -> TestGame {
         GameImpl::new(
             &CONFIG,
-            GameOptions { initial_level: 1 },
+            &GameOptions { initial_level: 1 },
             Box::new(LevelComputerMock::new()),
             Box::new(TimerMock::new(tick_every.unwrap_or(0))),
             Box::new(StepRng::new(0, 0)),

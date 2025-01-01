@@ -7,38 +7,31 @@ use crossterm::{
 
 use crate::tetris::input::reader::InputReader;
 
-#[derive(Debug, PartialEq, Eq)]
-enum ConsoleInputReaderError {
-    EnableRawMode,
-    Pool,
-    Read,
-}
-
 pub struct ConsoleInputReaderImpl {}
 
 impl ConsoleInputReaderImpl {
+    #[must_use]
     pub fn new() -> Self {
-        enable_raw_mode()
-            .map_err(|_| ConsoleInputReaderError::EnableRawMode)
-            .unwrap();
+        enable_raw_mode().unwrap();
         Self {}
     }
 
     fn read() -> Option<KeyCode> {
-        if let Event::Key(key) =
-            read().map_err(|_| ConsoleInputReaderError::Read).unwrap()
-        {
+        if let Event::Key(key) = read().unwrap() {
             return Some(key.code);
         }
         None
     }
 }
 
+impl Default for ConsoleInputReaderImpl {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl InputReader<KeyCode> for ConsoleInputReaderImpl {
     fn get_char(&mut self) -> Option<KeyCode> {
-        poll(Duration::from_millis(8))
-            .map_err(|_| ConsoleInputReaderError::Pool)
-            .unwrap()
-            .then(Self::read)?
+        poll(Duration::from_millis(8)).unwrap().then(Self::read)?
     }
 }

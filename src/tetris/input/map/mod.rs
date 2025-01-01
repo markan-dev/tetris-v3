@@ -1,4 +1,4 @@
-pub(crate) mod controls;
+pub mod controls;
 
 use std::collections::HashMap;
 

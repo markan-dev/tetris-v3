@@ -13,21 +13,30 @@ pub struct Board<const X: usize, const Y: usize> {
     points: [[Option<BlockName>; X]; Y],
 }
 
+impl<const X: usize, const Y: usize> Default for Board<X, Y> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl<const X: usize, const Y: usize> Board<X, Y> {
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self {
             points: [[None; X]; Y],
         }
     }
 
-    pub fn get_points(&self) -> &[[Option<BlockName>; X]; Y] {
+    #[must_use]
+    pub const fn get_points(&self) -> &[[Option<BlockName>; X]; Y] {
         &self.points
     }
 
+    #[must_use]
     pub fn points_are_valid(&self, points: &[Vector2I]) -> bool {
         points
             .iter()
-            .all(|pos| self.at(pos).is_some_and(|pos| pos.is_none()))
+            .all(|pos| self.at(*pos).is_some_and(Option::is_none))
     }
 
     pub fn insert_block(
@@ -35,7 +44,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
         points: &[Vector2I],
         block_name: BlockName,
     ) -> Result<(), BoardError> {
-        points.iter().try_for_each(|p| self.insert(p, block_name))
+        points.iter().try_for_each(|p| self.insert(*p, block_name))
     }
 
     pub fn collapse_lines(&mut self) -> Vec<usize> {
@@ -47,26 +56,25 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
 
     fn insert(
         &mut self,
-        position: &Vector2I,
+        position: Vector2I,
         block_name: BlockName,
     ) -> Result<(), BoardError> {
         if let Some(cell) = self.at_mut(position) {
             *cell = Some(block_name);
             return Ok(());
         }
-        Err(BoardError::OutOfBounds(*position))
+        Err(BoardError::OutOfBounds(position))
     }
 
-    fn at(&self, position: &Vector2I) -> Option<&Option<BlockName>> {
+    #[allow(clippy::cast_sign_loss)]
+    fn at(&self, position: Vector2I) -> Option<&Option<BlockName>> {
         self.points
             .get(position.y as usize)?
             .get(position.x as usize)
     }
 
-    fn at_mut(
-        &mut self,
-        position: &Vector2I,
-    ) -> Option<&mut Option<BlockName>> {
+    #[allow(clippy::cast_sign_loss)]
+    fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockName>> {
         self.points
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
@@ -77,7 +85,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
             .iter()
             .enumerate()
             .filter_map(|(i, line)| {
-                line.iter().all(|pos| pos.is_some()).then_some(i)
+                line.iter().all(Option::is_some).then_some(i)
             })
             .collect()
     }

@@ -26,6 +26,7 @@ impl<
     const FILLED_PIXEL: &'static str = " ●";
     const SQUARE_SIZE: usize = 3;
 
+    #[must_use]
     pub fn new() -> Self {
         println!("Press enter to start...\r");
         Self {
@@ -56,7 +57,7 @@ impl<
         })
     }
 
-    fn get_pixel_color(name: BlockName) -> Color {
+    const fn get_pixel_color(name: BlockName) -> Color {
         match name {
             BlockName::I => Color::Cyan,
             BlockName::O => Color::Yellow,
@@ -69,13 +70,22 @@ impl<
         }
     }
 
-    fn at_mut(
-        &mut self,
-        position: &Vector2I,
-    ) -> Option<&mut Option<BlockName>> {
+    #[allow(clippy::cast_sign_loss)]
+    fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockName>> {
         self.buffer
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
+    }
+}
+
+impl<
+        const BOARD_WIDTH: usize,
+        const BOARD_HEIGHT: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+    > Default for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+{
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -98,7 +108,7 @@ impl<
         points: &[Vector2I],
         name: Option<BlockName>,
     ) {
-        points.iter().for_each(|p| *self.at_mut(p).unwrap() = name);
+        points.iter().for_each(|p| *self.at_mut(*p).unwrap() = name);
     }
 
     fn draw_level(&mut self, level: usize) {

@@ -1,5 +1,6 @@
 use super::{block::y_range::BlockYRange, vector2i::Vector2I};
 
+#[must_use]
 pub const fn create_points<const N: usize>(
     points: [(i32, i32); N],
 ) -> [Vector2I; N] {
@@ -12,6 +13,7 @@ pub const fn create_points<const N: usize>(
     result
 }
 
+#[must_use]
 pub const fn get_rotated_points<const N: usize>(
     points: &[Vector2I; N],
     offset: &Vector2I,
@@ -25,6 +27,7 @@ pub const fn get_rotated_points<const N: usize>(
     rotated_points
 }
 
+#[must_use]
 pub const fn get_y_range(points: &[Vector2I]) -> BlockYRange {
     if points.is_empty() {
         return BlockYRange::ZERO;
@@ -44,6 +47,7 @@ pub const fn get_y_range(points: &[Vector2I]) -> BlockYRange {
     range
 }
 
+#[must_use]
 pub fn get_translated_points<const N: usize>(
     points: [Vector2I; N],
     position: Vector2I,

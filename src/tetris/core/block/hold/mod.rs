@@ -14,14 +14,16 @@ pub enum HoldBlockError {
 }
 
 impl HoldBlock {
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self {
             name: None,
             can_store: true,
         }
     }
 
-    pub fn can_store(&self) -> bool {
+    #[must_use]
+    pub const fn can_store(&self) -> bool {
         self.can_store
     }
 
@@ -39,7 +41,13 @@ impl HoldBlock {
     }
 
     pub fn reset(&mut self) {
-        self.can_store = true
+        self.can_store = true;
+    }
+}
+
+impl Default for HoldBlock {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
