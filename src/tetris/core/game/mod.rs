@@ -1,4 +1,5 @@
-use state::{name::GameStateName, stats::GameStats};
+use state::name::GameStateName;
+use state::stats::GameStats;
 
 use super::vector2i::Vector2I;
 

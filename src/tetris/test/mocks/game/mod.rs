@@ -1,12 +1,10 @@
-use std::{cell::RefCell, rc::Rc};
+use std::cell::RefCell;
+use std::rc::Rc;
 
-use crate::tetris::core::{
-    game::{
-        state::{name::GameStateName, stats::GameStats},
-        Game,
-    },
-    vector2i::Vector2I,
-};
+use crate::tetris::core::game::Game;
+use crate::tetris::core::game::state::name::GameStateName;
+use crate::tetris::core::game::state::stats::GameStats;
+use crate::tetris::core::vector2i::Vector2I;
 
 pub struct GameMock {
     state: GameStateName,

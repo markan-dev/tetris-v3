@@ -14,18 +14,14 @@
 use std::time::{Duration, SystemTime};
 
 use rand::thread_rng;
-use tetris::{
-    config::CONFIG,
-    core::{
-        computer::level::r#impl::FixedLevelComputerImpl,
-        game::{
-            controller::GameController, options::GameOptions, r#impl::GameImpl,
-        },
-        timer::r#impl::TimerImpl,
-    },
-    input::reader::r#impl::console::ConsoleInputReaderImpl,
-    ui::r#impl::console::ConsoleUiImpl,
-};
+use tetris::config::CONFIG;
+use tetris::core::computer::level::r#impl::FixedLevelComputerImpl;
+use tetris::core::game::controller::GameController;
+use tetris::core::game::r#impl::GameImpl;
+use tetris::core::game::options::GameOptions;
+use tetris::core::timer::r#impl::TimerImpl;
+use tetris::input::reader::r#impl::console::ConsoleInputReaderImpl;
+use tetris::ui::r#impl::console::ConsoleUiImpl;
 
 pub mod tetris;
 

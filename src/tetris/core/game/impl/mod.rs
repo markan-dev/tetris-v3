@@ -1,27 +1,23 @@
 use rand::RngCore;
 
-use super::{
-    blocks::GameBlocks,
-    computers::GameComputers,
-    options::GameOptions,
-    state::{name::GameStateName, stats::GameStats, GameState},
-    Game,
-};
-use crate::tetris::{
-    config::game::GameConfig,
-    core::{
-        block::{
-            falling::FallingBlock, name::BlockName, points::MAX_BLOCK_ROTATION,
-            y_range::BlockYRange,
-        },
-        board::Board,
-        computer::level::LevelComputer,
-        timer::Timer,
-        utils::get_translated_points,
-        vector2i::Vector2I,
-    },
-    ui::Ui,
-};
+use super::Game;
+use super::blocks::GameBlocks;
+use super::computers::GameComputers;
+use super::options::GameOptions;
+use super::state::GameState;
+use super::state::name::GameStateName;
+use super::state::stats::GameStats;
+use crate::tetris::config::game::GameConfig;
+use crate::tetris::core::block::falling::FallingBlock;
+use crate::tetris::core::block::name::BlockName;
+use crate::tetris::core::block::points::MAX_BLOCK_ROTATION;
+use crate::tetris::core::block::y_range::BlockYRange;
+use crate::tetris::core::board::Board;
+use crate::tetris::core::computer::level::LevelComputer;
+use crate::tetris::core::timer::Timer;
+use crate::tetris::core::utils::get_translated_points;
+use crate::tetris::core::vector2i::Vector2I;
+use crate::tetris::ui::Ui;
 
 pub struct GameImpl<
     'a,
@@ -41,13 +37,13 @@ pub struct GameImpl<
 }
 
 impl<
-        'a,
-        const BLOCK_SIZE: usize,
-        const BLOCK_COUNT: usize,
-        const BLOCK_QUEUE_SIZE: usize,
-        const BOARD_WIDTH: usize,
-        const BOARD_HEIGHT: usize,
-    >
+    'a,
+    const BLOCK_SIZE: usize,
+    const BLOCK_COUNT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+>
     GameImpl<
         'a,
         BLOCK_SIZE,
@@ -319,12 +315,12 @@ impl<
 }
 
 impl<
-        const BLOCK_SIZE: usize,
-        const BLOCK_COUNT: usize,
-        const BLOCK_QUEUE_SIZE: usize,
-        const BOARD_WIDTH: usize,
-        const BOARD_HEIGHT: usize,
-    > Game
+    const BLOCK_SIZE: usize,
+    const BLOCK_COUNT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+> Game
     for GameImpl<
         '_,
         BLOCK_SIZE,
@@ -406,15 +402,12 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::tetris::{
-        core::{
-            block::{points::BlockPoints, shape::BlockShape},
-            utils::create_points,
-        },
-        test::mocks::{
-            level_computer::LevelComputerMock, timer::TimerMock, ui::UiMock,
-        },
-    };
+    use crate::tetris::core::block::points::BlockPoints;
+    use crate::tetris::core::block::shape::BlockShape;
+    use crate::tetris::core::utils::create_points;
+    use crate::tetris::test::mocks::level_computer::LevelComputerMock;
+    use crate::tetris::test::mocks::timer::TimerMock;
+    use crate::tetris::test::mocks::ui::UiMock;
 
     const BLOCK_I_POINTS: [Vector2I; 3] =
         create_points([(-1, 0), (0, 0), (1, 0)]);

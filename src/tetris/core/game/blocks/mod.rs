@@ -1,9 +1,9 @@
 use rand::RngCore;
 
-use crate::tetris::core::block::{
-    falling::FallingBlock, generator::BlockGenerator, hold::HoldBlock,
-    name::BlockName,
-};
+use crate::tetris::core::block::falling::FallingBlock;
+use crate::tetris::core::block::generator::BlockGenerator;
+use crate::tetris::core::block::hold::HoldBlock;
+use crate::tetris::core::block::name::BlockName;
 
 pub struct GameBlocks<
     'a,

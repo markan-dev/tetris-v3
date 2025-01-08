@@ -1,10 +1,9 @@
 use clearscreen::clear;
 use crossterm::style::{Color, StyledContent, Stylize};
 
-use crate::tetris::{
-    core::{block::name::BlockName, vector2i::Vector2I},
-    ui::Ui,
-};
+use crate::tetris::core::block::name::BlockName;
+use crate::tetris::core::vector2i::Vector2I;
+use crate::tetris::ui::Ui;
 
 pub struct ConsoleUiImpl<
     const BOARD_WIDTH: usize,
@@ -17,10 +16,10 @@ pub struct ConsoleUiImpl<
 }
 
 impl<
-        const BOARD_WIDTH: usize,
-        const BOARD_HEIGHT: usize,
-        const BLOCK_QUEUE_SIZE: usize,
-    > ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+> ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
 {
     const EMPTY_PIXEL: &'static str = " ⚬";
     const FILLED_PIXEL: &'static str = " ●";
@@ -79,10 +78,10 @@ impl<
 }
 
 impl<
-        const BOARD_WIDTH: usize,
-        const BOARD_HEIGHT: usize,
-        const BLOCK_QUEUE_SIZE: usize,
-    > Default for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+> Default for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
 {
     fn default() -> Self {
         Self::new()
@@ -90,10 +89,10 @@ impl<
 }
 
 impl<
-        const BOARD_WIDTH: usize,
-        const BOARD_HEIGHT: usize,
-        const BLOCK_QUEUE_SIZE: usize,
-    > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
     for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
 {
     fn draw_board(

@@ -1,5 +1,7 @@
+format_macro_matchers = true
+group_imports = "StdExternalCrate"
+imports_granularity = "Module"
 max_width = 80
 reorder_impl_items = true
-group_imports = "StdExternalCrate"
+style_edition = "2024"
 use_field_init_shorthand = true
-format_macro_matchers = true

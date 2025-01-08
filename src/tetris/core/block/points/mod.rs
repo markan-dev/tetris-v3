@@ -1,10 +1,9 @@
 use thiserror::Error;
 
-use super::{shape::BlockShape, y_range::BlockYRange};
-use crate::tetris::core::{
-    utils::{get_rotated_points, get_y_range},
-    vector2i::Vector2I,
-};
+use super::shape::BlockShape;
+use super::y_range::BlockYRange;
+use crate::tetris::core::utils::{get_rotated_points, get_y_range};
+use crate::tetris::core::vector2i::Vector2I;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 

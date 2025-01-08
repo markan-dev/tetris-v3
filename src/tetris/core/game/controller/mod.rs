@@ -1,15 +1,13 @@
-use super::{
-    state::{name::GameStateName, stats::GameStats},
-    Game,
-};
-use crate::tetris::{
-    config::controller::ControllerConfig,
-    core::action::{game::GameAction, state::StateAction, Action},
-    input::{
-        map::{controls::KeyId, InputMap},
-        reader::InputReader,
-    },
-};
+use super::Game;
+use super::state::name::GameStateName;
+use super::state::stats::GameStats;
+use crate::tetris::config::controller::ControllerConfig;
+use crate::tetris::core::action::Action;
+use crate::tetris::core::action::game::GameAction;
+use crate::tetris::core::action::state::StateAction;
+use crate::tetris::input::map::InputMap;
+use crate::tetris::input::map::controls::KeyId;
+use crate::tetris::input::reader::InputReader;
 
 pub struct GameController<T: KeyId> {
     input_map: InputMap<T>,
@@ -112,16 +110,16 @@ impl<T: KeyId> GameController<T> {
 
 #[cfg(test)]
 mod tests {
-    use std::{cell::RefCell, rc::Rc};
+    use std::cell::RefCell;
+    use std::rc::Rc;
 
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
     use super::*;
-    use crate::tetris::{
-        input::map::controls::Controls,
-        test::mocks::{game::GameMock, input_reader::InputReaderMock},
-    };
+    use crate::tetris::input::map::controls::Controls;
+    use crate::tetris::test::mocks::game::GameMock;
+    use crate::tetris::test::mocks::input_reader::InputReaderMock;
 
     const CONFIG: ControllerConfig<i32> = ControllerConfig {
         input_keys: Controls {

@@ -9,14 +9,12 @@ use controller::ControllerConfig;
 use crossterm::event::KeyCode;
 use game::GameConfig;
 
-use super::{
-    core::{
-        block::{name::BlockName, points::BlockPoints, shape::BlockShape},
-        utils::create_points,
-        vector2i::Vector2I,
-    },
-    input::map::controls::{Controls, KeyId},
-};
+use super::core::block::name::BlockName;
+use super::core::block::points::BlockPoints;
+use super::core::block::shape::BlockShape;
+use super::core::utils::create_points;
+use super::core::vector2i::Vector2I;
+use super::input::map::controls::{Controls, KeyId};
 
 pub struct Config<T: KeyId, const S: usize, const N: usize> {
     pub controller: ControllerConfig<T>,

@@ -4,10 +4,10 @@ use std::collections::HashMap;
 
 use controls::{Controls, KeyId};
 
-use crate::tetris::core::{
-    action::{game::GameAction, state::StateAction, Action},
-    vector2i::Vector2I,
-};
+use crate::tetris::core::action::Action;
+use crate::tetris::core::action::game::GameAction;
+use crate::tetris::core::action::state::StateAction;
+use crate::tetris::core::vector2i::Vector2I;
 
 pub struct InputMap<T: KeyId> {
     actions: HashMap<T, Action>,

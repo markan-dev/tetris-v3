@@ -1,6 +1,7 @@
 use thiserror::Error;
 
-use super::{block::name::BlockName, vector2i::Vector2I};
+use super::block::name::BlockName;
+use super::vector2i::Vector2I;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BoardError {
@@ -182,12 +183,13 @@ mod tests {
         points: [Vector2I; N],
         expected: bool,
     ) {
+        let board_points = [
+            [px!(I), px!(_), px!(J)],
+            [px!(_), px!(O), px!(_)],
+            [px!(_), px!(_), px!(L)],
+        ];
         let board = Board {
-            points: [
-                [px!(I), px!(_), px!(J)],
-                [px!(_), px!(O), px!(_)],
-                [px!(_), px!(_), px!(L)],
-            ],
+            points: board_points,
         };
 
         assert_eq!(board.points_are_valid(&points), expected);

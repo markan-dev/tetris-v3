@@ -1,4 +1,5 @@
-use super::core::{block::name::BlockName, vector2i::Vector2I};
+use super::core::block::name::BlockName;
+use super::core::vector2i::Vector2I;
 
 pub mod r#impl;
 

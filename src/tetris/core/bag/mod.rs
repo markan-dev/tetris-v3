@@ -1,4 +1,5 @@
-use rand::{seq::SliceRandom, RngCore};
+use rand::RngCore;
+use rand::seq::SliceRandom;
 
 pub struct Bag<'a, T> {
     items: &'a [T],

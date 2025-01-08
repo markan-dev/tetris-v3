@@ -1,7 +1,6 @@
-use crate::tetris::{
-    core::{block::name::BlockName, vector2i::Vector2I},
-    ui::Ui,
-};
+use crate::tetris::core::block::name::BlockName;
+use crate::tetris::core::vector2i::Vector2I;
+use crate::tetris::ui::Ui;
 
 pub struct UiMock {}
 
@@ -12,10 +11,10 @@ impl UiMock {
 }
 
 impl<
-        const BOARD_WIDTH: usize,
-        const BOARD_HEIGHT: usize,
-        const BLOCK_QUEUE_SIZE: usize,
-    > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
 {
     fn draw_board(
         &mut self,

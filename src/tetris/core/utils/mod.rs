@@ -1,4 +1,5 @@
-use super::{block::y_range::BlockYRange, vector2i::Vector2I};
+use super::block::y_range::BlockYRange;
+use super::vector2i::Vector2I;
 
 #[must_use]
 pub const fn create_points<const N: usize>(

@@ -1,9 +1,7 @@
 use std::time::Duration;
 
-use crossterm::{
-    event::{poll, read, Event, KeyCode},
-    terminal::enable_raw_mode,
-};
+use crossterm::event::{Event, KeyCode, poll, read};
+use crossterm::terminal::enable_raw_mode;
 
 use crate::tetris::input::reader::InputReader;
 
