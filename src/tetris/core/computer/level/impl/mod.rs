@@ -44,8 +44,8 @@ mod tests {
         let expected = [0, 0, 1, 1, 2];
 
         let mut actual = [0; 5];
-        lines.iter().enumerate().for_each(|elem| {
-            actual[elem.0] = level_computer.compute_level_delta(*elem.1)
+        lines.iter().enumerate().for_each(|(i, lines)| {
+            actual[i] = level_computer.compute_level_delta(*lines)
         });
 
         assert_eq!(actual, expected);

@@ -11,19 +11,13 @@
 )]
 #![allow(clippy::missing_panics_doc)]
 #![allow(clippy::missing_errors_doc)]
+
 use std::time::{Duration, SystemTime};
 
 use rand::thread_rng;
-use tetris::config::CONFIG;
-use tetris::core::computer::level::r#impl::FixedLevelComputerImpl;
-use tetris::core::game::controller::GameController;
-use tetris::core::game::r#impl::GameImpl;
-use tetris::core::game::options::GameOptions;
-use tetris::core::timer::r#impl::TimerImpl;
-use tetris::input::reader::r#impl::console::ConsoleInputReaderImpl;
-use tetris::ui::r#impl::console::ConsoleUiImpl;
+use tetris::prelude::*;
 
-pub mod tetris;
+mod tetris;
 
 fn main() {
     let input_reader = ConsoleInputReaderImpl::new();

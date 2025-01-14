@@ -87,7 +87,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         let mut i = 0;
         while i < MAX_BLOCK_ROTATION {
             all_rotations[i] = points;
-            points = get_rotated_points(&points, &shape.rotation_offset);
+            points = get_rotated_points(&points, shape.rotation_offset);
             i += 1;
         }
         all_rotations

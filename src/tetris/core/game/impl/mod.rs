@@ -240,7 +240,7 @@ impl<
         }
     }
 
-    fn retrive_hold_block(&mut self) {
+    fn retrieve_hold_block(&mut self) {
         self.draw_falling_block(false);
         if let Some(held_block_name) =
             self.blocks.hold.store(self.blocks.falling.name).unwrap()
@@ -288,24 +288,27 @@ impl<
         self.draw_falling_block(true);
     }
 
-    fn move_and_render(&mut self, by: Vector2I) {
+    fn modify_block(
+        &mut self,
+        modify_block: impl FnOnce(&mut FallingBlock<BLOCK_SIZE>),
+    ) {
         self.draw_falling_block(false);
-        self.blocks.falling.position += by;
+        modify_block(&mut self.blocks.falling);
         self.draw_falling_block(true);
+    }
+
+    fn move_and_render(&mut self, by: Vector2I) {
+        self.modify_block(|b| b.position += by);
         self.ui.render();
     }
 
     fn rotate_and_render(&mut self, new_rotation: usize) {
-        self.draw_falling_block(false);
-        self.blocks.falling.rotation = new_rotation;
-        self.draw_falling_block(true);
+        self.modify_block(|b| b.rotation = new_rotation);
         self.ui.render();
     }
 
     fn hard_drop_and_render(&mut self, new_position: Vector2I, lock: bool) {
-        self.draw_falling_block(false);
-        self.blocks.falling.position = new_position;
-        self.draw_falling_block(true);
+        self.modify_block(|b| b.position = new_position);
         if lock {
             self.place_and_render();
         } else {
@@ -372,7 +375,7 @@ impl<
 
     fn hold_and_render(&mut self) {
         if self.blocks.hold.can_store() {
-            self.retrive_hold_block();
+            self.retrieve_hold_block();
             self.ui.render();
         }
     }

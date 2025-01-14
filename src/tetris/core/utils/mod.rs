@@ -17,7 +17,7 @@ pub const fn create_points<const N: usize>(
 #[must_use]
 pub const fn get_rotated_points<const N: usize>(
     points: &[Vector2I; N],
-    offset: &Vector2I,
+    offset: Vector2I,
 ) -> [Vector2I; N] {
     let mut rotated_points = [Vector2I::ZERO; N];
     let mut i = 0;
@@ -78,7 +78,7 @@ mod tests {
     fn test_get_rotated_points() {
         const ROTATED_POINTS: [Vector2I; 3] = get_rotated_points(
             &create_points([(1, 2), (3, 4), (5, 6)]),
-            &Vector2I::new(0, 1),
+            Vector2I::new(0, 1),
         );
 
         let expected = create_points([(-2, 2), (-4, 4), (-6, 6)]);
