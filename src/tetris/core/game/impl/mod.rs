@@ -8,12 +8,14 @@ use super::state::GameState;
 use super::state::name::GameStateName;
 use super::state::stats::GameStats;
 use crate::tetris::config::game::GameConfig;
+use crate::tetris::config::score_computer;
 use crate::tetris::core::block::falling::FallingBlock;
 use crate::tetris::core::block::name::BlockName;
 use crate::tetris::core::block::points::MAX_BLOCK_ROTATION;
 use crate::tetris::core::block::y_range::BlockYRange;
 use crate::tetris::core::board::Board;
 use crate::tetris::core::computer::level::LevelComputer;
+use crate::tetris::core::computer::score::ScoreComputer;
 use crate::tetris::core::timer::Timer;
 use crate::tetris::core::utils::get_translated_points;
 use crate::tetris::core::vector2i::Vector2I;
@@ -58,6 +60,7 @@ impl<
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: &GameOptions,
         level_computer: Box<dyn LevelComputer>,
+        score_computer: Box<dyn ScoreComputer>,
         timer: Box<dyn Timer>,
         rng: Box<dyn RngCore>,
         ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
@@ -65,7 +68,7 @@ impl<
         let mut game = GameImpl {
             config,
             state: GameState::new(options.initial_level),
-            computers: GameComputers::new(level_computer),
+            computers: GameComputers::new(level_computer, score_computer),
             board: Board::new(),
             blocks: GameBlocks::new(&config.block_names, rng),
             timer,
@@ -408,7 +411,8 @@ mod tests {
     use crate::tetris::core::block::points::BlockPoints;
     use crate::tetris::core::block::shape::BlockShape;
     use crate::tetris::core::utils::create_points;
-    use crate::tetris::test::mocks::level_computer::LevelComputerMock;
+    use crate::tetris::test::mocks::computer::level::LevelComputerMock;
+    use crate::tetris::test::mocks::computer::score::ScoreComputerMock;
     use crate::tetris::test::mocks::timer::TimerMock;
     use crate::tetris::test::mocks::ui::UiMock;
 
@@ -437,6 +441,7 @@ mod tests {
             &CONFIG,
             &GameOptions { initial_level: 1 },
             Box::new(LevelComputerMock::new()),
+            Box::new(ScoreComputerMock::new()),
             Box::new(TimerMock::new(tick_every.unwrap_or(0))),
             Box::new(StepRng::new(0, 0)),
             Box::new(UiMock::new()),

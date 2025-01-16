@@ -15,6 +15,7 @@
 use std::time::{Duration, SystemTime};
 
 use rand::thread_rng;
+use tetris::core::computer::score::r#impl::ScoreComputerImpl;
 use tetris::prelude::*;
 
 mod tetris;
@@ -36,6 +37,7 @@ fn main() {
         )
     };
     let level_computer = FixedLevelComputerImpl::new(10);
+    let score_computer = ScoreComputerImpl::new(&CONFIG.score_computer);
     let timer = TimerImpl::new(
         initial_level,
         Box::new(time_getter),
@@ -53,6 +55,7 @@ fn main() {
         &CONFIG.game,
         &GameOptions { initial_level },
         Box::new(level_computer),
+        Box::new(score_computer),
         Box::new(timer),
         Box::new(rng),
         Box::new(ui),

@@ -2,12 +2,14 @@ pub mod block;
 pub mod board;
 pub mod controller;
 pub mod game;
+pub mod score_computer;
 
 use block::BlockConfig;
 use board::BoardConfig;
 use controller::ControllerConfig;
 use crossterm::event::KeyCode;
 use game::GameConfig;
+use score_computer::ScoreComputerConfig;
 
 use super::core::block::name::BlockName;
 use super::core::block::points::BlockPoints;
@@ -19,6 +21,7 @@ use super::input::map::controls::{Controls, KeyId};
 pub struct Config<T: KeyId, const S: usize, const N: usize> {
     pub controller: ControllerConfig<T>,
     pub game: GameConfig<S, N>,
+    pub score_computer: ScoreComputerConfig,
     pub board: BoardConfig,
     pub block: BlockConfig,
 }
@@ -82,6 +85,7 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         initial_block_position: Vector2I::new(4, 2),
         board_offset: 1,
     },
+    score_computer: ScoreComputerConfig {},
     board: BoardConfig {
         width: 10,
         height: 20,
