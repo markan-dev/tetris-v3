@@ -1,5 +1,8 @@
-use clearscreen::clear;
+use std::io::stdout;
+
+use crossterm::ExecutableCommand;
 use crossterm::style::{Color, StyledContent, Stylize};
+use crossterm::terminal::{Clear, ClearType};
 
 use crate::tetris::core::block::name::BlockName;
 use crate::tetris::core::vector2i::Vector2I;
@@ -75,6 +78,13 @@ impl<
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
     }
+
+    fn clear_screen() -> std::io::Result<()> {
+        stdout()
+            .execute(Clear(ClearType::Purge))?
+            .execute(Clear(ClearType::All))?;
+        Ok(())
+    }
 }
 
 impl<
@@ -119,7 +129,7 @@ impl<
     }
 
     fn render(&self) {
-        clear().unwrap();
+        Self::clear_screen().unwrap();
         self.buffer
             .iter()
             .map(Self::render_blocks)

@@ -24,10 +24,7 @@ impl GameMock {
         }
     }
 
-    fn add_method_name<T>(&mut self, name: T)
-    where
-        T: ToString,
-    {
+    fn add_method_name(&mut self, name: &str) {
         let name = name.to_string();
         self.called_method_names.borrow_mut().push(name.clone());
         if Some(name) == self.end_after_method {
@@ -50,15 +47,15 @@ impl Game for GameMock {
     }
 
     fn move_by(&mut self, by: Vector2I) {
-        self.add_method_name(format!("MoveBy({:?})", by));
+        self.add_method_name(&format!("MoveBy({:?})", by));
     }
 
     fn rotate(&mut self, left: bool) {
-        self.add_method_name(format!("Rotate({:?})", left));
+        self.add_method_name(&format!("Rotate({:?})", left));
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        self.add_method_name(format!("HardDrop({:?})", lock));
+        self.add_method_name(&format!("HardDrop({:?})", lock));
     }
 
     fn hold_and_render(&mut self) {
