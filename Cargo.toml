@@ -1,9 +1,9 @@
 [package]
-name = "tetris_v3"
+name = "tetris_engine"
 version = "0.1.0"
 edition = "2021"
-description = "Tetris Game"
-repository = "https://codeberg.org/supersas/tetris_v3"
+description = "Tetris Game Engine"
+repository = "https://codeberg.org/supersas/tetris_v3/tetris_engine"
 readme = "README.md"
 license = "MIT"
 keywords = ["tetris", "game"]

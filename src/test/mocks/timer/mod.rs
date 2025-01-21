@@ -1,0 +1,26 @@
+use crate::core::timer::Timer;
+
+pub struct TimerMock {
+    tick_every: usize,
+    count: usize,
+}
+
+impl TimerMock {
+    pub fn new(tick_every: usize) -> Self {
+        Self {
+            tick_every,
+            count: 0,
+        }
+    }
+}
+
+impl Timer for TimerMock {
+    fn update(&mut self) -> bool {
+        self.count = (self.count + 1) % self.tick_every;
+        self.count == 0
+    }
+
+    fn reset(&mut self) {}
+
+    fn set_tick_duration(&mut self, _level: usize) {}
+}

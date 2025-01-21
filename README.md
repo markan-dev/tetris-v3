@@ -1,3 +1,3 @@
-# Tetris V3
+# tetris_engine
 
-This is Tetris written in Rust.
+This is Tetris engine.
