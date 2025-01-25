@@ -20,4 +20,3 @@ pub mod ui;
 
 #[cfg(test)]
 pub mod test;
-pub use rand::thread_rng as default_rng;
