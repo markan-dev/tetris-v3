@@ -1,0 +1,23 @@
+[package]
+name = "tetris"
+version = "0.1.0"
+edition = "2021"
+description = "Tetris Game Engine"
+repository = "https://codeberg.org/supersas/tetris_v3"
+readme = "README.md"
+license = "MIT"
+keywords = ["tetris", "game"]
+categories = ["game"]
+
+[dependencies]
+crossterm = "0.28"
+rand = "0.8"
+thiserror = "2.0"
+
+[dev-dependencies]
+pretty_assertions = "1.4"
+test-case = "3.3"
+
+[lib]
+name = "tetris"
+path = "src/tetris/lib.rs"
