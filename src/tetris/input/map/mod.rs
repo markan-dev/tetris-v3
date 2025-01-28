@@ -4,11 +4,11 @@ use std::collections::HashMap;
 
 pub use controls::*;
 
-use super::action::{Action, GameAction, StateAction};
+use super::action::{GameAction, InputAction, StateAction};
 use crate::core::Vector2I;
 
 pub struct InputMap<T: KeyId> {
-    actions: HashMap<T, Action>,
+    actions: HashMap<T, InputAction>,
 }
 
 impl<T: KeyId> InputMap<T> {
@@ -18,44 +18,44 @@ impl<T: KeyId> InputMap<T> {
         }
     }
 
-    pub fn get_action(&self, key_id: Option<T>) -> Option<&Action> {
+    pub fn get_action(&self, key_id: Option<T>) -> Option<&InputAction> {
         self.actions.get(&key_id?)
     }
 
-    fn create_actions(input_map: &Controls<T>) -> HashMap<T, Action> {
+    fn create_actions(input_map: &Controls<T>) -> HashMap<T, InputAction> {
         HashMap::from([
             (
                 input_map.move_left,
-                Action::Game(GameAction::Move(Vector2I::LEFT)),
+                InputAction::Game(GameAction::Move(Vector2I::LEFT)),
             ),
             (
                 input_map.soft_drop,
-                Action::Game(GameAction::Move(Vector2I::DOWN)),
+                InputAction::Game(GameAction::Move(Vector2I::DOWN)),
             ),
             (
                 input_map.move_right,
-                Action::Game(GameAction::Move(Vector2I::RIGHT)),
+                InputAction::Game(GameAction::Move(Vector2I::RIGHT)),
             ),
             (
                 input_map.rotate_right,
-                Action::Game(GameAction::Rotate(false)),
+                InputAction::Game(GameAction::Rotate(false)),
             ),
             (
                 input_map.rotate_left,
-                Action::Game(GameAction::Rotate(true)),
+                InputAction::Game(GameAction::Rotate(true)),
             ),
             (
                 input_map.hard_drop,
-                Action::Game(GameAction::HardDrop(false)),
+                InputAction::Game(GameAction::HardDrop(false)),
             ),
             (
                 input_map.locking_hard_drop,
-                Action::Game(GameAction::HardDrop(true)),
+                InputAction::Game(GameAction::HardDrop(true)),
             ),
-            (input_map.hold, Action::Game(GameAction::Hold)),
-            (input_map.play, Action::State(StateAction::Play)),
-            (input_map.pause, Action::State(StateAction::Pause)),
-            (input_map.quit, Action::Quit),
+            (input_map.hold, InputAction::Game(GameAction::Hold)),
+            (input_map.play, InputAction::State(StateAction::Play)),
+            (input_map.pause, InputAction::State(StateAction::Pause)),
+            (input_map.quit, InputAction::Quit),
         ])
     }
 }
@@ -70,52 +70,52 @@ mod tests {
 
     #[test_case(
         Some("move_left"),
-        Some(Action::Game(GameAction::Move(Vector2I::LEFT)));
+        Some(InputAction::Game(GameAction::Move(Vector2I::LEFT)));
         "move_left"
     )]
     #[test_case(
         Some("soft_drop"),
-        Some(Action::Game(GameAction::Move(Vector2I::DOWN)));
+        Some(InputAction::Game(GameAction::Move(Vector2I::DOWN)));
         "soft_drop"
     )]
     #[test_case(
         Some("rotate_right"),
-        Some(Action::Game(GameAction::Rotate(false)));
+        Some(InputAction::Game(GameAction::Rotate(false)));
         "rotate_right"
     )]
     #[test_case(
         Some("rotate_left"),
-        Some(Action::Game(GameAction::Rotate(true)));
+        Some(InputAction::Game(GameAction::Rotate(true)));
         "rotate_left"
     )]
     #[test_case(
         Some("hard_drop"),
-        Some(Action::Game(GameAction::HardDrop(false)));
+        Some(InputAction::Game(GameAction::HardDrop(false)));
         "hard_drop"
     )]
     #[test_case(
         Some("locking_hard_drop"),
-        Some(Action::Game(GameAction::HardDrop(true)));
+        Some(InputAction::Game(GameAction::HardDrop(true)));
         "locking_hard_drop"
     )]
     #[test_case(
         Some("hold"),
-        Some(Action::Game(GameAction::Hold));
+        Some(InputAction::Game(GameAction::Hold));
         "hold"
     )]
     #[test_case(
         Some("play"),
-        Some(Action::State(StateAction::Play));
+        Some(InputAction::State(StateAction::Play));
         "play"
     )]
     #[test_case(
         Some("pause"),
-        Some(Action::State(StateAction::Pause));
+        Some(InputAction::State(StateAction::Pause));
         "pause"
     )]
     #[test_case(
         Some("quit"),
-        Some(Action::Quit);
+        Some(InputAction::Quit);
         "quit"
     )]
     #[test_case(
@@ -123,7 +123,10 @@ mod tests {
         None;
         "not exists"
     )]
-    fn test_get_action(key_id: Option<&str>, expected_action: Option<Action>) {
+    fn test_get_action(
+        key_id: Option<&str>,
+        expected_action: Option<InputAction>,
+    ) {
         const INPUT_KEYS: Controls<&str> = Controls {
             move_left: "move_left",
             soft_drop: "soft_drop",

@@ -1,7 +1,7 @@
 use super::Game;
 use super::state::{GameStateName, GameStats};
 use crate::config::ControllerConfig;
-use crate::input::action::{Action, GameAction, StateAction};
+use crate::input::action::{GameAction, InputAction, StateAction};
 use crate::input::{InputMap, InputReader, KeyId};
 
 pub struct GameController<T: KeyId> {
@@ -55,17 +55,17 @@ impl<T: KeyId> GameController<T> {
 
     fn handle_action(
         &mut self,
-        action: Action,
+        action: InputAction,
         state_name: GameStateName,
     ) -> bool {
         match (action, state_name) {
-            (Action::Game(action), GameStateName::Active) => {
+            (InputAction::Game(action), GameStateName::Active) => {
                 self.handle_game_action(action);
             }
-            (Action::State(action), state) => {
+            (InputAction::State(action), state) => {
                 self.handle_state_action(action, state);
             }
-            (Action::Quit, _) => return false,
+            (InputAction::Quit, _) => return false,
             _ => (),
         };
         true
