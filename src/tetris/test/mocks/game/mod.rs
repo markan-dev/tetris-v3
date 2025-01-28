@@ -1,10 +1,8 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::game::Game;
-use crate::core::game::state::name::GameStateName;
-use crate::core::game::state::stats::GameStats;
-use crate::core::vector2i::Vector2I;
+use crate::core::Vector2I;
+use crate::core::game::{Game, GameStateName, GameStats};
 
 pub struct GameMock {
     state: GameStateName,

@@ -1,2 +1,5 @@
-pub mod level;
-pub mod score;
+mod level;
+mod score;
+
+pub use level::*;
+pub use score::*;

@@ -1,14 +1,18 @@
-use state::name::GameStateName;
-use state::stats::GameStats;
-
 use super::vector2i::Vector2I;
 
-pub mod blocks;
-pub mod computers;
-pub mod controller;
-pub mod r#impl;
-pub mod options;
-pub mod state;
+mod blocks;
+mod computers;
+mod controller;
+mod r#impl;
+mod options;
+mod state;
+
+pub use blocks::*;
+pub use computers::*;
+pub use controller::*;
+pub use r#impl::*;
+pub use options::*;
+pub use state::*;
 
 pub trait Game {
     fn get_state_name(&self) -> &GameStateName;

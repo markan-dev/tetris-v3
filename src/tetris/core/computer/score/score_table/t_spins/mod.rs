@@ -1,6 +1,6 @@
-pub mod t_spin_score;
+mod t_spin_score;
 
-use t_spin_score::TSpinScore;
+pub use t_spin_score::*;
 
 pub struct TSpinsScoreTable {
     pub no_lines: TSpinScore,

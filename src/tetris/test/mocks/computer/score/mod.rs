@@ -1,4 +1,4 @@
-use crate::core::computer::score::ScoreComputer;
+use crate::core::computer::ScoreComputer;
 
 pub struct ScoreComputerMock;
 

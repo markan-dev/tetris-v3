@@ -1,5 +1,5 @@
-use crate::core::block::name::BlockName;
-use crate::core::vector2i::Vector2I;
+use crate::core::Vector2I;
+use crate::core::block::BlockName;
 use crate::ui::Ui;
 
 pub struct UiMock {}

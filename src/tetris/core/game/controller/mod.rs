@@ -1,13 +1,8 @@
 use super::Game;
-use super::state::name::GameStateName;
-use super::state::stats::GameStats;
-use crate::config::controller::ControllerConfig;
-use crate::core::action::Action;
-use crate::core::action::game::GameAction;
-use crate::core::action::state::StateAction;
-use crate::input::map::InputMap;
-use crate::input::map::controls::KeyId;
-use crate::input::reader::InputReader;
+use super::state::{GameStateName, GameStats};
+use crate::config::ControllerConfig;
+use crate::input::action::{Action, GameAction, StateAction};
+use crate::input::{InputMap, InputReader, KeyId};
 
 pub struct GameController<T: KeyId> {
     input_map: InputMap<T>,
@@ -117,9 +112,8 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::input::map::controls::Controls;
-    use crate::test::mocks::game::GameMock;
-    use crate::test::mocks::input_reader::InputReaderMock;
+    use crate::input::Controls;
+    use crate::test::mocks::{GameMock, InputReaderMock};
 
     const CONFIG: ControllerConfig<i32> = ControllerConfig {
         input_keys: Controls {

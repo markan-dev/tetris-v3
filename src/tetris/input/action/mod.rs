@@ -1,8 +1,8 @@
-use game::GameAction;
-use state::StateAction;
+mod game;
+mod state;
 
-pub mod game;
-pub mod state;
+pub use game::*;
+pub use state::*;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Action {

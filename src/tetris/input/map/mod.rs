@@ -1,13 +1,11 @@
-pub mod controls;
+mod controls;
 
 use std::collections::HashMap;
 
-use controls::{Controls, KeyId};
+pub use controls::*;
 
-use crate::core::action::Action;
-use crate::core::action::game::GameAction;
-use crate::core::action::state::StateAction;
-use crate::core::vector2i::Vector2I;
+use super::action::{Action, GameAction, StateAction};
+use crate::core::Vector2I;
 
 pub struct InputMap<T: KeyId> {
     actions: HashMap<T, Action>,

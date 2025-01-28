@@ -1,4 +1,4 @@
-use crate::input::reader::InputReader;
+use crate::input::InputReader;
 
 pub struct InputReaderMock<const N: usize> {
     key_ids: [i32; N],

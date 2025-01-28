@@ -1,6 +1,6 @@
 mod default;
 
-use default::game::controller::create_default_game_controller;
+use default::create_default_game_controller;
 use tetris::prelude::*;
 
 fn main() {

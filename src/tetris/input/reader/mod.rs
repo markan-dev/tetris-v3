@@ -1,6 +1,8 @@
+mod r#impl;
+
 use std::hash::Hash;
 
-pub mod r#impl;
+pub use r#impl::*;
 
 pub trait InputReader<T>
 where

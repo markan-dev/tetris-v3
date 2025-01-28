@@ -1,15 +1,14 @@
-pub mod controller;
+mod controller;
 
+pub use controller::*;
 use rand::thread_rng;
 use tetris::config::Config;
-use tetris::core::computer::level::r#impl::FixedLevelComputerImpl;
-use tetris::core::computer::score::r#impl::ScoreComputerImpl;
-use tetris::core::game::Game;
-use tetris::core::game::r#impl::GameImpl;
-use tetris::input::map::controls::KeyId;
+use tetris::core::computer::{FixedLevelComputerImpl, ScoreComputerImpl};
+use tetris::core::game::{Game, GameImpl};
+use tetris::input::KeyId;
 use tetris::ui::Ui;
 
-use super::timer::create_default_timer;
+use super::create_default_timer;
 
 pub fn create_default_game<
     T: KeyId,

@@ -1,7 +1,6 @@
 use tetris::config::Config;
-use tetris::core::game::controller::GameController;
-use tetris::input::map::controls::KeyId;
-use tetris::input::reader::InputReader;
+use tetris::core::game::GameController;
+use tetris::input::{InputReader, KeyId};
 use tetris::ui::Ui;
 
 use super::create_default_game;

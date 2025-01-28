@@ -1,1 +1,3 @@
-pub mod console;
+mod console;
+
+pub use console::*;

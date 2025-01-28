@@ -1,12 +1,12 @@
-pub mod drops;
-pub mod line_clears;
-pub mod perfect_clear;
-pub mod t_spins;
+mod drops;
+mod line_clears;
+mod perfect_clear;
+mod t_spins;
 
-use drops::DropsScoreTable;
-use line_clears::LineClearsScoreTable;
-use perfect_clear::PerfectClearScoreTable;
-use t_spins::TSpinsScoreTable;
+pub use drops::*;
+pub use line_clears::*;
+pub use perfect_clear::*;
+pub use t_spins::*;
 
 pub struct ScoreTable {
     pub line_clears: LineClearsScoreTable,

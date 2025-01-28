@@ -1,4 +1,4 @@
-use super::block::y_range::BlockYRange;
+use super::block::BlockYRange;
 use super::vector2i::Vector2I;
 
 #[must_use]

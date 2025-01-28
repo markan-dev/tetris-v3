@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-use super::block::name::BlockName;
+use super::block::BlockName;
 use super::vector2i::Vector2I;
 
 #[derive(Error, Debug, PartialEq, Eq)]

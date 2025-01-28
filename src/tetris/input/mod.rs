@@ -1,2 +1,7 @@
-pub mod map;
-pub mod reader;
+pub mod action;
+
+mod map;
+mod reader;
+
+pub use map::*;
+pub use reader::*;

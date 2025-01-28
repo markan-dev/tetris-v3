@@ -1,4 +1,4 @@
-use crate::core::vector2i::Vector2I;
+use crate::core::Vector2I;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum GameAction {

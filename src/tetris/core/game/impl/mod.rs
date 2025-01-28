@@ -4,17 +4,13 @@ use super::Game;
 use super::blocks::GameBlocks;
 use super::computers::GameComputers;
 use super::options::GameOptions;
-use super::state::GameState;
-use super::state::name::GameStateName;
-use super::state::stats::GameStats;
-use crate::config::game::GameConfig;
-use crate::core::block::falling::FallingBlock;
-use crate::core::block::name::BlockName;
-use crate::core::block::points::MAX_BLOCK_ROTATION;
-use crate::core::block::y_range::BlockYRange;
+use super::state::{GameState, GameStateName, GameStats};
+use crate::config::GameConfig;
+use crate::core::block::{
+    BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION,
+};
 use crate::core::board::Board;
-use crate::core::computer::level::LevelComputer;
-use crate::core::computer::score::ScoreComputer;
+use crate::core::computer::{LevelComputer, ScoreComputer};
 use crate::core::timer::Timer;
 use crate::core::utils::get_translated_points;
 use crate::core::vector2i::Vector2I;
@@ -407,13 +403,11 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::core::block::points::BlockPoints;
-    use crate::core::block::shape::BlockShape;
+    use crate::core::block::{BlockPoints, BlockShape};
     use crate::core::utils::create_points;
-    use crate::test::mocks::computer::level::LevelComputerMock;
-    use crate::test::mocks::computer::score::ScoreComputerMock;
-    use crate::test::mocks::timer::TimerMock;
-    use crate::test::mocks::ui::UiMock;
+    use crate::test::mocks::{
+        LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
+    };
 
     const BLOCK_I_POINTS: [Vector2I; 3] =
         create_points([(-1, 0), (0, 0), (1, 0)]);

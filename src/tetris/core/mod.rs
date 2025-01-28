@@ -1,9 +1,13 @@
-pub mod action;
-pub mod bag;
 pub mod block;
-pub mod board;
 pub mod computer;
 pub mod game;
 pub mod timer;
 pub mod utils;
-pub mod vector2i;
+
+mod bag;
+mod board;
+mod vector2i;
+
+pub use bag::*;
+pub use board::*;
+pub use vector2i::*;

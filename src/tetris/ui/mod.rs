@@ -1,7 +1,9 @@
-use super::core::block::name::BlockName;
-use super::core::vector2i::Vector2I;
+mod r#impl;
 
-pub mod r#impl;
+pub use r#impl::*;
+
+use super::core::Vector2I;
+use super::core::block::BlockName;
 
 pub trait Ui<
     const BOARD_WIDTH: usize,

@@ -1,25 +1,21 @@
-pub mod controller;
-pub mod game;
-pub mod score_computer;
+mod controller;
+mod game;
+mod score_computer;
 
-use controller::ControllerConfig;
+pub use controller::*;
 use crossterm::event::KeyCode;
-use game::GameConfig;
-use score_computer::ScoreComputerConfig;
+pub use game::*;
+pub use score_computer::*;
 
-use super::core::block::name::BlockName;
-use super::core::block::points::BlockPoints;
-use super::core::block::shape::BlockShape;
-use super::core::game::options::GameOptions;
+use super::core::Vector2I;
+use super::core::block::{BlockName, BlockPoints, BlockShape};
+use super::core::game::GameOptions;
 use super::core::utils::create_points;
-use super::core::vector2i::Vector2I;
-use super::input::map::controls::{Controls, KeyId};
-use crate::core::computer::score::score_table::ScoreTable;
-use crate::core::computer::score::score_table::drops::DropsScoreTable;
-use crate::core::computer::score::score_table::line_clears::LineClearsScoreTable;
-use crate::core::computer::score::score_table::perfect_clear::PerfectClearScoreTable;
-use crate::core::computer::score::score_table::t_spins::TSpinsScoreTable;
-use crate::core::computer::score::score_table::t_spins::t_spin_score::TSpinScore;
+use super::input::{Controls, KeyId};
+use crate::core::computer::score_table::{
+    DropsScoreTable, LineClearsScoreTable, PerfectClearScoreTable, ScoreTable,
+    TSpinScore, TSpinsScoreTable,
+};
 
 pub struct Config<T: KeyId, const S: usize, const N: usize> {
     pub controller: ControllerConfig<T>,

@@ -1,8 +1,8 @@
-use name::GameStateName;
-use stats::GameStats;
+mod name;
+mod stats;
 
-pub mod name;
-pub mod stats;
+pub use name::*;
+pub use stats::*;
 
 pub struct GameState {
     pub name: GameStateName,

@@ -1,9 +1,6 @@
 use rand::RngCore;
 
-use crate::core::block::falling::FallingBlock;
-use crate::core::block::generator::BlockGenerator;
-use crate::core::block::hold::HoldBlock;
-use crate::core::block::name::BlockName;
+use crate::core::block::{BlockGenerator, BlockName, FallingBlock, HoldBlock};
 
 pub struct GameBlocks<
     'a,

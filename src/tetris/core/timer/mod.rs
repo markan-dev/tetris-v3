@@ -1,4 +1,6 @@
-pub mod r#impl;
+mod r#impl;
+
+pub use r#impl::*;
 
 pub trait Timer {
     fn update(&mut self) -> bool;

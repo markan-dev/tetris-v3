@@ -1,7 +1,15 @@
-pub mod falling;
-pub mod generator;
-pub mod hold;
-pub mod name;
-pub mod points;
-pub mod shape;
-pub mod y_range;
+mod falling;
+mod generator;
+mod hold;
+mod name;
+mod points;
+mod shape;
+mod y_range;
+
+pub use falling::*;
+pub use generator::*;
+pub use hold::*;
+pub use name::*;
+pub use points::*;
+pub use shape::*;
+pub use y_range::*;
