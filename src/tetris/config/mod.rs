@@ -14,6 +14,12 @@ use super::core::game::options::GameOptions;
 use super::core::utils::create_points;
 use super::core::vector2i::Vector2I;
 use super::input::map::controls::{Controls, KeyId};
+use crate::core::computer::score::score_table::ScoreTable;
+use crate::core::computer::score::score_table::drops::DropsScoreTable;
+use crate::core::computer::score::score_table::line_clears::LineClearsScoreTable;
+use crate::core::computer::score::score_table::perfect_clear::PerfectClearScoreTable;
+use crate::core::computer::score::score_table::t_spins::TSpinsScoreTable;
+use crate::core::computer::score::score_table::t_spins::t_spin_score::TSpinScore;
 
 pub struct Config<T: KeyId, const S: usize, const N: usize> {
     pub controller: ControllerConfig<T>,
@@ -82,5 +88,39 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         board_offset: 1,
     },
     game_options: GameOptions { initial_level: 1 },
-    score_computer: ScoreComputerConfig {},
+    score_computer: ScoreComputerConfig {
+        score_table: ScoreTable {
+            line_clears: LineClearsScoreTable {
+                single: 100,
+                double: 300,
+                triple: 500,
+                tetris: 800,
+            },
+            t_spins: TSpinsScoreTable {
+                no_lines: TSpinScore {
+                    mini: 100,
+                    normal: 400,
+                },
+                single: TSpinScore {
+                    mini: 200,
+                    normal: 800,
+                },
+                double: TSpinScore {
+                    mini: 400,
+                    normal: 1200,
+                },
+                triple: 1600,
+            },
+            drops: DropsScoreTable { soft: 1, hard: 2 },
+            perfect_clear: PerfectClearScoreTable {
+                single: 800,
+                double: 1200,
+                triple: 1800,
+                tetris: 2000,
+                back_to_back_tetris: 3200,
+            },
+            combo: 50,
+            back_to_back_multiplier: 1.5,
+        },
+    },
 };
