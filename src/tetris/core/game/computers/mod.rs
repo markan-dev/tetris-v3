@@ -1,4 +1,5 @@
-use crate::core::computer::{LevelComputer, ScoreComputer};
+use crate::core::LevelComputer;
+use crate::core::score_computer::ScoreComputer;
 
 pub struct GameComputers {
     pub level: Box<dyn LevelComputer>,

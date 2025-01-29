@@ -3,8 +3,9 @@ mod controller;
 pub use controller::*;
 use rand::thread_rng;
 use tetris::config::Config;
-use tetris::core::computer::{FixedLevelComputerImpl, ScoreComputerImpl};
+use tetris::core::FixedLevelComputerImpl;
 use tetris::core::game::{Game, GameImpl};
+use tetris::core::score_computer::ScoreComputerImpl;
 use tetris::input::KeyId;
 use tetris::ui::Ui;
 

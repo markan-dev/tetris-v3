@@ -12,9 +12,9 @@ use super::core::block::{BlockName, BlockPoints, BlockShape};
 use super::core::game::GameOptions;
 use super::core::utils::create_points;
 use super::input::{Controls, KeyId};
-use crate::core::computer::score_table::{
-    DropsScoreTable, LineClearsScoreTable, PerfectClearScoreTable, ScoreTable,
-    TSpinScore, TSpinsScoreTable,
+use crate::core::score_computer::{
+    DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
+    PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
 };
 
 pub struct Config<T: KeyId, const S: usize, const N: usize> {
@@ -93,19 +93,15 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
                 tetris: 800,
             },
             t_spins: TSpinsScoreTable {
-                no_lines: TSpinScore {
-                    mini: 100,
-                    normal: 400,
-                },
-                single: TSpinScore {
-                    mini: 200,
-                    normal: 800,
-                },
-                double: TSpinScore {
-                    mini: 400,
-                    normal: 1200,
-                },
+                no_lines: 400,
+                single: 800,
+                double: 1200,
                 triple: 1600,
+            },
+            mini_t_spins: MiniTSpinsScoreTable {
+                no_lines: 100,
+                single: 200,
+                double: 400,
             },
             drops: DropsScoreTable { soft: 1, hard: 2 },
             perfect_clear: PerfectClearScoreTable {

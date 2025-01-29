@@ -6,11 +6,12 @@ use super::computers::GameComputers;
 use super::options::GameOptions;
 use super::state::{GameState, GameStateName, GameStats};
 use crate::config::GameConfig;
+use crate::core::LevelComputer;
 use crate::core::block::{
     BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION,
 };
 use crate::core::board::Board;
-use crate::core::computer::{LevelComputer, ScoreComputer};
+use crate::core::score_computer::ScoreComputer;
 use crate::core::timer::Timer;
 use crate::core::utils::get_translated_points;
 use crate::core::vector2i::Vector2I;

@@ -1,4 +1,4 @@
-use crate::core::computer::score_table::ScoreTable;
+use crate::core::score_computer::ScoreTable;
 
 pub struct ScoreComputerConfig {
     pub score_table: ScoreTable,
