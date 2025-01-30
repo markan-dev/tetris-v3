@@ -77,16 +77,18 @@ impl<'a> ScoreComputerImpl<'a> {
                 1 => self.score_table.perfect_clear.single,
                 2 => self.score_table.perfect_clear.double,
                 3 => self.score_table.perfect_clear.triple,
-                4 => {
-                    if self.state.is_back_to_back() {
-                        self.score_table.perfect_clear.back_to_back_tetris
-                    } else {
-                        self.score_table.perfect_clear.tetris
-                    }
-                }
+                4 => self.get_perfect_clear_tetris_points(),
                 _ => 0,
             },
         )
+    }
+
+    const fn get_perfect_clear_tetris_points(&self) -> usize {
+        if self.state.back_to_back {
+            self.score_table.perfect_clear.back_to_back_tetris
+        } else {
+            self.score_table.perfect_clear.tetris
+        }
     }
 
     const fn get_action_points(&self, action: &ScoredAction) -> Points {
@@ -106,8 +108,8 @@ impl<'a> ScoreComputerImpl<'a> {
 
     const fn compute_score_for_combo(&self) -> Points {
         Points::new(
-            PointsLabel::Combo(self.state.combo),
-            self.score_table.combo * self.state.combo,
+            PointsLabel::Combo(self.state.line_combo),
+            self.score_table.combo * self.state.line_combo,
         )
     }
 
@@ -124,22 +126,14 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    fn multiply_by_level(&self, points: &mut [Points]) {
-        for Points { label, points } in points.iter_mut() {
-            if should_multiply_by_level(*label) {
-                *points *= self.state.level;
-            }
-        }
-    }
-
     fn handle_combo(&self, points: &mut Vec<Points>) {
-        if self.state.combo > 1 {
+        if self.state.line_combo > 1 && self.state.lines > 0 {
             points.push(self.compute_score_for_combo());
         }
     }
 
     fn handle_back_to_back(&self, points: &mut Vec<Points>) {
-        if self.state.is_back_to_back() {
+        if self.state.back_to_back {
             self.apply_back_to_back(points);
             points.push(Points::new(PointsLabel::BackToBack, 0));
         }
@@ -148,6 +142,14 @@ impl<'a> ScoreComputerImpl<'a> {
 
 const fn should_multiply_by_level(label: PointsLabel) -> bool {
     !matches!(label, PointsLabel::HardDrop(_) | PointsLabel::SoftDrop)
+}
+
+fn multiply_by_level(points: &mut [Points], level: usize) {
+    for Points { label, points } in points.iter_mut() {
+        if should_multiply_by_level(*label) {
+            *points *= level;
+        }
+    }
 }
 
 const fn should_multiply_by_back_to_back(label: PointsLabel) -> bool {
@@ -166,21 +168,23 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
         actions: &[ScoredAction],
         level: usize,
     ) -> Vec<Points> {
-        self.state.update(actions, level);
+        self.state.update(actions);
         let mut points = self.get_points(actions);
         self.handle_back_to_back(&mut points);
         self.handle_combo(&mut points);
-        self.multiply_by_level(&mut points);
+        multiply_by_level(&mut points, level);
         points
     }
 
     fn reset_combo(&mut self) {
-        self.state.combo = 0;
+        self.state.line_combo = 0;
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::usize;
+
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
@@ -188,7 +192,7 @@ mod tests {
     use crate::config::ScoreComputerConfig;
     use crate::core::score_computer::{
         DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
-        PerfectClearScoreTable, Points, ScoreComputer, ScoreTable,
+        PerfectClearScoreTable, Points, PointsLabel, ScoreComputer, ScoreTable,
         ScoredAction, TSpinsScoreTable,
     };
 
@@ -224,13 +228,198 @@ mod tests {
         },
     };
 
-    #[test_case([], 1, vec![])]
-    fn test_compute_score<const N: usize>(
+    #[test_case(
+        [ScoredAction::LineClear(1)],
+        vec![Points::new(PointsLabel::LineClear(1), 200)];
+        "line_clear_single"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(2)],
+        vec![Points::new(PointsLabel::LineClear(2), 600)];
+        "line_clear_double"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(3)],
+        vec![Points::new(PointsLabel::LineClear(3), 1000)];
+        "line_clear_triple"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(4)],
+        vec![Points::new(PointsLabel::LineClear(4), 1600)];
+        "line_clear_tetris"
+    )]
+    #[test_case(
+        [ScoredAction::MiniTSpin],
+        vec![Points::new(PointsLabel::MiniTSpin(0), 200)];
+        "mini_t_spin_no_lines"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(1), ScoredAction::MiniTSpin],
+        vec![
+            Points::new(PointsLabel::LineClear(1), 200),
+            Points::new(PointsLabel::MiniTSpin(1), 400),
+        ];
+        "mini_t_spin_single"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(2), ScoredAction::MiniTSpin],
+        vec![
+            Points::new(PointsLabel::LineClear(2), 600),
+            Points::new(PointsLabel::MiniTSpin(2), 800),
+        ];
+        "mini_t_spin_double"
+    )]
+    #[test_case(
+        [ScoredAction::TSpin],
+        vec![Points::new(PointsLabel::TSpin(0), 800)];
+        "t_spin_no_lines"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(1), ScoredAction::TSpin],
+        vec![
+            Points::new(PointsLabel::LineClear(1), 200),
+            Points::new(PointsLabel::TSpin(1), 1600),
+        ];
+        "t_spin_single"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(2), ScoredAction::TSpin],
+        vec![
+            Points::new(PointsLabel::LineClear(2), 600),
+            Points::new(PointsLabel::TSpin(2), 2400),
+        ];
+        "t_spin_double"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(3), ScoredAction::TSpin],
+        vec![
+            Points::new(PointsLabel::LineClear(3), 1000),
+            Points::new(PointsLabel::TSpin(3), 3200),
+        ];
+        "t_spin_triple"
+    )]
+    #[test_case(
+        [ScoredAction::SoftDrop],
+        vec![Points::new(PointsLabel::SoftDrop, 1)];
+        "soft_drop"
+    )]
+    #[test_case(
+        [ScoredAction::HardDrop(8)],
+        vec![Points::new(PointsLabel::HardDrop(8), 16)];
+        "hard_drop"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(1), ScoredAction::PerfectClear],
+        vec![
+            Points::new(PointsLabel::LineClear(1), 200),
+            Points::new(PointsLabel::PerfectClear(1), 1600),
+        ];
+        "perfect_clear_single"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(2), ScoredAction::PerfectClear],
+        vec![
+            Points::new(PointsLabel::LineClear(2), 600),
+            Points::new(PointsLabel::PerfectClear(2), 2400),
+        ];
+        "perfect_clear_double"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(3), ScoredAction::PerfectClear],
+        vec![
+            Points::new(PointsLabel::LineClear(3), 1000),
+            Points::new(PointsLabel::PerfectClear(3), 3600),
+        ];
+        "perfect_clear_triple"
+    )]
+    #[test_case(
+        [ScoredAction::LineClear(4), ScoredAction::PerfectClear],
+        vec![
+            Points::new(PointsLabel::LineClear(4), 1600),
+            Points::new(PointsLabel::PerfectClear(4), 4000),
+        ];
+        "perfect_clear_tetris"
+    )]
+    fn test_compute_score_single_action<const N: usize>(
         actions: [ScoredAction; N],
-        level: usize,
         expected: Vec<Points>,
     ) {
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
-        assert_eq!(score_computer.compute_score(&actions, level), expected);
+        assert_eq!(score_computer.compute_score(&actions, 2), expected);
+    }
+
+    #[test_case(
+        [
+            &[ScoredAction::LineClear(2)],
+            &[ScoredAction::LineClear(1)],
+            &[ScoredAction::SoftDrop],
+            &[ScoredAction::HardDrop(3)],
+            &[ScoredAction::LineClear(4)],
+            &[ScoredAction::LineClear(3)],
+        ],
+        [5],
+        [
+            vec![Points::new(PointsLabel::LineClear(2), 600)],
+            vec![
+                Points::new(PointsLabel::LineClear(1), 200),
+                Points::new(PointsLabel::Combo(2), 200),
+                ],
+            vec![Points::new(PointsLabel::SoftDrop, 1)],
+            vec![Points::new(PointsLabel::HardDrop(3), 6)],
+            vec![
+                Points::new(PointsLabel::LineClear(4), 1600),
+                Points::new(PointsLabel::Combo(3), 300),
+            ],
+            vec![Points::new(PointsLabel::LineClear(3), 1000)],
+        ];
+        "combo"
+    )]
+    #[test_case(
+        [
+            &[ScoredAction::MiniTSpin],
+            &[ScoredAction::LineClear(4)],
+            &[ScoredAction::LineClear(4), ScoredAction::PerfectClear],
+            &[ScoredAction::SoftDrop],
+            &[ScoredAction::HardDrop(10)],
+            &[ScoredAction::LineClear(3), ScoredAction::TSpin],
+            &[ScoredAction::LineClear(2)],
+        ],
+        [2, 4, 6],
+        [
+            vec![Points::new(PointsLabel::MiniTSpin(0), 200)],
+            vec![
+                Points::new(PointsLabel::LineClear(4), 2400),
+                Points::new(PointsLabel::BackToBack, 0),
+            ],
+            vec![
+                Points::new(PointsLabel::LineClear(4), 2400),
+                Points::new(PointsLabel::PerfectClear(4), 6400),
+                Points::new(PointsLabel::BackToBack, 0),
+            ],
+            vec![Points::new(PointsLabel::SoftDrop, 1)],
+            vec![Points::new(PointsLabel::HardDrop(10), 20)],
+            vec![
+                Points::new(PointsLabel::LineClear(3), 1000),
+                Points::new(PointsLabel::TSpin(3), 4800),
+                Points::new(PointsLabel::BackToBack, 0),
+            ],
+            vec![Points::new(PointsLabel::LineClear(2), 600)],
+        ];
+        "back_to_back"
+    )]
+    fn test_compute_score_multiple_actions<const N: usize, const M: usize>(
+        actions_list: [&[ScoredAction]; N],
+        reset_combo_at: [usize; M],
+        expected: [Vec<Points>; N],
+    ) {
+        let mut score_computer = ScoreComputerImpl::new(&CONFIG);
+        let mut actual = Vec::new();
+        for (i, actions) in actions_list.iter().enumerate() {
+            if reset_combo_at.contains(&i) {
+                score_computer.reset_combo();
+            }
+            actual.push(score_computer.compute_score(actions, 2));
+        }
+        assert_eq!(actual, expected);
     }
 }
