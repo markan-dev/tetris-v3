@@ -27,7 +27,7 @@ impl HoldBlock {
         self.can_store
     }
 
-    pub fn store(
+    pub const fn store(
         &mut self,
         name: BlockName,
     ) -> Result<Option<BlockName>, HoldBlockError> {
@@ -40,7 +40,7 @@ impl HoldBlock {
         Ok(previous_name)
     }
 
-    pub fn reset(&mut self) {
+    pub const fn reset(&mut self) {
         self.can_store = true;
     }
 }

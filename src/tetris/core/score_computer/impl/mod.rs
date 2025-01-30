@@ -135,14 +135,14 @@ impl<'a> ScoreComputerImpl<'a> {
     fn handle_combo(&self, points: &mut Vec<Points>) {
         if self.state.combo > 1 {
             points.push(self.compute_score_for_combo());
-        };
+        }
     }
 
     fn handle_back_to_back(&self, points: &mut Vec<Points>) {
         if self.state.is_back_to_back() {
             self.apply_back_to_back(points);
             points.push(Points::new(PointsLabel::BackToBack, 0));
-        };
+        }
     }
 }
 

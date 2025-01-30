@@ -107,7 +107,7 @@ impl<
         self.generate_block(name);
     }
 
-    fn game_over(&mut self) {
+    const fn game_over(&mut self) {
         self.state.name = GameStateName::Ended;
     }
 
@@ -411,11 +411,11 @@ mod tests {
     };
 
     const BLOCK_I_POINTS: [Vector2I; 3] =
-        create_points([(-1, 0), (0, 0), (1, 0)]);
-    const BLOCK_O_POINTS: [Vector2I; 3] =
-        create_points([(0, -1), (0, 0), (0, 1)]);
-    const BLOCK_Z_POINTS: [Vector2I; 3] =
         create_points([(0, -1), (0, 0), (1, 0)]);
+    const BLOCK_O_POINTS: [Vector2I; 3] =
+        create_points([(-1, 0), (0, 0), (1, 0)]);
+    const BLOCK_Z_POINTS: [Vector2I; 3] =
+        create_points([(0, -1), (0, 0), (0, 1)]);
 
     const CONFIG: GameConfig<3, 3> = GameConfig {
         block_names: [BlockName::I, BlockName::O, BlockName::Z],
@@ -447,11 +447,11 @@ mod tests {
         let game = create_game(None);
 
         let expected_falling_block = FallingBlock::new(
-            BlockName::O,
-            BLOCK_O_POINTS,
+            BlockName::Z,
+            BLOCK_Z_POINTS,
             Vector2I::new(1, 3),
         );
-        let expected_queue = [BlockName::Z, BlockName::I, BlockName::Z];
+        let expected_queue = [BlockName::I, BlockName::O, BlockName::O];
 
         assert_eq!(game.get_state_name(), &GameStateName::Initialized);
         assert_eq!(game.get_stats(), &GameStats { level: 1, score: 0 });
@@ -477,7 +477,7 @@ mod tests {
     #[test]
     fn test_hold() {
         let mut game = create_game(None);
-        let expected = [BLOCK_Z_POINTS, BLOCK_Z_POINTS, BLOCK_O_POINTS];
+        let expected = [BLOCK_I_POINTS, BLOCK_I_POINTS, BLOCK_Z_POINTS];
         let place_at = [2];
         let mut actual = [[Vector2I::ZERO; 3]; 3];
 

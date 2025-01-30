@@ -30,7 +30,7 @@ impl ScoreComputerState {
         self.back_to_back > 1
     }
 
-    fn update_combo(&mut self) {
+    const fn update_combo(&mut self) {
         if self.lines > 0 {
             self.combo += 1;
         }

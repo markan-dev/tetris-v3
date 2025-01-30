@@ -54,8 +54,8 @@ mod tests {
             rng,
         );
 
-        let expected_next = BlockName::O;
-        let expected_queue = &[BlockName::J, BlockName::I, BlockName::J];
+        let expected_next = BlockName::J;
+        let expected_queue = &[BlockName::I, BlockName::O, BlockName::O];
 
         assert_eq!(block_generator.next_block(), expected_next);
         assert_eq!(block_generator.get_queue(), expected_queue);

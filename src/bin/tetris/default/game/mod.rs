@@ -1,7 +1,7 @@
 mod controller;
 
 pub use controller::*;
-use rand::thread_rng;
+use rand::rng;
 use tetris::config::Config;
 use tetris::core::FixedLevelComputerImpl;
 use tetris::core::game::{Game, GameImpl};
@@ -25,7 +25,7 @@ pub fn create_default_game<
     let timer = create_default_timer(config.game_options.initial_level);
     let level_computer = FixedLevelComputerImpl::new(10);
     let score_computer = ScoreComputerImpl::new(&config.score_computer);
-    let rng = thread_rng();
+    let rng = rng();
 
     GameImpl::<
         { BLOCK_SIZE },

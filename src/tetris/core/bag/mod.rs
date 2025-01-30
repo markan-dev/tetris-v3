@@ -47,12 +47,12 @@ mod tests {
 
     #[test_case(
         &['a', 'b', 'c', 'd', 'e', 'f', 'g'],
-        ['b', 'c', 'd', 'e', 'f', 'g', 'a', 'c'];
+        ['g', 'a', 'b', 'c', 'd', 'e', 'f', 'f'];
         "char items"
     )]
     #[test_case(
         &[1, 2, 3, 4, 5, 6, 7],
-        [2, 3, 4, 5, 6, 7, 1, 3];
+        [7, 1, 2, 3, 4, 5, 6, 6];
         "i32 items"
     )]
     fn test_next<T, const N: usize>(items: &[T], expected_items: [T; N])

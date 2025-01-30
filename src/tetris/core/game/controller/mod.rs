@@ -67,7 +67,7 @@ impl<T: KeyId> GameController<T> {
             }
             (InputAction::Quit, _) => return false,
             _ => (),
-        };
+        }
         true
     }
 
