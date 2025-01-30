@@ -192,7 +192,6 @@ mod tests {
             line_combo: 1,
             back_to_back: false,
             back_to_back_combo: 0,
-            ..ScoreComputerState::default()
         };
         "back_to_back_reset"
     )]
