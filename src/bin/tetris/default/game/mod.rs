@@ -5,7 +5,7 @@ use rand::rng;
 use tetris::config::Config;
 use tetris::core::FixedLevelComputerImpl;
 use tetris::core::game::{Game, GameImpl};
-use tetris::core::score_computer::ScoreComputerImpl;
+use tetris::core::score_computer::{PointsLabel, ScoreComputerImpl};
 use tetris::input::KeyId;
 use tetris::ui::Ui;
 
@@ -20,7 +20,12 @@ pub fn create_default_game<
     const BOARD_HEIGHT: usize,
 >(
     config: &'static Config<T, BLOCK_SIZE, BLOCK_COUNT>,
-    ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
+    ui: impl Ui<
+        { BOARD_WIDTH },
+        { BOARD_HEIGHT },
+        { BLOCK_QUEUE_SIZE },
+        PointsLabel = PointsLabel,
+    > + 'static,
 ) -> impl Game {
     let timer = create_default_timer(config.game_options.initial_level);
     let level_computer = FixedLevelComputerImpl::new(10);
@@ -28,6 +33,7 @@ pub fn create_default_game<
     let rng = rng();
 
     GameImpl::<
+        PointsLabel,
         { BLOCK_SIZE },
         { BLOCK_COUNT },
         { BLOCK_QUEUE_SIZE },

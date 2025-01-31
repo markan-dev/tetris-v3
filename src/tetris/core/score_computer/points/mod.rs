@@ -3,14 +3,14 @@ mod points_label;
 pub use points_label::*;
 
 #[derive(PartialEq, Eq, Debug)]
-pub struct Points {
-    pub label: PointsLabel,
+pub struct Points<T> {
+    pub label: T,
     pub points: usize,
 }
 
-impl Points {
+impl<T> Points<T> {
     #[must_use]
-    pub const fn new(label: PointsLabel, points: usize) -> Self {
+    pub const fn new(label: T, points: usize) -> Self {
         Self { label, points }
     }
 }

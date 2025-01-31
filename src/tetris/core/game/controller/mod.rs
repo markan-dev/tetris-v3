@@ -1,5 +1,5 @@
-use super::Game;
-use super::state::{GameStateName, GameStats};
+use super::state::GameStateName;
+use super::{Game, GameStats};
 use crate::config::ControllerConfig;
 use crate::input::action::{GameAction, InputAction, StateAction};
 use crate::input::{InputMap, InputReader, KeyId};
@@ -23,12 +23,8 @@ impl<T: KeyId> GameController<T> {
         }
     }
 
-    pub fn play(&mut self) {
+    pub fn play(&mut self) -> &GameStats {
         while self.update() {}
-    }
-
-    #[must_use]
-    pub fn get_stats(&self) -> &GameStats {
         self.game.get_stats()
     }
 
@@ -76,7 +72,7 @@ impl<T: KeyId> GameController<T> {
             GameAction::Move(by) => self.game.move_by(by),
             GameAction::Rotate(left) => self.game.rotate(left),
             GameAction::HardDrop(lock) => self.game.hard_drop(lock),
-            GameAction::Hold => self.game.hold_and_render(),
+            GameAction::Hold => self.game.hold(),
         }
     }
 

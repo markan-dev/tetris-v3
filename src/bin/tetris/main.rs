@@ -11,6 +11,4 @@ fn main() {
     );
 
     game_controller.play();
-
-    println!("{:?}\r", game_controller.get_stats());
 }

@@ -37,7 +37,7 @@ impl Game for GameMock {
     }
 
     fn get_stats(&self) -> &GameStats {
-        unimplemented!()
+        &GameStats { level: 0, score: 0 }
     }
 
     fn update(&mut self) {
@@ -56,7 +56,7 @@ impl Game for GameMock {
         self.add_method_name(&format!("HardDrop({:?})", lock));
     }
 
-    fn hold_and_render(&mut self) {
+    fn hold(&mut self) {
         self.add_method_name("Hold");
     }
 

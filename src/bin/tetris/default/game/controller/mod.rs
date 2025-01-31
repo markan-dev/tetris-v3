@@ -1,5 +1,6 @@
 use tetris::config::Config;
 use tetris::core::game::GameController;
+use tetris::core::score_computer::PointsLabel;
 use tetris::input::{InputReader, KeyId};
 use tetris::ui::Ui;
 
@@ -15,7 +16,12 @@ pub fn create_default_game_controller<
 >(
     config: &'static Config<T, BLOCK_SIZE, BLOCK_COUNT>,
     input_reader: impl InputReader<T> + 'static,
-    ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
+    ui: impl Ui<
+        { BOARD_WIDTH },
+        { BOARD_HEIGHT },
+        { BLOCK_QUEUE_SIZE },
+        PointsLabel = PointsLabel,
+    > + 'static,
 ) -> GameController<T> {
     let game = create_default_game(config, ui);
 

@@ -4,6 +4,7 @@ pub use r#impl::*;
 
 use super::core::Vector2I;
 use super::core::block::BlockName;
+use crate::core::score_computer::Points;
 
 pub trait Ui<
     const BOARD_WIDTH: usize,
@@ -11,6 +12,7 @@ pub trait Ui<
     const BLOCK_QUEUE_SIZE: usize,
 >
 {
+    type PointsLabel;
     fn draw_board(
         &mut self,
         board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
@@ -21,6 +23,11 @@ pub trait Ui<
         name: Option<BlockName>,
     );
     fn draw_level(&mut self, level: usize);
+    fn draw_score(
+        &mut self,
+        score: usize,
+        points: &[Points<Self::PointsLabel>],
+    );
     fn draw_next_blocks(&mut self, blocks: &[BlockName; BLOCK_QUEUE_SIZE]);
     fn render(&self);
 }

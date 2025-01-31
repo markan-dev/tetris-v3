@@ -19,7 +19,7 @@ impl<'a> ScoreComputerImpl<'a> {
     }
 
     #[must_use]
-    const fn get_line_clear_points(&self, count: usize) -> Points {
+    const fn get_line_clear_points(&self, count: usize) -> Points<PointsLabel> {
         Points::new(PointsLabel::LineClear(count), match count {
             1 => self.score_table.line_clears.single,
             2 => self.score_table.line_clears.double,
@@ -30,7 +30,7 @@ impl<'a> ScoreComputerImpl<'a> {
     }
 
     #[must_use]
-    const fn get_mini_t_spin_points(&self) -> Points {
+    const fn get_mini_t_spin_points(&self) -> Points<PointsLabel> {
         Points::new(
             PointsLabel::MiniTSpin(self.state.lines),
             match self.state.lines {
@@ -43,7 +43,7 @@ impl<'a> ScoreComputerImpl<'a> {
     }
 
     #[must_use]
-    const fn get_t_spin_points(&self) -> Points {
+    const fn get_t_spin_points(&self) -> Points<PointsLabel> {
         Points::new(
             PointsLabel::TSpin(self.state.lines),
             match self.state.lines {
@@ -57,12 +57,15 @@ impl<'a> ScoreComputerImpl<'a> {
     }
 
     #[must_use]
-    const fn get_soft_drop_points(&self) -> Points {
+    const fn get_soft_drop_points(&self) -> Points<PointsLabel> {
         Points::new(PointsLabel::SoftDrop, self.score_table.drops.soft)
     }
 
     #[must_use]
-    const fn get_hard_drop_points(&self, distance: usize) -> Points {
+    const fn get_hard_drop_points(
+        &self,
+        distance: usize,
+    ) -> Points<PointsLabel> {
         Points::new(
             PointsLabel::HardDrop(distance),
             self.score_table.drops.hard * distance,
@@ -70,7 +73,7 @@ impl<'a> ScoreComputerImpl<'a> {
     }
 
     #[must_use]
-    const fn get_perfect_clear_points(&self) -> Points {
+    const fn get_perfect_clear_points(&self) -> Points<PointsLabel> {
         Points::new(
             PointsLabel::PerfectClear(self.state.lines),
             match self.state.lines {
@@ -91,7 +94,10 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    const fn get_action_points(&self, action: &ScoredAction) -> Points {
+    const fn get_action_points(
+        &self,
+        action: &ScoredAction,
+    ) -> Points<PointsLabel> {
         match *action {
             ScoredAction::LineClear(count) => self.get_line_clear_points(count),
             ScoredAction::MiniTSpin => self.get_mini_t_spin_points(),
@@ -102,19 +108,19 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    fn get_points(&self, actions: &[ScoredAction]) -> Vec<Points> {
+    fn get_points(&self, actions: &[ScoredAction]) -> Vec<Points<PointsLabel>> {
         actions.iter().map(|a| self.get_action_points(a)).collect()
     }
 
-    const fn compute_score_for_combo(&self) -> Points {
+    const fn compute_score_for_combo(&self) -> Points<PointsLabel> {
         Points::new(
             PointsLabel::Combo(self.state.line_combo),
             self.score_table.combo * self.state.line_combo,
         )
     }
 
-    fn apply_back_to_back(&self, points: &mut [Points]) {
-        for Points { label, points } in points.iter_mut() {
+    fn apply_back_to_back(&self, points: &mut [Points<PointsLabel>]) {
+        for Points { label, points } in points {
             #[allow(clippy::cast_possible_truncation)]
             #[allow(clippy::cast_precision_loss)]
             #[allow(clippy::cast_sign_loss)]
@@ -126,28 +132,16 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    fn handle_combo(&self, points: &mut Vec<Points>) {
+    fn handle_combo(&self, points: &mut Vec<Points<PointsLabel>>) {
         if self.state.line_combo > 1 && self.state.lines > 0 {
             points.push(self.compute_score_for_combo());
         }
     }
 
-    fn handle_back_to_back(&self, points: &mut Vec<Points>) {
+    fn handle_back_to_back(&self, points: &mut Vec<Points<PointsLabel>>) {
         if self.state.back_to_back {
             self.apply_back_to_back(points);
             points.push(Points::new(PointsLabel::BackToBack, 0));
-        }
-    }
-}
-
-const fn should_multiply_by_level(label: PointsLabel) -> bool {
-    !matches!(label, PointsLabel::HardDrop(_) | PointsLabel::SoftDrop)
-}
-
-fn multiply_by_level(points: &mut [Points], level: usize) {
-    for Points { label, points } in points.iter_mut() {
-        if should_multiply_by_level(*label) {
-            *points *= level;
         }
     }
 }
@@ -161,13 +155,26 @@ const fn should_multiply_by_back_to_back(label: PointsLabel) -> bool {
             | PointsLabel::PerfectClear(1..=3)
     )
 }
+const fn should_multiply_by_level(label: PointsLabel) -> bool {
+    !matches!(label, PointsLabel::HardDrop(_) | PointsLabel::SoftDrop)
+}
+
+fn multiply_by_level(points: &mut [Points<PointsLabel>], level: usize) {
+    for Points { label, points } in points.iter_mut() {
+        if should_multiply_by_level(*label) {
+            *points *= level;
+        }
+    }
+}
 
 impl ScoreComputer for ScoreComputerImpl<'_> {
+    type PointsLabel = PointsLabel;
+
     fn compute_score(
         &mut self,
         actions: &[ScoredAction],
         level: usize,
-    ) -> Vec<Points> {
+    ) -> Vec<Points<Self::PointsLabel>> {
         self.state.update(actions);
         let mut points = self.get_points(actions);
         self.handle_back_to_back(&mut points);
@@ -342,7 +349,7 @@ mod tests {
     )]
     fn test_compute_score_single_action<const N: usize>(
         actions: [ScoredAction; N],
-        expected: Vec<Points>,
+        expected: Vec<Points<PointsLabel>>,
     ) {
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
         assert_eq!(score_computer.compute_score(&actions, 2), expected);
@@ -410,7 +417,7 @@ mod tests {
     fn test_compute_score_multiple_actions<const N: usize, const M: usize>(
         actions_list: [&[ScoredAction]; N],
         reset_combo_at: [usize; M],
-        expected: [Vec<Points>; N],
+        expected: [Vec<Points<PointsLabel>>; N],
     ) {
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
         let mut actual = Vec::new();

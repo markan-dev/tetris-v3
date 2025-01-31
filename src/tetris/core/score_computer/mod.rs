@@ -11,10 +11,12 @@ pub use scored_action::*;
 pub use state::*;
 
 pub trait ScoreComputer {
+    type PointsLabel;
+
     fn reset_combo(&mut self);
     fn compute_score(
         &mut self,
         actions: &[ScoredAction],
         level: usize,
-    ) -> Vec<Points>;
+    ) -> Vec<Points<Self::PointsLabel>>;
 }

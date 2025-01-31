@@ -11,7 +11,7 @@ use crate::core::block::{
     BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION,
 };
 use crate::core::board::Board;
-use crate::core::score_computer::ScoreComputer;
+use crate::core::score_computer::{ScoreComputer, ScoredAction};
 use crate::core::timer::Timer;
 use crate::core::utils::get_translated_points;
 use crate::core::vector2i::Vector2I;
@@ -19,6 +19,7 @@ use crate::ui::Ui;
 
 pub struct GameImpl<
     'a,
+    PointsLabel,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -29,13 +30,21 @@ pub struct GameImpl<
     state: GameState,
     board: Board<BOARD_WIDTH, BOARD_HEIGHT>,
     blocks: GameBlocks<'a, BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
-    computers: GameComputers,
+    computers: GameComputers<PointsLabel>,
     timer: Box<dyn Timer>,
-    ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
+    ui: Box<
+        dyn Ui<
+                BOARD_WIDTH,
+                BOARD_HEIGHT,
+                BLOCK_QUEUE_SIZE,
+                PointsLabel = PointsLabel,
+            >,
+    >,
 }
 
 impl<
     'a,
+    PointsLabel,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -44,6 +53,7 @@ impl<
 >
     GameImpl<
         'a,
+        PointsLabel,
         BLOCK_SIZE,
         BLOCK_COUNT,
         BLOCK_QUEUE_SIZE,
@@ -56,10 +66,17 @@ impl<
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: &GameOptions,
         level_computer: Box<dyn LevelComputer>,
-        score_computer: Box<dyn ScoreComputer>,
+        score_computer: Box<dyn ScoreComputer<PointsLabel = PointsLabel>>,
         timer: Box<dyn Timer>,
         rng: Box<dyn RngCore>,
-        ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
+        ui: Box<
+            dyn Ui<
+                    BOARD_WIDTH,
+                    BOARD_HEIGHT,
+                    BLOCK_QUEUE_SIZE,
+                    PointsLabel = PointsLabel,
+                >,
+        >,
     ) -> Self {
         let mut game = GameImpl {
             config,
@@ -164,7 +181,7 @@ impl<
     }
 
     fn tick(&mut self) {
-        self.move_vertical(Vector2I::DOWN);
+        self.soft_drop_and_render(1);
     }
 
     fn insert_block(&mut self) {
@@ -187,10 +204,35 @@ impl<
 
     fn collapse_lines(&mut self) {
         let lines = self.board.collapse_lines().len();
+        self.add_score_for_placing_block(lines);
         let level_delta = self.computers.level.compute_level_delta(lines);
         if level_delta > 0 {
             self.increase_level(level_delta);
         }
+    }
+
+    fn add_score_for_placing_block(&mut self, lines: usize) {
+        let mut actions = Vec::new();
+        if lines > 0 {
+            actions.push(ScoredAction::LineClear(lines));
+            if self.board.is_empty() {
+                actions.push(ScoredAction::PerfectClear);
+            }
+        }
+        if Self::is_t_spin() {
+            actions.push(ScoredAction::TSpin);
+        } else if Self::is_mini_t_spin() {
+            actions.push(ScoredAction::MiniTSpin);
+        }
+        self.add_score(&actions);
+    }
+
+    const fn is_t_spin() -> bool {
+        false
+    }
+
+    const fn is_mini_t_spin() -> bool {
+        false
     }
 
     fn increase_level(&mut self, by: usize) {
@@ -213,15 +255,17 @@ impl<
         ))
     }
 
-    fn move_horizontal(&mut self, by: Vector2I) {
-        if self.can_move_by(by) {
-            self.move_and_render(by);
+    fn move_horizontal_and_render(&mut self, by: i32) {
+        let shift_vec = Vector2I::new(by, 0);
+        if self.can_move_by(shift_vec) {
+            self.move_and_render(shift_vec);
         }
     }
 
-    fn move_vertical(&mut self, by: Vector2I) {
-        if self.can_move_by(by) {
-            self.move_and_render(by);
+    fn soft_drop_and_render(&mut self, by: i32) {
+        let shift_vec = Vector2I::new(0, by);
+        if self.can_move_by(shift_vec) {
+            self.move_and_render(shift_vec);
         } else {
             self.place_and_render();
         }
@@ -306,17 +350,27 @@ impl<
         self.ui.render();
     }
 
-    fn hard_drop_and_render(&mut self, new_position: Vector2I, lock: bool) {
-        self.modify_block(|b| b.position = new_position);
+    fn hard_drop_and_render(&mut self, distance: i32, lock: bool) {
+        #[allow(clippy::cast_sign_loss)]
+        self.add_score(&[ScoredAction::HardDrop(distance as usize)]);
+        self.modify_block(|b| b.position.y += distance);
         if lock {
             self.place_and_render();
         } else {
             self.ui.render();
         }
     }
+
+    fn add_score(&mut self, actions: &[ScoredAction]) {
+        let stats = &mut self.state.stats;
+        let points = self.computers.score.compute_score(actions, stats.level);
+        stats.score += points.iter().map(|p| p.points).sum::<usize>();
+        self.ui.draw_score(stats.score, &points);
+    }
 }
 
 impl<
+    PointsLabel,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -325,6 +379,7 @@ impl<
 > Game
     for GameImpl<
         '_,
+        PointsLabel,
         BLOCK_SIZE,
         BLOCK_COUNT,
         BLOCK_QUEUE_SIZE,
@@ -347,10 +402,12 @@ impl<
     }
 
     fn move_by(&mut self, by: Vector2I) {
-        if by.y > 0 {
-            self.move_vertical(by);
-        } else {
-            self.move_horizontal(by);
+        if by.x != 0 {
+            self.move_horizontal_and_render(by.x);
+        }
+        if by.y != 0 {
+            self.add_score(&[ScoredAction::SoftDrop]);
+            self.soft_drop_and_render(by.y);
         }
     }
 
@@ -364,15 +421,16 @@ impl<
 
     fn hard_drop(&mut self, lock: bool) {
         let new_position = self.compute_lowest_position();
-        if new_position == self.blocks.falling.position {
+        let distance = new_position.y - self.blocks.falling.position.y;
+        if distance == 0 {
             self.place_and_render();
         } else {
-            self.hard_drop_and_render(new_position, lock);
+            self.hard_drop_and_render(distance, lock);
         }
         self.timer.reset();
     }
 
-    fn hold_and_render(&mut self) {
+    fn hold(&mut self) {
         if self.blocks.hold.can_store() {
             self.retrieve_hold_block();
             self.ui.render();
@@ -405,6 +463,7 @@ mod tests {
 
     use super::*;
     use crate::core::block::{BlockPoints, BlockShape};
+    use crate::core::score_computer::PointsLabel;
     use crate::core::utils::create_points;
     use crate::test::mocks::{
         LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
@@ -428,7 +487,7 @@ mod tests {
         board_offset: 2,
     };
 
-    type TestGame = GameImpl<'static, 3, 3, 3, 3, 9>;
+    type TestGame = GameImpl<'static, PointsLabel, 3, 3, 3, 3, 9>;
 
     fn create_game(tick_every: Option<usize>) -> TestGame {
         GameImpl::new(
@@ -485,7 +544,7 @@ mod tests {
             if place_at.contains(&i) {
                 game.place_and_render();
             }
-            game.hold_and_render();
+            game.hold();
             *item = game.blocks.falling.points;
         }
 

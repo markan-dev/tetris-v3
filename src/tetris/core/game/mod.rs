@@ -21,7 +21,7 @@ pub trait Game {
     fn move_by(&mut self, by: Vector2I);
     fn rotate(&mut self, left: bool);
     fn hard_drop(&mut self, lock: bool);
-    fn hold_and_render(&mut self);
+    fn hold(&mut self);
     fn play(&mut self);
     fn pause(&mut self);
     fn resume(&mut self);

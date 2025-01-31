@@ -34,6 +34,11 @@ impl<const X: usize, const Y: usize> Board<X, Y> {
     }
 
     #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.points.iter().all(|r| r.iter().all(Option::is_none))
+    }
+
+    #[must_use]
     pub fn points_are_valid(&self, points: &[Vector2I]) -> bool {
         points
             .iter()
@@ -162,6 +167,16 @@ mod tests {
         let expected_points = [[None, None]; 4];
 
         assert_eq!(board.get_points(), &expected_points);
+    }
+
+    #[test]
+    fn test_is_empty() {
+        let mut board = Board::<2, 4>::new();
+        assert_eq!(board.is_empty(), true);
+        board
+            .insert_block(&create_points([(0, 0)]), BlockName::L)
+            .unwrap();
+        assert_eq!(board.is_empty(), false);
     }
 
     #[test_case(

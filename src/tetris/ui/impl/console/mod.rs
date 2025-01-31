@@ -6,6 +6,7 @@ use crossterm::terminal::{Clear, ClearType};
 
 use crate::core::Vector2I;
 use crate::core::block::BlockName;
+use crate::core::score_computer::{Points, PointsLabel};
 use crate::ui::Ui;
 
 pub struct ConsoleUiImpl<
@@ -16,6 +17,7 @@ pub struct ConsoleUiImpl<
     buffer: [[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
     next_blocks_buffer: [Option<BlockName>; BLOCK_QUEUE_SIZE],
     level_buffer: usize,
+    score_buffer: usize,
 }
 
 impl<
@@ -35,6 +37,7 @@ impl<
             buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
             next_blocks_buffer: [None; BLOCK_QUEUE_SIZE],
             level_buffer: 0,
+            score_buffer: 0,
         }
     }
 
@@ -105,6 +108,8 @@ impl<
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
     for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
 {
+    type PointsLabel = PointsLabel;
+
     fn draw_board(
         &mut self,
         board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
@@ -124,6 +129,10 @@ impl<
         self.level_buffer = level;
     }
 
+    fn draw_score(&mut self, score: usize, _points: &[Points<PointsLabel>]) {
+        self.score_buffer = score;
+    }
+
     fn draw_next_blocks(&mut self, blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {
         self.next_blocks_buffer = blocks.map(Some);
     }
@@ -134,6 +143,9 @@ impl<
             .iter()
             .map(Self::render_blocks)
             .for_each(|s| print!("{s}"));
-        println!("Level: {}\r", self.level_buffer);
+        println!(
+            "Level: {}\r\nScore: {}\r",
+            self.level_buffer, self.score_buffer
+        );
     }
 }
