@@ -28,8 +28,10 @@ impl Default for ConsoleInputReaderImpl {
     }
 }
 
-impl InputReader<KeyCode> for ConsoleInputReaderImpl {
-    fn get_char(&mut self) -> Option<KeyCode> {
+impl InputReader for ConsoleInputReaderImpl {
+    type KeyId = KeyCode;
+
+    fn get_char(&mut self) -> Option<Self::KeyId> {
         poll(Duration::from_millis(8)).unwrap().then(Self::read)?
     }
 }

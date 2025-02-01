@@ -1,5 +1,7 @@
-use crate::input::{Controls, KeyId};
+use std::hash::Hash;
 
-pub struct ControllerConfig<T: KeyId> {
-    pub input_keys: Controls<T>,
+use crate::input::Controls;
+
+pub struct ControllerConfig<KeyId: Hash + Eq + Copy> {
+    pub input_keys: Controls<KeyId>,
 }

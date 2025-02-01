@@ -1,4 +1,3 @@
-#![feature(trait_alias)]
 #![deny(clippy::all, clippy::correctness)]
 #![warn(
     clippy::suspicious,

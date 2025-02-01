@@ -2,6 +2,8 @@ mod controller;
 mod game;
 mod score_computer;
 
+use std::hash::Hash;
+
 pub use controller::*;
 use crossterm::event::KeyCode;
 pub use game::*;
@@ -11,14 +13,17 @@ use super::core::Vector2I;
 use super::core::block::{BlockName, BlockPoints, BlockShape};
 use super::core::game::GameOptions;
 use super::core::utils::create_points;
-use super::input::{Controls, KeyId};
+use super::input::Controls;
 use crate::core::score_computer::{
     DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
     PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
 };
 
-pub struct Config<T: KeyId, const S: usize, const N: usize> {
-    pub controller: ControllerConfig<T>,
+pub struct Config<KeyId, const S: usize, const N: usize>
+where
+    KeyId: Hash + Eq + Copy,
+{
+    pub controller: ControllerConfig<KeyId>,
     pub game: GameConfig<S, N>,
     pub game_options: GameOptions,
     pub score_computer: ScoreComputerConfig,

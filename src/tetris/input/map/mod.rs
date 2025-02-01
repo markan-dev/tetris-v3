@@ -1,28 +1,31 @@
 mod controls;
 
 use std::collections::HashMap;
+use std::hash::Hash;
 
 pub use controls::*;
 
 use super::action::{GameAction, InputAction, StateAction};
 use crate::core::Vector2I;
 
-pub struct InputMap<T: KeyId> {
-    actions: HashMap<T, InputAction>,
+pub struct InputMap<KeyId: Hash + Eq + Copy> {
+    actions: HashMap<KeyId, InputAction>,
 }
 
-impl<T: KeyId> InputMap<T> {
-    pub fn new(input_keys: &Controls<T>) -> Self {
+impl<KeyId: Hash + Eq + Copy> InputMap<KeyId> {
+    pub fn new(input_keys: &Controls<KeyId>) -> Self {
         Self {
             actions: Self::create_actions(input_keys),
         }
     }
 
-    pub fn get_action(&self, key_id: Option<T>) -> Option<&InputAction> {
+    pub fn get_action(&self, key_id: Option<KeyId>) -> Option<&InputAction> {
         self.actions.get(&key_id?)
     }
 
-    fn create_actions(input_map: &Controls<T>) -> HashMap<T, InputAction> {
+    fn create_actions(
+        input_map: &Controls<KeyId>,
+    ) -> HashMap<KeyId, InputAction> {
         HashMap::from([
             (
                 input_map.move_left,

@@ -1,25 +1,26 @@
 mod controller;
 
+use std::hash::Hash;
+
 pub use controller::*;
 use rand::rng;
 use tetris::config::Config;
 use tetris::core::FixedLevelComputerImpl;
 use tetris::core::game::{Game, GameImpl};
 use tetris::core::score_computer::{PointsLabel, ScoreComputerImpl};
-use tetris::input::KeyId;
 use tetris::ui::Ui;
 
 use super::create_default_timer;
 
 pub fn create_default_game<
-    T: KeyId,
+    KeyId: Hash + Eq + Copy,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
 >(
-    config: &'static Config<T, BLOCK_SIZE, BLOCK_COUNT>,
+    config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT>,
     ui: impl Ui<
         { BOARD_WIDTH },
         { BOARD_HEIGHT },

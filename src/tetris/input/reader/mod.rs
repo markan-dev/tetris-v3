@@ -4,9 +4,8 @@ use std::hash::Hash;
 
 pub use r#impl::*;
 
-pub trait InputReader<T>
-where
-    T: Hash + Eq + Copy,
-{
-    fn get_char(&mut self) -> Option<T>;
+pub trait InputReader {
+    type KeyId: Hash + Eq + Copy;
+
+    fn get_char(&mut self) -> Option<Self::KeyId>;
 }

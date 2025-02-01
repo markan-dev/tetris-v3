@@ -1,19 +1,21 @@
+use std::hash::Hash;
+
 use super::state::GameStateName;
 use super::{Game, GameStats};
 use crate::config::ControllerConfig;
 use crate::input::action::{GameAction, InputAction, StateAction};
-use crate::input::{InputMap, InputReader, KeyId};
+use crate::input::{InputMap, InputReader};
 
-pub struct GameController<T: KeyId> {
-    input_map: InputMap<T>,
-    input_reader: Box<dyn InputReader<T>>,
+pub struct GameController<KeyId: Hash + Eq + Copy> {
+    input_map: InputMap<KeyId>,
+    input_reader: Box<dyn InputReader<KeyId = KeyId>>,
     game: Box<dyn Game>,
 }
 
-impl<T: KeyId> GameController<T> {
+impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
     pub fn new(
-        config: &ControllerConfig<T>,
-        input_reader: Box<dyn InputReader<T>>,
+        config: &ControllerConfig<KeyId>,
+        input_reader: Box<dyn InputReader<KeyId = KeyId>>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {

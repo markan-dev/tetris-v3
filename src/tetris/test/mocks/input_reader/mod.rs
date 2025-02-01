@@ -16,8 +16,10 @@ impl<const N: usize> InputReaderMock<N> {
     }
 }
 
-impl<const N: usize> InputReader<i32> for InputReaderMock<N> {
-    fn get_char(&mut self) -> Option<i32> {
+impl<const N: usize> InputReader for InputReaderMock<N> {
+    type KeyId = i32;
+
+    fn get_char(&mut self) -> Option<Self::KeyId> {
         let key = self.key_ids.get(self.index);
         if key.is_some() {
             self.index += 1;
