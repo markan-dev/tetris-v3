@@ -5,8 +5,15 @@ use crate::core::score_computer::{
 pub struct ScoreComputerMock;
 
 impl ScoreComputerMock {
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self {}
+    }
+}
+
+impl Default for ScoreComputerMock {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

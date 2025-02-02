@@ -216,7 +216,7 @@ mod tests {
         ],
         create_points([(1, 0)]),
         BlockName::T,
-        Err(BoardError::OutOfBounds(Vector2I::new(1, 0))),
+        &Err(BoardError::OutOfBounds(Vector2I::new(1, 0))),
         [
             [px!(_)],
         ];
@@ -232,7 +232,7 @@ mod tests {
         ],
         create_points([(1, 2), (1, 3), (1, 4)]),
         BlockName::I,
-        Ok(()),
+        &Ok(()),
         [
             [px!(_), px!(_), px!(J)],
             [px!(_), px!(_), px!(_)],
@@ -246,13 +246,13 @@ mod tests {
         points: [[Option<BlockName>; X]; Y],
         block_points: [Vector2I; N],
         block_name: BlockName,
-        expected_result: Result<(), BoardError>,
+        expected_result: &Result<(), BoardError>,
         expected_points: [[Option<BlockName>; X]; Y],
     ) {
         let mut board = Board { points };
         let result = board.insert_block(&block_points, block_name);
 
-        assert_eq!(result, expected_result);
+        assert_eq!(result, *expected_result);
         assert_eq!(board.points, expected_points);
     }
 
@@ -264,7 +264,7 @@ mod tests {
             [px!(_), px!(Z), px!(S)],
             [px!(T), px!(O), px!(_)],
         ],
-        vec![],
+        &[],
         [
             [px!(_), px!(_), px!(J)],
             [px!(J), px!(L), px!(_)],
@@ -282,7 +282,7 @@ mod tests {
             [px!(I), px!(Z), px!(S)],
             [px!(T), px!(O), px!(L)],
         ],
-        vec![1, 3, 4],
+        &[1, 3, 4],
         [
             [px!(_), px!(_), px!(_)],
             [px!(_), px!(_), px!(_)],
@@ -294,7 +294,7 @@ mod tests {
     )]
     fn test_collapse_lines<const X: usize, const Y: usize>(
         points: [[Option<BlockName>; X]; Y],
-        expected_line_indices: Vec<usize>,
+        expected_line_indices: &[usize],
         expected_points: [[Option<BlockName>; X]; Y],
     ) {
         let mut board = Board { points };

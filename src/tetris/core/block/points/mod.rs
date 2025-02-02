@@ -102,36 +102,36 @@ mod tests {
     use super::*;
     use crate::core::utils::create_points;
 
-    #[test_case(0, 0, Ok(&create_points([(1, 2)])))]
-    #[test_case(0, 1, Ok(&create_points([(-2, 1)])))]
-    #[test_case(0, 2, Ok(&create_points([(-1, -2)])))]
-    #[test_case(0, 3, Ok(&create_points([(2, -1)])))]
-    #[test_case(0, 4, Err(BlockPointsError::GetPoints(0, 4)))]
-    #[test_case(1, 0, Ok(&create_points([(3, 4)])))]
-    #[test_case(1, 1, Ok(&create_points([(-3, 3)])))]
-    #[test_case(1, 2, Ok(&create_points([(-2, -3)])))]
-    #[test_case(1, 3, Ok(&create_points([(4, -2)])))]
-    #[test_case(1, 4, Err(BlockPointsError::GetPoints(1, 4)))]
-    #[test_case(2, 0, Err(BlockPointsError::GetPoints(2, 0)))]
+    #[test_case(0, 0, &Ok(create_points([(1, 2)])))]
+    #[test_case(0, 1, &Ok(create_points([(-2, 1)])))]
+    #[test_case(0, 2, &Ok(create_points([(-1, -2)])))]
+    #[test_case(0, 3, &Ok(create_points([(2, -1)])))]
+    #[test_case(0, 4, &Err(BlockPointsError::GetPoints(0, 4)))]
+    #[test_case(1, 0, &Ok(create_points([(3, 4)])))]
+    #[test_case(1, 1, &Ok(create_points([(-3, 3)])))]
+    #[test_case(1, 2, &Ok(create_points([(-2, -3)])))]
+    #[test_case(1, 3, &Ok(create_points([(4, -2)])))]
+    #[test_case(1, 4, &Err(BlockPointsError::GetPoints(1, 4)))]
+    #[test_case(2, 0, &Err(BlockPointsError::GetPoints(2, 0)))]
     fn test_get_points(
         index: usize,
         rotation: usize,
-        expected: Result<&[Vector2I; 1], BlockPointsError>,
+        expected: &Result<[Vector2I; 1], BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
             BlockShape::new([Vector2I::new(1, 2)], None),
             BlockShape::new([Vector2I::new(3, 4)], Some(Vector2I::new(1, 0))),
         ]);
 
-        assert_eq!(blocks.get_points(index, rotation), expected);
+        assert_eq!(&blocks.get_points(index, rotation).cloned(), expected);
     }
 
-    #[test_case(0, Ok(&BlockYRange { min: 0, max: 2 }); "first")]
-    #[test_case(1, Ok(&BlockYRange { min: 1, max: 3 }); "second")]
-    #[test_case(2, Err(BlockPointsError::GetYRange(2)); "non existing")]
+    #[test_case(0, &Ok(BlockYRange { min: 0, max: 2 }); "first")]
+    #[test_case(1, &Ok(BlockYRange { min: 1, max: 3 }); "second")]
+    #[test_case(2, &Err(BlockPointsError::GetYRange(2)); "non existing")]
     fn test_get_y_range(
         index: usize,
-        expected: Result<&BlockYRange, BlockPointsError>,
+        expected: &Result<BlockYRange, BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
             BlockShape::new(create_points([(1, 2), (3, 0)]), None),
@@ -141,6 +141,6 @@ mod tests {
             ),
         ]);
 
-        assert_eq!(blocks.get_y_range(index), expected);
+        assert_eq!(blocks.get_y_range(index).cloned(), *expected);
     }
 }

@@ -3,8 +3,15 @@ use crate::core::LevelComputer;
 pub struct LevelComputerMock;
 
 impl LevelComputerMock {
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self
+    }
+}
+
+impl Default for LevelComputerMock {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

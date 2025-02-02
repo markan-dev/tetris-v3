@@ -11,7 +11,7 @@ pub struct GameMock {
 }
 
 impl GameMock {
-    pub fn new(
+    pub const fn new(
         called_method_names: Rc<RefCell<Vec<String>>>,
         end_after_method: Option<String>,
     ) -> Self {
@@ -45,15 +45,15 @@ impl Game for GameMock {
     }
 
     fn move_by(&mut self, by: Vector2I) {
-        self.add_method_name(&format!("MoveBy({:?})", by));
+        self.add_method_name(&format!("MoveBy({by:?})"));
     }
 
     fn rotate(&mut self, left: bool) {
-        self.add_method_name(&format!("Rotate({:?})", left));
+        self.add_method_name(&format!("Rotate({left:?})"));
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        self.add_method_name(&format!("HardDrop({:?})", lock));
+        self.add_method_name(&format!("HardDrop({lock:?})"));
     }
 
     fn hold(&mut self) {

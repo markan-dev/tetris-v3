@@ -148,6 +148,6 @@ mod tests {
         );
         timer.set_tick_duration(level);
 
-        assert_eq!(timer.tick_duration, expected)
+        assert_eq!(timer.tick_duration, expected);
     }
 }

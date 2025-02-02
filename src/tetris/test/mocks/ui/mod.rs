@@ -6,8 +6,15 @@ use crate::ui::Ui;
 pub struct UiMock {}
 
 impl UiMock {
-    pub fn new() -> Self {
+    #[must_use]
+    pub const fn new() -> Self {
         Self {}
+    }
+}
+
+impl Default for UiMock {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

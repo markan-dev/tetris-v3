@@ -96,19 +96,19 @@ mod tests {
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::SoftDrop],
-        ScoreComputerState::new();
+        &ScoreComputerState::new();
         "soft_drop"
     )]
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::HardDrop(20)],
-        ScoreComputerState::new();
+        &ScoreComputerState::new();
         "hard_drop"
     )]
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::LineClear(3)],
-        ScoreComputerState{
+        &ScoreComputerState{
             lines: 3,
             line_combo: 1,
             ..ScoreComputerState::default()
@@ -118,7 +118,7 @@ mod tests {
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::TSpin],
-        ScoreComputerState{
+        &ScoreComputerState{
             back_to_back_combo: 1,
             ..ScoreComputerState::default()
         };
@@ -127,7 +127,7 @@ mod tests {
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::MiniTSpin],
-        ScoreComputerState{
+        &ScoreComputerState{
             back_to_back_combo: 1,
             ..ScoreComputerState::default()
         };
@@ -136,7 +136,7 @@ mod tests {
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::PerfectClear],
-        ScoreComputerState{
+        &ScoreComputerState{
             back_to_back_combo: 1,
             ..ScoreComputerState::default()
         };
@@ -145,7 +145,7 @@ mod tests {
     #[test_case(
         ScoreComputerState::new(),
         &[ScoredAction::LineClear(4)],
-        ScoreComputerState{
+        &ScoreComputerState{
             lines: 4,
             line_combo: 1,
             back_to_back_combo: 1,
@@ -159,7 +159,7 @@ mod tests {
             ..ScoreComputerState::default()
         },
         &[ScoredAction::TSpin],
-        ScoreComputerState{
+        &ScoreComputerState{
             back_to_back: true,
             back_to_back_combo: 2,
             ..ScoreComputerState::default()
@@ -173,7 +173,7 @@ mod tests {
             ..ScoreComputerState::default()
         },
         &[ScoredAction::SoftDrop],
-        ScoreComputerState{
+        &ScoreComputerState{
             back_to_back: false,
             back_to_back_combo: 2,
             ..ScoreComputerState::default()
@@ -187,7 +187,7 @@ mod tests {
             ..ScoreComputerState::default()
         },
         &[ScoredAction::LineClear(2)],
-        ScoreComputerState{
+        &ScoreComputerState{
             lines: 2,
             line_combo: 1,
             back_to_back: false,
@@ -198,9 +198,9 @@ mod tests {
     fn test_update(
         mut state: ScoreComputerState,
         actions: &[ScoredAction],
-        expected: ScoreComputerState,
+        expected: &ScoreComputerState,
     ) {
         state.update(actions);
-        assert_eq!(state, expected);
+        assert_eq!(state, *expected);
     }
 }

@@ -7,7 +7,8 @@ pub struct KeyboardMock<const N: usize> {
 }
 
 impl<const N: usize> KeyboardMock<N> {
-    pub fn new(key_ids: [i32; N], exit_key_id: i32) -> Self {
+    #[must_use]
+    pub const fn new(key_ids: [i32; N], exit_key_id: i32) -> Self {
         Self {
             key_ids,
             index: 0,

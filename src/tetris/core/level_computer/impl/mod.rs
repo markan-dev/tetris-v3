@@ -45,7 +45,7 @@ mod tests {
 
         let mut actual = [0; 5];
         lines.iter().enumerate().for_each(|(i, lines)| {
-            actual[i] = level_computer.compute_level_delta(*lines)
+            actual[i] = level_computer.compute_level_delta(*lines);
         });
 
         assert_eq!(actual, expected);

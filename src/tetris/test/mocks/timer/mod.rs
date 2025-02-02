@@ -6,7 +6,8 @@ pub struct TimerMock {
 }
 
 impl TimerMock {
-    pub fn new(tick_every: usize) -> Self {
+    #[must_use]
+    pub const fn new(tick_every: usize) -> Self {
         Self {
             tick_every,
             count: 0,

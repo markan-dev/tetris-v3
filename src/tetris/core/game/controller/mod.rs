@@ -85,7 +85,7 @@ impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
     ) {
         match (action, state_name) {
             (StateChangeAction::Play, GameStateName::Initialized) => {
-                self.game.play()
+                self.game.play();
             }
             (StateChangeAction::Pause, _) => self.toggle_state_name(state_name),
             _ => (),
@@ -135,21 +135,21 @@ mod tests {
         [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
         None,
         GameStateName::Initialized,
-        vec![];
+        &[];
         "quit"
     )]
     #[test_case(
         [0, 1, 2, 3, 4, 5, 6, 7, 9, 10],
         None,
         GameStateName::Initialized,
-        vec![];
+        &[];
         "initialized"
     )]
     #[test_case(
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
         GameStateName::Active,
-        vec![
+        &[
             "Play",
             "Update",
             "MoveBy(Vector2I { x: -1, y: 0 })",
@@ -176,7 +176,7 @@ mod tests {
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
         None,
         GameStateName::Paused,
-        vec![
+        &[
             "Play",
             "Update",
             "Pause"
@@ -187,7 +187,7 @@ mod tests {
         [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         None,
         GameStateName::Active,
-        vec![
+        &[
             "Play",
             "Update",
             "Pause", 
@@ -200,7 +200,7 @@ mod tests {
         [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
         Some("Hold"),
         GameStateName::Ended,
-        vec![
+        &[
             "Play",
             "Update",
             "MoveBy(Vector2I { x: -1, y: 0 })",
@@ -225,7 +225,7 @@ mod tests {
         key_ids: [i32; N],
         end_on: Option<&str>,
         expected_state: GameStateName,
-        expected_called_method_names: Vec<&str>,
+        expected_called_method_names: &[&str],
     ) {
         let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
         let mut controller = GameController::new(
