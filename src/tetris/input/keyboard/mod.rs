@@ -4,8 +4,8 @@ use std::hash::Hash;
 
 pub use r#impl::*;
 
-pub trait InputReader {
+pub trait Keyboard {
     type KeyId: Hash + Eq + Copy;
 
-    fn get_char(&mut self) -> Option<Self::KeyId>;
+    fn get_pressed_key(&mut self) -> Option<Self::KeyId>;
 }

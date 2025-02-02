@@ -1,5 +1,5 @@
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum StateAction {
+pub enum StateChangeAction {
     Play,
     Pause,
 }

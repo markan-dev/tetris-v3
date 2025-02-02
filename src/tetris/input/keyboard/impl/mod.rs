@@ -3,11 +3,11 @@ use std::time::Duration;
 use crossterm::event::{Event, KeyCode, poll, read};
 use crossterm::terminal::enable_raw_mode;
 
-use crate::input::reader::InputReader;
+use crate::input::keyboard::Keyboard;
 
-pub struct ConsoleInputReaderImpl {}
+pub struct ConsoleKeyboardImpl {}
 
-impl ConsoleInputReaderImpl {
+impl ConsoleKeyboardImpl {
     #[must_use]
     pub fn new() -> Self {
         enable_raw_mode().unwrap();
@@ -22,16 +22,16 @@ impl ConsoleInputReaderImpl {
     }
 }
 
-impl Default for ConsoleInputReaderImpl {
+impl Default for ConsoleKeyboardImpl {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl InputReader for ConsoleInputReaderImpl {
+impl Keyboard for ConsoleKeyboardImpl {
     type KeyId = KeyCode;
 
-    fn get_char(&mut self) -> Option<Self::KeyId> {
+    fn get_pressed_key(&mut self) -> Option<Self::KeyId> {
         poll(Duration::from_millis(8)).unwrap().then(Self::read)?
     }
 }

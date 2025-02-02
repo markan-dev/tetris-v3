@@ -1,7 +1,7 @@
 pub mod action;
 
+mod keyboard;
 mod map;
-mod reader;
 
+pub use keyboard::*;
 pub use map::*;
-pub use reader::*;

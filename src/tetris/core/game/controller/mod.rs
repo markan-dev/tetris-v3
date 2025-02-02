@@ -3,24 +3,24 @@ use std::hash::Hash;
 use super::state::GameStateName;
 use super::{Game, GameStats};
 use crate::config::ControllerConfig;
-use crate::input::action::{GameAction, InputAction, StateAction};
-use crate::input::{InputMap, InputReader};
+use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
+use crate::input::{InputMap, Keyboard};
 
 pub struct GameController<KeyId: Hash + Eq + Copy> {
     input_map: InputMap<KeyId>,
-    input_reader: Box<dyn InputReader<KeyId = KeyId>>,
+    keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
     game: Box<dyn Game>,
 }
 
 impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
     pub fn new(
         config: &ControllerConfig<KeyId>,
-        input_reader: Box<dyn InputReader<KeyId = KeyId>>,
+        keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
             input_map: InputMap::new(&config.input_keys),
-            input_reader,
+            keyboard,
             game,
         }
     }
@@ -46,7 +46,7 @@ impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
 
     fn handle_some_action(&mut self, state_name: GameStateName) -> bool {
         self.input_map
-            .get_action(self.input_reader.get_char())
+            .get_action(self.keyboard.get_pressed_key())
             .copied()
             .is_none_or(|a| self.handle_action(a, state_name))
     }
@@ -69,23 +69,25 @@ impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
         true
     }
 
-    fn handle_game_action(&mut self, action: GameAction) {
+    fn handle_game_action(&mut self, action: GameInputAction) {
         match action {
-            GameAction::Move(by) => self.game.move_by(by),
-            GameAction::Rotate(left) => self.game.rotate(left),
-            GameAction::HardDrop(lock) => self.game.hard_drop(lock),
-            GameAction::Hold => self.game.hold(),
+            GameInputAction::Move(by) => self.game.move_by(by),
+            GameInputAction::Rotate(left) => self.game.rotate(left),
+            GameInputAction::HardDrop(lock) => self.game.hard_drop(lock),
+            GameInputAction::Hold => self.game.hold(),
         }
     }
 
     fn handle_state_action(
         &mut self,
-        action: StateAction,
+        action: StateChangeAction,
         state_name: GameStateName,
     ) {
         match (action, state_name) {
-            (StateAction::Play, GameStateName::Initialized) => self.game.play(),
-            (StateAction::Pause, _) => self.toggle_state_name(state_name),
+            (StateChangeAction::Play, GameStateName::Initialized) => {
+                self.game.play()
+            }
+            (StateChangeAction::Pause, _) => self.toggle_state_name(state_name),
             _ => (),
         }
     }
@@ -111,7 +113,7 @@ mod tests {
 
     use super::*;
     use crate::input::Controls;
-    use crate::test::mocks::{GameMock, InputReaderMock};
+    use crate::test::mocks::{GameMock, KeyboardMock};
 
     const CONFIG: ControllerConfig<i32> = ControllerConfig {
         input_keys: Controls {
@@ -228,7 +230,7 @@ mod tests {
         let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
         let mut controller = GameController::new(
             &CONFIG,
-            Box::new(InputReaderMock::new(key_ids, 10)),
+            Box::new(KeyboardMock::new(key_ids, 10)),
             Box::new(GameMock::new(
                 called_method_names.clone(),
                 end_on.map(String::from),

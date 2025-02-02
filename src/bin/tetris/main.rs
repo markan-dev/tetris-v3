@@ -6,7 +6,7 @@ use tetris::prelude::*;
 fn main() {
     let mut game_controller = create_default_game_controller(
         &CONFIG,
-        ConsoleInputReaderImpl::new(),
+        ConsoleKeyboardImpl::new(),
         ConsoleUiImpl::<10, 20, 3>::new(),
     );
 

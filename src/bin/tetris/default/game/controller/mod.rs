@@ -3,7 +3,7 @@ use std::hash::Hash;
 use tetris::config::Config;
 use tetris::core::game::GameController;
 use tetris::core::score_computer::PointsLabel;
-use tetris::input::InputReader;
+use tetris::input::Keyboard;
 use tetris::ui::Ui;
 
 use super::create_default_game;
@@ -17,7 +17,7 @@ pub fn create_default_game_controller<
     const BOARD_HEIGHT: usize,
 >(
     config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT>,
-    input_reader: impl InputReader<KeyId = KeyId> + 'static,
+    keyboard: impl Keyboard<KeyId = KeyId> + 'static,
     ui: impl Ui<
         { BOARD_WIDTH },
         { BOARD_HEIGHT },
@@ -27,9 +27,5 @@ pub fn create_default_game_controller<
 ) -> GameController<KeyId> {
     let game = create_default_game(config, ui);
 
-    GameController::new(
-        &config.controller,
-        Box::new(input_reader),
-        Box::new(game),
-    )
+    GameController::new(&config.controller, Box::new(keyboard), Box::new(game))
 }

@@ -5,7 +5,7 @@ use std::hash::Hash;
 
 pub use controls::*;
 
-use super::action::{GameAction, InputAction, StateAction};
+use super::action::{GameInputAction, InputAction, StateChangeAction};
 use crate::core::Vector2I;
 
 pub struct InputMap<KeyId: Hash + Eq + Copy> {
@@ -29,35 +29,38 @@ impl<KeyId: Hash + Eq + Copy> InputMap<KeyId> {
         HashMap::from([
             (
                 input_map.move_left,
-                InputAction::Game(GameAction::Move(Vector2I::LEFT)),
+                InputAction::Game(GameInputAction::Move(Vector2I::LEFT)),
             ),
             (
                 input_map.soft_drop,
-                InputAction::Game(GameAction::Move(Vector2I::DOWN)),
+                InputAction::Game(GameInputAction::Move(Vector2I::DOWN)),
             ),
             (
                 input_map.move_right,
-                InputAction::Game(GameAction::Move(Vector2I::RIGHT)),
+                InputAction::Game(GameInputAction::Move(Vector2I::RIGHT)),
             ),
             (
                 input_map.rotate_right,
-                InputAction::Game(GameAction::Rotate(false)),
+                InputAction::Game(GameInputAction::Rotate(false)),
             ),
             (
                 input_map.rotate_left,
-                InputAction::Game(GameAction::Rotate(true)),
+                InputAction::Game(GameInputAction::Rotate(true)),
             ),
             (
                 input_map.hard_drop,
-                InputAction::Game(GameAction::HardDrop(false)),
+                InputAction::Game(GameInputAction::HardDrop(false)),
             ),
             (
                 input_map.locking_hard_drop,
-                InputAction::Game(GameAction::HardDrop(true)),
+                InputAction::Game(GameInputAction::HardDrop(true)),
             ),
-            (input_map.hold, InputAction::Game(GameAction::Hold)),
-            (input_map.play, InputAction::State(StateAction::Play)),
-            (input_map.pause, InputAction::State(StateAction::Pause)),
+            (input_map.hold, InputAction::Game(GameInputAction::Hold)),
+            (input_map.play, InputAction::State(StateChangeAction::Play)),
+            (
+                input_map.pause,
+                InputAction::State(StateChangeAction::Pause),
+            ),
             (input_map.quit, InputAction::Quit),
         ])
     }
@@ -73,47 +76,47 @@ mod tests {
 
     #[test_case(
         Some("move_left"),
-        Some(InputAction::Game(GameAction::Move(Vector2I::LEFT)));
+        Some(InputAction::Game(GameInputAction::Move(Vector2I::LEFT)));
         "move_left"
     )]
     #[test_case(
         Some("soft_drop"),
-        Some(InputAction::Game(GameAction::Move(Vector2I::DOWN)));
+        Some(InputAction::Game(GameInputAction::Move(Vector2I::DOWN)));
         "soft_drop"
     )]
     #[test_case(
         Some("rotate_right"),
-        Some(InputAction::Game(GameAction::Rotate(false)));
+        Some(InputAction::Game(GameInputAction::Rotate(false)));
         "rotate_right"
     )]
     #[test_case(
         Some("rotate_left"),
-        Some(InputAction::Game(GameAction::Rotate(true)));
+        Some(InputAction::Game(GameInputAction::Rotate(true)));
         "rotate_left"
     )]
     #[test_case(
         Some("hard_drop"),
-        Some(InputAction::Game(GameAction::HardDrop(false)));
+        Some(InputAction::Game(GameInputAction::HardDrop(false)));
         "hard_drop"
     )]
     #[test_case(
         Some("locking_hard_drop"),
-        Some(InputAction::Game(GameAction::HardDrop(true)));
+        Some(InputAction::Game(GameInputAction::HardDrop(true)));
         "locking_hard_drop"
     )]
     #[test_case(
         Some("hold"),
-        Some(InputAction::Game(GameAction::Hold));
+        Some(InputAction::Game(GameInputAction::Hold));
         "hold"
     )]
     #[test_case(
         Some("play"),
-        Some(InputAction::State(StateAction::Play));
+        Some(InputAction::State(StateChangeAction::Play));
         "play"
     )]
     #[test_case(
         Some("pause"),
-        Some(InputAction::State(StateAction::Pause));
+        Some(InputAction::State(StateChangeAction::Pause));
         "pause"
     )]
     #[test_case(

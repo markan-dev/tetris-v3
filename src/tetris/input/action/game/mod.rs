@@ -1,7 +1,7 @@
 use crate::core::Vector2I;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum GameAction {
+pub enum GameInputAction {
     Move(Vector2I),
     Rotate(bool),
     HardDrop(bool),

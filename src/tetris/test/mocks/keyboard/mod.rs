@@ -1,12 +1,12 @@
-use crate::input::InputReader;
+use crate::input::Keyboard;
 
-pub struct InputReaderMock<const N: usize> {
+pub struct KeyboardMock<const N: usize> {
     key_ids: [i32; N],
     index: usize,
     exit_key_id: i32,
 }
 
-impl<const N: usize> InputReaderMock<N> {
+impl<const N: usize> KeyboardMock<N> {
     pub fn new(key_ids: [i32; N], exit_key_id: i32) -> Self {
         Self {
             key_ids,
@@ -16,10 +16,10 @@ impl<const N: usize> InputReaderMock<N> {
     }
 }
 
-impl<const N: usize> InputReader for InputReaderMock<N> {
+impl<const N: usize> Keyboard for KeyboardMock<N> {
     type KeyId = i32;
 
-    fn get_char(&mut self) -> Option<Self::KeyId> {
+    fn get_pressed_key(&mut self) -> Option<Self::KeyId> {
         let key = self.key_ids.get(self.index);
         if key.is_some() {
             self.index += 1;
