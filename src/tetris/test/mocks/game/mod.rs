@@ -1,7 +1,6 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::Vector2I;
 use crate::core::game::{Game, GameStateName, GameStats};
 
 pub struct GameMock {
@@ -44,8 +43,8 @@ impl Game for GameMock {
         self.add_method_name("Update");
     }
 
-    fn move_by(&mut self, by: Vector2I) {
-        self.add_method_name(&format!("MoveBy({by:?})"));
+    fn move_by(&mut self, by: i32) {
+        self.add_method_name(&format!("Move({by:?})"));
     }
 
     fn rotate(&mut self, left: bool) {
@@ -54,6 +53,10 @@ impl Game for GameMock {
 
     fn hard_drop(&mut self, lock: bool) {
         self.add_method_name(&format!("HardDrop({lock:?})"));
+    }
+
+    fn soft_drop(&mut self) {
+        self.add_method_name("SoftDrop");
     }
 
     fn hold(&mut self) {

@@ -74,6 +74,7 @@ impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
             GameInputAction::Move(by) => self.game.move_by(by),
             GameInputAction::Rotate(left) => self.game.rotate(left),
             GameInputAction::HardDrop(lock) => self.game.hard_drop(lock),
+            GameInputAction::SoftDrop => self.game.soft_drop(),
             GameInputAction::Hold => self.game.hold(),
         }
     }
@@ -152,11 +153,11 @@ mod tests {
         &[
             "Play",
             "Update",
-            "MoveBy(Vector2I { x: -1, y: 0 })",
+            "Move(-1)",
             "Update",
-            "MoveBy(Vector2I { x: 0, y: 1 })",
+            "SoftDrop",
             "Update",
-            "MoveBy(Vector2I { x: 1, y: 0 })",
+            "Move(1)",
             "Update",
             "Rotate(false)",
             "Update",
@@ -203,11 +204,11 @@ mod tests {
         &[
             "Play",
             "Update",
-            "MoveBy(Vector2I { x: -1, y: 0 })",
+            "Move(-1)",
             "Update",
-            "MoveBy(Vector2I { x: 0, y: 1 })",
+            "SoftDrop",
             "Update",
-            "MoveBy(Vector2I { x: 1, y: 0 })",
+            "Move(1)",
             "Update",
             "Rotate(false)",
             "Update",

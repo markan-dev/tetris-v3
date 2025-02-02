@@ -181,7 +181,7 @@ impl<
     }
 
     fn tick(&mut self) {
-        self.soft_drop_and_render(1);
+        self.soft_drop_and_render();
     }
 
     fn insert_block(&mut self) {
@@ -255,17 +255,9 @@ impl<
         ))
     }
 
-    fn move_horizontal_and_render(&mut self, by: i32) {
-        let shift_vec = Vector2I::new(by, 0);
-        if self.can_move_by(shift_vec) {
-            self.move_and_render(shift_vec);
-        }
-    }
-
-    fn soft_drop_and_render(&mut self, by: i32) {
-        let shift_vec = Vector2I::new(0, by);
-        if self.can_move_by(shift_vec) {
-            self.move_and_render(shift_vec);
+    fn soft_drop_and_render(&mut self) {
+        if self.can_move_by(Vector2I::DOWN) {
+            self.move_and_render(Vector2I::DOWN);
         } else {
             self.place_and_render();
         }
@@ -401,13 +393,10 @@ impl<
         }
     }
 
-    fn move_by(&mut self, by: Vector2I) {
-        if by.x != 0 {
-            self.move_horizontal_and_render(by.x);
-        }
-        if by.y != 0 {
-            self.add_score(&[ScoredAction::SoftDrop]);
-            self.soft_drop_and_render(by.y);
+    fn move_by(&mut self, by: i32) {
+        let shift_vec = Vector2I::new(by, 0);
+        if self.can_move_by(shift_vec) {
+            self.move_and_render(shift_vec);
         }
     }
 
@@ -428,6 +417,11 @@ impl<
             self.hard_drop_and_render(distance, lock);
         }
         self.timer.reset();
+    }
+
+    fn soft_drop(&mut self) {
+        self.add_score(&[ScoredAction::SoftDrop]);
+        self.soft_drop_and_render();
     }
 
     fn hold(&mut self) {
@@ -552,19 +546,19 @@ mod tests {
     }
 
     #[test_case(
-        |game| game.move_by(Vector2I::LEFT),
+        |game| game.move_by(-1),
         |game| game.blocks.falling.position,
         create_points([(0, 3), (0, 3)]);
         "move_left"
     )]
     #[test_case(
-        |game| game.move_by(Vector2I::RIGHT),
+        |game| game.move_by(1),
         |game| game.blocks.falling.position,
         create_points([(2, 3), (2, 3)]);
         "move_right"
     )]
     #[test_case(
-        |game| game.move_by(Vector2I::DOWN),
+        Game::soft_drop,
         |game| game.blocks.falling.position,
         create_points([(1, 4), (1, 5), (1, 6), (1, 7), (1, 3)]);
         "move_down"

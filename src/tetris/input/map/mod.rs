@@ -6,7 +6,6 @@ use std::hash::Hash;
 pub use controls::*;
 
 use super::action::{GameInputAction, InputAction, StateChangeAction};
-use crate::core::Vector2I;
 
 pub struct InputMap<KeyId: Hash + Eq + Copy> {
     actions: HashMap<KeyId, InputAction>,
@@ -29,15 +28,15 @@ impl<KeyId: Hash + Eq + Copy> InputMap<KeyId> {
         HashMap::from([
             (
                 input_map.move_left,
-                InputAction::Game(GameInputAction::Move(Vector2I::LEFT)),
+                InputAction::Game(GameInputAction::Move(-1)),
             ),
             (
                 input_map.soft_drop,
-                InputAction::Game(GameInputAction::Move(Vector2I::DOWN)),
+                InputAction::Game(GameInputAction::SoftDrop),
             ),
             (
                 input_map.move_right,
-                InputAction::Game(GameInputAction::Move(Vector2I::RIGHT)),
+                InputAction::Game(GameInputAction::Move(1)),
             ),
             (
                 input_map.rotate_right,
@@ -76,12 +75,17 @@ mod tests {
 
     #[test_case(
         Some("move_left"),
-        Some(InputAction::Game(GameInputAction::Move(Vector2I::LEFT)));
+        Some(InputAction::Game(GameInputAction::Move(-1)));
         "move_left"
     )]
     #[test_case(
+        Some("move_right"),
+        Some(InputAction::Game(GameInputAction::Move(1)));
+        "move_right"
+    )]
+    #[test_case(
         Some("soft_drop"),
-        Some(InputAction::Game(GameInputAction::Move(Vector2I::DOWN)));
+        Some(InputAction::Game(GameInputAction::SoftDrop));
         "soft_drop"
     )]
     #[test_case(

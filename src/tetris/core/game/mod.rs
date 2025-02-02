@@ -1,5 +1,3 @@
-use super::vector2i::Vector2I;
-
 mod blocks;
 mod computers;
 mod controller;
@@ -18,9 +16,10 @@ pub trait Game {
     fn get_state_name(&self) -> &GameStateName;
     fn get_stats(&self) -> &GameStats;
     fn update(&mut self);
-    fn move_by(&mut self, by: Vector2I);
+    fn move_by(&mut self, by: i32);
     fn rotate(&mut self, left: bool);
     fn hard_drop(&mut self, lock: bool);
+    fn soft_drop(&mut self);
     fn hold(&mut self);
     fn play(&mut self);
     fn pause(&mut self);
