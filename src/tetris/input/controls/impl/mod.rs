@@ -1,29 +1,24 @@
-mod controls;
-
 use std::collections::HashMap;
 use std::hash::Hash;
 
-pub use controls::*;
+use crate::config::ControlsConfig;
+use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
 
-use super::action::{GameInputAction, InputAction, StateChangeAction};
+use super::Controls;
 
-pub struct InputMap<KeyId: Hash + Eq + Copy> {
+pub struct ControlsImpl<KeyId: Hash + Eq + Copy> {
     actions: HashMap<KeyId, InputAction>,
 }
 
-impl<KeyId: Hash + Eq + Copy> InputMap<KeyId> {
-    pub fn new(input_keys: &Controls<KeyId>) -> Self {
+impl<KeyId: Hash + Eq + Copy> ControlsImpl<KeyId> {
+    pub fn new(input_keys: &ControlsConfig<KeyId>) -> Self {
         Self {
             actions: Self::create_actions(input_keys),
         }
     }
 
-    pub fn get_action(&self, key_id: Option<KeyId>) -> Option<&InputAction> {
-        self.actions.get(&key_id?)
-    }
-
     fn create_actions(
-        input_map: &Controls<KeyId>,
+        input_map: &ControlsConfig<KeyId>,
     ) -> HashMap<KeyId, InputAction> {
         HashMap::from([
             (
@@ -65,9 +60,16 @@ impl<KeyId: Hash + Eq + Copy> InputMap<KeyId> {
     }
 }
 
+impl<KeyId: Hash + Eq + Copy> Controls for ControlsImpl<KeyId> {
+    type KeyId = KeyId;
+
+    fn get_action(&self, key_id: Option<Self::KeyId>) -> Option<&InputAction> {
+        self.actions.get(&key_id?)
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use controls::Controls;
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
@@ -137,7 +139,7 @@ mod tests {
         key_id: Option<&str>,
         expected_action: Option<InputAction>,
     ) {
-        const INPUT_KEYS: Controls<&str> = Controls {
+        const INPUT_KEYS: ControlsConfig<&str> = ControlsConfig {
             move_left: "move_left",
             soft_drop: "soft_drop",
             move_right: "move_right",
@@ -151,7 +153,7 @@ mod tests {
             quit: "quit",
         };
 
-        let input_map = InputMap::new(&INPUT_KEYS);
+        let input_map = ControlsImpl::new(&INPUT_KEYS);
 
         assert_eq!(input_map.get_action(key_id).copied(), expected_action);
     }

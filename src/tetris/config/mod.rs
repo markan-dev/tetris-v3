@@ -1,19 +1,18 @@
+mod controls;
 mod game;
-mod game_controller;
 mod score_computer;
 
 use std::hash::Hash;
 
+pub use controls::*;
 use crossterm::event::KeyCode;
 pub use game::*;
-pub use game_controller::*;
 pub use score_computer::*;
 
 use super::core::Vector2I;
 use super::core::block::{BlockName, BlockPoints, BlockShape};
 use super::core::game::GameOptions;
 use super::core::utils::create_points;
-use super::input::Controls;
 use crate::core::score_computer::{
     DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
     PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
@@ -23,27 +22,25 @@ pub struct Config<KeyId, const S: usize, const N: usize>
 where
     KeyId: Hash + Eq + Copy,
 {
-    pub controller: ControllerConfig<KeyId>,
+    pub controls: ControlsConfig<KeyId>,
     pub game: GameConfig<S, N>,
     pub game_options: GameOptions,
     pub score_computer: ScoreComputerConfig,
 }
 
 pub const CONFIG: Config<KeyCode, 4, 7> = Config {
-    controller: ControllerConfig {
-        input_keys: Controls {
-            move_left: KeyCode::Left,
-            soft_drop: KeyCode::Down,
-            move_right: KeyCode::Right,
-            rotate_right: KeyCode::Up,
-            rotate_left: KeyCode::Char('z'),
-            hard_drop: KeyCode::Char('x'),
-            locking_hard_drop: KeyCode::Char(' '),
-            hold: KeyCode::Char('c'),
-            play: KeyCode::Enter,
-            pause: KeyCode::Char('p'),
-            quit: KeyCode::Esc,
-        },
+    controls: ControlsConfig {
+        move_left: KeyCode::Left,
+        soft_drop: KeyCode::Down,
+        move_right: KeyCode::Right,
+        rotate_right: KeyCode::Up,
+        rotate_left: KeyCode::Char('z'),
+        hard_drop: KeyCode::Char('x'),
+        locking_hard_drop: KeyCode::Char(' '),
+        hold: KeyCode::Char('c'),
+        play: KeyCode::Enter,
+        pause: KeyCode::Char('p'),
+        quit: KeyCode::Esc,
     },
     game: GameConfig {
         block_names: [

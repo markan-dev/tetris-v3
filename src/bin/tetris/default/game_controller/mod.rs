@@ -3,7 +3,7 @@ use std::hash::Hash;
 use tetris::config::Config;
 use tetris::core::game_controller::GameControllerImpl;
 use tetris::core::score_computer::PointsLabel;
-use tetris::input::Keyboard;
+use tetris::input::{ControlsImpl, Keyboard};
 use tetris::ui::Ui;
 
 use super::create_default_game;
@@ -25,10 +25,11 @@ pub fn create_default_game_controller<
         PointsLabel = PointsLabel,
     > + 'static,
 ) -> GameControllerImpl<KeyId> {
+    let controls = ControlsImpl::new(&config.controls);
     let game = create_default_game(config, ui);
 
     GameControllerImpl::new(
-        &config.controller,
+        Box::new(controls),
         Box::new(keyboard),
         Box::new(game),
     )

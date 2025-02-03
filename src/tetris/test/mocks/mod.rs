@@ -1,5 +1,6 @@
 mod board;
 mod computer;
+mod controls;
 mod game;
 mod keyboard;
 mod timer;
@@ -7,6 +8,7 @@ mod ui;
 
 pub use board::*;
 pub use computer::*;
+pub use controls::*;
 pub use game::*;
 pub use keyboard::*;
 pub use timer::*;

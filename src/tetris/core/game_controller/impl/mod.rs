@@ -1,26 +1,26 @@
 use std::hash::Hash;
 
-use crate::config::ControllerConfig;
 use crate::core::game::{Game, GameStateName, GameStats};
 use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
-use crate::input::{InputMap, Keyboard};
+use crate::input::{Controls, Keyboard};
 
 use super::GameController;
 
 pub struct GameControllerImpl<KeyId: Hash + Eq + Copy> {
-    input_map: InputMap<KeyId>,
+    controls: Box<dyn Controls<KeyId = KeyId>>,
     keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
     game: Box<dyn Game>,
 }
 
 impl<KeyId: Hash + Eq + Copy> GameControllerImpl<KeyId> {
+    #[must_use]
     pub fn new(
-        config: &ControllerConfig<KeyId>,
+        controls: Box<dyn Controls<KeyId = KeyId>>,
         keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
-            input_map: InputMap::new(&config.input_keys),
+            controls,
             keyboard,
             game,
         }
@@ -41,7 +41,7 @@ impl<KeyId: Hash + Eq + Copy> GameControllerImpl<KeyId> {
     }
 
     fn handle_some_action(&mut self, state_name: GameStateName) -> bool {
-        self.input_map
+        self.controls
             .get_action(self.keyboard.get_pressed_key())
             .copied()
             .is_none_or(|a| self.handle_action(a, state_name))
@@ -116,23 +116,24 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::input::Controls;
-    use crate::test::mocks::{GameMock, KeyboardMock};
+    use crate::{
+        config::ControlsConfig,
+        test::mocks::{ControlsMock, GameMock, KeyboardMock},
+    };
 
-    const CONFIG: ControllerConfig<i32> = ControllerConfig {
-        input_keys: Controls {
-            move_left: 0,
-            soft_drop: 1,
-            move_right: 2,
-            rotate_right: 3,
-            rotate_left: 4,
-            hard_drop: 5,
-            locking_hard_drop: 6,
-            hold: 7,
-            play: 8,
-            pause: 9,
-            quit: 10,
-        },
+    #[allow(unused)]
+    const CONFIG: ControlsConfig<usize> = ControlsConfig {
+        move_left: 0,
+        soft_drop: 1,
+        move_right: 2,
+        rotate_right: 3,
+        rotate_left: 4,
+        hard_drop: 5,
+        locking_hard_drop: 6,
+        hold: 7,
+        play: 8,
+        pause: 9,
+        quit: 10,
     };
 
     #[test_case(
@@ -233,7 +234,7 @@ mod tests {
     ) {
         let called_method_names = Rc::new(RefCell::new(Vec::new()));
         let mut controller = GameControllerImpl::new(
-            &CONFIG,
+            Box::new(ControlsMock::new(1_i32)),
             Box::new(KeyboardMock::new(key_ids, 10)),
             Box::new(GameMock::new(called_method_names.clone(), end_on)),
         );
