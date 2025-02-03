@@ -6,7 +6,8 @@ pub use controller::*;
 use rand::rng;
 use tetris::config::Config;
 use tetris::core::FixedLevelComputerImpl;
-use tetris::core::game::{Game, GameImpl};
+use tetris::core::board::BoardImpl;
+use tetris::core::game::{Game, GameComponents, GameImpl};
 use tetris::core::score_computer::{PointsLabel, ScoreComputerImpl};
 use tetris::ui::Ui;
 
@@ -28,10 +29,18 @@ pub fn create_default_game<
         PointsLabel = PointsLabel,
     > + 'static,
 ) -> impl Game {
-    let timer = create_default_timer(config.game_options.initial_level);
-    let level_computer = FixedLevelComputerImpl::new(10);
-    let score_computer = ScoreComputerImpl::new(&config.score_computer);
-    let rng = rng();
+    let components = GameComponents {
+        board: Box::new(BoardImpl::new()),
+        timer: Box::new(create_default_timer(
+            config.game_options.initial_level,
+        )),
+        level_computer: Box::new(FixedLevelComputerImpl::new(10)),
+        score_computer: Box::new(ScoreComputerImpl::new(
+            &config.score_computer,
+        )),
+        rng: Box::new(rng()),
+        ui: Box::new(ui),
+    };
 
     GameImpl::<
         PointsLabel,
@@ -40,13 +49,5 @@ pub fn create_default_game<
         { BLOCK_QUEUE_SIZE },
         { BOARD_WIDTH },
         { BOARD_HEIGHT },
-    >::new(
-        &config.game,
-        &config.game_options,
-        Box::new(level_computer),
-        Box::new(score_computer),
-        Box::new(timer),
-        Box::new(rng),
-        Box::new(ui),
-    )
+    >::new(&config.game, &config.game_options, components)
 }

@@ -14,7 +14,7 @@ pub struct ConsoleUiImpl<
     const BOARD_HEIGHT: usize,
     const BLOCK_QUEUE_SIZE: usize,
 > {
-    buffer: [[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+    fields_buffer: [[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
     next_blocks_buffer: [Option<BlockName>; BLOCK_QUEUE_SIZE],
     level_buffer: usize,
     score_buffer: usize,
@@ -34,7 +34,7 @@ impl<
     pub fn new() -> Self {
         println!("Press enter to start...\r");
         Self {
-            buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
+            fields_buffer: [[None; BOARD_WIDTH]; BOARD_HEIGHT],
             next_blocks_buffer: [None; BLOCK_QUEUE_SIZE],
             level_buffer: 0,
             score_buffer: 0,
@@ -77,7 +77,7 @@ impl<
 
     fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockName>> {
         #[allow(clippy::cast_sign_loss)]
-        self.buffer
+        self.fields_buffer
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
     }
@@ -112,9 +112,9 @@ impl<
 
     fn draw_board(
         &mut self,
-        board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+        fields: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
-        self.buffer = *board;
+        self.fields_buffer = *fields;
     }
 
     fn draw_falling_block(
@@ -139,7 +139,7 @@ impl<
 
     fn render(&self) {
         Self::clear_screen().unwrap();
-        self.buffer
+        self.fields_buffer
             .iter()
             .map(Self::render_blocks)
             .for_each(|s| print!("{s}"));

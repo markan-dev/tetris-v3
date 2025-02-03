@@ -28,7 +28,7 @@ impl<
 
     fn draw_board(
         &mut self,
-        _board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+        _fields: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
     }
 

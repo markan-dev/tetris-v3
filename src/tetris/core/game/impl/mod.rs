@@ -1,17 +1,14 @@
-use rand::RngCore;
-
-use super::Game;
 use super::blocks::GameBlocks;
 use super::computers::GameComputers;
 use super::options::GameOptions;
 use super::state::{GameState, GameStateName, GameStats};
+use super::{Game, GameComponents};
 use crate::config::GameConfig;
-use crate::core::LevelComputer;
 use crate::core::block::{
     BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION,
 };
 use crate::core::board::Board;
-use crate::core::score_computer::{ScoreComputer, ScoredAction};
+use crate::core::score_computer::ScoredAction;
 use crate::core::timer::Timer;
 use crate::core::utils::get_translated_points;
 use crate::core::vector2i::Vector2I;
@@ -28,7 +25,7 @@ pub struct GameImpl<
 > {
     config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
     state: GameState,
-    board: Board<BOARD_WIDTH, BOARD_HEIGHT>,
+    board: Box<dyn Board<BOARD_WIDTH, BOARD_HEIGHT>>,
     blocks: GameBlocks<'a, BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     computers: GameComputers<PointsLabel>,
     timer: Box<dyn Timer>,
@@ -65,27 +62,24 @@ impl<
     pub fn new(
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: &GameOptions,
-        level_computer: Box<dyn LevelComputer>,
-        score_computer: Box<dyn ScoreComputer<PointsLabel = PointsLabel>>,
-        timer: Box<dyn Timer>,
-        rng: Box<dyn RngCore>,
-        ui: Box<
-            dyn Ui<
-                    BOARD_WIDTH,
-                    BOARD_HEIGHT,
-                    BLOCK_QUEUE_SIZE,
-                    PointsLabel = PointsLabel,
-                >,
+        components: GameComponents<
+            BOARD_WIDTH,
+            BOARD_HEIGHT,
+            BLOCK_QUEUE_SIZE,
+            PointsLabel,
         >,
     ) -> Self {
         let mut game = GameImpl {
             config,
             state: GameState::new(options.initial_level),
-            computers: GameComputers::new(level_computer, score_computer),
-            board: Board::new(),
-            blocks: GameBlocks::new(&config.block_names, rng),
-            timer,
-            ui,
+            computers: GameComputers::new(
+                components.level_computer,
+                components.score_computer,
+            ),
+            board: components.board,
+            blocks: GameBlocks::new(&config.block_names, components.rng),
+            timer: components.timer,
+            ui: components.ui,
         };
         game.generate_new_block();
         game.draw_all();
@@ -306,7 +300,7 @@ impl<
     }
 
     fn draw_board(&mut self) {
-        self.ui.draw_board(self.board.get_points());
+        self.ui.draw_board(self.board.get_fields());
     }
 
     fn draw_next_blocks(&mut self) {
@@ -460,7 +454,7 @@ mod tests {
     use crate::core::score_computer::PointsLabel;
     use crate::core::utils::create_points;
     use crate::test::mocks::{
-        LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
+        BoardMock, LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
     };
 
     const BLOCK_I_POINTS: [Vector2I; 3] =
@@ -484,15 +478,16 @@ mod tests {
     type TestGame = GameImpl<'static, PointsLabel, 3, 3, 3, 3, 9>;
 
     fn create_game(tick_every: Option<usize>) -> TestGame {
-        GameImpl::new(
-            &CONFIG,
-            &GameOptions { initial_level: 1 },
-            Box::new(LevelComputerMock::new()),
-            Box::new(ScoreComputerMock::new()),
-            Box::new(TimerMock::new(tick_every.unwrap_or(0))),
-            Box::new(StepRng::new(0, 0)),
-            Box::new(UiMock::new()),
-        )
+        let options = GameOptions { initial_level: 1 };
+        let components = GameComponents {
+            board: Box::new(BoardMock::new(&[], &[], &[])),
+            level_computer: Box::new(LevelComputerMock::new()),
+            score_computer: Box::new(ScoreComputerMock::new()),
+            timer: Box::new(TimerMock::new(tick_every.unwrap_or(0))),
+            rng: Box::new(StepRng::new(0, 0)),
+            ui: Box::new(UiMock::new()),
+        };
+        GameImpl::new(&CONFIG, &options, components)
     }
 
     #[test]
@@ -508,7 +503,7 @@ mod tests {
 
         assert_eq!(game.get_state_name(), &GameStateName::Initialized);
         assert_eq!(game.get_stats(), &GameStats { level: 1, score: 0 });
-        assert_eq!(game.board.get_points(), &[[None; 3]; 9]);
+        assert_eq!(game.board.get_fields(), &[[None; 3]; 9]);
         assert_eq!(game.blocks.falling, expected_falling_block);
         assert_eq!(game.blocks.generator.get_queue(), &expected_queue);
         assert_eq!(game.blocks.hold.can_store(), true);
@@ -587,18 +582,18 @@ mod tests {
         create_points([(1, 3), (1, 3), (1, 3), (1, 2)]);
         "locking_hard_drop"
     )]
-    fn test_movement<T, F, G, const N: usize>(
-        modifier: F,
-        property_getter: G,
-        expected: [T; N],
+    fn test_movement<ExpectedProperty, Modifier, PropGetter, const N: usize>(
+        modifier: Modifier,
+        property_getter: PropGetter,
+        expected: [ExpectedProperty; N],
     ) where
-        T: PartialEq + Default + Copy + Debug,
-        F: Fn(&mut TestGame),
-        G: Fn(&mut TestGame) -> T,
+        ExpectedProperty: PartialEq + Default + Copy + Debug,
+        Modifier: Fn(&mut TestGame),
+        PropGetter: Fn(&mut TestGame) -> ExpectedProperty,
     {
         let mut game = create_game(None);
 
-        let mut actual = [T::default(); N];
+        let mut actual = [ExpectedProperty::default(); N];
         actual.fill_with(|| {
             modifier(&mut game);
             property_getter(&mut game)

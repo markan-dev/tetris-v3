@@ -15,7 +15,7 @@ pub trait Ui<
     type PointsLabel;
     fn draw_board(
         &mut self,
-        board: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+        fields: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
     fn draw_falling_block(
         &mut self,
