@@ -1,8 +1,5 @@
-mod controller;
-
 use std::hash::Hash;
 
-pub use controller::*;
 use rand::rng;
 use tetris::config::Config;
 use tetris::core::FixedLevelComputerImpl;

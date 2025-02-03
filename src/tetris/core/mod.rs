@@ -1,6 +1,7 @@
 pub mod block;
 pub mod board;
 pub mod game;
+pub mod game_controller;
 pub mod score_computer;
 pub mod timer;
 pub mod utils;

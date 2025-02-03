@@ -1,12 +1,9 @@
 use rand::RngCore;
 
-use crate::{
-    core::{
-        LevelComputer, board::Board, score_computer::ScoreComputer,
-        timer::Timer,
-    },
-    ui::Ui,
+use crate::core::{
+    LevelComputer, board::Board, score_computer::ScoreComputer, timer::Timer,
 };
+use crate::ui::Ui;
 
 pub struct GameComponents<
     const BOARD_WIDTH: usize,

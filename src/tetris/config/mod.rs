@@ -1,12 +1,12 @@
-mod controller;
 mod game;
+mod game_controller;
 mod score_computer;
 
 use std::hash::Hash;
 
-pub use controller::*;
 use crossterm::event::KeyCode;
 pub use game::*;
+pub use game_controller::*;
 pub use score_computer::*;
 
 use super::core::Vector2I;

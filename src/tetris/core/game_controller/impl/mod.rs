@@ -1,18 +1,19 @@
 use std::hash::Hash;
 
-use super::state::GameStateName;
-use super::{Game, GameStats};
 use crate::config::ControllerConfig;
+use crate::core::game::{Game, GameStateName, GameStats};
 use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
 use crate::input::{InputMap, Keyboard};
 
-pub struct GameController<KeyId: Hash + Eq + Copy> {
+use super::GameController;
+
+pub struct GameControllerImpl<KeyId: Hash + Eq + Copy> {
     input_map: InputMap<KeyId>,
     keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
     game: Box<dyn Game>,
 }
 
-impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
+impl<KeyId: Hash + Eq + Copy> GameControllerImpl<KeyId> {
     pub fn new(
         config: &ControllerConfig<KeyId>,
         keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
@@ -23,11 +24,6 @@ impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
             keyboard,
             game,
         }
-    }
-
-    pub fn play(&mut self) -> &GameStats {
-        while self.update() {}
-        self.game.get_stats()
     }
 
     fn update(&mut self) -> bool {
@@ -101,6 +97,13 @@ impl<KeyId: Hash + Eq + Copy> GameController<KeyId> {
             }
             _ => (),
         }
+    }
+}
+
+impl<KeyId: Hash + Eq + Copy> GameController for GameControllerImpl<KeyId> {
+    fn play(&mut self) -> &GameStats {
+        while self.update() {}
+        self.game.get_stats()
     }
 }
 
@@ -224,18 +227,15 @@ mod tests {
     )]
     fn test_play<const N: usize>(
         key_ids: [i32; N],
-        end_on: Option<&str>,
+        end_on: Option<&'static str>,
         expected_state: GameStateName,
         expected_called_method_names: &[&str],
     ) {
-        let called_method_names = Rc::new(RefCell::new(Vec::<String>::new()));
-        let mut controller = GameController::new(
+        let called_method_names = Rc::new(RefCell::new(Vec::new()));
+        let mut controller = GameControllerImpl::new(
             &CONFIG,
             Box::new(KeyboardMock::new(key_ids, 10)),
-            Box::new(GameMock::new(
-                called_method_names.clone(),
-                end_on.map(String::from),
-            )),
+            Box::new(GameMock::new(called_method_names.clone(), end_on)),
         );
         controller.play();
 
