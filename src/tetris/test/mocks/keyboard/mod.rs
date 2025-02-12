@@ -1,35 +1,34 @@
-use std::hash::Hash;
-
 use crate::input::Keyboard;
 
-pub struct KeyboardMock<const N: usize, KeyId: Hash + Eq + Copy> {
-    key_ids: [KeyId; N],
+pub struct KeyboardMock<const N: usize, InputAction> {
+    input_actions: [InputAction; N],
     index: usize,
-    exit_key_id: KeyId,
+    default_action: InputAction,
 }
 
-impl<const N: usize, KeyId: Hash + Eq + Copy> KeyboardMock<N, KeyId> {
+impl<const N: usize, InputAction> KeyboardMock<N, InputAction> {
     #[must_use]
-    pub const fn new(key_ids: [KeyId; N], exit_key_id: KeyId) -> Self {
+    pub const fn new(
+        input_actions: [InputAction; N],
+        default_action: InputAction,
+    ) -> Self {
         Self {
-            key_ids,
+            input_actions,
             index: 0,
-            exit_key_id,
+            default_action,
         }
     }
 }
 
-impl<const N: usize, KeyId: Hash + Eq + Copy> Keyboard
-    for KeyboardMock<N, KeyId>
-{
-    type KeyId = KeyId;
+impl<const N: usize, Action: Clone> Keyboard for KeyboardMock<N, Action> {
+    type Action = Action;
 
-    fn get_pressed_key(&mut self) -> Option<Self::KeyId> {
-        let key = self.key_ids.get(self.index);
+    fn get_input_action(&mut self) -> Option<Self::Action> {
+        let key = self.input_actions.get(self.index);
         if key.is_some() {
             self.index += 1;
-            return key.copied();
+            return key.cloned();
         }
-        Some(self.exit_key_id)
+        Some(self.default_action.clone())
     }
 }

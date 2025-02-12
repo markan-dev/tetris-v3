@@ -11,52 +11,43 @@ pub struct ControlsImpl<KeyId: Hash + Eq + Copy> {
 }
 
 impl<KeyId: Hash + Eq + Copy> ControlsImpl<KeyId> {
-    pub fn new(input_keys: &ControlsConfig<KeyId>) -> Self {
+    pub fn new(config: &ControlsConfig<KeyId>) -> Self {
         Self {
-            actions: Self::create_actions(input_keys),
+            actions: HashMap::from([
+                (
+                    config.move_left,
+                    InputAction::Game(GameInputAction::Move(-1)),
+                ),
+                (
+                    config.soft_drop,
+                    InputAction::Game(GameInputAction::SoftDrop),
+                ),
+                (
+                    config.move_right,
+                    InputAction::Game(GameInputAction::Move(1)),
+                ),
+                (
+                    config.rotate_right,
+                    InputAction::Game(GameInputAction::Rotate(false)),
+                ),
+                (
+                    config.rotate_left,
+                    InputAction::Game(GameInputAction::Rotate(true)),
+                ),
+                (
+                    config.hard_drop,
+                    InputAction::Game(GameInputAction::HardDrop(false)),
+                ),
+                (
+                    config.locking_hard_drop,
+                    InputAction::Game(GameInputAction::HardDrop(true)),
+                ),
+                (config.hold, InputAction::Game(GameInputAction::Hold)),
+                (config.play, InputAction::State(StateChangeAction::Play)),
+                (config.pause, InputAction::State(StateChangeAction::Pause)),
+                (config.quit, InputAction::Quit),
+            ]),
         }
-    }
-
-    fn create_actions(
-        input_map: &ControlsConfig<KeyId>,
-    ) -> HashMap<KeyId, InputAction> {
-        HashMap::from([
-            (
-                input_map.move_left,
-                InputAction::Game(GameInputAction::Move(-1)),
-            ),
-            (
-                input_map.soft_drop,
-                InputAction::Game(GameInputAction::SoftDrop),
-            ),
-            (
-                input_map.move_right,
-                InputAction::Game(GameInputAction::Move(1)),
-            ),
-            (
-                input_map.rotate_right,
-                InputAction::Game(GameInputAction::Rotate(false)),
-            ),
-            (
-                input_map.rotate_left,
-                InputAction::Game(GameInputAction::Rotate(true)),
-            ),
-            (
-                input_map.hard_drop,
-                InputAction::Game(GameInputAction::HardDrop(false)),
-            ),
-            (
-                input_map.locking_hard_drop,
-                InputAction::Game(GameInputAction::HardDrop(true)),
-            ),
-            (input_map.hold, InputAction::Game(GameInputAction::Hold)),
-            (input_map.play, InputAction::State(StateChangeAction::Play)),
-            (
-                input_map.pause,
-                InputAction::State(StateChangeAction::Pause),
-            ),
-            (input_map.quit, InputAction::Quit),
-        ])
     }
 }
 
@@ -153,8 +144,8 @@ mod tests {
             quit: "quit",
         };
 
-        let input_map = ControlsImpl::new(&INPUT_KEYS);
+        let controls = ControlsImpl::new(&INPUT_KEYS);
 
-        assert_eq!(input_map.get_action(key_id).copied(), expected_action);
+        assert_eq!(controls.get_action(key_id).copied(), expected_action);
     }
 }

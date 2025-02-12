@@ -1,29 +1,21 @@
-use std::hash::Hash;
-
 use crate::core::game::{Game, GameStateName, GameStats};
+use crate::input::Keyboard;
 use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
-use crate::input::{Controls, Keyboard};
 
 use super::GameController;
 
-pub struct GameControllerImpl<KeyId: Hash + Eq + Copy> {
-    controls: Box<dyn Controls<KeyId = KeyId>>,
-    keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
+pub struct GameControllerImpl {
+    keyboard: Box<dyn Keyboard<Action = InputAction>>,
     game: Box<dyn Game>,
 }
 
-impl<KeyId: Hash + Eq + Copy> GameControllerImpl<KeyId> {
+impl GameControllerImpl {
     #[must_use]
     pub fn new(
-        controls: Box<dyn Controls<KeyId = KeyId>>,
-        keyboard: Box<dyn Keyboard<KeyId = KeyId>>,
+        keyboard: Box<dyn Keyboard<Action = InputAction>>,
         game: Box<dyn Game>,
     ) -> Self {
-        Self {
-            controls,
-            keyboard,
-            game,
-        }
+        Self { keyboard, game }
     }
 
     fn update(&mut self) -> bool {
@@ -41,9 +33,8 @@ impl<KeyId: Hash + Eq + Copy> GameControllerImpl<KeyId> {
     }
 
     fn handle_some_action(&mut self, state_name: GameStateName) -> bool {
-        self.controls
-            .get_action(self.keyboard.get_pressed_key())
-            .copied()
+        self.keyboard
+            .get_input_action()
             .is_none_or(|a| self.handle_action(a, state_name))
     }
 
@@ -100,7 +91,9 @@ impl<KeyId: Hash + Eq + Copy> GameControllerImpl<KeyId> {
     }
 }
 
-impl<KeyId: Hash + Eq + Copy> GameController for GameControllerImpl<KeyId> {
+impl GameController for GameControllerImpl {
+    type Action = InputAction;
+
     fn play(&mut self) -> &GameStats {
         while self.update() {}
         self.game.get_stats()
@@ -116,42 +109,58 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::{
-        config::ControlsConfig,
-        test::mocks::{ControlsMock, GameMock, KeyboardMock},
-    };
-
-    #[allow(unused)]
-    const CONFIG: ControlsConfig<usize> = ControlsConfig {
-        move_left: 0,
-        soft_drop: 1,
-        move_right: 2,
-        rotate_right: 3,
-        rotate_left: 4,
-        hard_drop: 5,
-        locking_hard_drop: 6,
-        hold: 7,
-        play: 8,
-        pause: 9,
-        quit: 10,
-    };
+    use crate::test::mocks::{GameMock, KeyboardMock};
 
     #[test_case(
-        [10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        [
+            InputAction::Quit,
+            InputAction::Game(GameInputAction::Move(-1)),
+            InputAction::Game(GameInputAction::SoftDrop),
+            InputAction::Game(GameInputAction::Move(1)),
+            InputAction::Game(GameInputAction::Rotate(false)),
+            InputAction::Game(GameInputAction::Rotate(true)),
+            InputAction::Game(GameInputAction::HardDrop(false)),
+            InputAction::Game(GameInputAction::HardDrop(true)),
+            InputAction::Game(GameInputAction::Hold),
+            InputAction::State(StateChangeAction::Play),
+            InputAction::State(StateChangeAction::Pause),
+        ],
         None,
         GameStateName::Initialized,
         &[];
         "quit"
     )]
     #[test_case(
-        [0, 1, 2, 3, 4, 5, 6, 7, 9, 10],
+        [
+            InputAction::Game(GameInputAction::Move(-1)),
+            InputAction::Game(GameInputAction::SoftDrop),
+            InputAction::Game(GameInputAction::Move(1)),
+            InputAction::Game(GameInputAction::Rotate(false)),
+            InputAction::Game(GameInputAction::Rotate(true)),
+            InputAction::Game(GameInputAction::HardDrop(false)),
+            InputAction::Game(GameInputAction::HardDrop(true)),
+            InputAction::Game(GameInputAction::Hold),
+            InputAction::State(StateChangeAction::Pause),
+            InputAction::Quit,
+        ],
         None,
         GameStateName::Initialized,
         &[];
         "initialized"
     )]
     #[test_case(
-        [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
+        [
+            InputAction::State(StateChangeAction::Play),
+            InputAction::Game(GameInputAction::Move(-1)),
+            InputAction::Game(GameInputAction::SoftDrop),
+            InputAction::Game(GameInputAction::Move(1)),
+            InputAction::Game(GameInputAction::Rotate(false)),
+            InputAction::Game(GameInputAction::Rotate(true)),
+            InputAction::Game(GameInputAction::HardDrop(false)),
+            InputAction::Game(GameInputAction::HardDrop(true)),
+            InputAction::Game(GameInputAction::Hold),
+            InputAction::State(StateChangeAction::Play),
+        ],
         None,
         GameStateName::Active,
         &[
@@ -178,7 +187,19 @@ mod tests {
         "active"
     )]
     #[test_case(
-        [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10],
+        [
+            InputAction::State(StateChangeAction::Play),
+            InputAction::State(StateChangeAction::Pause),
+            InputAction::Game(GameInputAction::Move(-1)),
+            InputAction::Game(GameInputAction::SoftDrop),
+            InputAction::Game(GameInputAction::Move(1)),
+            InputAction::Game(GameInputAction::Rotate(false)),
+            InputAction::Game(GameInputAction::Rotate(true)),
+            InputAction::Game(GameInputAction::HardDrop(false)),
+            InputAction::Game(GameInputAction::HardDrop(true)),
+            InputAction::Game(GameInputAction::Hold),
+            InputAction::State(StateChangeAction::Play),
+        ],
         None,
         GameStateName::Paused,
         &[
@@ -189,20 +210,45 @@ mod tests {
         "paused"
     )]
     #[test_case(
-        [8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        [
+            InputAction::State(StateChangeAction::Play),
+            InputAction::State(StateChangeAction::Pause),
+            InputAction::Game(GameInputAction::Move(-1)),
+            InputAction::Game(GameInputAction::SoftDrop),
+            InputAction::Game(GameInputAction::Move(1)),
+            InputAction::Game(GameInputAction::Rotate(false)),
+            InputAction::Game(GameInputAction::Rotate(true)),
+            InputAction::Game(GameInputAction::HardDrop(false)),
+            InputAction::Game(GameInputAction::HardDrop(true)),
+            InputAction::Game(GameInputAction::Hold),
+            InputAction::State(StateChangeAction::Play),
+            InputAction::State(StateChangeAction::Pause),
+        ],
         None,
         GameStateName::Active,
         &[
             "Play",
             "Update",
-            "Pause", 
+            "Pause",
             "Resume",
             "Update"
         ];
         "double paused"
     )]
     #[test_case(
-        [8, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        [
+            InputAction::State(StateChangeAction::Play),
+            InputAction::Game(GameInputAction::Move(-1)),
+            InputAction::Game(GameInputAction::SoftDrop),
+            InputAction::Game(GameInputAction::Move(1)),
+            InputAction::Game(GameInputAction::Rotate(false)),
+            InputAction::Game(GameInputAction::Rotate(true)),
+            InputAction::Game(GameInputAction::HardDrop(false)),
+            InputAction::Game(GameInputAction::HardDrop(true)),
+            InputAction::Game(GameInputAction::Hold),
+            InputAction::State(StateChangeAction::Play),
+            InputAction::State(StateChangeAction::Pause),
+        ],
         Some("Hold"),
         GameStateName::Ended,
         &[
@@ -227,15 +273,14 @@ mod tests {
         "ended"
     )]
     fn test_play<const N: usize>(
-        key_ids: [i32; N],
+        input_actions: [InputAction; N],
         end_on: Option<&'static str>,
         expected_state: GameStateName,
         expected_called_method_names: &[&str],
     ) {
         let called_method_names = Rc::new(RefCell::new(Vec::new()));
         let mut controller = GameControllerImpl::new(
-            Box::new(ControlsMock::new(1_i32)),
-            Box::new(KeyboardMock::new(key_ids, 10)),
+            Box::new(KeyboardMock::new(input_actions, InputAction::Quit)),
             Box::new(GameMock::new(called_method_names.clone(), end_on)),
         );
         controller.play();

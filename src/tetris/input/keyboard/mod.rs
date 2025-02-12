@@ -1,11 +1,9 @@
 mod r#impl;
 
-use std::hash::Hash;
-
 pub use r#impl::*;
 
 pub trait Keyboard {
-    type KeyId: Hash + Eq + Copy;
+    type Action;
 
-    fn get_pressed_key(&mut self) -> Option<Self::KeyId>;
+    fn get_input_action(&mut self) -> Option<Self::Action>;
 }
