@@ -72,10 +72,10 @@ impl Timer for TimerImpl {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-
-    use super::*;
 
     fn create_tick_delay_computer() -> Box<dyn Fn(usize) -> Duration> {
         Box::new(|initial_level| Duration::from_millis(initial_level as u64))

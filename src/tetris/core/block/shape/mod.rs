@@ -24,10 +24,10 @@ impl<const S: usize> BlockShape<S> {
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-
     use super::*;
+
     use crate::core::utils::create_points;
+    use pretty_assertions::assert_eq;
 
     #[test]
     fn test_new() {

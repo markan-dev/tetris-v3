@@ -61,10 +61,10 @@ impl<KeyId: Hash + Eq + Copy> Controls for ControlsImpl<KeyId> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-
-    use super::*;
 
     #[test_case(
         Some("move_left"),

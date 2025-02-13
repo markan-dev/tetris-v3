@@ -190,16 +190,16 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-    use test_case::test_case;
+    use super::*;
 
-    use super::ScoreComputerImpl;
     use crate::config::ScoreComputerConfig;
     use crate::core::score_computer::{
         DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
         PerfectClearScoreTable, Points, PointsLabel, ScoreComputer, ScoreTable,
         ScoredAction, TSpinsScoreTable,
     };
+    use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
     const CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         score_table: ScoreTable {

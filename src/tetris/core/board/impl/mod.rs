@@ -120,11 +120,11 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    use crate::core::utils::create_points;
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-
-    use super::*;
-    use crate::core::utils::create_points;
 
     macro_rules! px {
         (I) => {

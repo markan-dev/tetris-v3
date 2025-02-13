@@ -41,10 +41,10 @@ impl<'a, const N: usize> BlockGenerator<'a, N> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
-
-    use super::*;
 
     #[test]
     fn test_next() {

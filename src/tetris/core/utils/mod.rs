@@ -58,9 +58,9 @@ pub fn get_translated_points<const N: usize>(
 
 #[cfg(test)]
 mod tests {
-    use pretty_assertions::assert_eq;
-
     use super::*;
+
+    use pretty_assertions::assert_eq;
 
     #[test]
     fn test_create_points() {

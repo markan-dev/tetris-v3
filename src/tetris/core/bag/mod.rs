@@ -37,13 +37,12 @@ where
 
 #[cfg(test)]
 mod tests {
-    use std::fmt::Debug;
+    use super::*;
 
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
+    use std::fmt::Debug;
     use test_case::test_case;
-
-    use super::*;
 
     #[test_case(
         &['a', 'b', 'c', 'd', 'e', 'f', 'g'],

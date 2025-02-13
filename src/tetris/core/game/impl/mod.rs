@@ -443,19 +443,18 @@ impl<
 
 #[cfg(test)]
 mod tests {
-    use std::fmt::Debug;
-
-    use pretty_assertions::assert_eq;
-    use rand::rngs::mock::StepRng;
-    use test_case::test_case;
-
     use super::*;
+
     use crate::core::block::{BlockPoints, BlockShape};
     use crate::core::score_computer::PointsLabel;
     use crate::core::utils::create_points;
     use crate::test::mocks::{
         BoardMock, LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
     };
+    use pretty_assertions::assert_eq;
+    use rand::rngs::mock::StepRng;
+    use std::fmt::Debug;
+    use test_case::test_case;
 
     const BLOCK_I_POINTS: [Vector2I; 3] =
         create_points([(0, -1), (0, 0), (1, 0)]);
