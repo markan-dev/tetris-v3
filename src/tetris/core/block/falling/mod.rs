@@ -47,7 +47,7 @@ mod tests {
     fn test_new() {
         let name = BlockName::Z;
         let points = create_points([(1, 2), (3, 4)]);
-        let position = Vector2I::new(2, 7);
+        let position = (2, 7).into();
         let falling_block = FallingBlock::new(name, points, position);
 
         let expected_falling_block = FallingBlock {

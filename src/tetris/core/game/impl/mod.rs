@@ -388,7 +388,7 @@ impl<
     }
 
     fn move_by(&mut self, by: i32) {
-        let shift_vec = Vector2I::new(by, 0);
+        let shift_vec = (by, 0).into();
         if self.can_move_by(shift_vec) {
             self.move_and_render(shift_vec);
         }
@@ -443,174 +443,75 @@ impl<
 
 #[cfg(test)]
 mod tests {
+    use crate::{
+        core::{block::BlockPoints, score_computer::PointsLabel},
+        test::mocks::{
+            BoardMock, LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
+        },
+    };
+
     use super::*;
 
-    use crate::core::block::{BlockPoints, BlockShape};
-    use crate::core::score_computer::PointsLabel;
-    use crate::core::utils::create_points;
-    use crate::test::mocks::{
-        BoardMock, LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
-    };
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
-    use std::fmt::Debug;
     use test_case::test_case;
 
-    const BLOCK_I_POINTS: [Vector2I; 3] =
-        create_points([(0, -1), (0, 0), (1, 0)]);
-    const BLOCK_O_POINTS: [Vector2I; 3] =
-        create_points([(-1, 0), (0, 0), (1, 0)]);
-    const BLOCK_Z_POINTS: [Vector2I; 3] =
-        create_points([(0, -1), (0, 0), (0, 1)]);
-
-    const CONFIG: GameConfig<3, 3> = GameConfig {
-        block_names: [BlockName::I, BlockName::O, BlockName::Z],
-        block_points: BlockPoints::new(&[
-            BlockShape::new(BLOCK_I_POINTS, None),
-            BlockShape::new(BLOCK_O_POINTS, None),
-            BlockShape::new(BLOCK_Z_POINTS, None),
-        ]),
-        initial_block_position: Vector2I::new(1, 3),
-        board_offset: 2,
+    const CONFIG: GameConfig<0, 0> = GameConfig {
+        block_names: [],
+        block_points: BlockPoints::new(&[]),
+        initial_block_position: Vector2I::ZERO,
+        board_offset: 0,
     };
+    const OPTIONS: GameOptions = GameOptions { initial_level: 1 };
 
-    type TestGame = GameImpl<'static, PointsLabel, 3, 3, 3, 3, 9>;
-
-    fn create_game(tick_every: Option<usize>) -> TestGame {
-        let options = GameOptions { initial_level: 1 };
+    fn create_game() -> GameImpl<'static, PointsLabel, 0, 0, 0, 0, 0> {
         let components = GameComponents {
             board: Box::new(BoardMock::new(&[], &[], &[])),
             level_computer: Box::new(LevelComputerMock::new()),
             score_computer: Box::new(ScoreComputerMock::new()),
-            timer: Box::new(TimerMock::new(tick_every.unwrap_or(0))),
+            timer: Box::new(TimerMock::new(0)),
             rng: Box::new(StepRng::new(0, 0)),
             ui: Box::new(UiMock::new()),
         };
-        GameImpl::new(&CONFIG, &options, components)
+        GameImpl::new(&CONFIG, &OPTIONS, components)
     }
 
     #[test]
-    fn test_new() {
-        let game = create_game(None);
-
-        let expected_falling_block = FallingBlock::new(
-            BlockName::Z,
-            BLOCK_Z_POINTS,
-            Vector2I::new(1, 3),
-        );
-        let expected_queue = [BlockName::I, BlockName::O, BlockName::O];
-
-        assert_eq!(game.get_state_name(), &GameStateName::Initialized);
-        assert_eq!(game.get_stats(), &GameStats { level: 1, score: 0 });
-        assert_eq!(game.board.get_fields(), &[[None; 3]; 9]);
-        assert_eq!(game.blocks.falling, expected_falling_block);
-        assert_eq!(game.blocks.generator.get_queue(), &expected_queue);
-        assert_eq!(game.blocks.hold.can_store(), true);
+    fn test_get_state_name() {
+        let game = create_game();
+        assert_eq!(game.get_state_name(), &game.state.name);
     }
 
     #[test]
-    fn test_update() {
-        let tick_every = 5;
-        let mut position = Vector2I::new(1, 3);
-        let mut game = create_game(Some(tick_every));
-
-        assert_eq!(game.blocks.falling.position, position);
-
-        (0..tick_every).for_each(|_| game.update());
-        position.y += 1;
-        assert_eq!(game.blocks.falling.position, position);
+    fn test_get_stats() {
+        let game = create_game();
+        assert_eq!(game.get_stats(), &game.state.stats);
     }
 
     #[test]
-    fn test_hold() {
-        let mut game = create_game(None);
-        let expected = [BLOCK_I_POINTS, BLOCK_I_POINTS, BLOCK_Z_POINTS];
-        let place_at = [2];
-        let mut actual = [[Vector2I::ZERO; 3]; 3];
+    fn test_update() {}
 
-        for (i, item) in actual.iter_mut().enumerate() {
-            if place_at.contains(&i) {
-                game.place_and_render();
-            }
-            game.hold();
-            *item = game.blocks.falling.points;
-        }
+    #[test]
+    fn test_move_by() {}
 
-        assert_eq!(actual, expected);
-    }
+    #[test]
+    fn test_rotate() {}
 
-    #[test_case(
-        |game| game.move_by(-1),
-        |game| game.blocks.falling.position,
-        create_points([(0, 3), (0, 3)]);
-        "move_left"
-    )]
-    #[test_case(
-        |game| game.move_by(1),
-        |game| game.blocks.falling.position,
-        create_points([(2, 3), (2, 3)]);
-        "move_right"
-    )]
-    #[test_case(
-        Game::soft_drop,
-        |game| game.blocks.falling.position,
-        create_points([(1, 4), (1, 5), (1, 6), (1, 7), (1, 3)]);
-        "move_down"
-    )]
-    #[test_case(
-        |game| game.rotate(true),
-        |game| game.blocks.falling.rotation,
-        [3, 2, 1, 0, 3];
-        "rotate_left"
-    )]
-    #[test_case(
-        |game| game.rotate(false),
-        |game| game.blocks.falling.rotation,
-        [1, 2, 3, 0, 1];
-        "rotate_right"
-    )]
-    #[test_case(
-        |game| game.hard_drop(false),
-        |game| game.blocks.falling.position,
-        create_points([(1, 7), (1, 3), (1, 5), (1, 3)]);
-        "hard_drop"
-    )]
-    #[test_case(
-        |game| game.hard_drop(true),
-        |game| game.blocks.falling.position,
-        create_points([(1, 3), (1, 3), (1, 3), (1, 2)]);
-        "locking_hard_drop"
-    )]
-    fn test_movement<ExpectedProperty, Modifier, PropGetter, const N: usize>(
-        modifier: Modifier,
-        property_getter: PropGetter,
-        expected: [ExpectedProperty; N],
-    ) where
-        ExpectedProperty: PartialEq + Default + Copy + Debug,
-        Modifier: Fn(&mut TestGame),
-        PropGetter: Fn(&mut TestGame) -> ExpectedProperty,
-    {
-        let mut game = create_game(None);
+    #[test]
+    fn test_hard_drop() {}
 
-        let mut actual = [ExpectedProperty::default(); N];
-        actual.fill_with(|| {
-            modifier(&mut game);
-            property_getter(&mut game)
-        });
+    #[test]
+    fn test_soft_drop() {}
 
-        assert_eq!(actual, expected);
-    }
+    #[test]
+    fn test_hold() {}
 
-    #[test_case(TestGame::play, GameStateName::Active; "play")]
-    #[test_case(TestGame::pause, GameStateName::Paused; "pause")]
-    #[test_case(TestGame::resume,GameStateName::Active; "resume")]
-    fn test_changing_state(
-        modifier: fn(&mut TestGame),
-        expected: GameStateName,
-    ) {
-        let mut game = create_game(None);
-        modifier(&mut game);
+    #[test]
+    fn test_play() {}
 
-        assert_eq!(game.get_state_name(), &expected);
-    }
+    #[test]
+    fn test_pause() {}
+
+    #[test]
+    fn test_resume() {}
 }

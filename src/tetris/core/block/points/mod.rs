@@ -119,8 +119,8 @@ mod tests {
         expected: &Result<[Vector2I; 1], BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
-            BlockShape::new([Vector2I::new(1, 2)], None),
-            BlockShape::new([Vector2I::new(3, 4)], Some(Vector2I::new(1, 0))),
+            BlockShape::new(create_points([(1, 2)]), None),
+            BlockShape::new(create_points([(3, 4)]), Some((1, 0).into())),
         ]);
 
         assert_eq!(&blocks.get_points(index, rotation).cloned(), expected);
@@ -137,7 +137,7 @@ mod tests {
             BlockShape::new(create_points([(1, 2), (3, 0)]), None),
             BlockShape::new(
                 create_points([(6, 3), (6, 1)]),
-                Some(Vector2I::new(1, 0)),
+                Some((1, 0).into()),
             ),
         ]);
 

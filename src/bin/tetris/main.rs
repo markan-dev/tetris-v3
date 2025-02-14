@@ -10,6 +10,5 @@ fn main() {
         ConsoleKeyboardImpl::new(Box::new(controls)),
         ConsoleUiImpl::<10, 20, 3>::new(),
     );
-
     game_controller.play();
 }

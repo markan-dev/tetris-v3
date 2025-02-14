@@ -66,24 +66,20 @@ mod tests {
     fn test_create_points() {
         let points = create_points([(1, 2), (3, 4), (5, 6)]);
 
-        let expected = [
-            Vector2I::new(1, 2),
-            Vector2I::new(3, 4),
-            Vector2I::new(5, 6),
-        ];
+        let expected = [(1, 2).into(), (3, 4).into(), (5, 6).into()];
         assert_eq!(points, expected);
     }
 
     #[test]
     fn test_get_rotated_points() {
-        const ROTATED_POINTS: [Vector2I; 3] = get_rotated_points(
+        let rotated_points = get_rotated_points(
             &create_points([(1, 2), (3, 4), (5, 6)]),
-            Vector2I::new(0, 1),
+            (0, 1).into(),
         );
 
         let expected = create_points([(-2, 2), (-4, 4), (-6, 6)]);
 
-        assert_eq!(ROTATED_POINTS, expected);
+        assert_eq!(rotated_points, expected);
     }
 
     #[test]
@@ -99,7 +95,7 @@ mod tests {
     #[test]
     fn test_get_translated_points() {
         let points: [Vector2I; 3] = create_points([(1, 2), (3, 4), (5, 6)]);
-        let position = Vector2I::new(3, 5);
+        let position = (3, 5).into();
         let expected = create_points([(4, 7), (6, 9), (8, 11)]);
 
         assert_eq!(get_translated_points(points, position), expected);

@@ -32,7 +32,7 @@ mod tests {
     #[test]
     fn test_new() {
         let points = create_points([(1, 2), (3, 4)]);
-        let rotation_offset = Vector2I::new(0, 1);
+        let rotation_offset = (0, 1).into();
         let shape = BlockShape::new(points, Some(rotation_offset));
 
         let expected = BlockShape {

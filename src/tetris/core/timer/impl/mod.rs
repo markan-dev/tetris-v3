@@ -77,11 +77,19 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
-    fn create_tick_delay_computer() -> Box<dyn Fn(usize) -> Duration> {
+    fn create_timer(initial_level: usize, duration_step: u64) -> TimerImpl {
+        TimerImpl::new(
+            initial_level,
+            create_time_getter_mock(duration_step),
+            create_tick_delay_computer_mock(),
+        )
+    }
+
+    fn create_tick_delay_computer_mock() -> Box<dyn Fn(usize) -> Duration> {
         Box::new(|initial_level| Duration::from_millis(initial_level as u64))
     }
 
-    fn create_time_getter(
+    fn create_time_getter_mock(
         duration_step: u64,
     ) -> Box<dyn FnMut() -> SystemTime> {
         let mut tick_duration = 0;
@@ -104,11 +112,7 @@ mod tests {
         "without overflow"
     )]
     fn test_update<const N: usize>(duration_step: u64, expected: [bool; N]) {
-        let mut timer = TimerImpl::new(
-            10,
-            create_time_getter(duration_step),
-            create_tick_delay_computer(),
-        );
+        let mut timer = create_timer(10, duration_step);
         let mut actual = [false; N];
         actual.fill_with(|| timer.update());
 
@@ -119,12 +123,7 @@ mod tests {
     fn test_reset() {
         let update_indexes = [2];
         let expected = [false, false, false, false, true, false, true, false];
-
-        let mut timer = TimerImpl::new(
-            10,
-            create_time_getter(4),
-            create_tick_delay_computer(),
-        );
+        let mut timer = create_timer(10, 4);
 
         let mut actual = [false; 8];
         for (i, item) in actual.iter_mut().enumerate() {
@@ -141,11 +140,7 @@ mod tests {
     #[test_case(8, Duration::from_millis(8))]
     #[test_case(10, Duration::from_millis(10))]
     fn test_set_tick_duration(level: usize, expected: Duration) {
-        let mut timer = TimerImpl::new(
-            1,
-            create_time_getter(4),
-            create_tick_delay_computer(),
-        );
+        let mut timer = create_timer(1, 4);
         timer.set_tick_duration(level);
 
         assert_eq!(timer.tick_duration, expected);

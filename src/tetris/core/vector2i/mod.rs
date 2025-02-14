@@ -34,6 +34,15 @@ impl Vector2I {
     }
 }
 
+impl From<(i32, i32)> for Vector2I {
+    fn from(value: (i32, i32)) -> Self {
+        Self {
+            x: value.0,
+            y: value.1,
+        }
+    }
+}
+
 impl Add for Vector2I {
     type Output = Self;
 
@@ -82,10 +91,17 @@ mod tests {
     }
 
     #[test]
+    fn test_from_tuple() {
+        let vector = Vector2I::from((3, 4));
+
+        assert_eq!(vector, Vector2I { x: 3, y: 4 });
+    }
+
+    #[test]
     fn test_add_vector() {
         let vec1 = Vector2I::new(1, 2);
         let vec2 = Vector2I::new(7, 5);
-        assert_eq!(vec1 + vec2, Vector2I::new(8, 7));
+        assert_eq!(vec1 + vec2, (8, 7).into());
     }
 
     #[test]
@@ -93,14 +109,14 @@ mod tests {
         let mut vec1 = Vector2I::new(1, 2);
         let vec2 = Vector2I::new(7, 5);
         vec1 += vec2;
-        assert_eq!(vec1, Vector2I::new(8, 7));
+        assert_eq!(vec1, (8, 7).into());
     }
 
     #[test]
     fn test_sub_vector() {
         let vec1 = Vector2I::new(5, 9);
         let vec2 = Vector2I::new(1, 3);
-        assert_eq!(vec1 - vec2, Vector2I::new(4, 6));
+        assert_eq!(vec1 - vec2, (4, 6).into());
     }
 
     #[test]
@@ -109,7 +125,7 @@ mod tests {
         let vec2 = Vector2I::new(1, 3);
         vec1 -= vec2;
 
-        assert_eq!(vec1, Vector2I::new(4, 6));
+        assert_eq!(vec1, (4, 6).into());
     }
 
     #[test]
@@ -118,13 +134,13 @@ mod tests {
         let offset = Vector2I::new(0, 1);
         let rotated = vector.get_rotated_clockwise(offset);
 
-        assert_eq!(rotated, Vector2I::new(-4, 3));
+        assert_eq!(rotated, (-4, 3).into());
     }
 
     #[test]
-    fn test_from_tuple() {
-        let vector = Vector2I::from_tuple((5, 8));
+    fn test_const_from_tuple() {
+        let vector = Vector2I::from_tuple((5, 6));
 
-        assert_eq!(vector, Vector2I::new(5, 8));
+        assert_eq!(vector, Vector2I { x: 5, y: 6 });
     }
 }

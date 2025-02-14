@@ -208,7 +208,7 @@ mod tests {
         ],
         create_points([(1, 0)]),
         BlockName::T,
-        &Err(BoardError::OutOfBounds(Vector2I::new(1, 0))),
+        &Err(BoardError::OutOfBounds((1, 0).into())),
         [
             [px!(_)],
         ];

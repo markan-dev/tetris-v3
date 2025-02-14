@@ -33,7 +33,7 @@ fn create_field<T>(values: &[T]) -> Field<T>
 where
     T: Clone,
 {
-    RefCell::new(Vec::from(values))
+    RefCell::new(values.into())
 }
 
 fn get_value<T>(field: &Field<T>) -> T
