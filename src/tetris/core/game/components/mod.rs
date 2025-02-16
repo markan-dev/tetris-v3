@@ -1,5 +1,4 @@
-use rand::RngCore;
-
+use crate::core::block::BlocksBag;
 use crate::core::{
     LevelComputer, board::Board, score_computer::ScoreComputer, timer::Timer,
 };
@@ -12,10 +11,10 @@ pub struct GameComponents<
     PointsLabel,
 > {
     pub board: Box<dyn Board<BOARD_WIDTH, BOARD_HEIGHT>>,
+    pub bag: Box<dyn BlocksBag>,
     pub level_computer: Box<dyn LevelComputer>,
     pub score_computer: Box<dyn ScoreComputer<PointsLabel = PointsLabel>>,
     pub timer: Box<dyn Timer>,
-    pub rng: Box<dyn RngCore>,
     pub ui: Box<
         dyn Ui<
                 BOARD_WIDTH,

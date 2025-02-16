@@ -11,7 +11,6 @@ pub use score_computer::*;
 
 use super::core::Vector2I;
 use super::core::block::{BlockName, BlockPoints, BlockShape};
-use super::core::game::GameOptions;
 use super::core::utils::create_points;
 use crate::core::score_computer::{
     DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
@@ -24,7 +23,6 @@ where
 {
     pub controls: ControlsConfig<KeyId>,
     pub game: GameConfig<S, N>,
-    pub game_options: GameOptions,
     pub score_computer: ScoreComputerConfig,
 }
 
@@ -85,7 +83,6 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         initial_block_position: Vector2I::new(4, 2),
         board_offset: 1,
     },
-    game_options: GameOptions { initial_level: 1 },
     score_computer: ScoreComputerConfig {
         score_table: ScoreTable {
             line_clears: LineClearsScoreTable {

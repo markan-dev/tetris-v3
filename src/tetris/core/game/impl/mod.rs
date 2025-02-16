@@ -26,7 +26,7 @@ pub struct GameImpl<
     config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
     state: GameState,
     board: Box<dyn Board<BOARD_WIDTH, BOARD_HEIGHT>>,
-    blocks: GameBlocks<'a, BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
+    blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     computers: GameComputers<PointsLabel>,
     timer: Box<dyn Timer>,
     ui: Box<
@@ -77,10 +77,11 @@ impl<
                 components.score_computer,
             ),
             board: components.board,
-            blocks: GameBlocks::new(&config.block_names, components.rng),
+            blocks: GameBlocks::new(components.bag),
             timer: components.timer,
             ui: components.ui,
         };
+        game.timer.set_tick_duration(game.state.stats.level);
         game.generate_new_block();
         game.draw_all();
         game
@@ -114,7 +115,7 @@ impl<
     }
 
     fn generate_new_block(&mut self) {
-        let name = self.blocks.generator.next_block();
+        let name = self.blocks.generator.next_name();
         self.generate_block(name);
     }
 
@@ -446,15 +447,14 @@ mod tests {
     use crate::{
         core::{block::BlockPoints, score_computer::PointsLabel},
         test::mocks::{
-            BoardMock, LevelComputerMock, ScoreComputerMock, TimerMock, UiMock,
+            BagMock, BoardMock, LevelComputerMock, ScoreComputerMock,
+            TimerMock, UiMock,
         },
     };
 
     use super::*;
 
     use pretty_assertions::assert_eq;
-    use rand::rngs::mock::StepRng;
-    use test_case::test_case;
 
     const CONFIG: GameConfig<0, 0> = GameConfig {
         block_names: [],
@@ -462,18 +462,27 @@ mod tests {
         initial_block_position: Vector2I::ZERO,
         board_offset: 0,
     };
-    const OPTIONS: GameOptions = GameOptions { initial_level: 1 };
 
     fn create_game() -> GameImpl<'static, PointsLabel, 0, 0, 0, 0, 0> {
+        let board = BoardMock::new(&[], &[], &[]);
+        let bag = BagMock::new(&[]);
+        let level_computer = LevelComputerMock::new();
+        let score_computer = ScoreComputerMock::new();
+        let timer = TimerMock::new(0);
+        let ui = UiMock::new();
+
         let components = GameComponents {
-            board: Box::new(BoardMock::new(&[], &[], &[])),
-            level_computer: Box::new(LevelComputerMock::new()),
-            score_computer: Box::new(ScoreComputerMock::new()),
-            timer: Box::new(TimerMock::new(0)),
-            rng: Box::new(StepRng::new(0, 0)),
-            ui: Box::new(UiMock::new()),
+            board: Box::new(board),
+            bag: Box::new(bag),
+            level_computer: Box::new(level_computer),
+            score_computer: Box::new(score_computer),
+            timer: Box::new(timer),
+            ui: Box::new(ui),
         };
-        GameImpl::new(&CONFIG, &OPTIONS, components)
+
+        let options = GameOptions { initial_level: 1 };
+
+        GameImpl::new(&CONFIG, &options, components)
     }
 
     #[test]

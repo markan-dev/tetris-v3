@@ -21,12 +21,11 @@ pub struct TimerImpl {
 impl TimerImpl {
     #[must_use]
     pub fn new(
-        initial_level: usize,
         time_getter: Box<dyn FnMut() -> SystemTime>,
         duration_computer: Box<dyn Fn(usize) -> Duration>,
     ) -> Self {
         Self {
-            tick_duration: (duration_computer)(initial_level),
+            tick_duration: duration_computer(0),
             last_update_time: SystemTime::UNIX_EPOCH,
             time_elapsed: Duration::ZERO,
             time_getter,
@@ -78,11 +77,12 @@ mod tests {
     use test_case::test_case;
 
     fn create_timer(initial_level: usize, duration_step: u64) -> TimerImpl {
-        TimerImpl::new(
-            initial_level,
+        let mut timer = TimerImpl::new(
             create_time_getter_mock(duration_step),
             create_tick_delay_computer_mock(),
-        )
+        );
+        timer.set_tick_duration(initial_level);
+        timer
     }
 
     fn create_tick_delay_computer_mock() -> Box<dyn Fn(usize) -> Duration> {

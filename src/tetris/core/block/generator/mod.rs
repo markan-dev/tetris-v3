@@ -1,31 +1,32 @@
-use rand::RngCore;
+mod bag;
+
+pub use bag::*;
 
 use super::name::BlockName;
-use crate::core::bag::Bag;
 
-pub struct BlockGenerator<'a, const N: usize> {
+pub struct BlockGenerator<const N: usize> {
     queue: [BlockName; N],
-    bag: Bag<'a, BlockName>,
+    bag: Box<dyn BlocksBag>,
 }
 
-impl<'a, const N: usize> BlockGenerator<'a, N> {
+impl<const N: usize> BlockGenerator<N> {
     #[must_use]
-    pub fn new(names: &'a [BlockName], rng: Box<dyn RngCore>) -> Self {
+    pub fn new(bag: Box<dyn BlocksBag>) -> Self {
         let mut generator = Self {
             queue: [BlockName::default(); N],
-            bag: Bag::new(names, rng),
+            bag,
         };
-        generator.fill_queue();
+        generator.queue.fill_with(|| generator.bag.next());
         generator
     }
 
-    pub fn next_block(&mut self) -> BlockName {
+    pub fn next_name(&mut self) -> BlockName {
         if N == 0 {
-            return *self.bag.get_next();
+            return self.bag.next();
         }
         let name = *self.queue.first().unwrap();
         self.queue.rotate_left(1);
-        *self.queue.last_mut().unwrap() = *self.bag.get_next();
+        *self.queue.last_mut().unwrap() = self.bag.next();
         name
     }
 
@@ -33,31 +34,33 @@ impl<'a, const N: usize> BlockGenerator<'a, N> {
     pub const fn get_queue(&self) -> &[BlockName; N] {
         &self.queue
     }
-
-    fn fill_queue(&mut self) {
-        self.queue.fill_with(|| *self.bag.get_next());
-    }
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::test::mocks::BagMock;
+
     use super::*;
 
     use pretty_assertions::assert_eq;
-    use rand::rngs::mock::StepRng;
 
     #[test]
     fn test_next() {
-        let rng: Box<dyn RngCore> = Box::new(StepRng::new(0, 0));
-        let mut block_generator = BlockGenerator::<3>::new(
-            &[BlockName::I, BlockName::O, BlockName::J],
-            rng,
-        );
+        let bag = BagMock::new(&[BlockName::I, BlockName::O, BlockName::T]);
+        let mut block_generator = BlockGenerator::<0>::new(Box::new(bag));
 
-        let expected_next = BlockName::J;
-        let expected_queue = &[BlockName::I, BlockName::O, BlockName::O];
+        let expected = [BlockName::I, BlockName::O, BlockName::T];
+        let mut actual = [BlockName::default(); 3];
+        actual.fill_with(|| block_generator.next_name());
 
-        assert_eq!(block_generator.next_block(), expected_next);
-        assert_eq!(block_generator.get_queue(), expected_queue);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_get_queue() {
+        let bag = BagMock::new(&[BlockName::Z, BlockName::S, BlockName::O]);
+        let block_generator = BlockGenerator::<2>::new(Box::new(bag));
+
+        assert_eq!(block_generator.get_queue(), &[BlockName::Z, BlockName::S]);
     }
 }
