@@ -1,4 +1,4 @@
-use crate::core::timer::Timer;
+use crate::core::game::timer::Timer;
 
 pub struct TimerMock {
     tick_every: usize,

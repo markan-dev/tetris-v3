@@ -79,8 +79,9 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
+    use crate::core::game::score_computer::ScoredAction;
+
     use super::ScoreComputerState;
-    use crate::core::score_computer::ScoredAction;
 
     #[test]
     fn test_new() {

@@ -192,11 +192,12 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
 mod tests {
     use super::*;
 
-    use crate::config::ScoreComputerConfig;
-    use crate::core::score_computer::{
-        DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
-        PerfectClearScoreTable, Points, PointsLabel, ScoreComputer, ScoreTable,
-        ScoredAction, TSpinsScoreTable,
+    use crate::{
+        config::ScoreComputerConfig,
+        core::game::score_computer::{
+            DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
+            PerfectClearScoreTable, TSpinsScoreTable,
+        },
     };
     use pretty_assertions::assert_eq;
     use test_case::test_case;

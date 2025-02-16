@@ -1,7 +1,7 @@
 use rand::RngCore;
 use rand::seq::SliceRandom;
 
-use crate::core::block::BlockName;
+use crate::core::game::block::BlockName;
 
 use super::BlocksBag;
 

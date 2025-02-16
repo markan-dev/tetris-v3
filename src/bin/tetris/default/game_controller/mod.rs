@@ -1,8 +1,8 @@
 use std::hash::Hash;
 
 use tetris::config::Config;
+use tetris::core::game::score_computer::PointsLabel;
 use tetris::core::game_controller::{GameController, GameControllerImpl};
-use tetris::core::score_computer::PointsLabel;
 use tetris::input::Keyboard;
 use tetris::input::action::InputAction;
 use tetris::ui::Ui;
@@ -25,7 +25,7 @@ pub fn create_default_game_controller<
         { BLOCK_QUEUE_SIZE },
         PointsLabel = PointsLabel,
     > + 'static,
-) -> impl GameController + 'static {
+) -> impl GameController {
     let game = create_default_game(config, ui);
 
     GameControllerImpl::new(Box::new(keyboard), Box::new(game))

@@ -2,11 +2,11 @@ use std::hash::Hash;
 
 use rand::rng;
 use tetris::config::Config;
-use tetris::core::FixedLevelComputerImpl;
-use tetris::core::block::BlocksBagImpl;
-use tetris::core::board::BoardImpl;
+use tetris::core::game::blocks_bag::BlocksBagImpl;
+use tetris::core::game::board::BoardImpl;
+use tetris::core::game::level_computer::FixedLevelComputerImpl;
+use tetris::core::game::score_computer::{PointsLabel, ScoreComputerImpl};
 use tetris::core::game::{Game, GameComponents, GameImpl, GameOptions};
-use tetris::core::score_computer::{PointsLabel, ScoreComputerImpl};
 use tetris::ui::Ui;
 
 use super::create_default_timer;
@@ -35,7 +35,7 @@ pub fn create_default_game<
 
     let components = GameComponents {
         board: Box::new(board),
-        bag: Box::new(bag),
+        blocks_bag: Box::new(bag),
         timer: Box::new(timer),
         level_computer: Box::new(level_computer),
         score_computer: Box::new(score_computer),

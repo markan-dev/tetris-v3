@@ -1,4 +1,4 @@
-use crate::core::{Vector2I, block::BlockName};
+use crate::core::{Vector2I, game::block::BlockName};
 
 use super::{Board, BoardError};
 

@@ -1,7 +1,15 @@
-use crate::core::block::BlocksBag;
-use crate::core::{
-    LevelComputer, board::Board, score_computer::ScoreComputer, timer::Timer,
-};
+pub mod blocks_bag;
+pub mod board;
+pub mod level_computer;
+pub mod score_computer;
+pub mod timer;
+
+use blocks_bag::BlocksBag;
+use board::Board;
+use level_computer::LevelComputer;
+use score_computer::ScoreComputer;
+use timer::Timer;
+
 use crate::ui::Ui;
 
 pub struct GameComponents<
@@ -11,7 +19,7 @@ pub struct GameComponents<
     PointsLabel,
 > {
     pub board: Box<dyn Board<BOARD_WIDTH, BOARD_HEIGHT>>,
-    pub bag: Box<dyn BlocksBag>,
+    pub blocks_bag: Box<dyn BlocksBag>,
     pub level_computer: Box<dyn LevelComputer>,
     pub score_computer: Box<dyn ScoreComputer<PointsLabel = PointsLabel>>,
     pub timer: Box<dyn Timer>,

@@ -9,13 +9,14 @@ use crossterm::event::KeyCode;
 pub use game::*;
 pub use score_computer::*;
 
-use super::core::Vector2I;
-use super::core::block::{BlockName, BlockPoints, BlockShape};
-use super::core::utils::create_points;
-use crate::core::score_computer::{
+use crate::core::game::block::{BlockName, BlockPoints, BlockShape};
+use crate::core::game::score_computer::{
     DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
     PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
 };
+
+use super::core::Vector2I;
+use super::core::utils::create_points;
 
 pub struct Config<KeyId, const S: usize, const N: usize>
 where

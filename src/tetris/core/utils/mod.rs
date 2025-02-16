@@ -1,5 +1,4 @@
-use super::block::BlockYRange;
-use super::vector2i::Vector2I;
+use super::{game::block::BlockYRange, vector2i::Vector2I};
 
 #[must_use]
 pub const fn create_points<const N: usize>(

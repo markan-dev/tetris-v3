@@ -1,6 +1,6 @@
 use std::slice::Iter;
 
-use crate::core::block::{BlocksBag, BlockName};
+use crate::core::game::{block::BlockName, blocks_bag::BlocksBag};
 
 pub struct BagMock<'a> {
     block_names: Iter<'a, BlockName>,

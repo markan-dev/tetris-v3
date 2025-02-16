@@ -2,8 +2,10 @@ use std::cell::RefCell;
 
 use crate::core::{
     Vector2I,
-    block::BlockName,
-    board::{Board, BoardError},
+    game::{
+        block::BlockName,
+        board::{Board, BoardError},
+    },
 };
 
 type Field<T> = RefCell<Vec<T>>;

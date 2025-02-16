@@ -1,5 +1,7 @@
-use crate::core::Vector2I;
-use crate::core::block::{BlockName, BlockPoints};
+use crate::core::{
+    Vector2I,
+    game::block::{BlockName, BlockPoints},
+};
 
 pub struct GameConfig<const S: usize, const N: usize> {
     pub block_names: [BlockName; N],

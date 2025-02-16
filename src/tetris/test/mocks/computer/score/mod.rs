@@ -1,4 +1,4 @@
-use crate::core::score_computer::{
+use crate::core::game::score_computer::{
     Points, PointsLabel, ScoreComputer, ScoredAction,
 };
 

@@ -1,10 +1,8 @@
+use super::block::{BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION};
+use super::score_computer::ScoredAction;
 use super::state::{GameState, GameStateName, GameStats};
 use super::{Game, GameComponents, GameOptions};
 use crate::config::GameConfig;
-use crate::core::block::{
-    BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION,
-};
-use crate::core::score_computer::ScoredAction;
 use crate::core::utils::get_translated_points;
 use crate::core::vector2i::Vector2I;
 
@@ -63,7 +61,10 @@ impl<
             cp,
         };
         game.cp.timer.set_tick_duration(game.state.stats.level);
-        game.state.blocks.queue.fill_with(|| game.cp.bag.next());
+        game.state
+            .blocks
+            .queue
+            .fill_with(|| game.cp.blocks_bag.next());
         game.generate_new_block();
         game.draw_all();
         game
@@ -101,7 +102,7 @@ impl<
     }
 
     fn generate_new_block(&mut self) {
-        let name = self.cp.bag.next();
+        let name = self.cp.blocks_bag.next();
         self.generate_block(name);
     }
 
@@ -443,7 +444,7 @@ impl<
 #[cfg(test)]
 mod tests {
     use crate::{
-        core::{block::BlockPoints, score_computer::PointsLabel},
+        core::game::{block::BlockPoints, score_computer::PointsLabel},
         test::mocks::{
             BagMock, BoardMock, LevelComputerMock, ScoreComputerMock,
             TimerMock, UiMock,
@@ -471,7 +472,7 @@ mod tests {
 
         let components = GameComponents {
             board: Box::new(board),
-            bag: Box::new(bag),
+            blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),
             score_computer: Box::new(score_computer),
             timer: Box::new(timer),
