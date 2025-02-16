@@ -2,18 +2,27 @@ use std::hash::Hash;
 
 use crate::input::{Controls, action::InputAction};
 
-pub struct ControlsMock<KeyId: Hash + Eq + Copy> {
+pub struct ControlsMock<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     _id: KeyId,
 }
 
-impl<KeyId: Hash + Eq + Copy> ControlsMock<KeyId> {
+impl<KeyId> ControlsMock<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     #[must_use]
     pub const fn new(id: KeyId) -> Self {
         Self { _id: id }
     }
 }
 
-impl<KeyId: Hash + Eq + Copy> Controls for ControlsMock<KeyId> {
+impl<KeyId> Controls for ControlsMock<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     type KeyId = KeyId;
 
     fn get_action(&self, _key_id: Option<Self::KeyId>) -> Option<&InputAction> {

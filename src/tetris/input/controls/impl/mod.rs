@@ -6,11 +6,17 @@ use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
 
 use super::Controls;
 
-pub struct ControlsImpl<KeyId: Hash + Eq + Copy> {
+pub struct ControlsImpl<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     actions: HashMap<KeyId, InputAction>,
 }
 
-impl<KeyId: Hash + Eq + Copy> ControlsImpl<KeyId> {
+impl<KeyId> ControlsImpl<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     pub fn new(config: &ControlsConfig<KeyId>) -> Self {
         Self {
             actions: HashMap::from([
@@ -51,7 +57,10 @@ impl<KeyId: Hash + Eq + Copy> ControlsImpl<KeyId> {
     }
 }
 
-impl<KeyId: Hash + Eq + Copy> Controls for ControlsImpl<KeyId> {
+impl<KeyId> Controls for ControlsImpl<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     type KeyId = KeyId;
 
     fn get_action(&self, key_id: Option<Self::KeyId>) -> Option<&InputAction> {

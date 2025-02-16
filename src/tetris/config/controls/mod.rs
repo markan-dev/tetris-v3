@@ -1,6 +1,9 @@
 use std::hash::Hash;
 
-pub struct ControlsConfig<KeyId: Hash + Eq + Copy> {
+pub struct ControlsConfig<KeyId>
+where
+    KeyId: Hash + Eq + Copy,
+{
     pub move_left: KeyId,
     pub soft_drop: KeyId,
     pub move_right: KeyId,

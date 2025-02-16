@@ -1,18 +1,12 @@
-use super::blocks::GameBlocks;
-use super::computers::GameComputers;
-use super::options::GameOptions;
 use super::state::{GameState, GameStateName, GameStats};
-use super::{Game, GameComponents};
+use super::{Game, GameComponents, GameOptions};
 use crate::config::GameConfig;
 use crate::core::block::{
     BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION,
 };
-use crate::core::board::Board;
 use crate::core::score_computer::ScoredAction;
-use crate::core::timer::Timer;
 use crate::core::utils::get_translated_points;
 use crate::core::vector2i::Vector2I;
-use crate::ui::Ui;
 
 pub struct GameImpl<
     'a,
@@ -24,18 +18,12 @@ pub struct GameImpl<
     const BOARD_HEIGHT: usize,
 > {
     config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
-    state: GameState,
-    board: Box<dyn Board<BOARD_WIDTH, BOARD_HEIGHT>>,
-    blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
-    computers: GameComputers<PointsLabel>,
-    timer: Box<dyn Timer>,
-    ui: Box<
-        dyn Ui<
-                BOARD_WIDTH,
-                BOARD_HEIGHT,
-                BLOCK_QUEUE_SIZE,
-                PointsLabel = PointsLabel,
-            >,
+    state: GameState<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
+    cp: GameComponents<
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+        BLOCK_QUEUE_SIZE,
+        PointsLabel,
     >,
 }
 
@@ -62,7 +50,7 @@ impl<
     pub fn new(
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: &GameOptions,
-        components: GameComponents<
+        cp: GameComponents<
             BOARD_WIDTH,
             BOARD_HEIGHT,
             BLOCK_QUEUE_SIZE,
@@ -71,35 +59,32 @@ impl<
     ) -> Self {
         let mut game = GameImpl {
             config,
-            state: GameState::new(options.initial_level),
-            computers: GameComputers::new(
-                components.level_computer,
-                components.score_computer,
-            ),
-            board: components.board,
-            blocks: GameBlocks::new(components.bag),
-            timer: components.timer,
-            ui: components.ui,
+            state: GameState::new(options),
+            cp,
         };
-        game.timer.set_tick_duration(game.state.stats.level);
+        game.cp.timer.set_tick_duration(game.state.stats.level);
+        game.state.blocks.queue.fill_with(|| game.cp.bag.next());
         game.generate_new_block();
         game.draw_all();
         game
     }
 
     fn get_falling_block_points(&self) -> [Vector2I; BLOCK_SIZE] {
-        self.get_points(self.blocks.falling.name, self.blocks.falling.rotation)
+        self.get_points(
+            self.state.blocks.falling.name,
+            self.state.blocks.falling.rotation,
+        )
     }
 
     fn get_translated_falling_block_points(&self) -> [Vector2I; BLOCK_SIZE] {
         get_translated_points(
             self.get_falling_block_points(),
-            self.blocks.falling.position,
+            self.state.blocks.falling.position,
         )
     }
 
     fn generate_block(&mut self, name: BlockName) {
-        self.blocks.falling = self.create_falling_block(name);
+        self.state.blocks.falling = self.create_falling_block(name);
         self.draw_falling_block(true);
         self.draw_next_blocks();
         self.check_game_over();
@@ -107,6 +92,7 @@ impl<
 
     fn check_game_over(&mut self) {
         if !self
+            .cp
             .board
             .points_are_valid(&self.get_translated_falling_block_points())
         {
@@ -115,7 +101,7 @@ impl<
     }
 
     fn generate_new_block(&mut self) {
-        let name = self.blocks.generator.next_name();
+        let name = self.cp.bag.next();
         self.generate_block(name);
     }
 
@@ -138,15 +124,19 @@ impl<
         name: BlockName,
         rotation: usize,
     ) -> [Vector2I; BLOCK_SIZE] {
-        *self
-            .config
+        self.config
             .block_points
             .get_points(name as usize, rotation)
-            .unwrap()
+            .copied()
+            .unwrap_or_else(|_| [Vector2I::default(); BLOCK_SIZE])
     }
 
     fn get_y_range(&self, name: BlockName) -> BlockYRange {
-        *self.config.block_points.get_y_range(name as usize).unwrap()
+        self.config
+            .block_points
+            .get_y_range(name as usize)
+            .copied()
+            .unwrap_or_default()
     }
 
     fn compute_initial_position(
@@ -169,6 +159,7 @@ impl<
     ) -> bool {
         let y_range = y_range.get_translated(position.y);
         !self
+            .cp
             .board
             .points_are_valid(&get_translated_points(points, position))
             && y_range.min > 0
@@ -180,10 +171,11 @@ impl<
     }
 
     fn insert_block(&mut self) {
-        self.board
+        self.cp
+            .board
             .insert_block(
                 &self.get_translated_falling_block_points(),
-                self.blocks.falling.name,
+                self.state.blocks.falling.name,
             )
             .unwrap();
     }
@@ -191,16 +183,16 @@ impl<
     fn place_and_render(&mut self) {
         self.insert_block();
         self.collapse_lines();
-        self.blocks.hold.reset();
+        self.state.blocks.hold.reset();
         self.draw_board();
         self.generate_new_block();
-        self.ui.render();
+        self.cp.ui.render();
     }
 
     fn collapse_lines(&mut self) {
-        let lines = self.board.collapse_lines().len();
+        let lines = self.cp.board.collapse_lines().len();
         self.add_score_for_placing_block(lines);
-        let level_delta = self.computers.level.compute_level_delta(lines);
+        let level_delta = self.cp.level_computer.compute_level_delta(lines);
         if level_delta > 0 {
             self.increase_level(level_delta);
         }
@@ -210,7 +202,7 @@ impl<
         let mut actions = Vec::new();
         if lines > 0 {
             actions.push(ScoredAction::LineClear(lines));
-            if self.board.is_empty() {
+            if self.cp.board.is_empty() {
                 actions.push(ScoredAction::PerfectClear);
             }
         }
@@ -232,21 +224,21 @@ impl<
 
     fn increase_level(&mut self, by: usize) {
         self.state.stats.level += by;
-        self.timer.set_tick_duration(self.state.stats.level);
+        self.cp.timer.set_tick_duration(self.state.stats.level);
         self.draw_level();
     }
 
     fn can_move_by(&self, by: Vector2I) -> bool {
-        self.board.points_are_valid(&get_translated_points(
+        self.cp.board.points_are_valid(&get_translated_points(
             self.get_translated_falling_block_points(),
             by,
         ))
     }
 
     fn can_rotate(&self, new_rotation: usize) -> bool {
-        self.board.points_are_valid(&get_translated_points(
-            self.get_points(self.blocks.falling.name, new_rotation),
-            self.blocks.falling.position,
+        self.cp.board.points_are_valid(&get_translated_points(
+            self.get_points(self.state.blocks.falling.name, new_rotation),
+            self.state.blocks.falling.position,
         ))
     }
 
@@ -256,7 +248,7 @@ impl<
         } else {
             self.place_and_render();
         }
-        self.timer.reset();
+        self.cp.timer.reset();
     }
 
     const fn compute_next_rotation(
@@ -272,8 +264,12 @@ impl<
 
     fn retrieve_hold_block(&mut self) {
         self.draw_falling_block(false);
-        if let Some(held_block_name) =
-            self.blocks.hold.store(self.blocks.falling.name).unwrap()
+        if let Some(held_block_name) = self
+            .state
+            .blocks
+            .hold
+            .store(self.state.blocks.falling.name)
+            .unwrap()
         {
             self.generate_block(held_block_name);
         } else {
@@ -283,8 +279,8 @@ impl<
 
     fn compute_lowest_position(&self) -> Vector2I {
         let points = self.get_falling_block_points();
-        let mut position = self.blocks.falling.position;
-        while self.board.points_are_valid(&get_translated_points(
+        let mut position = self.state.blocks.falling.position;
+        while self.cp.board.points_are_valid(&get_translated_points(
             points,
             position + Vector2I::DOWN,
         )) {
@@ -294,22 +290,22 @@ impl<
     }
 
     fn draw_falling_block(&mut self, use_colors: bool) {
-        self.ui.draw_falling_block(
+        self.cp.ui.draw_falling_block(
             &self.get_translated_falling_block_points(),
-            use_colors.then_some(self.blocks.falling.name),
+            use_colors.then_some(self.state.blocks.falling.name),
         );
     }
 
     fn draw_board(&mut self) {
-        self.ui.draw_board(self.board.get_fields());
+        self.cp.ui.draw_board(self.cp.board.get_fields());
     }
 
     fn draw_next_blocks(&mut self) {
-        self.ui.draw_next_blocks(self.blocks.generator.get_queue());
+        self.cp.ui.draw_next_blocks(&self.state.blocks.queue);
     }
 
     fn draw_level(&mut self) {
-        self.ui.draw_level(self.state.stats.level);
+        self.cp.ui.draw_level(self.state.stats.level);
     }
 
     fn draw_all(&mut self) {
@@ -323,18 +319,18 @@ impl<
         modify_block: impl FnOnce(&mut FallingBlock<BLOCK_SIZE>),
     ) {
         self.draw_falling_block(false);
-        modify_block(&mut self.blocks.falling);
+        modify_block(&mut self.state.blocks.falling);
         self.draw_falling_block(true);
     }
 
     fn move_and_render(&mut self, by: Vector2I) {
         self.modify_block(|b| b.position += by);
-        self.ui.render();
+        self.cp.ui.render();
     }
 
     fn rotate_and_render(&mut self, new_rotation: usize) {
         self.modify_block(|b| b.rotation = new_rotation);
-        self.ui.render();
+        self.cp.ui.render();
     }
 
     fn hard_drop_and_render(&mut self, distance: i32, lock: bool) {
@@ -344,15 +340,15 @@ impl<
         if lock {
             self.place_and_render();
         } else {
-            self.ui.render();
+            self.cp.ui.render();
         }
     }
 
     fn add_score(&mut self, actions: &[ScoredAction]) {
         let stats = &mut self.state.stats;
-        let points = self.computers.score.compute_score(actions, stats.level);
+        let points = self.cp.score_computer.compute_score(actions, stats.level);
         stats.score += points.iter().map(|p| p.points).sum::<usize>();
-        self.ui.draw_score(stats.score, &points);
+        self.cp.ui.draw_score(stats.score, &points);
     }
 }
 
@@ -383,7 +379,7 @@ impl<
     }
 
     fn update(&mut self) {
-        if self.timer.update() {
+        if self.cp.timer.update() {
             self.tick();
         }
     }
@@ -396,8 +392,10 @@ impl<
     }
 
     fn rotate(&mut self, left: bool) {
-        let new_rotation =
-            Self::compute_next_rotation(self.blocks.falling.rotation, left);
+        let new_rotation = Self::compute_next_rotation(
+            self.state.blocks.falling.rotation,
+            left,
+        );
         if self.can_rotate(new_rotation) {
             self.rotate_and_render(new_rotation);
         }
@@ -405,13 +403,13 @@ impl<
 
     fn hard_drop(&mut self, lock: bool) {
         let new_position = self.compute_lowest_position();
-        let distance = new_position.y - self.blocks.falling.position.y;
+        let distance = new_position.y - self.state.blocks.falling.position.y;
         if distance == 0 {
             self.place_and_render();
         } else {
             self.hard_drop_and_render(distance, lock);
         }
-        self.timer.reset();
+        self.cp.timer.reset();
     }
 
     fn soft_drop(&mut self) {
@@ -420,16 +418,16 @@ impl<
     }
 
     fn hold(&mut self) {
-        if self.blocks.hold.can_store() {
+        if self.state.blocks.hold.can_store() {
             self.retrieve_hold_block();
-            self.ui.render();
+            self.cp.ui.render();
         }
     }
 
     fn play(&mut self) {
         self.state.name = GameStateName::Active;
-        self.timer.reset();
-        self.ui.render();
+        self.cp.timer.reset();
+        self.cp.ui.render();
     }
 
     fn pause(&mut self) {
@@ -438,7 +436,7 @@ impl<
 
     fn resume(&mut self) {
         self.state.name = GameStateName::Active;
-        self.timer.reset();
+        self.cp.timer.reset();
     }
 }
 

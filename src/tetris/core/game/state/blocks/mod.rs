@@ -1,7 +1,7 @@
-use crate::core::block::{BlocksBag, BlockGenerator, FallingBlock, HoldBlock};
+use crate::core::block::{BlockName, FallingBlock, HoldBlock};
 
 pub struct GameBlocks<const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize> {
-    pub generator: BlockGenerator<BLOCK_QUEUE_SIZE>,
+    pub queue: [BlockName; BLOCK_QUEUE_SIZE],
     pub falling: FallingBlock<BLOCK_SIZE>,
     pub hold: HoldBlock,
 }
@@ -10,11 +10,19 @@ impl<const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize>
     GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>
 {
     #[must_use]
-    pub fn new(bag: Box<dyn BlocksBag>) -> Self {
+    pub fn new() -> Self {
         Self {
-            generator: BlockGenerator::new(bag),
+            queue: [BlockName::default(); BLOCK_QUEUE_SIZE],
             falling: FallingBlock::default(),
             hold: HoldBlock::new(),
         }
+    }
+}
+
+impl<const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize> Default
+    for GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>
+{
+    fn default() -> Self {
+        Self::new()
     }
 }

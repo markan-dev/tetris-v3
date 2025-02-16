@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use crossterm::event::{Event, KeyCode, poll, read};
-use crossterm::terminal::enable_raw_mode;
+use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
 
 use crate::input::Controls;
 use crate::input::action::InputAction;
@@ -23,6 +23,12 @@ impl ConsoleKeyboardImpl {
             return Some(key.code);
         }
         None
+    }
+}
+
+impl Drop for ConsoleKeyboardImpl {
+    fn drop(&mut self) {
+        disable_raw_mode().unwrap();
     }
 }
 

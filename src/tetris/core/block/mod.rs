@@ -1,13 +1,13 @@
+mod bag;
 mod falling;
-mod generator;
 mod hold;
 mod name;
 mod points;
 mod shape;
 mod y_range;
 
+pub use bag::*;
 pub use falling::*;
-pub use generator::*;
 pub use hold::*;
 pub use name::*;
 pub use points::*;
