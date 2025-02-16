@@ -25,7 +25,7 @@ impl TimerImpl {
         duration_computer: Box<dyn Fn(usize) -> Duration>,
     ) -> Self {
         Self {
-            tick_duration: duration_computer(0),
+            tick_duration: Duration::ZERO,
             last_update_time: SystemTime::UNIX_EPOCH,
             time_elapsed: Duration::ZERO,
             time_getter,
