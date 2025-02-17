@@ -1,4 +1,4 @@
-use super::block::{BlockName, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION};
+use super::block::{BlockId, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION};
 use super::score_computer::ScoredAction;
 use super::state::{GameState, GameStateName, GameStats};
 use super::{Game, GameComponents, GameOptions};
@@ -77,8 +77,8 @@ impl<
         )
     }
 
-    fn generate_block(&mut self, name: BlockName) {
-        self.state.blocks.falling = self.create_falling_block(name);
+    fn generate_block(&mut self, id: BlockId) {
+        self.state.blocks.falling = self.create_falling_block(id);
         self.draw_falling_block(true);
         self.draw_next_blocks();
         self.check_game_over();
@@ -92,51 +92,48 @@ impl<
     }
 
     fn generate_new_block(&mut self) {
-        let name = self.push_block_queue();
-        self.generate_block(name);
+        let id = self.push_block_queue();
+        self.generate_block(id);
     }
 
-    fn push_block_queue(&mut self) -> BlockName {
+    fn push_block_queue(&mut self) -> BlockId {
         if BLOCK_QUEUE_SIZE == 0 {
             return self.cp.blocks_bag.next();
         }
-        let next_name = *self.state.blocks.queue.first().unwrap();
+        let next = *self.state.blocks.queue.first().unwrap();
         self.state.blocks.queue.rotate_left(1);
         *self.state.blocks.queue.last_mut().unwrap() =
             self.cp.blocks_bag.next();
-        next_name
+        next
     }
 
     const fn game_over(&mut self) {
         self.state.name = GameStateName::Ended;
     }
 
-    fn create_falling_block(
-        &self,
-        name: BlockName,
-    ) -> FallingBlock<BLOCK_SIZE> {
-        let points = self.get_points(name, 0);
-        let y_range = self.get_y_range(name);
+    fn create_falling_block(&self, id: BlockId) -> FallingBlock<BLOCK_SIZE> {
+        let points = self.get_points(id, 0);
+        let y_range = self.get_y_range(id);
         let position = self.compute_initial_position(points, y_range);
-        FallingBlock::new(name, points, position)
+        FallingBlock::new(id, points, position)
     }
 
     fn get_points(
         &self,
-        name: BlockName,
+        id: BlockId,
         rotation: usize,
     ) -> [Vector2I; BLOCK_SIZE] {
         self.config
             .block_points
-            .get_points(name as usize, rotation)
+            .get_points(id.0, rotation)
             .copied()
             .unwrap_or_else(|_| [Vector2I::default(); BLOCK_SIZE])
     }
 
-    fn get_y_range(&self, name: BlockName) -> BlockYRange {
+    fn get_y_range(&self, id: BlockId) -> BlockYRange {
         self.config
             .block_points
-            .get_y_range(name as usize)
+            .get_y_range(id.0)
             .copied()
             .unwrap_or_default()
     }
@@ -175,7 +172,7 @@ impl<
             .board
             .insert_block(
                 &self.get_translated_falling_block_points(),
-                self.state.blocks.falling.name,
+                self.state.blocks.falling.id,
             )
             .unwrap();
     }
@@ -241,7 +238,7 @@ impl<
         new_rotation: usize,
     ) -> Option<[Vector2I; BLOCK_SIZE]> {
         let rotated_points =
-            self.get_points(self.state.blocks.falling.name, new_rotation);
+            self.get_points(self.state.blocks.falling.id, new_rotation);
         let translated_points = get_translated_points(
             rotated_points,
             self.state.blocks.falling.position,
@@ -274,14 +271,14 @@ impl<
 
     fn retrieve_hold_block(&mut self) {
         self.draw_falling_block(false);
-        if let Some(held_block_name) = self
+        if let Some(held_block_id) = self
             .state
             .blocks
             .hold
-            .store(self.state.blocks.falling.name)
+            .store(self.state.blocks.falling.id)
             .unwrap()
         {
-            self.generate_block(held_block_name);
+            self.generate_block(held_block_id);
         } else {
             self.generate_new_block();
         }
@@ -301,7 +298,7 @@ impl<
     fn draw_falling_block(&mut self, use_colors: bool) {
         self.cp.ui.draw_falling_block(
             &self.get_translated_falling_block_points(),
-            use_colors.then_some(self.state.blocks.falling.name),
+            use_colors.then_some(self.state.blocks.falling.id),
         );
     }
 
@@ -511,9 +508,9 @@ mod tests {
             &GameOptions { initial_level: 6 },
             GameComponents {
                 blocks_bag: Box::new(BlocksBagMock::new([
-                    BlockName::I,
-                    BlockName::O,
-                    BlockName::T,
+                    BlockId(0),
+                    BlockId(1),
+                    BlockId(2),
                 ])),
                 board: Box::new(BoardMock::new(
                     [],
@@ -527,7 +524,7 @@ mod tests {
         assert_eq!(game.state.name, GameStateName::Initialized);
         assert_eq!(game.state.stats.level, 6);
         assert_eq!(game.state.stats.score, 0);
-        assert_eq!(game.state.blocks.falling.name, BlockName::I);
+        assert_eq!(game.state.blocks.falling.id, BlockId(0));
         assert_eq!(
             game.state.blocks.falling.points,
             create_points([(0, 1), (9, 4)])
@@ -535,7 +532,7 @@ mod tests {
         assert_eq!(game.state.blocks.falling.position, (3, 7).into());
         assert_eq!(game.state.blocks.falling.rotation, 0);
         assert_eq!(game.state.blocks.hold.can_store(), true);
-        assert_eq!(game.state.blocks.queue, [BlockName::O, BlockName::T]);
+        assert_eq!(game.state.blocks.queue, [BlockId(1), BlockId(2)]);
     }
 
     #[test]

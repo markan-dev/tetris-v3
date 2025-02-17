@@ -8,7 +8,7 @@ pub use getter_mock::*;
 pub use matching_field::*;
 
 use crate::core::Vector2I;
-use crate::core::game::block::BlockName;
+use crate::core::game::block::BlockId;
 use crate::core::game::board::{Board, BoardError};
 
 type MatchingFields<'a, T> = RefCell<HashMap<T, MatchingField<'a>>>;
@@ -42,7 +42,7 @@ impl<'a, const BLOCK_SIZE: usize> BoardMock<'a, BLOCK_SIZE> {
 impl<const X: usize, const Y: usize, const BLOCK_SIZE: usize> Board<X, Y>
     for BoardMock<'_, BLOCK_SIZE>
 {
-    fn get_fields(&self) -> &[[Option<BlockName>; X]; Y] {
+    fn get_fields(&self) -> &[[Option<BlockId>; X]; Y] {
         &[[None; X]; Y]
     }
 
@@ -61,7 +61,7 @@ impl<const X: usize, const Y: usize, const BLOCK_SIZE: usize> Board<X, Y>
     fn insert_block(
         &mut self,
         _points: &[Vector2I],
-        _block_name: BlockName,
+        _block_id: BlockId,
     ) -> Result<(), BoardError> {
         Ok(())
     }

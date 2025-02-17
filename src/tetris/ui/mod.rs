@@ -3,7 +3,7 @@ mod r#impl;
 pub use r#impl::*;
 
 use super::core::Vector2I;
-use crate::core::game::block::BlockName;
+use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::Points;
 
 pub trait Ui<
@@ -15,19 +15,15 @@ pub trait Ui<
     type PointsLabel;
     fn draw_board(
         &mut self,
-        fields: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+        fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn draw_falling_block(
-        &mut self,
-        points: &[Vector2I],
-        name: Option<BlockName>,
-    );
+    fn draw_falling_block(&mut self, points: &[Vector2I], id: Option<BlockId>);
     fn draw_level(&mut self, level: usize);
     fn draw_score(
         &mut self,
         score: usize,
         points: &[Points<Self::PointsLabel>],
     );
-    fn draw_next_blocks(&mut self, blocks: &[BlockName; BLOCK_QUEUE_SIZE]);
+    fn draw_next_blocks(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);
     fn render(&self);
 }

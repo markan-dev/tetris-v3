@@ -1,5 +1,5 @@
 use crate::core::Vector2I;
-use crate::core::game::block::BlockName;
+use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::{Points, PointsLabel};
 use crate::ui::Ui;
 
@@ -28,20 +28,20 @@ impl<
 
     fn draw_board(
         &mut self,
-        _fields: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+        _fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
     }
 
     fn draw_falling_block(
         &mut self,
         _points: &[Vector2I],
-        _name: Option<BlockName>,
+        _id: Option<BlockId>,
     ) {
     }
 
     fn draw_level(&mut self, _level: usize) {}
 
-    fn draw_next_blocks(&mut self, _blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {}
+    fn draw_next_blocks(&mut self, _blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {}
 
     fn render(&self) {}
 

@@ -1,10 +1,10 @@
-use super::name::BlockName;
+use super::BlockId;
 use crate::core::vector2i::Vector2I;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct FallingBlock<const N: usize> {
     pub points: [Vector2I; N],
-    pub name: BlockName,
+    pub id: BlockId,
     pub position: Vector2I,
     pub rotation: usize,
 }
@@ -12,12 +12,12 @@ pub struct FallingBlock<const N: usize> {
 impl<const N: usize> FallingBlock<N> {
     #[must_use]
     pub const fn new(
-        name: BlockName,
+        id: BlockId,
         points: [Vector2I; N],
         position: Vector2I,
     ) -> Self {
         Self {
-            name,
+            id,
             points,
             position,
             rotation: 0,
@@ -28,7 +28,7 @@ impl<const N: usize> FallingBlock<N> {
 impl<const N: usize> Default for FallingBlock<N> {
     fn default() -> Self {
         Self {
-            name: BlockName::default(),
+            id: BlockId::default(),
             points: [Vector2I::default(); N],
             position: Vector2I::default(),
             rotation: 0,
@@ -45,14 +45,14 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let name = BlockName::Z;
+        let id = BlockId(2);
         let points = create_points([(1, 2), (3, 4)]);
         let position = (2, 7).into();
-        let falling_block = FallingBlock::new(name, points, position);
+        let falling_block = FallingBlock::new(id, points, position);
 
         let expected_falling_block = FallingBlock {
             points,
-            name,
+            id,
             position,
             rotation: 0,
         };

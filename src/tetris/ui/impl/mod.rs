@@ -5,7 +5,7 @@ use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 
 use crate::core::Vector2I;
-use crate::core::game::block::BlockName;
+use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::{Points, PointsLabel};
 use crate::ui::Ui;
 
@@ -14,8 +14,8 @@ pub struct ConsoleUiImpl<
     const BOARD_HEIGHT: usize,
     const BLOCK_QUEUE_SIZE: usize,
 > {
-    fields_buffer: [[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
-    next_blocks_buffer: [Option<BlockName>; BLOCK_QUEUE_SIZE],
+    fields_buffer: [[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+    next_blocks_buffer: [Option<BlockId>; BLOCK_QUEUE_SIZE],
     level_buffer: usize,
     score_buffer: usize,
 }
@@ -42,9 +42,9 @@ impl<
     }
 
     fn render_blocks<const N: usize>(
-        block_names: &[Option<BlockName>; N],
+        block_ids: &[Option<BlockId>; N],
     ) -> String {
-        (block_names
+        (block_ids
             .iter()
             .map(|&point| {
                 Self::render_pixel(point)
@@ -56,26 +56,26 @@ impl<
             .repeat(Self::SQUARE_SIZE)
     }
 
-    fn render_pixel(point: Option<BlockName>) -> StyledContent<&'static str> {
-        point.map_or(Self::EMPTY_PIXEL.with(Color::Black), |name| {
-            Self::FILLED_PIXEL.with(Self::get_pixel_color(name))
+    fn render_pixel(point: Option<BlockId>) -> StyledContent<&'static str> {
+        point.map_or(Self::EMPTY_PIXEL.with(Color::Black), |id| {
+            Self::FILLED_PIXEL.with(Self::get_pixel_color(id))
         })
     }
 
-    const fn get_pixel_color(name: BlockName) -> Color {
-        match name {
-            BlockName::I => Color::Cyan,
-            BlockName::O => Color::Yellow,
-            BlockName::Z => Color::Red,
-            BlockName::S => Color::Green,
-            BlockName::T => Color::Magenta,
-            BlockName::J => Color::DarkBlue,
-            BlockName::L => Color::DarkYellow,
-            BlockName::None => Color::Black,
+    const fn get_pixel_color(BlockId(id): BlockId) -> Color {
+        match id {
+            0 => Color::Cyan,
+            1 => Color::Yellow,
+            2 => Color::Red,
+            3 => Color::Green,
+            4 => Color::Magenta,
+            5 => Color::DarkBlue,
+            6 => Color::DarkYellow,
+            _ => Color::Black,
         }
     }
 
-    fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockName>> {
+    fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockId>> {
         #[allow(clippy::cast_sign_loss)]
         self.fields_buffer
             .get_mut(position.y as usize)?
@@ -112,17 +112,13 @@ impl<
 
     fn draw_board(
         &mut self,
-        fields: &[[Option<BlockName>; BOARD_WIDTH]; BOARD_HEIGHT],
+        fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
         self.fields_buffer = *fields;
     }
 
-    fn draw_falling_block(
-        &mut self,
-        points: &[Vector2I],
-        name: Option<BlockName>,
-    ) {
-        points.iter().for_each(|p| *self.at_mut(*p).unwrap() = name);
+    fn draw_falling_block(&mut self, points: &[Vector2I], id: Option<BlockId>) {
+        points.iter().for_each(|p| *self.at_mut(*p).unwrap() = id);
     }
 
     fn draw_level(&mut self, level: usize) {
@@ -133,7 +129,7 @@ impl<
         self.score_buffer = score;
     }
 
-    fn draw_next_blocks(&mut self, blocks: &[BlockName; BLOCK_QUEUE_SIZE]) {
+    fn draw_next_blocks(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {
         self.next_blocks_buffer = blocks.map(Some);
     }
 

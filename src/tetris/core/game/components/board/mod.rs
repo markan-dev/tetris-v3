@@ -4,7 +4,7 @@ pub use r#impl::*;
 use thiserror::Error;
 
 use crate::core::Vector2I;
-use crate::core::game::block::BlockName;
+use crate::core::game::block::BlockId;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BoardError {
@@ -13,13 +13,13 @@ pub enum BoardError {
 }
 
 pub trait Board<const X: usize, const Y: usize> {
-    fn get_fields(&self) -> &[[Option<BlockName>; X]; Y];
+    fn get_fields(&self) -> &[[Option<BlockId>; X]; Y];
     fn is_empty(&self) -> bool;
     fn points_are_valid(&self, points: &[Vector2I]) -> bool;
     fn insert_block(
         &mut self,
         points: &[Vector2I],
-        block_name: BlockName,
+        block_id: BlockId,
     ) -> Result<(), BoardError>;
     fn collapse_lines(&mut self) -> Vec<usize>;
 }

@@ -1,15 +1,15 @@
 use thiserror::Error;
 
-use super::name::BlockName;
+use super::BlockId;
 
 pub struct HoldBlock {
-    name: Option<BlockName>,
+    id: Option<BlockId>,
     can_store: bool,
 }
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum HoldBlockError {
-    #[error("Block cannot be holded")]
+    #[error("Block cannot be held")]
     NotAllowed,
 }
 
@@ -17,7 +17,7 @@ impl HoldBlock {
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            name: None,
+            id: None,
             can_store: true,
         }
     }
@@ -29,15 +29,15 @@ impl HoldBlock {
 
     pub const fn store(
         &mut self,
-        name: BlockName,
-    ) -> Result<Option<BlockName>, HoldBlockError> {
+        id: BlockId,
+    ) -> Result<Option<BlockId>, HoldBlockError> {
         if !self.can_store {
             return Err(HoldBlockError::NotAllowed);
         }
-        let previous_name = self.name;
-        self.name = Some(name);
+        let previous_id = self.id;
+        self.id = Some(id);
         self.can_store = false;
-        Ok(previous_name)
+        Ok(previous_id)
     }
 
     pub const fn reset(&mut self) {
@@ -60,21 +60,18 @@ mod tests {
     #[test]
     fn test_usage() {
         let mut hold_block = HoldBlock::new();
-        let block_name = BlockName::T;
+        let id = BlockId(4);
 
         assert_eq!(hold_block.can_store(), true);
 
-        assert_eq!(hold_block.store(block_name), Ok(None));
+        assert_eq!(hold_block.store(id), Ok(None));
         assert_eq!(hold_block.can_store(), false);
 
         hold_block.reset();
 
         assert_eq!(hold_block.can_store(), true);
-        assert_eq!(hold_block.store(BlockName::O), Ok(Some(block_name)));
+        assert_eq!(hold_block.store(BlockId(1)), Ok(Some(id)));
         assert_eq!(hold_block.can_store(), false);
-        assert_eq!(
-            hold_block.store(BlockName::Z),
-            Err(HoldBlockError::NotAllowed)
-        );
+        assert_eq!(hold_block.store(id), Err(HoldBlockError::NotAllowed));
     }
 }

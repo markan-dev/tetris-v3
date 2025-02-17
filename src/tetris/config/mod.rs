@@ -11,7 +11,7 @@ pub use score_computer::*;
 
 use super::core::Vector2I;
 use super::core::utils::create_points;
-use crate::core::game::block::{BlockName, BlockPoints, BlockShape};
+use crate::core::game::block::{BlockId, BlockPoints, BlockShape};
 use crate::core::game::score_computer::{
     DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
     PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
@@ -22,7 +22,7 @@ where
     KeyId: Hash + Eq + Copy,
 {
     pub controls: ControlsConfig<KeyId>,
-    pub block_names: [BlockName; N],
+    pub block_ids: [BlockId; N],
     pub game: GameConfig<S, N>,
     pub score_computer: ScoreComputerConfig,
 }
@@ -41,14 +41,14 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         pause: KeyCode::Char('p'),
         quit: KeyCode::Esc,
     },
-    block_names: [
-        BlockName::I,
-        BlockName::J,
-        BlockName::O,
-        BlockName::Z,
-        BlockName::S,
-        BlockName::T,
-        BlockName::L,
+    block_ids: [
+        BlockId(0),
+        BlockId(1),
+        BlockId(2),
+        BlockId(3),
+        BlockId(4),
+        BlockId(5),
+        BlockId(6),
     ],
     game: GameConfig {
         block_points: BlockPoints::new(&[
