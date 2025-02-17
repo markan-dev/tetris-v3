@@ -1,57 +1,47 @@
+mod getter_mock;
+mod matching_field;
+
 use std::cell::RefCell;
+use std::collections::HashMap;
 
-use crate::core::{
-    Vector2I,
-    game::{
-        block::BlockName,
-        board::{Board, BoardError},
-    },
-};
+pub use getter_mock::*;
+pub use matching_field::*;
 
-type Field<T> = RefCell<Vec<T>>;
+use crate::core::Vector2I;
+use crate::core::game::block::BlockName;
+use crate::core::game::board::{Board, BoardError};
 
-pub struct BoardMock {
-    is_empty: Field<bool>,
-    points_are_valid: Field<bool>,
-    collapse_lines: Field<Vec<usize>>,
+type MatchingFields<'a, T> = RefCell<HashMap<T, MatchingField<'a>>>;
+
+pub struct BoardMock<'a, const BLOCK_SIZE: usize> {
+    is_empty: GetterMock<bool>,
+    points_are_valid: MatchingFields<'a, [Vector2I; BLOCK_SIZE]>,
+    collapse_lines: GetterMock<Vec<usize>>,
 }
 
-impl BoardMock {
+impl<'a, const BLOCK_SIZE: usize> BoardMock<'a, BLOCK_SIZE> {
     #[must_use]
-    pub fn new(
-        is_empty: &[bool],
-        points_are_valid: &[bool],
-        collapse_lines: &[Vec<usize>],
+    pub fn new<const X: usize, const Y: usize, const Z: usize>(
+        is_empty: [bool; X],
+        points_are_valid: [([Vector2I; BLOCK_SIZE], &'a [usize]); Y],
+        collapse_lines: [Vec<usize>; Z],
     ) -> Self {
         Self {
-            is_empty: create_field(is_empty),
-            points_are_valid: create_field(points_are_valid),
-            collapse_lines: create_field(collapse_lines),
+            is_empty: create_getter_mock(is_empty),
+            points_are_valid: RefCell::new(
+                points_are_valid
+                    .into_iter()
+                    .map(|(p, i)| (p, MatchingField::new(i)))
+                    .collect::<HashMap<_, _>>(),
+            ),
+            collapse_lines: create_getter_mock(collapse_lines),
         }
     }
 }
 
-fn create_field<T>(values: &[T]) -> Field<T>
-where
-    T: Clone,
+impl<const X: usize, const Y: usize, const BLOCK_SIZE: usize> Board<X, Y>
+    for BoardMock<'_, BLOCK_SIZE>
 {
-    RefCell::new(values.into())
-}
-
-fn get_value<T>(field: &Field<T>) -> T
-where
-    T: Default + Clone,
-{
-    if field.borrow().is_empty() {
-        Default::default()
-    } else {
-        let mut field = field.borrow_mut();
-        field.rotate_left(1);
-        field.last().unwrap().clone()
-    }
-}
-
-impl<const X: usize, const Y: usize> Board<X, Y> for BoardMock {
     fn get_fields(&self) -> &[[Option<BlockName>; X]; Y] {
         &[[None; X]; Y]
     }
@@ -60,8 +50,12 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardMock {
         get_value(&self.is_empty)
     }
 
-    fn points_are_valid(&self, _points: &[Vector2I]) -> bool {
-        get_value(&self.points_are_valid)
+    fn points_are_valid(&self, points: &[Vector2I]) -> bool {
+        if let Some(field) = self.points_are_valid.borrow_mut().get_mut(points)
+        {
+            return field.matches();
+        }
+        false
     }
 
     fn insert_block(

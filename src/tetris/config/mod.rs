@@ -9,20 +9,20 @@ use crossterm::event::KeyCode;
 pub use game::*;
 pub use score_computer::*;
 
+use super::core::Vector2I;
+use super::core::utils::create_points;
 use crate::core::game::block::{BlockName, BlockPoints, BlockShape};
 use crate::core::game::score_computer::{
     DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
     PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
 };
 
-use super::core::Vector2I;
-use super::core::utils::create_points;
-
 pub struct Config<KeyId, const S: usize, const N: usize>
 where
     KeyId: Hash + Eq + Copy,
 {
     pub controls: ControlsConfig<KeyId>,
+    pub block_names: [BlockName; N],
     pub game: GameConfig<S, N>,
     pub score_computer: ScoreComputerConfig,
 }
@@ -41,16 +41,16 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         pause: KeyCode::Char('p'),
         quit: KeyCode::Esc,
     },
+    block_names: [
+        BlockName::I,
+        BlockName::J,
+        BlockName::O,
+        BlockName::Z,
+        BlockName::S,
+        BlockName::T,
+        BlockName::L,
+    ],
     game: GameConfig {
-        block_names: [
-            BlockName::I,
-            BlockName::J,
-            BlockName::O,
-            BlockName::Z,
-            BlockName::S,
-            BlockName::T,
-            BlockName::L,
-        ],
         block_points: BlockPoints::new(&[
             BlockShape::new(
                 create_points([(-1, 0), (0, 0), (1, 0), (2, 0)]),

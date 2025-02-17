@@ -28,7 +28,7 @@ pub fn create_default_game<
     > + 'static,
 ) -> impl Game {
     let board = BoardImpl::new();
-    let bag = BlocksBagImpl::new(config.game.block_names, Box::new(rng()));
+    let bag = BlocksBagImpl::new(config.block_names, Box::new(rng()));
     let timer = create_default_timer();
     let level_computer = FixedLevelComputerImpl::new(10);
     let score_computer = ScoreComputerImpl::new(&config.score_computer);

@@ -20,13 +20,16 @@ impl<'a> ScoreComputerImpl<'a> {
 
     #[must_use]
     const fn get_line_clear_points(&self, count: usize) -> Points<PointsLabel> {
-        Points::new(PointsLabel::LineClear(count), match count {
-            1 => self.score_table.line_clears.single,
-            2 => self.score_table.line_clears.double,
-            3 => self.score_table.line_clears.triple,
-            4 => self.score_table.line_clears.tetris,
-            _ => 0,
-        })
+        Points::new(
+            PointsLabel::LineClear(count),
+            match count {
+                1 => self.score_table.line_clears.single,
+                2 => self.score_table.line_clears.double,
+                3 => self.score_table.line_clears.triple,
+                4 => self.score_table.line_clears.tetris,
+                _ => 0,
+            },
+        )
     }
 
     #[must_use]
@@ -190,17 +193,15 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::{
-        config::ScoreComputerConfig,
-        core::game::score_computer::{
-            DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
-            PerfectClearScoreTable, TSpinsScoreTable,
-        },
-    };
     use pretty_assertions::assert_eq;
     use test_case::test_case;
+
+    use super::*;
+    use crate::config::ScoreComputerConfig;
+    use crate::core::game::score_computer::{
+        DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
+        PerfectClearScoreTable, TSpinsScoreTable,
+    };
 
     const CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         score_table: ScoreTable {

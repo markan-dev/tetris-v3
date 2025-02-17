@@ -96,11 +96,11 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::core::utils::create_points;
     use pretty_assertions::assert_eq;
     use test_case::test_case;
+
+    use super::*;
+    use crate::core::utils::create_points;
 
     #[test_case(0, 0, &Ok(create_points([(1, 2)])))]
     #[test_case(0, 1, &Ok(create_points([(-2, 1)])))]

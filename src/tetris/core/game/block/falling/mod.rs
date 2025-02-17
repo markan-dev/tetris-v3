@@ -38,10 +38,10 @@ impl<const N: usize> Default for FallingBlock<N> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::core::utils::create_points;
     use pretty_assertions::assert_eq;
+
+    use super::*;
+    use crate::core::utils::create_points;
 
     #[test]
     fn test_new() {

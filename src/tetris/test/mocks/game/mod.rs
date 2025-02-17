@@ -1,5 +1,6 @@
+use std::borrow::Cow;
+use std::cell::RefCell;
 use std::rc::Rc;
-use std::{borrow::Cow, cell::RefCell};
 
 use crate::core::game::{Game, GameStateName, GameStats};
 pub type MethodName = Cow<'static, str>;

@@ -1,4 +1,5 @@
-use super::{game::block::BlockYRange, vector2i::Vector2I};
+use super::game::block::BlockYRange;
+use super::vector2i::Vector2I;
 
 #[must_use]
 pub const fn create_points<const N: usize>(
@@ -57,9 +58,9 @@ pub fn get_translated_points<const N: usize>(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
+
+    use super::*;
 
     #[test]
     fn test_create_points() {

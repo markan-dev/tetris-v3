@@ -1,10 +1,9 @@
 use std::collections::HashMap;
 use std::hash::Hash;
 
+use super::Controls;
 use crate::config::ControlsConfig;
 use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
-
-use super::Controls;
 
 pub struct ControlsImpl<KeyId>
 where
@@ -70,10 +69,10 @@ where
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
     use test_case::test_case;
+
+    use super::*;
 
     #[test_case(
         Some("move_left"),

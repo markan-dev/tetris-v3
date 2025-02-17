@@ -71,10 +71,10 @@ impl Timer for TimerImpl {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
     use test_case::test_case;
+
+    use super::*;
 
     fn create_timer(initial_level: usize, duration_step: u64) -> TimerImpl {
         let mut timer = TimerImpl::new(
@@ -121,13 +121,13 @@ mod tests {
 
     #[test]
     fn test_reset() {
-        let update_indexes = [2];
+        let update_indices = [2];
         let expected = [false, false, false, false, true, false, true, false];
         let mut timer = create_timer(10, 4);
 
         let mut actual = [false; 8];
         for (i, item) in actual.iter_mut().enumerate() {
-            if update_indexes.contains(&i) {
+            if update_indices.contains(&i) {
                 timer.reset();
             }
             *item = timer.update();

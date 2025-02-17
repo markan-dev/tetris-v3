@@ -1,4 +1,4 @@
-mod bag;
+mod blocks_bag;
 mod board;
 mod computer;
 mod controls;
@@ -7,7 +7,7 @@ mod keyboard;
 mod timer;
 mod ui;
 
-pub use bag::*;
+pub use blocks_bag::*;
 pub use board::*;
 pub use computer::*;
 pub use controls::*;

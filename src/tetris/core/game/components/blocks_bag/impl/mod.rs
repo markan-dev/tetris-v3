@@ -1,9 +1,8 @@
 use rand::RngCore;
 use rand::seq::SliceRandom;
 
-use crate::core::game::block::BlockName;
-
 use super::BlocksBag;
+use crate::core::game::block::BlockName;
 
 pub struct BlocksBagImpl<const N: usize> {
     block_names: [BlockName; N],
@@ -39,10 +38,10 @@ impl<const N: usize> BlocksBag for BlocksBagImpl<N> {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use pretty_assertions::assert_eq;
     use rand::rngs::mock::StepRng;
+
+    use super::*;
 
     #[test]
     fn test_next() {

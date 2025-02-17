@@ -2,9 +2,9 @@ mod r#impl;
 
 pub use r#impl::*;
 
-use crate::core::game::{block::BlockName, score_computer::Points};
-
 use super::core::Vector2I;
+use crate::core::game::block::BlockName;
+use crate::core::game::score_computer::Points;
 
 pub trait Ui<
     const BOARD_WIDTH: usize,

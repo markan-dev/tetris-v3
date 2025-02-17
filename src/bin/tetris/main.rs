@@ -1,7 +1,8 @@
 mod default;
 
 use default::create_default_game_controller;
-use tetris::{input::ControlsImpl, prelude::*};
+use tetris::input::ControlsImpl;
+use tetris::prelude::*;
 
 fn main() {
     let controls = ControlsImpl::new(&CONFIG.controls);

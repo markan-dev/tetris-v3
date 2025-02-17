@@ -1,8 +1,7 @@
+use super::GameController;
 use crate::core::game::{Game, GameStateName, GameStats};
 use crate::input::Keyboard;
 use crate::input::action::{GameInputAction, InputAction, StateChangeAction};
-
-use super::GameController;
 
 pub struct GameControllerImpl {
     keyboard: Box<dyn Keyboard<Action = InputAction>>,
@@ -102,13 +101,14 @@ impl GameController for GameControllerImpl {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
-    use crate::test::mocks::{GameMock, KeyboardMock};
-    use pretty_assertions::assert_eq;
     use std::cell::RefCell;
     use std::rc::Rc;
+
+    use pretty_assertions::assert_eq;
     use test_case::test_case;
+
+    use super::*;
+    use crate::test::mocks::{GameMock, KeyboardMock};
 
     #[test_case(
         [

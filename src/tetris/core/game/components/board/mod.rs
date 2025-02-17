@@ -1,10 +1,10 @@
 mod r#impl;
 
 pub use r#impl::*;
-
 use thiserror::Error;
 
-use crate::core::{Vector2I, game::block::BlockName};
+use crate::core::Vector2I;
+use crate::core::game::block::BlockName;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BoardError {
