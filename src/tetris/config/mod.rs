@@ -3,19 +3,17 @@ mod game;
 mod score_computer;
 
 use std::hash::Hash;
+use std::ops::Mul;
 
 pub use controls::*;
 use crossterm::event::KeyCode;
 pub use game::*;
 pub use score_computer::*;
 
+use self::scored_action::{BackToBack, LevelMultiplier, ScoredActionConfig};
 use super::core::Vector2I;
 use super::core::utils::create_points;
 use crate::core::game::block::{BlockId, BlockPoints, BlockShape};
-use crate::core::game::score_computer::{
-    DropsScoreTable, LineClearsScoreTable, MiniTSpinsScoreTable,
-    PerfectClearScoreTable, ScoreTable, TSpinsScoreTable,
-};
 
 pub struct Config<KeyId, const S: usize, const N: usize>
 where
@@ -26,6 +24,8 @@ where
     pub game: GameConfig<S, N>,
     pub score_computer: ScoreComputerConfig,
 }
+
+const B2B_APPLIER: fn(usize) -> usize = |p| p + p / 2;
 
 pub const CONFIG: Config<KeyCode, 4, 7> = Config {
     controls: ControlsConfig {
@@ -85,34 +85,119 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         board_offset: 1,
     },
     score_computer: ScoreComputerConfig {
-        score_table: ScoreTable {
-            line_clears: LineClearsScoreTable {
-                single: 100,
-                double: 300,
-                triple: 500,
-                tetris: 800,
-            },
-            t_spins: TSpinsScoreTable {
-                no_lines: 400,
-                single: 800,
-                double: 1200,
-                triple: 1600,
-            },
-            mini_t_spins: MiniTSpinsScoreTable {
-                no_lines: 100,
-                single: 200,
-                double: 400,
-            },
-            drops: DropsScoreTable { soft: 1, hard: 2 },
-            perfect_clear: PerfectClearScoreTable {
-                single: 800,
-                double: 1200,
-                triple: 1800,
-                tetris: 2000,
-                back_to_back_tetris: 3200,
-            },
-            combo: 50,
-            back_to_back_multiplier: 1.5,
-        },
+        single: ScoredActionConfig::new(
+            100,
+            "single",
+            BackToBack::Break,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        double: ScoredActionConfig::new(
+            200,
+            "double",
+            BackToBack::Break,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        triple: ScoredActionConfig::new(
+            500,
+            "triple",
+            BackToBack::Break,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        tetris: ScoredActionConfig::new(
+            800,
+            "tetris",
+            BackToBack::Apply(B2B_APPLIER),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        mini_t_spin: ScoredActionConfig::new(
+            100,
+            "mini_t_spin",
+            BackToBack::Ignore,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        t_spin: ScoredActionConfig::new(
+            400,
+            "t_spin",
+            BackToBack::Ignore,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        mini_t_spin_single: ScoredActionConfig::new(
+            200,
+            "mini_t_spin_single",
+            BackToBack::Apply(B2B_APPLIER),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        t_spin_single: ScoredActionConfig::new(
+            800,
+            "t_spin_single",
+            BackToBack::Apply(B2B_APPLIER),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        mini_t_spin_double: ScoredActionConfig::new(
+            400,
+            "mini_t_spin_double",
+            BackToBack::Apply(B2B_APPLIER),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        t_spin_double: ScoredActionConfig::new(
+            1200,
+            "t_spin_double",
+            BackToBack::Apply(B2B_APPLIER),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        t_spin_triple: ScoredActionConfig::new(
+            1600,
+            "t_spin_triple",
+            BackToBack::Apply(B2B_APPLIER),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        soft_drop: ScoredActionConfig::new(
+            1,
+            "soft_drop",
+            BackToBack::Ignore,
+            LevelMultiplier::Ignore,
+        ),
+        hard_drop: ScoredActionConfig::new(
+            2,
+            "hard_drop",
+            BackToBack::Ignore,
+            LevelMultiplier::Ignore,
+        ),
+        perfect_clear_single: ScoredActionConfig::new(
+            900,
+            "perfect_clear_single",
+            BackToBack::Ignore,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        perfect_clear_double: ScoredActionConfig::new(
+            1500,
+            "perfect_clear_double",
+            BackToBack::Ignore,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        perfect_clear_triple: ScoredActionConfig::new(
+            2300,
+            "perfect_clear_triple",
+            BackToBack::Ignore,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        perfect_clear_tetris: ScoredActionConfig::new(
+            2800,
+            "perfect_clear_tetris",
+            BackToBack::Apply(|_| 4000),
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        combo: ScoredActionConfig::new(
+            50,
+            "combo",
+            BackToBack::Ignore,
+            LevelMultiplier::Apply(usize::mul),
+        ),
+        back_to_back: ScoredActionConfig::new(
+            0,
+            "back_to_back",
+            BackToBack::Ignore,
+            LevelMultiplier::Ignore,
+        ),
     },
 };

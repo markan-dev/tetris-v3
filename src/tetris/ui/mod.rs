@@ -12,18 +12,13 @@ pub trait Ui<
     const BLOCK_QUEUE_SIZE: usize,
 >
 {
-    type PointsLabel;
     fn draw_board(
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
     fn draw_falling_block(&mut self, points: &[Vector2I], id: Option<BlockId>);
     fn draw_level(&mut self, level: usize);
-    fn draw_score(
-        &mut self,
-        score: usize,
-        points: &[Points<Self::PointsLabel>],
-    );
+    fn draw_score(&mut self, score: usize, points: &[Points]);
     fn draw_next_blocks(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);
     fn render(&self);
 }

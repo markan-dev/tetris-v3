@@ -1,7 +1,7 @@
 pub enum ScoredAction {
-    LineClear(usize),
-    TSpin,
+    LineClear,
     MiniTSpin,
+    TSpin,
     SoftDrop,
     HardDrop(usize),
     PerfectClear,

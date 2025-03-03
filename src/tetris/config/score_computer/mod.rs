@@ -1,5 +1,25 @@
-use crate::core::game::score_computer::ScoreTable;
+use scored_action::ScoredActionConfig;
+
+pub mod scored_action;
 
 pub struct ScoreComputerConfig {
-    pub score_table: ScoreTable,
+    pub single: ScoredActionConfig,
+    pub double: ScoredActionConfig,
+    pub triple: ScoredActionConfig,
+    pub tetris: ScoredActionConfig,
+    pub mini_t_spin: ScoredActionConfig,
+    pub t_spin: ScoredActionConfig,
+    pub mini_t_spin_single: ScoredActionConfig,
+    pub t_spin_single: ScoredActionConfig,
+    pub mini_t_spin_double: ScoredActionConfig,
+    pub t_spin_double: ScoredActionConfig,
+    pub t_spin_triple: ScoredActionConfig,
+    pub soft_drop: ScoredActionConfig,
+    pub hard_drop: ScoredActionConfig,
+    pub perfect_clear_single: ScoredActionConfig,
+    pub perfect_clear_double: ScoredActionConfig,
+    pub perfect_clear_triple: ScoredActionConfig,
+    pub perfect_clear_tetris: ScoredActionConfig,
+    pub combo: ScoredActionConfig,
+    pub back_to_back: ScoredActionConfig,
 }

@@ -6,7 +6,7 @@ use crossterm::terminal::{Clear, ClearType};
 
 use crate::core::Vector2I;
 use crate::core::game::block::BlockId;
-use crate::core::game::score_computer::{Points, PointsLabel};
+use crate::core::game::score_computer::Points;
 use crate::ui::Ui;
 
 pub struct ConsoleUiImpl<
@@ -108,8 +108,6 @@ impl<
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
     for ConsoleUiImpl<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
 {
-    type PointsLabel = PointsLabel;
-
     fn draw_board(
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
@@ -125,7 +123,7 @@ impl<
         self.level_buffer = level;
     }
 
-    fn draw_score(&mut self, score: usize, _points: &[Points<PointsLabel>]) {
+    fn draw_score(&mut self, score: usize, _points: &[Points]) {
         self.score_buffer = score;
     }
 

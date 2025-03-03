@@ -1,7 +1,6 @@
 use std::hash::Hash;
 
 use tetris::config::Config;
-use tetris::core::game::score_computer::PointsLabel;
 use tetris::core::game_controller::{GameController, GameControllerImpl};
 use tetris::input::Keyboard;
 use tetris::input::action::InputAction;
@@ -19,12 +18,7 @@ pub fn create_default_game_controller<
 >(
     config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT>,
     keyboard: impl Keyboard<Action = InputAction> + 'static,
-    ui: impl Ui<
-        { BOARD_WIDTH },
-        { BOARD_HEIGHT },
-        { BLOCK_QUEUE_SIZE },
-        PointsLabel = PointsLabel,
-    > + 'static,
+    ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
 ) -> impl GameController {
     let game = create_default_game(config, ui);
 

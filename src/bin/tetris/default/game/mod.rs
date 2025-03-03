@@ -5,7 +5,7 @@ use tetris::config::Config;
 use tetris::core::game::blocks_bag::BlocksBagImpl;
 use tetris::core::game::board::BoardImpl;
 use tetris::core::game::level_computer::FixedLevelComputerImpl;
-use tetris::core::game::score_computer::{PointsLabel, ScoreComputerImpl};
+use tetris::core::game::score_computer::ScoreComputerImpl;
 use tetris::core::game::{Game, GameComponents, GameImpl, GameOptions};
 use tetris::ui::Ui;
 
@@ -20,12 +20,7 @@ pub fn create_default_game<
     const BOARD_HEIGHT: usize,
 >(
     config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT>,
-    ui: impl Ui<
-        { BOARD_WIDTH },
-        { BOARD_HEIGHT },
-        { BLOCK_QUEUE_SIZE },
-        PointsLabel = PointsLabel,
-    > + 'static,
+    ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
 ) -> impl Game {
     let board = BoardImpl::new();
     let bag = BlocksBagImpl::new(config.block_ids, Box::new(rng()));
@@ -45,7 +40,6 @@ pub fn create_default_game<
     let game_options = GameOptions { initial_level: 1 };
 
     GameImpl::<
-        PointsLabel,
         { BLOCK_SIZE },
         { BLOCK_COUNT },
         { BLOCK_QUEUE_SIZE },

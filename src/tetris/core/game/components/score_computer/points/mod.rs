@@ -1,16 +1,12 @@
-mod points_label;
-
-pub use points_label::*;
-
 #[derive(PartialEq, Eq, Debug)]
-pub struct Points<T> {
-    pub label: T,
-    pub points: usize,
+pub struct Points {
+    pub label: &'static str,
+    pub value: usize,
 }
 
-impl<T> Points<T> {
+impl Points {
     #[must_use]
-    pub const fn new(label: T, points: usize) -> Self {
-        Self { label, points }
+    pub const fn new(label: &'static str, value: usize) -> Self {
+        Self { label, value }
     }
 }

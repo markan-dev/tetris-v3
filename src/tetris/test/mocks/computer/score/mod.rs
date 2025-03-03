@@ -1,6 +1,4 @@
-use crate::core::game::score_computer::{
-    Points, PointsLabel, ScoreComputer, ScoredAction,
-};
+use crate::core::game::score_computer::{Points, ScoreComputer, ScoredAction};
 
 pub struct ScoreComputerMock;
 
@@ -18,15 +16,12 @@ impl Default for ScoreComputerMock {
 }
 
 impl ScoreComputer for ScoreComputerMock {
-    type PointsLabel = PointsLabel;
-
     fn compute_score(
         &mut self,
         _actions: &[ScoredAction],
         _level: usize,
-    ) -> Vec<Points<PointsLabel>> {
+        _lines: Option<usize>,
+    ) -> Vec<Points> {
         Vec::new()
     }
-
-    fn reset_combo(&mut self) {}
 }

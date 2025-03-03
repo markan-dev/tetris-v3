@@ -8,7 +8,6 @@ use crate::core::vector2i::Vector2I;
 
 pub struct GameImpl<
     'a,
-    PointsLabel,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -17,17 +16,11 @@ pub struct GameImpl<
 > {
     config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
     state: GameState<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
-    cp: GameComponents<
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_QUEUE_SIZE,
-        PointsLabel,
-    >,
+    cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>,
 }
 
 impl<
     'a,
-    PointsLabel,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -36,7 +29,6 @@ impl<
 >
     GameImpl<
         'a,
-        PointsLabel,
         BLOCK_SIZE,
         BLOCK_COUNT,
         BLOCK_QUEUE_SIZE,
@@ -48,12 +40,7 @@ impl<
     pub fn new(
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: &GameOptions,
-        cp: GameComponents<
-            BOARD_WIDTH,
-            BOARD_HEIGHT,
-            BLOCK_QUEUE_SIZE,
-            PointsLabel,
-        >,
+        cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>,
     ) -> Self {
         let mut game = GameImpl {
             config,
@@ -188,34 +175,44 @@ impl<
 
     fn collapse_lines(&mut self) {
         let lines = self.cp.board.collapse_lines().len();
-        self.add_score_for_placing_block(lines);
+        self.add_score_for_line_clear(lines);
         let level_delta = self.cp.level_computer.compute_level_delta(lines);
         if level_delta > 0 {
             self.increase_level(level_delta);
         }
     }
 
-    fn add_score_for_placing_block(&mut self, lines: usize) {
-        let mut actions = Vec::new();
-        if lines > 0 {
-            actions.push(ScoredAction::LineClear(lines));
-            if self.cp.board.is_empty() {
-                actions.push(ScoredAction::PerfectClear);
-            }
+    fn add_score_for_line_clear(&mut self, lines: usize) {
+        let mut actions = vec![];
+        if let Some(action) = self.get_line_clear_scored_action(lines) {
+            actions.push(action);
         }
-        if Self::is_t_spin() {
-            actions.push(ScoredAction::TSpin);
-        } else if Self::is_mini_t_spin() {
-            actions.push(ScoredAction::MiniTSpin);
+        if self.cp.board.is_empty() {
+            actions.push(ScoredAction::PerfectClear);
         }
-        self.add_score(&actions);
+        self.add_score(&actions, Some(lines));
     }
 
-    const fn is_t_spin() -> bool {
+    const fn get_line_clear_scored_action(
+        &self,
+        lines: usize,
+    ) -> Option<ScoredAction> {
+        if self.is_t_spin() {
+            Some(ScoredAction::TSpin)
+        } else if self.is_mini_t_spin() {
+            Some(ScoredAction::MiniTSpin)
+        } else if lines > 0 {
+            Some(ScoredAction::LineClear)
+        } else {
+            None
+        }
+    }
+
+    const fn is_t_spin(&self) -> bool {
         false
     }
 
-    const fn is_mini_t_spin() -> bool {
+    const fn is_mini_t_spin(&self) -> bool {
         false
     }
 
@@ -347,9 +344,10 @@ impl<
     }
 
     fn hard_drop_and_render(&mut self, distance: i32, lock: bool) {
-        #[allow(clippy::cast_sign_loss)]
-        self.add_score(&[ScoredAction::HardDrop(distance as usize)]);
         self.modify_block(|b| b.position.y += distance);
+        #[allow(clippy::cast_sign_loss)]
+        let distance = distance as usize;
+        self.add_score(&[ScoredAction::HardDrop(distance)], None);
         if lock {
             self.place_and_render();
         } else {
@@ -357,16 +355,19 @@ impl<
         }
     }
 
-    fn add_score(&mut self, actions: &[ScoredAction]) {
+    fn add_score(&mut self, actions: &[ScoredAction], lines: Option<usize>) {
+        let points = self.cp.score_computer.compute_score(
+            actions,
+            self.state.stats.level,
+            lines,
+        );
         let stats = &mut self.state.stats;
-        let points = self.cp.score_computer.compute_score(actions, stats.level);
-        stats.score += points.iter().map(|p| p.points).sum::<usize>();
+        stats.score += points.iter().map(|p| p.value).sum::<usize>();
         self.cp.ui.draw_score(stats.score, &points);
     }
 }
 
 impl<
-    PointsLabel,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
     const BLOCK_QUEUE_SIZE: usize,
@@ -375,7 +376,6 @@ impl<
 > Game
     for GameImpl<
         '_,
-        PointsLabel,
         BLOCK_SIZE,
         BLOCK_COUNT,
         BLOCK_QUEUE_SIZE,
@@ -426,7 +426,7 @@ impl<
     }
 
     fn soft_drop(&mut self) {
-        self.add_score(&[ScoredAction::SoftDrop]);
+        self.add_score(&[ScoredAction::SoftDrop], None);
         self.soft_drop_and_render();
     }
 
@@ -459,7 +459,6 @@ mod tests {
 
     use super::*;
     use crate::core::game::block::{BlockPoints, BlockShape};
-    use crate::core::game::score_computer::PointsLabel;
     use crate::core::utils::create_points;
     use crate::test::mocks::{
         BlocksBagMock, BoardMock, LevelComputerMock, ScoreComputerMock,
@@ -475,7 +474,7 @@ mod tests {
     const DEFAULT_OPTIONS: GameOptions = GameOptions { initial_level: 0 };
 
     fn create_components<const BLOCK_QUEUE_SIZE: usize>()
-    -> GameComponents<0, 0, BLOCK_QUEUE_SIZE, PointsLabel> {
+    -> GameComponents<0, 0, BLOCK_QUEUE_SIZE> {
         let board = BoardMock::<0>::new([], [], []);
         let bag = BlocksBagMock::new([]);
         let level_computer = LevelComputerMock::new();

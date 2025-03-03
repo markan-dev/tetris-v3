@@ -1,6 +1,6 @@
 use crate::core::Vector2I;
 use crate::core::game::block::BlockId;
-use crate::core::game::score_computer::{Points, PointsLabel};
+use crate::core::game::score_computer::Points;
 use crate::ui::Ui;
 
 pub struct UiMock {}
@@ -24,8 +24,6 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
 {
-    type PointsLabel = PointsLabel;
-
     fn draw_board(
         &mut self,
         _fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
@@ -45,5 +43,5 @@ impl<
 
     fn render(&self) {}
 
-    fn draw_score(&mut self, _score: usize, _points: &[Points<PointsLabel>]) {}
+    fn draw_score(&mut self, _score: usize, _points: &[Points]) {}
 }
