@@ -4,7 +4,7 @@ use crossterm::event::{Event, KeyCode, poll, read};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
 
 use crate::input::Controls;
-use crate::input::action::InputAction;
+use crate::input::input_action_id::InputActionId;
 use crate::input::keyboard::Keyboard;
 
 pub struct ConsoleKeyboardImpl {
@@ -33,7 +33,7 @@ impl Drop for ConsoleKeyboardImpl {
 }
 
 impl Keyboard for ConsoleKeyboardImpl {
-    type Action = InputAction;
+    type Action = InputActionId;
 
     fn get_input_action(&mut self) -> Option<Self::Action> {
         let pressed_key = poll(Duration::from_millis(8))

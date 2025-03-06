@@ -1,7 +1,7 @@
 use std::hash::Hash;
 
 use crate::input::Controls;
-use crate::input::action::InputAction;
+use crate::input::input_action_id::InputActionId;
 
 pub struct ControlsMock<KeyId>
 where
@@ -26,7 +26,10 @@ where
 {
     type KeyId = KeyId;
 
-    fn get_action(&self, _key_id: Option<Self::KeyId>) -> Option<&InputAction> {
+    fn get_action(
+        &self,
+        _key_id: Option<Self::KeyId>,
+    ) -> Option<&InputActionId> {
         None
     }
 }
