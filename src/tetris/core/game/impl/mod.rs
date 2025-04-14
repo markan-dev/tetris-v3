@@ -1,5 +1,5 @@
 use super::block::{BlockId, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION};
-use super::score_computer::ScoredAction;
+use super::score_computer::{Points, ScoredAction};
 use super::state::{GameState, GameStateName, GameStats};
 use super::{Game, GameComponents, GameOptions};
 use crate::config::GameConfig;
@@ -112,7 +112,7 @@ impl<
     ) -> [Vector2I; BLOCK_SIZE] {
         self.config
             .block_points
-            .get_points(id.0, rotation)
+            .get_points(id, rotation)
             .copied()
             .unwrap_or_else(|_| [Vector2I::default(); BLOCK_SIZE])
     }
@@ -120,7 +120,7 @@ impl<
     fn get_y_range(&self, id: BlockId) -> BlockYRange {
         self.config
             .block_points
-            .get_y_range(id.0)
+            .get_y_range(id)
             .copied()
             .unwrap_or_default()
     }
@@ -164,25 +164,16 @@ impl<
             .unwrap();
     }
 
-    fn place_and_render(&mut self) {
-        self.insert_block();
-        self.collapse_lines();
-        self.state.blocks.hold.reset();
-        self.draw_board();
-        self.generate_new_block();
-        self.cp.ui.render();
-    }
-
     fn collapse_lines(&mut self) {
         let lines = self.cp.board.collapse_lines().len();
-        self.add_score_for_line_clear(lines);
+        self.add_points_for_line_clear(lines);
         let level_delta = self.cp.level_computer.compute_level_delta(lines);
         if level_delta > 0 {
             self.increase_level(level_delta);
         }
     }
 
-    fn add_score_for_line_clear(&mut self, lines: usize) {
+    fn add_points_for_line_clear(&mut self, lines: usize) {
         let mut actions = vec![];
         if let Some(action) = self.get_line_clear_scored_action(lines) {
             actions.push(action);
@@ -190,7 +181,7 @@ impl<
         if self.cp.board.is_empty() {
             actions.push(ScoredAction::PerfectClear);
         }
-        self.add_score(&actions, Some(lines));
+        self.add_points(&actions, Some(lines));
     }
 
     const fn get_line_clear_scored_action(
@@ -246,15 +237,6 @@ impl<
             .then_some(rotated_points)
     }
 
-    fn soft_drop_and_render(&mut self) {
-        if self.can_move_by(Vector2I::DOWN) {
-            self.move_and_render(Vector2I::DOWN);
-        } else {
-            self.place_and_render();
-        }
-        self.cp.timer.reset();
-    }
-
     const fn compute_next_rotation(
         initial_rotation: usize,
         left: bool,
@@ -292,31 +274,6 @@ impl<
         position
     }
 
-    fn draw_falling_block(&mut self, use_colors: bool) {
-        self.cp.ui.draw_falling_block(
-            &self.get_translated_falling_block_points(),
-            use_colors.then_some(self.state.blocks.falling.id),
-        );
-    }
-
-    fn draw_board(&mut self) {
-        self.cp.ui.draw_board(self.cp.board.get_fields());
-    }
-
-    fn draw_next_blocks(&mut self) {
-        self.cp.ui.draw_next_blocks(&self.state.blocks.queue);
-    }
-
-    fn draw_level(&mut self) {
-        self.cp.ui.draw_level(self.state.stats.level);
-    }
-
-    fn draw_all(&mut self) {
-        self.draw_level();
-        self.draw_board();
-        self.draw_falling_block(true);
-    }
-
     fn modify_block(
         &mut self,
         modify_block: impl FnOnce(&mut FallingBlock<BLOCK_SIZE>),
@@ -324,6 +281,35 @@ impl<
         self.draw_falling_block(false);
         modify_block(&mut self.state.blocks.falling);
         self.draw_falling_block(true);
+    }
+
+    fn add_points(&mut self, actions: &[ScoredAction], lines: Option<usize>) {
+        let points = self.cp.score_computer.compute_score(
+            actions,
+            self.state.stats.level,
+            lines,
+        );
+        let stats = &mut self.state.stats;
+        stats.score += points.iter().map(|p| p.value).sum::<usize>();
+        self.draw_score(&points);
+    }
+
+    fn place_and_render(&mut self) {
+        self.insert_block();
+        self.collapse_lines();
+        self.state.blocks.hold.reset();
+        self.draw_board();
+        self.generate_new_block();
+        self.cp.ui.render();
+    }
+
+    fn soft_drop_and_render(&mut self) {
+        if self.can_move_by(Vector2I::DOWN) {
+            self.move_and_render(Vector2I::DOWN);
+        } else {
+            self.place_and_render();
+        }
+        self.cp.timer.reset();
     }
 
     fn move_and_render(&mut self, by: Vector2I) {
@@ -347,7 +333,7 @@ impl<
         self.modify_block(|b| b.position.y += distance);
         #[allow(clippy::cast_sign_loss)]
         let distance = distance as usize;
-        self.add_score(&[ScoredAction::HardDrop(distance)], None);
+        self.add_points(&[ScoredAction::HardDrop(distance)], None);
         if lock {
             self.place_and_render();
         } else {
@@ -355,15 +341,34 @@ impl<
         }
     }
 
-    fn add_score(&mut self, actions: &[ScoredAction], lines: Option<usize>) {
-        let points = self.cp.score_computer.compute_score(
-            actions,
-            self.state.stats.level,
-            lines,
+    fn draw_falling_block(&mut self, use_colors: bool) {
+        self.cp.ui.draw_falling_block(
+            &self.get_translated_falling_block_points(),
+            use_colors.then_some(self.state.blocks.falling.id),
         );
-        let stats = &mut self.state.stats;
-        stats.score += points.iter().map(|p| p.value).sum::<usize>();
-        self.cp.ui.draw_score(stats.score, &points);
+    }
+
+    fn draw_board(&mut self) {
+        self.cp.ui.draw_board(self.cp.board.get_fields());
+    }
+
+    fn draw_next_blocks(&mut self) {
+        self.cp.ui.draw_next_blocks(&self.state.blocks.queue);
+    }
+
+    fn draw_level(&mut self) {
+        self.cp.ui.draw_level(self.state.stats.level);
+    }
+
+    fn draw_score(&mut self, points: &[Points]) {
+        self.cp.ui.draw_score(self.state.stats.score, points);
+    }
+
+    fn draw_all(&mut self) {
+        self.draw_level();
+        self.draw_board();
+        self.draw_falling_block(true);
+        self.draw_score(&[]);
     }
 }
 
@@ -426,7 +431,7 @@ impl<
     }
 
     fn soft_drop(&mut self) {
-        self.add_score(&[ScoredAction::SoftDrop], None);
+        self.add_points(&[ScoredAction::SoftDrop], None);
         self.soft_drop_and_render();
     }
 
@@ -456,6 +461,7 @@ impl<
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
     use super::*;
     use crate::core::game::block::{BlockPoints, BlockShape};
@@ -490,6 +496,16 @@ mod tests {
             timer: Box::new(timer),
             ui: Box::new(ui),
         }
+    }
+
+    type DefaultGame = GameImpl<'static, 0, 0, 0, 0, 0>;
+
+    fn create_game() -> DefaultGame {
+        GameImpl::new(
+            &DEFAULT_CONFIG,
+            &DEFAULT_OPTIONS,
+            create_components::<0>(),
+        )
     }
 
     #[test]
@@ -536,21 +552,13 @@ mod tests {
 
     #[test]
     fn test_get_state_name() {
-        let game = GameImpl::new(
-            &DEFAULT_CONFIG,
-            &DEFAULT_OPTIONS,
-            create_components::<0>(),
-        );
+        let game = create_game();
         assert_eq!(game.get_state_name(), &game.state.name);
     }
 
     #[test]
     fn test_get_stats() {
-        let game = GameImpl::new(
-            &DEFAULT_CONFIG,
-            &DEFAULT_OPTIONS,
-            create_components::<0>(),
-        );
+        let game = create_game();
         assert_eq!(game.get_stats(), &game.state.stats);
     }
 
@@ -573,11 +581,17 @@ mod tests {
     const fn test_hold() {}
 
     #[test]
-    const fn test_play() {}
+    const fn test_game_over() {}
 
-    #[test]
-    const fn test_pause() {}
-
-    #[test]
-    const fn test_resume() {}
+    #[test_case(DefaultGame::play, GameStateName::Active; "play")]
+    #[test_case(DefaultGame::pause, GameStateName::Paused; "pause")]
+    #[test_case(DefaultGame::resume, GameStateName::Active; "resume")]
+    fn test_state_change(
+        modifier: fn(&mut DefaultGame),
+        state_name: GameStateName,
+    ) {
+        let mut game = create_game();
+        modifier(&mut game);
+        assert_eq!(game.get_state_name(), &state_name);
+    }
 }

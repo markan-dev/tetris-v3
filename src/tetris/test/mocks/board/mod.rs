@@ -32,7 +32,7 @@ impl<'a, const BLOCK_SIZE: usize> BoardMock<'a, BLOCK_SIZE> {
                 points_are_valid
                     .into_iter()
                     .map(|(p, i)| (p, MatchingField::new(i)))
-                    .collect::<HashMap<_, _>>(),
+                    .collect(),
             ),
             collapse_lines: create_getter_mock(collapse_lines),
         }
