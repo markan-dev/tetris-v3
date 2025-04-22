@@ -127,13 +127,20 @@ mod tests {
     use super::*;
     use crate::core::utils::create_points;
 
-    macro_rules! px {
-        ($id:literal) => {
-            Some(BlockId($id))
-        };
-        (_) => {
-            None
-        };
+    fn create_board_points<const X: usize, const Y: usize>(
+        input: &str,
+    ) -> [[Option<BlockId>; X]; Y] {
+        let mut points = [[None; X]; Y];
+        let input_points = input.trim().lines().map(|r| {
+            r.split_whitespace()
+                .map(|e| e.parse().map_or(None, |id| Some(BlockId(id))))
+        });
+        for (y, row) in input_points.enumerate() {
+            for (x, id) in row.enumerate() {
+                points[y][x] = id;
+            }
+        }
+        points
     }
 
     #[test]
@@ -173,11 +180,13 @@ mod tests {
         points: [Vector2I; N],
         expected: bool,
     ) {
-        let board_points = [
-            [px!(0), px!(_), px!(0)],
-            [px!(_), px!(0), px!(_)],
-            [px!(_), px!(_), px!(0)],
-        ];
+        let board_points = create_board_points::<3, 3>(
+            "
+            0 _ 0
+            _ 0 _
+            _ _ 0
+            ",
+        );
         let board = BoardImpl {
             points: board_points,
         };
@@ -186,35 +195,31 @@ mod tests {
     }
 
     #[test_case(
-        [
-            [px!(_)],
-        ],
+        create_board_points::<1, 1>("_"),
         create_points([(1, 0)]),
         BlockId(1),
         &Err(BoardError::OutOfBounds((1, 0).into())),
-        [
-            [px!(_)],
-        ];
+        create_board_points("_");
         "out of bounds"
     )]
     #[test_case(
-        [
-            [px!(_), px!(_), px!(3)],
-            [px!(_), px!(_), px!(_)],
-            [px!(2), px!(_), px!(4)],
-            [px!(_), px!(4), px!(6)],
-            [px!(1), px!(_), px!(5)],
-        ],
+        create_board_points::<3, 5>("
+            _ _ 3
+            _ _ _
+            2 _ 4
+            _ 4 6
+            1 _ 5
+        "),
         create_points([(1, 2), (1, 3), (1, 4)]),
         BlockId(0),
         &Ok(()),
-        [
-            [px!(_), px!(_), px!(3)],
-            [px!(_), px!(_), px!(_)],
-            [px!(2), px!(0), px!(4)],
-            [px!(_), px!(0), px!(6)],
-            [px!(1), px!(0), px!(5)],
-        ];
+        create_board_points::<3, 5>("
+            _ _ 3
+            _ _ _
+            2 0 4
+            _ 0 6
+            1 0 5
+        ");
         "in bounds"
     )]
     fn test_insert_block<const X: usize, const Y: usize, const N: usize>(
@@ -232,45 +237,45 @@ mod tests {
     }
 
     #[test_case(
-        [
-            [px!(_), px!(_), px!(1)],
-            [px!(1), px!(0), px!(_)],
-            [px!(4), px!(_), px!(5)],
-            [px!(_), px!(5), px!(3)],
-            [px!(6), px!(4), px!(_)],
-        ],
-        &[],
-        [
-            [px!(_), px!(_), px!(1)],
-            [px!(1), px!(0), px!(_)],
-            [px!(4), px!(_), px!(5)],
-            [px!(_), px!(5), px!(3)],
-            [px!(6), px!(4), px!(_)],
-        ];
+        create_board_points::<3, 5>("
+            _ _ 1
+            1 0 _
+            4 _ 5
+            _ 5 3
+            6 4 _
+        "),
+        create_board_points("
+            _ _ 1
+            1 0 _
+            4 _ 5
+            _ 5 3
+            6 4 _
+        "),
+        &[];
         "without lines"
     )]
     #[test_case(
-        [
-            [px!(_), px!(_), px!(1)],
-            [px!(1), px!(0), px!(0)],
-            [px!(4), px!(_), px!(2)],
-            [px!(5), px!(2), px!(3)],
-            [px!(6), px!(4), px!(0)],
-        ],
-        &[1, 3, 4],
-        [
-            [px!(_), px!(_), px!(_)],
-            [px!(_), px!(_), px!(_)],
-            [px!(_), px!(_), px!(_)],
-            [px!(_), px!(_), px!(1)],
-            [px!(4), px!(_), px!(2)],
-        ];
+        create_board_points::<3, 5>("
+            _ _ 1
+            1 0 0
+            4 _ 2
+            5 2 3
+            6 4 0
+        "),
+        create_board_points("
+            _ _ _
+            _ _ _
+            _ _ _
+            _ _ 1
+            4 _ 2
+        "),
+        &[1, 3, 4];
         "with lines"
     )]
     fn test_collapse_lines<const X: usize, const Y: usize>(
         points: [[Option<BlockId>; X]; Y],
-        expected_line_indices: &[usize],
         expected_points: [[Option<BlockId>; X]; Y],
+        expected_line_indices: &[usize],
     ) {
         let mut board = BoardImpl { points };
         let line_indices = board.collapse_lines();
