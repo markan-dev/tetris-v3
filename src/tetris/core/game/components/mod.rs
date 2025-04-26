@@ -8,7 +8,6 @@ use blocks_bag::BlocksBag;
 use board::Board;
 use level_computer::LevelComputer;
 use score_computer::ScoreComputer;
-use timer::Timer;
 
 use crate::ui::Ui;
 
@@ -21,6 +20,5 @@ pub struct GameComponents<
     pub blocks_bag: Box<dyn BlocksBag>,
     pub level_computer: Box<dyn LevelComputer>,
     pub score_computer: Box<dyn ScoreComputer>,
-    pub timer: Box<dyn Timer>,
     pub ui: Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>>,
 }

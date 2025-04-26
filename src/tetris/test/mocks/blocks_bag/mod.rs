@@ -1,23 +1,27 @@
-use std::array::IntoIter;
-
 use crate::core::game::block::BlockId;
 use crate::core::game::blocks_bag::BlocksBag;
 
-pub struct BlocksBagMock<const N: usize> {
-    block_ids: IntoIter<BlockId, N>,
+pub struct BlocksBagMock {
+    index: usize,
 }
 
-impl<const N: usize> BlocksBagMock<N> {
+impl BlocksBagMock {
     #[must_use]
-    pub fn new(block_ids: [BlockId; N]) -> Self {
-        Self {
-            block_ids: block_ids.into_iter(),
-        }
+    pub const fn new() -> Self {
+        Self { index: 0 }
     }
 }
 
-impl<const N: usize> BlocksBag for BlocksBagMock<N> {
+impl Default for BlocksBagMock {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl BlocksBag for BlocksBagMock {
     fn next(&mut self) -> BlockId {
-        self.block_ids.next().unwrap_or_default()
+        let id = BlockId(self.index);
+        self.index += 1;
+        id
     }
 }

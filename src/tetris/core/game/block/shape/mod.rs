@@ -27,11 +27,11 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::core::utils::create_points;
+    use crate::core::utils::points;
 
     #[test]
     fn test_new() {
-        let points = create_points([(1, 2), (3, 4)]);
+        let points = points([(1, 2), (3, 4)]);
         let rotation_offset = (0, 1).into();
         let shape = BlockShape::new(points, Some(rotation_offset));
 

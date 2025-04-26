@@ -26,7 +26,7 @@ impl Vector2I {
     }
 
     #[must_use]
-    pub const fn get_rotated_clockwise(self, offset: Self) -> Self {
+    pub const fn rotated(self, offset: Self) -> Self {
         Self {
             x: -self.y + offset.x,
             y: self.x + offset.y,
@@ -129,10 +129,10 @@ mod tests {
     }
 
     #[test]
-    fn test_rotate_right() {
+    fn test_get_rotated() {
         let vector = Vector2I::new(2, 4);
         let offset = Vector2I::new(0, 1);
-        let rotated = vector.get_rotated_clockwise(offset);
+        let rotated = vector.rotated(offset);
 
         assert_eq!(rotated, (-4, 3).into());
     }

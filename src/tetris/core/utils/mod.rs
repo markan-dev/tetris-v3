@@ -1,10 +1,7 @@
-use super::game::block::BlockYRange;
 use super::vector2i::Vector2I;
 
 #[must_use]
-pub const fn create_points<const N: usize>(
-    points: [(i32, i32); N],
-) -> [Vector2I; N] {
+pub const fn points<const N: usize>(points: [(i32, i32); N]) -> [Vector2I; N] {
     let mut result = [Vector2I::ZERO; N];
     let mut i = 0;
     while i < N {
@@ -15,41 +12,21 @@ pub const fn create_points<const N: usize>(
 }
 
 #[must_use]
-pub const fn get_rotated_points<const N: usize>(
+pub const fn rotate<const N: usize>(
     points: &[Vector2I; N],
     offset: Vector2I,
 ) -> [Vector2I; N] {
-    let mut rotated_points = [Vector2I::ZERO; N];
+    let mut rotated = [Vector2I::ZERO; N];
     let mut i = 0;
     while i < N {
-        rotated_points[i] = points[i].get_rotated_clockwise(offset);
+        rotated[i] = points[i].rotated(offset);
         i += 1;
     }
-    rotated_points
+    rotated
 }
 
 #[must_use]
-pub const fn get_y_range(points: &[Vector2I]) -> BlockYRange {
-    if points.is_empty() {
-        return BlockYRange::ZERO;
-    }
-    let mut range = BlockYRange::new(points.first().unwrap().y);
-
-    let mut i = 1;
-    while i < points.len() {
-        let y = points[i].y;
-        if y > range.max {
-            range.max = y;
-        } else if y < range.min {
-            range.min = y;
-        }
-        i += 1;
-    }
-    range
-}
-
-#[must_use]
-pub fn get_translated_points<const N: usize>(
+pub fn translate<const N: usize>(
     points: [Vector2I; N],
     position: Vector2I,
 ) -> [Vector2I; N] {
@@ -63,41 +40,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_create_points() {
-        let points = create_points([(1, 2), (3, 4), (5, 6)]);
+    fn test_points() {
+        let points = points([(1, 2), (3, 4), (5, 6)]);
 
         let expected = [(1, 2).into(), (3, 4).into(), (5, 6).into()];
         assert_eq!(points, expected);
     }
 
     #[test]
-    fn test_get_rotated_points() {
-        let rotated_points = get_rotated_points(
-            &create_points([(1, 2), (3, 4), (5, 6)]),
-            (0, 1).into(),
-        );
+    fn test_rotate() {
+        let rotated_points =
+            rotate(&points([(1, 2), (3, 4), (5, 6)]), (0, 1).into());
 
-        let expected = create_points([(-2, 2), (-4, 4), (-6, 6)]);
+        let expected = points([(-2, 2), (-4, 4), (-6, 6)]);
 
         assert_eq!(rotated_points, expected);
     }
 
     #[test]
-    fn test_get_y_range() {
-        const Y_RANGE: BlockYRange =
-            get_y_range(&create_points([(1, 2), (3, 4), (5, 6)]));
-
-        let expected = BlockYRange { min: 2, max: 6 };
-
-        assert_eq!(Y_RANGE, expected);
-    }
-
-    #[test]
-    fn test_get_translated_points() {
-        let points: [Vector2I; 3] = create_points([(1, 2), (3, 4), (5, 6)]);
+    fn test_translate() {
+        let actual: [Vector2I; 3] = points([(1, 2), (3, 4), (5, 6)]);
         let position = (3, 5).into();
-        let expected = create_points([(4, 7), (6, 9), (8, 11)]);
+        let expected = points([(4, 7), (6, 9), (8, 11)]);
 
-        assert_eq!(get_translated_points(points, position), expected);
+        assert_eq!(translate(actual, position), expected);
     }
 }

@@ -1,3 +1,5 @@
+use crate::core::Vector2I;
+
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct BlockYRange {
     pub min: i32,
@@ -16,7 +18,27 @@ impl BlockYRange {
     }
 
     #[must_use]
-    pub const fn get_translated(self, rhs: i32) -> Self {
+    pub const fn from_points(points: &[Vector2I]) -> Self {
+        if points.is_empty() {
+            return Self::ZERO;
+        }
+        let mut range = Self::new(points.first().unwrap().y);
+
+        let mut i = 1;
+        while i < points.len() {
+            let y = points[i].y;
+            if y > range.max {
+                range.max = y;
+            } else if y < range.min {
+                range.min = y;
+            }
+            i += 1;
+        }
+        range
+    }
+
+    #[must_use]
+    pub const fn translated(self, rhs: i32) -> Self {
         Self {
             min: self.min + rhs,
             max: self.max + rhs,
@@ -29,6 +51,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::core::utils::points;
 
     #[test]
     fn test_new() {
@@ -38,9 +61,19 @@ mod tests {
     }
 
     #[test]
+    fn test_from_points() {
+        const Y_RANGE: BlockYRange =
+            BlockYRange::from_points(&points([(1, 2), (3, 4), (5, 6)]));
+
+        let expected = BlockYRange { min: 2, max: 6 };
+
+        assert_eq!(Y_RANGE, expected);
+    }
+
+    #[test]
     fn test_get_translated() {
         let y_range = BlockYRange::new(3);
-        let translated = y_range.get_translated(-2);
+        let translated = y_range.translated(-2);
 
         assert_eq!(translated, BlockYRange::new(1));
     }

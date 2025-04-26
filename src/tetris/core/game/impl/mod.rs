@@ -1,9 +1,9 @@
 use super::block::{BlockId, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION};
 use super::score_computer::{Points, ScoredAction};
-use super::state::{GameState, GameStateName, GameStats};
+use super::state::{GameState, GameStats};
 use super::{Game, GameComponents, GameOptions};
 use crate::config::GameConfig;
-use crate::core::utils::get_translated_points;
+use crate::core::utils::translate;
 use crate::core::vector2i::Vector2I;
 
 pub struct GameImpl<
@@ -47,7 +47,6 @@ impl<
             state: GameState::new(options),
             cp,
         };
-        game.cp.timer.set_tick_duration(game.state.stats.level);
         game.state
             .blocks
             .queue
@@ -58,32 +57,28 @@ impl<
     }
 
     fn get_translated_falling_block_points(&self) -> [Vector2I; BLOCK_SIZE] {
-        get_translated_points(
+        translate(
             self.state.blocks.falling.points,
             self.state.blocks.falling.position,
         )
     }
 
     fn generate_block(&mut self, id: BlockId) {
-        self.state.blocks.falling = self.create_falling_block(id);
+        let (falling_block, is_valid) = self.create_falling_block(id);
+        self.state.blocks.falling = falling_block;
+        if !is_valid {
+            self.state.is_finished = true;
+        }
         self.draw_falling_block(true);
         self.draw_next_blocks();
-        self.check_game_over();
-    }
-
-    fn check_game_over(&mut self) {
-        let translated_points = self.get_translated_falling_block_points();
-        if !self.cp.board.points_are_valid(&translated_points) {
-            self.game_over();
-        }
     }
 
     fn generate_new_block(&mut self) {
-        let id = self.push_block_queue();
+        let id = self.get_next_block();
         self.generate_block(id);
     }
 
-    fn push_block_queue(&mut self) -> BlockId {
+    fn get_next_block(&mut self) -> BlockId {
         if BLOCK_QUEUE_SIZE == 0 {
             return self.cp.blocks_bag.next();
         }
@@ -94,15 +89,15 @@ impl<
         next
     }
 
-    const fn game_over(&mut self) {
-        self.state.name = GameStateName::Ended;
-    }
-
-    fn create_falling_block(&self, id: BlockId) -> FallingBlock<BLOCK_SIZE> {
+    fn create_falling_block(
+        &self,
+        id: BlockId,
+    ) -> (FallingBlock<BLOCK_SIZE>, bool) {
         let points = self.get_points(id, 0);
         let y_range = self.get_y_range(id);
-        let position = self.compute_initial_position(points, y_range);
-        FallingBlock::new(id, points, position)
+        let (position, is_valid) =
+            self.compute_initial_position(points, y_range);
+        (FallingBlock::new(id, points, position), is_valid)
     }
 
     fn get_points(
@@ -113,7 +108,7 @@ impl<
         self.config
             .block_points
             .get_points(id, rotation)
-            .copied()
+            .cloned()
             .unwrap_or_else(|_| [Vector2I::default(); BLOCK_SIZE])
     }
 
@@ -121,7 +116,7 @@ impl<
         self.config
             .block_points
             .get_y_range(id)
-            .copied()
+            .cloned()
             .unwrap_or_default()
     }
 
@@ -129,29 +124,22 @@ impl<
         &self,
         points: [Vector2I; BLOCK_SIZE],
         y_range: BlockYRange,
-    ) -> Vector2I {
+    ) -> (Vector2I, bool) {
         let mut position = self.config.initial_block_position;
-        while self.should_be_moved_up(points, y_range, position) {
-            position.y -= 1;
-        }
-        position
+        let valid = loop {
+            let valid =
+                self.cp.board.points_valid(&translate(points, position));
+            if !valid && self.can_be_moved_up(y_range.translated(position.y)) {
+                position.y -= 1;
+            } else {
+                break valid;
+            }
+        };
+        (position, valid)
     }
 
-    fn should_be_moved_up(
-        &self,
-        points: [Vector2I; BLOCK_SIZE],
-        y_range: BlockYRange,
-        position: Vector2I,
-    ) -> bool {
-        let y_range = y_range.get_translated(position.y);
-        let translated_points = get_translated_points(points, position);
-        !self.cp.board.points_are_valid(&translated_points)
-            && y_range.min > 0
-            && y_range.max > i32::from(self.config.board_offset)
-    }
-
-    fn tick(&mut self) {
-        self.soft_drop_and_render();
+    fn can_be_moved_up(&self, y_range: BlockYRange) -> bool {
+        y_range.min > 0 && y_range.max > i32::from(self.config.board_offset)
     }
 
     fn insert_block(&mut self) {
@@ -167,9 +155,10 @@ impl<
     fn collapse_lines(&mut self) {
         let lines = self.cp.board.collapse_lines().len();
         self.add_points_for_line_clear(lines);
-        let level_delta = self.cp.level_computer.compute_level_delta(lines);
-        if level_delta > 0 {
-            self.increase_level(level_delta);
+        let delta = self.cp.level_computer.compute_level_delta(lines);
+        if delta > 0 {
+            self.state.stats.level += delta;
+            self.draw_level();
         }
     }
 
@@ -207,18 +196,12 @@ impl<
         false
     }
 
-    fn increase_level(&mut self, by: usize) {
-        self.state.stats.level += by;
-        self.cp.timer.set_tick_duration(self.state.stats.level);
-        self.draw_level();
-    }
-
     fn can_move_by(&self, by: Vector2I) -> bool {
-        let translated_points = get_translated_points(
+        let translated_points = translate(
             self.state.blocks.falling.points,
             self.state.blocks.falling.position + by,
         );
-        self.cp.board.points_are_valid(&translated_points)
+        self.cp.board.points_valid(&translated_points)
     }
 
     fn can_rotate(
@@ -227,13 +210,11 @@ impl<
     ) -> Option<[Vector2I; BLOCK_SIZE]> {
         let rotated_points =
             self.get_points(self.state.blocks.falling.id, new_rotation);
-        let translated_points = get_translated_points(
-            rotated_points,
-            self.state.blocks.falling.position,
-        );
+        let translated_points =
+            translate(rotated_points, self.state.blocks.falling.position);
         self.cp
             .board
-            .points_are_valid(&translated_points)
+            .points_valid(&translated_points)
             .then_some(rotated_points)
     }
 
@@ -265,7 +246,7 @@ impl<
 
     fn compute_lowest_position(&self) -> Vector2I {
         let mut position = self.state.blocks.falling.position;
-        while self.cp.board.points_are_valid(&get_translated_points(
+        while self.cp.board.points_valid(&translate(
             self.state.blocks.falling.points,
             position + Vector2I::DOWN,
         )) {
@@ -309,7 +290,6 @@ impl<
         } else {
             self.place_and_render();
         }
-        self.cp.timer.reset();
     }
 
     fn move_and_render(&mut self, by: Vector2I) {
@@ -388,18 +368,8 @@ impl<
         BOARD_HEIGHT,
     >
 {
-    fn get_state_name(&self) -> &GameStateName {
-        &self.state.name
-    }
-
     fn get_stats(&self) -> &GameStats {
         &self.state.stats
-    }
-
-    fn update(&mut self) {
-        if self.cp.timer.update() {
-            self.tick();
-        }
     }
 
     fn move_by(&mut self, by: i32) {
@@ -427,11 +397,12 @@ impl<
         } else {
             self.hard_drop_and_render(distance, lock);
         }
-        self.cp.timer.reset();
     }
 
-    fn soft_drop(&mut self) {
-        self.add_points(&[ScoredAction::SoftDrop], None);
+    fn soft_drop(&mut self, is_auto: bool) {
+        if !is_auto {
+            self.add_points(&[ScoredAction::SoftDrop], None);
+        }
         self.soft_drop_and_render();
     }
 
@@ -443,35 +414,26 @@ impl<
     }
 
     fn play(&mut self) {
-        self.state.name = GameStateName::Active;
-        self.cp.timer.reset();
         self.cp.ui.render();
     }
 
-    fn pause(&mut self) {
-        self.state.name = GameStateName::Paused;
-    }
-
-    fn resume(&mut self) {
-        self.state.name = GameStateName::Active;
-        self.cp.timer.reset();
+    fn is_finished(&self) -> bool {
+        self.state.is_finished
     }
 }
 
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use test_case::test_case;
 
     use super::*;
     use crate::core::game::block::{BlockPoints, BlockShape};
-    use crate::core::utils::create_points;
+    use crate::core::utils::points;
     use crate::test::mocks::{
-        BlocksBagMock, BoardMock, LevelComputerMock, ScoreComputerMock,
-        TimerMock, UiMock,
+        BlocksBagMock, BoardMock, LevelComputerMock, ScoreComputerMock, UiMock,
     };
 
-    const DEFAULT_CONFIG: GameConfig<0, 0> = GameConfig {
+    const DEFAULT_CONFIG: GameConfig<1, 0> = GameConfig {
         initial_block_position: Vector2I::ZERO,
         block_points: BlockPoints::new(&[]),
         board_offset: 0,
@@ -479,13 +441,14 @@ mod tests {
 
     const DEFAULT_OPTIONS: GameOptions = GameOptions { initial_level: 0 };
 
-    fn create_components<const BLOCK_QUEUE_SIZE: usize>()
-    -> GameComponents<0, 0, BLOCK_QUEUE_SIZE> {
-        let board = BoardMock::<0>::new([], [], []);
-        let bag = BlocksBagMock::new([]);
+    fn create_components<
+        const BLOCK_SIZE: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+    >() -> GameComponents<0, 0, BLOCK_QUEUE_SIZE> {
+        let board = BoardMock::<BLOCK_SIZE>::new([], [], []);
+        let bag = BlocksBagMock::new();
         let level_computer = LevelComputerMock::new();
         let score_computer = ScoreComputerMock::new();
-        let timer = TimerMock::new(0);
         let ui = UiMock::new();
 
         GameComponents {
@@ -493,19 +456,32 @@ mod tests {
             blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),
             score_computer: Box::new(score_computer),
-            timer: Box::new(timer),
             ui: Box::new(ui),
         }
     }
 
-    type DefaultGame = GameImpl<'static, 0, 0, 0, 0, 0>;
-
-    fn create_game() -> DefaultGame {
+    fn create_game<
+        const N: usize,
+        const S: usize,
+        const BLOCK_QUEUE_SIZE: usize,
+    >(
+        config: &GameConfig<S, N>,
+    ) -> GameImpl<S, N, BLOCK_QUEUE_SIZE, 0, 0> {
         GameImpl::new(
-            &DEFAULT_CONFIG,
+            config,
             &DEFAULT_OPTIONS,
-            create_components::<0>(),
+            create_components::<S, BLOCK_QUEUE_SIZE>(),
         )
+    }
+
+    fn create_config<const N: usize, const S: usize>(
+        block_points: BlockPoints<S, N>,
+    ) -> GameConfig<S, N> {
+        GameConfig {
+            initial_block_position: Vector2I::ZERO,
+            block_points,
+            board_offset: 0,
+        }
     }
 
     #[test]
@@ -513,7 +489,7 @@ mod tests {
         let config = GameConfig {
             initial_block_position: (3, 7).into(),
             block_points: BlockPoints::new(&[BlockShape::new(
-                create_points([(0, 1), (9, 4)]),
+                points([(0, 1), (9, 4)]),
                 None,
             )]),
             board_offset: 0,
@@ -522,54 +498,74 @@ mod tests {
             &config,
             &GameOptions { initial_level: 6 },
             GameComponents {
-                blocks_bag: Box::new(BlocksBagMock::new([
-                    BlockId(0),
-                    BlockId(1),
-                    BlockId(2),
-                ])),
-                board: Box::new(BoardMock::new(
-                    [],
-                    [(create_points([(3, 8), (12, 11)]), &[0, 1])],
-                    [],
-                )),
-                ..create_components::<2>()
+                blocks_bag: Box::new(BlocksBagMock::new()),
+                board: Box::new(BoardMock::<0>::new([], [], [])),
+                ..create_components::<2, 2>()
             },
         );
 
-        assert_eq!(game.state.name, GameStateName::Initialized);
         assert_eq!(game.state.stats.level, 6);
         assert_eq!(game.state.stats.score, 0);
         assert_eq!(game.state.blocks.falling.id, BlockId(0));
-        assert_eq!(
-            game.state.blocks.falling.points,
-            create_points([(0, 1), (9, 4)])
-        );
+        assert_eq!(game.state.blocks.falling.points, points([(0, 1), (9, 4)]));
         assert_eq!(game.state.blocks.falling.position, (3, 7).into());
         assert_eq!(game.state.blocks.falling.rotation, 0);
         assert_eq!(game.state.blocks.hold.can_store(), true);
-        assert_eq!(game.state.blocks.queue, [BlockId(1), BlockId(2)]);
-    }
-
-    #[test]
-    fn test_get_state_name() {
-        let game = create_game();
-        assert_eq!(game.get_state_name(), &game.state.name);
+        assert_eq!(game.is_finished(), false);
     }
 
     #[test]
     fn test_get_stats() {
-        let game = create_game();
+        let game = create_game::<0, 1, 0>(&DEFAULT_CONFIG);
         assert_eq!(game.get_stats(), &game.state.stats);
     }
 
     #[test]
-    const fn test_update() {}
+    fn test_move_by() {
+        let mut game = create_game::<0, 1, 0>(&DEFAULT_CONFIG);
+        game.cp.board = Box::new(BoardMock::new(
+            [],
+            [([(-1, 0).into()], &[0]), ([(2, 0).into()], &[0])],
+            [],
+        ));
+        game.state.blocks.falling.position = (1, 0).into();
+        for _ in 0..2 {
+            game.move_by(-1);
+            assert_eq!(game.state.blocks.falling.position, (0, 0).into());
+        }
+        for _ in 0..2 {
+            game.move_by(1);
+            assert_eq!(game.state.blocks.falling.position, (1, 0).into());
+        }
+    }
 
     #[test]
-    const fn test_move_by() {}
+    fn test_rotate() {
+        let config = create_config(BlockPoints::new(&[BlockShape::new(
+            [(1, 0).into()],
+            None,
+        )]));
+        let mut game = create_game::<1, 1, 0>(&config);
+        game.cp.board = Box::new(BoardMock::new(
+            [],
+            [([(0, -1).into()], &[0]), ([(-1, 0).into()], &[0])],
+            [],
+        ));
+        game.state.blocks.falling.points = [(1, 0).into()];
+        for _ in 0..2 {
+            game.rotate(false);
+            assert_eq!(game.state.blocks.falling.rotation, 1);
+            assert_eq!(game.state.blocks.falling.points, [(0, 1).into()]);
+        }
+        for _ in 0..2 {
+            game.rotate(true);
+            assert_eq!(game.state.blocks.falling.rotation, 0);
+            assert_eq!(game.state.blocks.falling.points, [(1, 0).into()]);
+        }
+    }
 
     #[test]
-    const fn test_rotate() {}
+    const fn test_locking_hard_drop() {}
 
     #[test]
     const fn test_hard_drop() {}
@@ -581,17 +577,11 @@ mod tests {
     const fn test_hold() {}
 
     #[test]
-    const fn test_game_over() {}
-
-    #[test_case(DefaultGame::play, GameStateName::Active; "play")]
-    #[test_case(DefaultGame::pause, GameStateName::Paused; "pause")]
-    #[test_case(DefaultGame::resume, GameStateName::Active; "resume")]
-    fn test_state_change(
-        modifier: fn(&mut DefaultGame),
-        state_name: GameStateName,
-    ) {
-        let mut game = create_game();
-        modifier(&mut game);
-        assert_eq!(game.get_state_name(), &state_name);
+    fn test_is_finished() {
+        let mut game = create_game::<0, 1, 0>(&DEFAULT_CONFIG);
+        game.state.is_finished = true;
+        assert_eq!(game.is_finished(), true);
+        game.state.is_finished = false;
+        assert_eq!(game.is_finished(), false);
     }
 }

@@ -2,46 +2,36 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::game::{Game, GameStateName, GameStats};
+use crate::core::game::{Game, GameStats};
 pub type MethodName = Cow<'static, str>;
 
 pub struct GameMock {
-    state: GameStateName,
     called_methods: Rc<RefCell<Vec<MethodName>>>,
-    end_after_method: Option<MethodName>,
+    end_after: Option<usize>,
+    counter: usize,
 }
 
 impl GameMock {
-    pub fn new(
+    pub const fn new(
         called_methods: Rc<RefCell<Vec<MethodName>>>,
-        end_after_method: Option<&'static str>,
+        end_after: Option<usize>,
     ) -> Self {
         Self {
-            state: GameStateName::Initialized,
             called_methods,
-            end_after_method: end_after_method.map(Cow::from),
+            end_after,
+            counter: 0,
         }
     }
 
     fn add_method_name(&mut self, name: Cow<'static, str>) {
-        self.called_methods.borrow_mut().push(name.clone());
-        if Some(name) == self.end_after_method {
-            self.state = GameStateName::Ended;
-        }
+        self.called_methods.borrow_mut().push(name);
+        self.counter += 1;
     }
 }
 
 impl Game for GameMock {
-    fn get_state_name(&self) -> &GameStateName {
-        &self.state
-    }
-
     fn get_stats(&self) -> &GameStats {
         &GameStats { level: 0, score: 0 }
-    }
-
-    fn update(&mut self) {
-        self.add_method_name("Update".into());
     }
 
     fn move_by(&mut self, by: i32) {
@@ -56,8 +46,8 @@ impl Game for GameMock {
         self.add_method_name(format!("HardDrop({lock:?})").into());
     }
 
-    fn soft_drop(&mut self) {
-        self.add_method_name("SoftDrop".into());
+    fn soft_drop(&mut self, is_auto: bool) {
+        self.add_method_name(format!("SoftDrop({is_auto:?})").into());
     }
 
     fn hold(&mut self) {
@@ -65,17 +55,10 @@ impl Game for GameMock {
     }
 
     fn play(&mut self) {
-        self.state = GameStateName::Active;
         self.add_method_name("Play".into());
     }
 
-    fn pause(&mut self) {
-        self.state = GameStateName::Paused;
-        self.add_method_name("Pause".into());
-    }
-
-    fn resume(&mut self) {
-        self.state = GameStateName::Active;
-        self.add_method_name("Resume".into());
+    fn is_finished(&self) -> bool {
+        self.end_after.is_some_and(|max| self.counter >= max)
     }
 }

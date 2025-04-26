@@ -1,5 +1,5 @@
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum GameStateName {
+pub enum GameStatus {
     Initialized,
     Active,
     Paused,

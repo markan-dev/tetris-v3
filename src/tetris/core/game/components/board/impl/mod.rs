@@ -97,7 +97,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
         self.points.iter().all(|r| r.iter().all(Option::is_none))
     }
 
-    fn points_are_valid(&self, points: &[Vector2I]) -> bool {
+    fn points_valid(&self, points: &[Vector2I]) -> bool {
         points
             .iter()
             .all(|pos| self.at(*pos).is_some_and(Option::is_none))
@@ -125,9 +125,9 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::core::utils::create_points;
+    use crate::core::utils::points;
 
-    fn create_board_points<const X: usize, const Y: usize>(
+    fn board_points<const X: usize, const Y: usize>(
         input: &str,
     ) -> [[Option<BlockId>; X]; Y] {
         let mut points = [[None; X]; Y];
@@ -155,32 +155,30 @@ mod tests {
     fn test_is_empty() {
         let mut board = BoardImpl::<2, 4>::new();
         assert_eq!(board.is_empty(), true);
-        board
-            .insert_block(&create_points([(0, 0)]), BlockId(0))
-            .unwrap();
+        board.insert_block(&[(0, 0).into()], BlockId(0)).unwrap();
         assert_eq!(board.is_empty(), false);
     }
 
     #[test_case(
-        create_points([(10, 4), (0, 1)]),
+        points([(10, 4), (0, 1)]),
         false;
         "out of bounds"
     )]
     #[test_case(
-        create_points([(0, 0), (1, 0)]),
+        points([(0, 0), (1, 0)]),
         false;
         "invalid"
     )]
     #[test_case(
-        create_points([(1, 2), (0, 2)]),
+        points([(1, 2), (0, 2)]),
         true;
         "valid"
     )]
-    fn test_points_are_valid<const N: usize>(
+    fn test_points_valid<const N: usize>(
         points: [Vector2I; N],
         expected: bool,
     ) {
-        let board_points = create_board_points::<3, 3>(
+        let board_points = board_points::<3, 3>(
             "
             0 _ 0
             _ 0 _
@@ -191,29 +189,29 @@ mod tests {
             points: board_points,
         };
 
-        assert_eq!(board.points_are_valid(&points), expected);
+        assert_eq!(board.points_valid(&points), expected);
     }
 
     #[test_case(
-        create_board_points::<1, 1>("_"),
-        create_points([(1, 0)]),
+        board_points::<1, 1>("_"),
+        points([(1, 0)]),
         BlockId(1),
         &Err(BoardError::OutOfBounds((1, 0).into())),
-        create_board_points("_");
+        board_points("_");
         "out of bounds"
     )]
     #[test_case(
-        create_board_points::<3, 5>("
+        board_points::<3, 5>("
             _ _ 3
             _ _ _
             2 _ 4
             _ 4 6
             1 _ 5
         "),
-        create_points([(1, 2), (1, 3), (1, 4)]),
+        points([(1, 2), (1, 3), (1, 4)]),
         BlockId(0),
         &Ok(()),
-        create_board_points::<3, 5>("
+        board_points::<3, 5>("
             _ _ 3
             _ _ _
             2 0 4
@@ -237,14 +235,14 @@ mod tests {
     }
 
     #[test_case(
-        create_board_points::<3, 5>("
+        board_points::<3, 5>("
             _ _ 1
             1 0 _
             4 _ 5
             _ 5 3
             6 4 _
         "),
-        create_board_points("
+        board_points("
             _ _ 1
             1 0 _
             4 _ 5
@@ -255,14 +253,14 @@ mod tests {
         "without lines"
     )]
     #[test_case(
-        create_board_points::<3, 5>("
+        board_points::<3, 5>("
             _ _ 1
             1 0 0
             4 _ 2
             5 2 3
             6 4 0
         "),
-        create_board_points("
+        board_points("
             _ _ _
             _ _ _
             _ _ _

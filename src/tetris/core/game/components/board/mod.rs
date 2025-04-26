@@ -15,7 +15,7 @@ pub enum BoardError {
 pub trait Board<const X: usize, const Y: usize> {
     fn get_fields(&self) -> &[[Option<BlockId>; X]; Y];
     fn is_empty(&self) -> bool;
-    fn points_are_valid(&self, points: &[Vector2I]) -> bool;
+    fn points_valid(&self, points: &[Vector2I]) -> bool;
     fn insert_block(
         &mut self,
         points: &[Vector2I],

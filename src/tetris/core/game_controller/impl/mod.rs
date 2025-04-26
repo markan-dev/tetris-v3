@@ -1,9 +1,12 @@
 use super::GameController;
-use crate::core::game::{Game, GameStateName, GameStats};
+use crate::core::game::timer::Timer;
+use crate::core::game::{Game, GameStats, GameStatus};
 use crate::input::Keyboard;
 use crate::input::input_action_id::InputActionId;
 
 pub struct GameControllerImpl {
+    status: GameStatus,
+    timer: Box<dyn Timer>,
     keyboard: Box<dyn Keyboard<Action = InputActionId>>,
     game: Box<dyn Game>,
 }
@@ -11,39 +14,54 @@ pub struct GameControllerImpl {
 impl GameControllerImpl {
     #[must_use]
     pub fn new(
+        timer: Box<dyn Timer>,
         keyboard: Box<dyn Keyboard<Action = InputActionId>>,
         game: Box<dyn Game>,
     ) -> Self {
-        Self { keyboard, game }
+        Self {
+            status: GameStatus::Initialized,
+            timer,
+            keyboard,
+            game,
+        }
     }
 
     fn update(&mut self) -> bool {
-        if self.handle_some_action(*self.game.get_state_name()) {
-            self.update_game(*self.game.get_state_name());
-            return true;
+        let quit = self.handle_some_action();
+        if self.status == GameStatus::Active {
+            self.handle_timer();
         }
-        false
+        quit
     }
 
-    fn update_game(&mut self, state_name: GameStateName) {
-        if state_name == GameStateName::Active {
-            self.game.update();
+    fn handle_timer(&mut self) {
+        if self.timer.update() {
+            self.game.soft_drop(true);
+            self.check_game_end();
+            self.reset_timer();
         }
     }
 
-    fn handle_some_action(&mut self, state_name: GameStateName) -> bool {
+    fn check_game_end(&mut self) {
+        if self.game.is_finished() {
+            self.status = GameStatus::Ended;
+        }
+    }
+
+    fn reset_timer(&mut self) {
+        self.timer.set_tick_duration(self.game.get_stats().level);
+        self.timer.reset();
+    }
+
+    fn handle_some_action(&mut self) -> bool {
         self.keyboard
             .get_input_action()
-            .is_none_or(|a| self.handle_action(a, state_name))
+            .is_none_or(|a| self.handle_action(a))
     }
 
-    fn handle_action(
-        &mut self,
-        action: InputActionId,
-        state_name: GameStateName,
-    ) -> bool {
-        match (action, state_name) {
-            (InputActionId::Game(action), GameStateName::Active) => {
+    fn handle_action(&mut self, action: InputActionId) -> bool {
+        match (action, self.status) {
+            (InputActionId::Game(action), GameStatus::Active) => {
                 self.handle_game_action(action);
             }
             (InputActionId::State(action), state) => {
@@ -61,34 +79,40 @@ impl GameControllerImpl {
             "move_right" => self.game.move_by(1),
             "rotate_left" => self.game.rotate(true),
             "rotate_right" => self.game.rotate(false),
-            "hard_drop" => self.game.hard_drop(false),
-            "locking_hard_drop" => self.game.hard_drop(true),
-            "soft_drop" => self.game.soft_drop(),
-            "hold" => self.game.hold(),
-            _ => (),
+            action => {
+                match action {
+                    "hard_drop" => self.game.hard_drop(false),
+                    "locking_hard_drop" => self.game.hard_drop(true),
+                    "soft_drop" => self.game.soft_drop(false),
+                    "hold" => self.game.hold(),
+                    _ => (),
+                };
+                self.reset_timer();
+            }
         }
+        self.check_game_end();
     }
 
     fn handle_state_action(
         &mut self,
         action: &'static str,
-        state_name: GameStateName,
+        status: GameStatus,
     ) {
-        match (action, state_name) {
-            ("play", GameStateName::Initialized) => {
+        match (action, status) {
+            ("play", GameStatus::Initialized) => {
+                self.status = GameStatus::Active;
                 self.game.play();
+                self.reset_timer();
             }
-            ("pause", _) => self.toggle_state_name(state_name),
+            ("pause", _) => self.toggle_state_name(status),
             _ => (),
         }
     }
 
-    fn toggle_state_name(&mut self, state_name: GameStateName) {
-        match state_name {
-            GameStateName::Active => self.game.pause(),
-            GameStateName::Paused => {
-                self.game.resume();
-            }
+    fn toggle_state_name(&mut self, status: GameStatus) {
+        match status {
+            GameStatus::Active => self.status = GameStatus::Paused,
+            GameStatus::Paused => self.status = GameStatus::Active,
             _ => (),
         }
     }
@@ -112,7 +136,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::test::mocks::{GameMock, KeyboardMock};
+    use crate::test::mocks::{GameMock, KeyboardMock, TimerMock};
 
     #[test_case(
         [
@@ -129,7 +153,7 @@ mod tests {
             InputActionId::State("pause"),
         ],
         None,
-        GameStateName::Initialized,
+        GameStatus::Initialized,
         &[];
         "quit"
     )]
@@ -147,7 +171,7 @@ mod tests {
             InputActionId::Quit,
         ],
         None,
-        GameStateName::Initialized,
+        GameStatus::Initialized,
         &[];
         "initialized"
     )]
@@ -158,34 +182,26 @@ mod tests {
             InputActionId::Game("soft_drop"),
             InputActionId::Game("move_right"),
             InputActionId::Game("rotate_right"),
+            InputActionId::State("play"),
             InputActionId::Game("rotate_left"),
             InputActionId::Game("hard_drop"),
             InputActionId::Game("locking_hard_drop"),
             InputActionId::Game("hold"),
-            InputActionId::State("play"),
         ],
         None,
-        GameStateName::Active,
+        GameStatus::Active,
         &[
             "Play",
-            "Update",
             "Move(-1)",
-            "Update",
-            "SoftDrop",
-            "Update",
+            "SoftDrop(false)",
             "Move(1)",
-            "Update",
             "Rotate(false)",
-            "Update",
+            "SoftDrop(true)",
             "Rotate(true)",
-            "Update",
             "HardDrop(false)",
-            "Update",
             "HardDrop(true)",
-            "Update",
             "Hold",
-            "Update",
-            "Update",
+            "SoftDrop(true)",
         ];
         "active"
     )]
@@ -193,6 +209,7 @@ mod tests {
         [
             InputActionId::State("play"),
             InputActionId::State("pause"),
+            InputActionId::State("play"),
             InputActionId::Game("move_left"),
             InputActionId::Game("soft_drop"),
             InputActionId::Game("move_right"),
@@ -201,15 +218,10 @@ mod tests {
             InputActionId::Game("hard_drop"),
             InputActionId::Game("locking_hard_drop"),
             InputActionId::Game("hold"),
-            InputActionId::State("play"),
         ],
         None,
-        GameStateName::Paused,
-        &[
-            "Play",
-            "Update",
-            "Pause"
-        ];
+        GameStatus::Paused,
+        &["Play"];
         "paused"
     )]
     #[test_case(
@@ -221,20 +233,20 @@ mod tests {
             InputActionId::Game("move_right"),
             InputActionId::Game("rotate_right"),
             InputActionId::Game("rotate_left"),
+            InputActionId::State("pause"),
+            InputActionId::State("play"),
             InputActionId::Game("hard_drop"),
             InputActionId::Game("locking_hard_drop"),
             InputActionId::Game("hold"),
-            InputActionId::State("play"),
-            InputActionId::State("pause"),
         ],
         None,
-        GameStateName::Active,
+        GameStatus::Active,
         &[
             "Play",
-            "Update",
-            "Pause",
-            "Resume",
-            "Update"
+            "HardDrop(false)",
+            "HardDrop(true)",
+            "SoftDrop(true)",
+            "Hold",
         ];
         "double paused"
     )]
@@ -243,52 +255,36 @@ mod tests {
             InputActionId::State("play"),
             InputActionId::Game("move_left"),
             InputActionId::Game("soft_drop"),
-            InputActionId::Game("move_right"),
             InputActionId::Game("rotate_right"),
-            InputActionId::Game("rotate_left"),
-            InputActionId::Game("hard_drop"),
+            InputActionId::Game("move_right"),
             InputActionId::Game("locking_hard_drop"),
             InputActionId::Game("hold"),
-            InputActionId::State("play"),
-            InputActionId::State("pause"),
         ],
-        Some("Hold"),
-        GameStateName::Ended,
+        Some(4),
+        GameStatus::Ended,
         &[
             "Play",
-            "Update",
             "Move(-1)",
-            "Update",
-            "SoftDrop",
-            "Update",
-            "Move(1)",
-            "Update",
+            "SoftDrop(false)",
             "Rotate(false)",
-            "Update",
-            "Rotate(true)",
-            "Update",
-            "HardDrop(false)",
-            "Update",
-            "HardDrop(true)",
-            "Update",
-            "Hold",
         ];
         "ended"
     )]
     fn test_play<const N: usize>(
         input_actions: [InputActionId; N],
-        end_on: Option<&'static str>,
-        expected_state: GameStateName,
-        expected_called_method_names: &[&str],
+        end_after: Option<usize>,
+        expected_status: GameStatus,
+        expected_called_methods: &[&str],
     ) {
-        let called_method_names = Rc::new(RefCell::new(Vec::new()));
+        let called_methods = Rc::new(RefCell::new(Vec::new()));
         let mut controller = GameControllerImpl::new(
+            Box::new(TimerMock::new(5)),
             Box::new(KeyboardMock::new(input_actions, InputActionId::Quit)),
-            Box::new(GameMock::new(called_method_names.clone(), end_on)),
+            Box::new(GameMock::new(called_methods.clone(), end_after)),
         );
         controller.play();
 
-        assert_eq!(controller.game.get_state_name(), &expected_state);
-        assert_eq!(*called_method_names.borrow(), expected_called_method_names);
+        assert_eq!(*called_methods.borrow(), expected_called_methods);
+        assert_eq!(controller.status, expected_status);
     }
 }

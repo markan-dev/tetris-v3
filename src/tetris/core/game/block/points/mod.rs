@@ -3,7 +3,7 @@ use thiserror::Error;
 use super::BlockId;
 use super::shape::BlockShape;
 use super::y_range::BlockYRange;
-use crate::core::utils::{get_rotated_points, get_y_range};
+use crate::core::utils::rotate;
 use crate::core::vector2i::Vector2I;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
@@ -62,7 +62,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         let mut y_ranges = [BlockYRange::ZERO; N];
         let mut i = 0;
         while i < N {
-            y_ranges[i] = get_y_range(&block_shapes[i].points);
+            y_ranges[i] = BlockYRange::from_points(&block_shapes[i].points);
             i += 1;
         }
         y_ranges
@@ -88,7 +88,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         let mut i = 0;
         while i < MAX_BLOCK_ROTATION {
             all_rotations[i] = points;
-            points = get_rotated_points(&points, shape.rotation_offset);
+            points = rotate(&points, shape.rotation_offset);
             i += 1;
         }
         all_rotations
@@ -101,19 +101,19 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::core::utils::create_points;
+    use crate::core::utils::points;
 
-    #[test_case(BlockId(0), 0, &Ok(create_points([(1, 2)])))]
-    #[test_case(BlockId(0), 1, &Ok(create_points([(-2, 1)])))]
-    #[test_case(BlockId(0), 2, &Ok(create_points([(-1, -2)])))]
-    #[test_case(BlockId(0), 3, &Ok(create_points([(2, -1)])))]
+    #[test_case(BlockId(0), 0, &Ok([(1, 2).into()]))]
+    #[test_case(BlockId(0), 1, &Ok(points([(-2, 1)])))]
+    #[test_case(BlockId(0), 2, &Ok(points([(-1, -2)])))]
+    #[test_case(BlockId(0), 3, &Ok(points([(2, -1)])))]
     #[test_case(
         BlockId(0), 4, &Err(BlockPointsError::GetPoints(BlockId(0), 4))
     )]
-    #[test_case(BlockId(1), 0, &Ok(create_points([(3, 4)])))]
-    #[test_case(BlockId(1), 1, &Ok(create_points([(-3, 3)])))]
-    #[test_case(BlockId(1), 2, &Ok(create_points([(-2, -3)])))]
-    #[test_case(BlockId(1), 3, &Ok(create_points([(4, -2)])))]
+    #[test_case(BlockId(1), 0, &Ok(points([(3, 4)])))]
+    #[test_case(BlockId(1), 1, &Ok(points([(-3, 3)])))]
+    #[test_case(BlockId(1), 2, &Ok(points([(-2, -3)])))]
+    #[test_case(BlockId(1), 3, &Ok(points([(4, -2)])))]
     #[test_case(
         BlockId(1), 4, &Err(BlockPointsError::GetPoints(BlockId(1), 4))
     )]
@@ -126,8 +126,8 @@ mod tests {
         expected: &Result<[Vector2I; 1], BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
-            BlockShape::new(create_points([(1, 2)]), None),
-            BlockShape::new(create_points([(3, 4)]), Some((1, 0).into())),
+            BlockShape::new([(1, 2).into()], None),
+            BlockShape::new([(3, 4).into()], Some((1, 0).into())),
         ]);
 
         assert_eq!(&blocks.get_points(id, rotation).cloned(), expected);
@@ -141,11 +141,8 @@ mod tests {
         expected: &Result<BlockYRange, BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
-            BlockShape::new(create_points([(1, 2), (3, 0)]), None),
-            BlockShape::new(
-                create_points([(6, 3), (6, 1)]),
-                Some((1, 0).into()),
-            ),
+            BlockShape::new(points([(1, 2), (3, 0)]), None),
+            BlockShape::new(points([(6, 3), (6, 1)]), Some((1, 0).into())),
         ]);
 
         assert_eq!(blocks.get_y_range(id).cloned(), *expected);
