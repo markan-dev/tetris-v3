@@ -428,24 +428,19 @@ mod tests {
 
     use super::*;
     use crate::core::game::block::{BlockPoints, BlockShape};
-    use crate::core::utils::points;
+    use crate::core::game::board::BoardImpl;
+    use crate::points;
     use crate::test::mocks::{
-        BlocksBagMock, BoardMock, LevelComputerMock, ScoreComputerMock, UiMock,
+        BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,
     };
 
-    const DEFAULT_CONFIG: GameConfig<1, 0> = GameConfig {
-        initial_block_position: Vector2I::ZERO,
-        block_points: BlockPoints::new(&[]),
-        board_offset: 0,
-    };
-
-    const DEFAULT_OPTIONS: GameOptions = GameOptions { initial_level: 0 };
+    const DEFAULT_CONFIG: GameConfig<1, 0> = create_config(&[]);
 
     fn create_components<
         const BLOCK_SIZE: usize,
         const BLOCK_QUEUE_SIZE: usize,
-    >() -> GameComponents<0, 0, BLOCK_QUEUE_SIZE> {
-        let board = BoardMock::<BLOCK_SIZE>::new([], [], []);
+    >() -> GameComponents<3, 3, BLOCK_QUEUE_SIZE> {
+        let board = BoardImpl::new();
         let bag = BlocksBagMock::new();
         let level_computer = LevelComputerMock::new();
         let score_computer = ScoreComputerMock::new();
@@ -466,20 +461,20 @@ mod tests {
         const BLOCK_QUEUE_SIZE: usize,
     >(
         config: &GameConfig<S, N>,
-    ) -> GameImpl<S, N, BLOCK_QUEUE_SIZE, 0, 0> {
+    ) -> GameImpl<S, N, BLOCK_QUEUE_SIZE, 3, 3> {
         GameImpl::new(
             config,
-            &DEFAULT_OPTIONS,
+            &GameOptions { initial_level: 0 },
             create_components::<S, BLOCK_QUEUE_SIZE>(),
         )
     }
 
-    fn create_config<const N: usize, const S: usize>(
-        block_points: BlockPoints<S, N>,
+    const fn create_config<const N: usize, const S: usize>(
+        block_shapes: &[BlockShape<S>; N],
     ) -> GameConfig<S, N> {
         GameConfig {
             initial_block_position: Vector2I::ZERO,
-            block_points,
+            block_points: BlockPoints::new(block_shapes),
             board_offset: 0,
         }
     }
@@ -487,9 +482,9 @@ mod tests {
     #[test]
     fn test_new() {
         let config = GameConfig {
-            initial_block_position: (3, 7).into(),
+            initial_block_position: (1, 1).into(),
             block_points: BlockPoints::new(&[BlockShape::new(
-                points([(0, 1), (9, 4)]),
+                points![(0, 1)],
                 None,
             )]),
             board_offset: 0,
@@ -499,16 +494,15 @@ mod tests {
             &GameOptions { initial_level: 6 },
             GameComponents {
                 blocks_bag: Box::new(BlocksBagMock::new()),
-                board: Box::new(BoardMock::<0>::new([], [], [])),
-                ..create_components::<2, 2>()
+                ..create_components::<1, 2>()
             },
         );
 
         assert_eq!(game.state.stats.level, 6);
         assert_eq!(game.state.stats.score, 0);
         assert_eq!(game.state.blocks.falling.id, BlockId(0));
-        assert_eq!(game.state.blocks.falling.points, points([(0, 1), (9, 4)]));
-        assert_eq!(game.state.blocks.falling.position, (3, 7).into());
+        assert_eq!(game.state.blocks.falling.points, points![(0, 1)]);
+        assert_eq!(game.state.blocks.falling.position, (1, 1).into());
         assert_eq!(game.state.blocks.falling.rotation, 0);
         assert_eq!(game.state.blocks.hold.can_store(), true);
         assert_eq!(game.is_finished(), false);
@@ -523,44 +517,32 @@ mod tests {
     #[test]
     fn test_move_by() {
         let mut game = create_game::<0, 1, 0>(&DEFAULT_CONFIG);
-        game.cp.board = Box::new(BoardMock::new(
-            [],
-            [([(-1, 0).into()], &[0]), ([(2, 0).into()], &[0])],
-            [],
-        ));
         game.state.blocks.falling.position = (1, 0).into();
         for _ in 0..2 {
             game.move_by(-1);
             assert_eq!(game.state.blocks.falling.position, (0, 0).into());
         }
+        game.move_by(1);
         for _ in 0..2 {
             game.move_by(1);
-            assert_eq!(game.state.blocks.falling.position, (1, 0).into());
+            assert_eq!(game.state.blocks.falling.position, (2, 0).into());
         }
     }
 
     #[test]
     fn test_rotate() {
-        let config = create_config(BlockPoints::new(&[BlockShape::new(
-            [(1, 0).into()],
-            None,
-        )]));
+        let config = create_config(&[BlockShape::new(points![(1, 0)], None)]);
         let mut game = create_game::<1, 1, 0>(&config);
-        game.cp.board = Box::new(BoardMock::new(
-            [],
-            [([(0, -1).into()], &[0]), ([(-1, 0).into()], &[0])],
-            [],
-        ));
-        game.state.blocks.falling.points = [(1, 0).into()];
+        game.state.blocks.falling.points = points![(1, 0)];
         for _ in 0..2 {
             game.rotate(false);
             assert_eq!(game.state.blocks.falling.rotation, 1);
-            assert_eq!(game.state.blocks.falling.points, [(0, 1).into()]);
+            assert_eq!(game.state.blocks.falling.points, points![(0, 1)]);
         }
         for _ in 0..2 {
             game.rotate(true);
             assert_eq!(game.state.blocks.falling.rotation, 0);
-            assert_eq!(game.state.blocks.falling.points, [(1, 0).into()]);
+            assert_eq!(game.state.blocks.falling.points, points![(1, 0)]);
         }
     }
 

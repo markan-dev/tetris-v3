@@ -51,7 +51,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::core::utils::points;
+    use crate::points;
 
     #[test]
     fn test_new() {
@@ -63,7 +63,7 @@ mod tests {
     #[test]
     fn test_from_points() {
         const Y_RANGE: BlockYRange =
-            BlockYRange::from_points(&points([(1, 2), (3, 4), (5, 6)]));
+            BlockYRange::from_points(&points![(1, 2), (3, 4), (5, 6)]);
 
         let expected = BlockYRange { min: 2, max: 6 };
 

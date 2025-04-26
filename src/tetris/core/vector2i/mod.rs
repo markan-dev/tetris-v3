@@ -18,14 +18,6 @@ impl Vector2I {
     }
 
     #[must_use]
-    pub const fn from_tuple(tuple: (i32, i32)) -> Self {
-        Self {
-            x: tuple.0,
-            y: tuple.1,
-        }
-    }
-
-    #[must_use]
     pub const fn rotated(self, offset: Self) -> Self {
         Self {
             x: -self.y + offset.x,
@@ -135,12 +127,5 @@ mod tests {
         let rotated = vector.rotated(offset);
 
         assert_eq!(rotated, (-4, 3).into());
-    }
-
-    #[test]
-    fn test_const_from_tuple() {
-        let vector = Vector2I::from_tuple((5, 6));
-
-        assert_eq!(vector, Vector2I { x: 5, y: 6 });
     }
 }

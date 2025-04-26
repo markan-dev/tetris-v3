@@ -41,12 +41,12 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::core::utils::points;
+    use crate::points;
 
     #[test]
     fn test_new() {
         let id = BlockId(2);
-        let points = points([(1, 2), (3, 4)]);
+        let points = points![(1, 2), (3, 4)];
         let position = (2, 7).into();
         let falling_block = FallingBlock::new(id, points, position);
 

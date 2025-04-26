@@ -101,19 +101,19 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::core::utils::points;
+    use crate::points;
 
-    #[test_case(BlockId(0), 0, &Ok([(1, 2).into()]))]
-    #[test_case(BlockId(0), 1, &Ok(points([(-2, 1)])))]
-    #[test_case(BlockId(0), 2, &Ok(points([(-1, -2)])))]
-    #[test_case(BlockId(0), 3, &Ok(points([(2, -1)])))]
+    #[test_case(BlockId(0), 0, &Ok(points![(1, 2)]))]
+    #[test_case(BlockId(0), 1, &Ok(points![(-2, 1)]))]
+    #[test_case(BlockId(0), 2, &Ok(points![(-1, -2)]))]
+    #[test_case(BlockId(0), 3, &Ok(points![(2, -1)]))]
     #[test_case(
         BlockId(0), 4, &Err(BlockPointsError::GetPoints(BlockId(0), 4))
     )]
-    #[test_case(BlockId(1), 0, &Ok(points([(3, 4)])))]
-    #[test_case(BlockId(1), 1, &Ok(points([(-3, 3)])))]
-    #[test_case(BlockId(1), 2, &Ok(points([(-2, -3)])))]
-    #[test_case(BlockId(1), 3, &Ok(points([(4, -2)])))]
+    #[test_case(BlockId(1), 0, &Ok(points![(3, 4)]))]
+    #[test_case(BlockId(1), 1, &Ok(points![(-3, 3)]))]
+    #[test_case(BlockId(1), 2, &Ok(points![(-2, -3)]))]
+    #[test_case(BlockId(1), 3, &Ok(points![(4, -2)]))]
     #[test_case(
         BlockId(1), 4, &Err(BlockPointsError::GetPoints(BlockId(1), 4))
     )]
@@ -126,8 +126,8 @@ mod tests {
         expected: &Result<[Vector2I; 1], BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
-            BlockShape::new([(1, 2).into()], None),
-            BlockShape::new([(3, 4).into()], Some((1, 0).into())),
+            BlockShape::new(points![(1, 2)], None),
+            BlockShape::new(points![(3, 4)], Some((1, 0).into())),
         ]);
 
         assert_eq!(&blocks.get_points(id, rotation).cloned(), expected);
@@ -141,8 +141,8 @@ mod tests {
         expected: &Result<BlockYRange, BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
-            BlockShape::new(points([(1, 2), (3, 0)]), None),
-            BlockShape::new(points([(6, 3), (6, 1)]), Some((1, 0).into())),
+            BlockShape::new(points![(1, 2), (3, 0)], None),
+            BlockShape::new(points![(6, 3), (6, 1)], Some((1, 0).into())),
         ]);
 
         assert_eq!(blocks.get_y_range(id).cloned(), *expected);

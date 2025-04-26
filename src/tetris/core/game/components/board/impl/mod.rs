@@ -125,22 +125,21 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::core::utils::points;
+    use crate::points;
 
-    fn board_points<const X: usize, const Y: usize>(
-        input: &str,
-    ) -> [[Option<BlockId>; X]; Y] {
-        let mut points = [[None; X]; Y];
-        let input_points = input.trim().lines().map(|r| {
-            r.split_whitespace()
-                .map(|e| e.parse().map_or(None, |id| Some(BlockId(id))))
-        });
-        for (y, row) in input_points.enumerate() {
-            for (x, id) in row.enumerate() {
-                points[y][x] = id;
-            }
-        }
-        points
+    macro_rules! px {
+        ($id:expr) => {
+            Some(BlockId($id))
+        };
+        (_) => {
+            None
+        };
+    }
+
+    macro_rules! board_points {
+        ( $( [$( $id:tt )+] )* ) => {
+            [$( [$( px!($id) ),+] ),*]
+        };
     }
 
     #[test]
@@ -155,22 +154,22 @@ mod tests {
     fn test_is_empty() {
         let mut board = BoardImpl::<2, 4>::new();
         assert_eq!(board.is_empty(), true);
-        board.insert_block(&[(0, 0).into()], BlockId(0)).unwrap();
+        board.insert_block(&points![(0, 0)], BlockId(0)).unwrap();
         assert_eq!(board.is_empty(), false);
     }
 
     #[test_case(
-        points([(10, 4), (0, 1)]),
+        points![(10, 4), (0, 1)],
         false;
         "out of bounds"
     )]
     #[test_case(
-        points([(0, 0), (1, 0)]),
+        points![(0, 0), (1, 0)],
         false;
         "invalid"
     )]
     #[test_case(
-        points([(1, 2), (0, 2)]),
+        points![(1, 2), (0, 2)],
         true;
         "valid"
     )]
@@ -178,46 +177,43 @@ mod tests {
         points: [Vector2I; N],
         expected: bool,
     ) {
-        let board_points = board_points::<3, 3>(
-            "
-            0 _ 0
-            _ 0 _
-            _ _ 0
-            ",
-        );
         let board = BoardImpl {
-            points: board_points,
+            points: board_points![
+                [0 _ 0]
+                [_ 0 _]
+                [_ _ 0]
+            ],
         };
 
         assert_eq!(board.points_valid(&points), expected);
     }
 
     #[test_case(
-        board_points::<1, 1>("_"),
-        points([(1, 0)]),
+        board_points![[_]],
+        points![(1, 0)],
         BlockId(1),
         &Err(BoardError::OutOfBounds((1, 0).into())),
-        board_points("_");
+        board_points![[_]];
         "out of bounds"
     )]
     #[test_case(
-        board_points::<3, 5>("
-            _ _ 3
-            _ _ _
-            2 _ 4
-            _ 4 6
-            1 _ 5
-        "),
-        points([(1, 2), (1, 3), (1, 4)]),
+        board_points![
+            [_ _ 3]
+            [_ _ _]
+            [2 _ 4]
+            [_ 4 6]
+            [1 _ 5]
+        ],
+        points![(1, 2), (1, 3), (1, 4)],
         BlockId(0),
         &Ok(()),
-        board_points::<3, 5>("
-            _ _ 3
-            _ _ _
-            2 0 4
-            _ 0 6
-            1 0 5
-        ");
+        board_points![
+            [_ _ 3]
+            [_ _ _]
+            [2 0 4]
+            [_ 0 6]
+            [1 0 5]
+        ];
         "in bounds"
     )]
     fn test_insert_block<const X: usize, const Y: usize, const N: usize>(
@@ -235,38 +231,38 @@ mod tests {
     }
 
     #[test_case(
-        board_points::<3, 5>("
-            _ _ 1
-            1 0 _
-            4 _ 5
-            _ 5 3
-            6 4 _
-        "),
-        board_points("
-            _ _ 1
-            1 0 _
-            4 _ 5
-            _ 5 3
-            6 4 _
-        "),
+        board_points![
+            [_ _ 1]
+            [1 0 _]
+            [4 _ 5]
+            [_ 5 3]
+            [6 4 _]
+        ],
+        board_points![
+            [_ _ 1]
+            [1 0 _]
+            [4 _ 5]
+            [_ 5 3]
+            [6 4 _]
+        ],
         &[];
         "without lines"
     )]
     #[test_case(
-        board_points::<3, 5>("
-            _ _ 1
-            1 0 0
-            4 _ 2
-            5 2 3
-            6 4 0
-        "),
-        board_points("
-            _ _ _
-            _ _ _
-            _ _ _
-            _ _ 1
-            4 _ 2
-        "),
+        board_points![
+            [_ _ 1]
+            [1 0 0]
+            [4 _ 2]
+            [5 2 3]
+            [6 4 0]
+        ],
+        board_points![
+            [_ _ _]
+            [_ _ _]
+            [_ _ _]
+            [_ _ 1]
+            [4 _ 2]
+        ],
         &[1, 3, 4];
         "with lines"
     )]

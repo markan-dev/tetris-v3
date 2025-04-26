@@ -12,8 +12,8 @@ pub use score_computer::*;
 
 use self::scored_action::{BackToBack, LevelMultiplier, ScoredActionConfig};
 use super::core::Vector2I;
-use super::core::utils::points;
 use crate::core::game::block::{BlockId, BlockPoints, BlockShape};
+use crate::points;
 
 pub struct Config<KeyId, const S: usize, const N: usize>
 where
@@ -53,18 +53,18 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
     game: GameConfig {
         block_points: BlockPoints::new(&[
             BlockShape::new(
-                points([(-1, 0), (0, 0), (1, 0), (2, 0)]),
+                points![(-1, 0), (0, 0), (1, 0), (2, 0)],
                 Some(Vector2I::new(1, 0)),
             ),
             BlockShape::new(
-                points([(0, -1), (1, -1), (0, 0), (1, 0)]),
+                points![(0, -1), (1, -1), (0, 0), (1, 0)],
                 Some(Vector2I::new(0, -1)),
             ),
-            BlockShape::new(points([(-1, -1), (0, -1), (0, 0), (1, 0)]), None),
-            BlockShape::new(points([(0, -1), (1, -1), (-1, 0), (0, 0)]), None),
-            BlockShape::new(points([(0, -1), (-1, 0), (0, 0), (1, 0)]), None),
-            BlockShape::new(points([(-1, -1), (-1, 0), (0, 0), (1, 0)]), None),
-            BlockShape::new(points([(1, -1), (-1, 0), (0, 0), (1, 0)]), None),
+            BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], None),
+            BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], None),
+            BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], None),
+            BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
+            BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
         ]),
         initial_block_position: Vector2I::new(4, 2),
         board_offset: 1,
