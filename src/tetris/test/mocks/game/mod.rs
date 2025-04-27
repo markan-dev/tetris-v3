@@ -21,7 +21,10 @@ impl GameMock {
             called_methods,
             end_after,
             counter: 0,
-            state: GameState::new(&GameOptions { initial_level: 0 }),
+            state: GameState::new(&GameOptions {
+                initial_level: 0,
+                ghost_enabled: false,
+            }),
         }
     }
 

@@ -441,7 +441,14 @@ mod tests {
             ui: Box::new(ui),
         };
 
-        GameImpl::new(&CONFIG, &GameOptions { initial_level: 1 }, components)
+        GameImpl::new(
+            &CONFIG,
+            &GameOptions {
+                initial_level: 1,
+                ghost_enabled: false,
+            },
+            components,
+        )
     }
 
     #[test]

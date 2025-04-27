@@ -7,9 +7,14 @@ use tetris::prelude::*;
 
 fn main() {
     let controls = ControlsImpl::new(&CONFIG.controls);
+    let options = GameOptions {
+        initial_level: 1,
+        ghost_enabled: true,
+    };
+
     let mut game_controller = create_default_game_controller(
         &CONFIG,
-        GameOptions { initial_level: 1 },
+        options,
         ConsoleKeyboardImpl::new(Box::new(controls)),
         ConsoleUiImpl::<10, 20, 3>::new(),
     );
