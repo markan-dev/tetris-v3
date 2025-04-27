@@ -120,7 +120,7 @@ mod tests {
         ),
         false,
         4;
-        "apply_back_to_back_skip"
+        "skip_back_to_back"
     )]
     #[test_case(
         &ScoredActionConfig::new(

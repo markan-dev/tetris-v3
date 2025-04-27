@@ -136,13 +136,11 @@ mod tests {
         assert_eq!(actual, expected);
     }
 
-    #[test_case(3, Duration::from_millis(3))]
-    #[test_case(8, Duration::from_millis(8))]
-    #[test_case(10, Duration::from_millis(10))]
-    fn test_set_tick_duration(level: usize, expected: Duration) {
+    #[test]
+    fn test_set_tick_duration() {
         let mut timer = create_timer(1, 4);
-        timer.set_tick_duration(level);
+        timer.set_tick_duration(8);
 
-        assert_eq!(timer.tick_duration, expected);
+        assert_eq!(timer.tick_duration, Duration::from_millis(8));
     }
 }

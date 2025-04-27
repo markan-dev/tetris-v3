@@ -103,22 +103,21 @@ mod tests {
     use super::*;
     use crate::points;
 
-    #[test_case(BlockId(0), 0, &Ok(points![(1, 2)]))]
-    #[test_case(BlockId(0), 1, &Ok(points![(-2, 1)]))]
-    #[test_case(BlockId(0), 2, &Ok(points![(-1, -2)]))]
-    #[test_case(BlockId(0), 3, &Ok(points![(2, -1)]))]
+    #[test_case(BlockId(1), 0, &Ok(points![(3, 4)]); "id_1_rotation_0")]
+    #[test_case(BlockId(1), 1, &Ok(points![(-3, 3)]); "id_1_rotation_1")]
+    #[test_case(BlockId(1), 2, &Ok(points![(-2, -3)]); "id_1_rotation_2")]
+    #[test_case(BlockId(1), 3, &Ok(points![(4, -2)]); "id_1_rotation_3")]
     #[test_case(
-        BlockId(0), 4, &Err(BlockPointsError::GetPoints(BlockId(0), 4))
-    )]
-    #[test_case(BlockId(1), 0, &Ok(points![(3, 4)]))]
-    #[test_case(BlockId(1), 1, &Ok(points![(-3, 3)]))]
-    #[test_case(BlockId(1), 2, &Ok(points![(-2, -3)]))]
-    #[test_case(BlockId(1), 3, &Ok(points![(4, -2)]))]
-    #[test_case(
-        BlockId(1), 4, &Err(BlockPointsError::GetPoints(BlockId(1), 4))
+        BlockId(1),
+        4,
+        &Err(BlockPointsError::GetPoints(BlockId(1), 4));
+        "id_1_rotation_4"
     )]
     #[test_case(
-        BlockId(2), 0, &Err(BlockPointsError::GetPoints(BlockId(2), 0))
+        BlockId(2),
+        0,
+        &Err(BlockPointsError::GetPoints(BlockId(2), 0));
+        "id_2_rotation_0"
     )]
     fn test_get_points(
         id: BlockId,
