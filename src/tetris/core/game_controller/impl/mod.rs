@@ -1,6 +1,6 @@
 use super::GameController;
 use crate::core::game::timer::Timer;
-use crate::core::game::{Game, GameStats, GameStatus};
+use crate::core::game::{Game, GameState, GameStats, GameStatus};
 use crate::input::Keyboard;
 use crate::input::input_action_id::InputActionId;
 
@@ -43,13 +43,13 @@ impl GameControllerImpl {
     }
 
     fn check_game_end(&mut self) {
-        if self.game.is_finished() {
+        if self.game.get_state().is_finished {
             self.status = GameStatus::Ended;
         }
     }
 
     fn reset_timer(&mut self) {
-        self.timer.set_tick_duration(self.game.get_stats().level);
+        self.timer.set_tick_duration(self.game.get_state().level);
         self.timer.reset();
     }
 
@@ -121,9 +121,10 @@ impl GameControllerImpl {
 impl GameController for GameControllerImpl {
     type Action = InputActionId;
 
-    fn play(&mut self) -> &GameStats {
+    fn play(&mut self) -> GameStats {
         while self.update() {}
-        self.game.get_stats()
+        let GameState { level, score, .. } = self.game.get_state();
+        GameStats::new(*level, *score)
     }
 }
 

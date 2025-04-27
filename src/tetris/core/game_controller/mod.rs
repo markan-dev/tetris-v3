@@ -7,5 +7,5 @@ use super::game::GameStats;
 pub trait GameController {
     type Action;
 
-    fn play(&mut self) -> &GameStats;
+    fn play(&mut self) -> GameStats;
 }

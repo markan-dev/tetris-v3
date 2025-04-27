@@ -7,7 +7,7 @@ pub use points::*;
 pub use scored_action::*;
 
 pub trait ScoreComputer {
-    fn compute_score(
+    fn compute(
         &mut self,
         scored_actions: &[ScoredAction],
         level: usize,

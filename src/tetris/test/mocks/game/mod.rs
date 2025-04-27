@@ -2,13 +2,14 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::game::{Game, GameStats};
+use crate::core::game::{Game, GameOptions, GameState};
 pub type MethodName = Cow<'static, str>;
 
 pub struct GameMock {
     called_methods: Rc<RefCell<Vec<MethodName>>>,
     end_after: Option<usize>,
     counter: usize,
+    state: GameState,
 }
 
 impl GameMock {
@@ -20,18 +21,21 @@ impl GameMock {
             called_methods,
             end_after,
             counter: 0,
+            state: GameState::new(&GameOptions { initial_level: 0 }),
         }
     }
 
     fn add_method_name(&mut self, name: Cow<'static, str>) {
         self.called_methods.borrow_mut().push(name);
         self.counter += 1;
+        self.state.is_finished =
+            self.end_after.is_some_and(|max| self.counter >= max);
     }
 }
 
 impl Game for GameMock {
-    fn get_stats(&self) -> &GameStats {
-        &GameStats { level: 0, score: 0 }
+    fn get_state(&self) -> &GameState {
+        &self.state
     }
 
     fn move_by(&mut self, by: i32) {
@@ -56,9 +60,5 @@ impl Game for GameMock {
 
     fn play(&mut self) {
         self.add_method_name("Play".into());
-    }
-
-    fn is_finished(&self) -> bool {
-        self.end_after.is_some_and(|max| self.counter >= max)
     }
 }

@@ -159,7 +159,7 @@ fn create_points(
 }
 
 impl ScoreComputer for ScoreComputerImpl<'_> {
-    fn compute_score(
+    fn compute(
         &mut self,
         actions: &[ScoredAction],
         level: usize,
@@ -383,14 +383,11 @@ mod tests {
         ];
         "tetris"
     )]
-    fn test_compute_score_single_action(
-        lines: Option<usize>,
-        expected: &[Points],
-    ) {
+    fn test_single_action(lines: Option<usize>, expected: &[Points]) {
         let level = 2;
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
         assert_eq!(
-            score_computer.compute_score(&ALL_ACTIONS, level, lines),
+            score_computer.compute(&ALL_ACTIONS, level, lines),
             expected
         );
     }
@@ -399,16 +396,16 @@ mod tests {
     fn test_combo() {
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
         let level = 1;
-        assert_eq!(score_computer.compute_score(&[], level, Some(3)), &[]);
-        assert_eq!(score_computer.compute_score(&[], level, None), &[]);
+        assert_eq!(score_computer.compute(&[], level, Some(3)), &[]);
+        assert_eq!(score_computer.compute(&[], level, None), &[]);
         assert_eq!(
-            score_computer.compute_score(&[], level, Some(1)),
+            score_computer.compute(&[], level, Some(1)),
             &[Points::new("combo", 101)]
         );
-        assert_eq!(score_computer.compute_score(&[], level, Some(0)), &[]);
-        assert_eq!(score_computer.compute_score(&[], level, Some(4)), &[]);
+        assert_eq!(score_computer.compute(&[], level, Some(0)), &[]);
+        assert_eq!(score_computer.compute(&[], level, Some(4)), &[]);
         assert_eq!(
-            score_computer.compute_score(&[], level, Some(2)),
+            score_computer.compute(&[], level, Some(2)),
             &[Points::new("combo", 101)]
         );
     }
@@ -418,35 +415,19 @@ mod tests {
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
         let level = 1;
         assert_eq!(
-            score_computer.compute_score(
-                &[ScoredAction::MiniTSpin],
-                level,
-                None
-            ),
+            score_computer.compute(&[ScoredAction::MiniTSpin], level, None),
             &[Points::new("mini_t_spin", 101)]
         );
         assert_eq!(
-            score_computer.compute_score(
-                &[ScoredAction::LineClear],
-                level,
-                Some(2)
-            ),
+            score_computer.compute(&[ScoredAction::LineClear], level, Some(2)),
             &[Points::new("double", 201)]
         );
         assert_eq!(
-            score_computer.compute_score(
-                &[ScoredAction::LineClear],
-                level,
-                Some(4)
-            ),
+            score_computer.compute(&[ScoredAction::LineClear], level, Some(4)),
             &[Points::new("tetris", 801), Points::new("combo", 101)]
         );
         assert_eq!(
-            score_computer.compute_score(
-                &[ScoredAction::TSpin],
-                level,
-                Some(1)
-            ),
+            score_computer.compute(&[ScoredAction::TSpin], level, Some(1)),
             &[
                 Points::new("t_spin_single", 803),
                 Points::new("combo", 151),
@@ -454,13 +435,9 @@ mod tests {
             ]
         );
         assert_eq!(
-            score_computer.compute_score(
-                &[ScoredAction::LineClear],
-                level,
-                Some(1)
-            ),
+            score_computer.compute(&[ScoredAction::LineClear], level, Some(1)),
             &[Points::new("single", 101), Points::new("combo", 201)]
         );
-        assert_eq!(score_computer.compute_score(&[], level, None), &[]);
+        assert_eq!(score_computer.compute(&[], level, None), &[]);
     }
 }

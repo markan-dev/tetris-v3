@@ -8,23 +8,19 @@ pub use options::*;
 pub use stats::*;
 pub use status::*;
 
-pub struct GameState<const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize> {
-    pub stats: GameStats,
-    pub blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
+#[derive(Debug, PartialEq, Eq)]
+pub struct GameState {
+    pub level: usize,
+    pub score: usize,
     pub is_finished: bool,
 }
 
-impl<const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize>
-    GameState<BLOCK_QUEUE_SIZE, BLOCK_SIZE>
-{
+impl GameState {
     #[must_use]
-    pub fn new(options: &GameOptions) -> Self {
+    pub const fn new(options: &GameOptions) -> Self {
         Self {
-            stats: GameStats {
-                level: options.initial_level,
-                score: 0,
-            },
-            blocks: GameBlocks::new(),
+            level: options.initial_level,
+            score: 0,
             is_finished: false,
         }
     }

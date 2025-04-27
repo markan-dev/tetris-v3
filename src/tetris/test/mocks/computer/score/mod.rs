@@ -16,7 +16,7 @@ impl Default for ScoreComputerMock {
 }
 
 impl ScoreComputer for ScoreComputerMock {
-    fn compute_score(
+    fn compute(
         &mut self,
         _actions: &[ScoredAction],
         _level: usize,
