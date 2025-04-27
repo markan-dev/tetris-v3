@@ -417,7 +417,7 @@ mod tests {
         BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,
     };
 
-    fn create_game() -> GameImpl<'static, 2, 1, 2, 3, 3> {
+    fn create_game() -> GameImpl<'static, 2, 1, 2, 3, 4> {
         const CONFIG: GameConfig<2, 1> = GameConfig {
             initial_block_position: Vector2I::new(1, 1),
             block_points: BlockPoints::new(&[BlockShape::new(
@@ -433,7 +433,7 @@ mod tests {
         let score_computer = ScoreComputerMock::new();
         let ui = UiMock::new();
 
-        let components = GameComponents::<3, 3, 2> {
+        let components = GameComponents::<3, 4, 2> {
             board: Box::new(board),
             blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),
@@ -504,12 +504,14 @@ mod tests {
     fn test_locking_hard_drop() {
         let mut game = create_game();
 
-        game.hard_drop(true);
-        assert_eq!(game.blocks.falling.id, BlockId(1));
-        assert_eq!(game.blocks.falling.position, (1, 1).into());
+        for i in 1..=2 {
+            game.hard_drop(true);
+            assert_eq!(game.blocks.falling.id, BlockId(i));
+            assert_eq!(game.blocks.falling.position, (1, 1).into());
+        }
 
         game.hard_drop(true);
-        assert_eq!(game.blocks.falling.id, BlockId(2));
+        assert_eq!(game.blocks.falling.id, BlockId(3));
         assert_eq!(game.blocks.falling.position, (1, 0).into());
         assert_eq!(game.state.is_finished, false);
 
@@ -518,11 +520,64 @@ mod tests {
     }
 
     #[test]
-    const fn test_non_locking_hard_drop() {}
+    fn test_non_locking_hard_drop() {
+        let mut game = create_game();
+
+        #[allow(clippy::cast_sign_loss)]
+        for i in 0..=1 {
+            game.hard_drop(false);
+            assert_eq!(game.blocks.falling.id, BlockId(i as usize));
+            assert_eq!(game.blocks.falling.position, (1, 3 - i).into());
+            game.hard_drop(false);
+            assert_eq!(game.blocks.falling.id, BlockId(i as usize + 1));
+            assert_eq!(game.blocks.falling.position, (1, 1).into());
+        }
+        game.hard_drop(false);
+        assert_eq!(game.blocks.falling.id, BlockId(3));
+        assert_eq!(game.blocks.falling.position, (1, 0).into());
+        assert_eq!(game.state.is_finished, false);
+
+        game.hard_drop(false);
+        assert_eq!(game.state.is_finished, true);
+    }
 
     #[test]
-    const fn test_soft_drop() {}
+    fn test_soft_drop() {
+        let mut game = create_game();
+
+        #[allow(clippy::cast_sign_loss)]
+        for i in 0..=1 {
+            game.soft_drop(true);
+            assert_eq!(game.blocks.falling.id, BlockId(i as usize));
+            assert_eq!(game.blocks.falling.position, (1, 2 - i).into());
+            game.soft_drop(true);
+            assert_eq!(game.blocks.falling.position, (1, 3 - i).into());
+        }
+        game.soft_drop(true);
+        assert_eq!(game.blocks.falling.id, BlockId(2));
+        assert_eq!(game.blocks.falling.position, (1, 1).into());
+
+        game.soft_drop(true);
+        assert_eq!(game.blocks.falling.id, BlockId(3));
+        assert_eq!(game.blocks.falling.position, (1, 0).into());
+        assert_eq!(game.state.is_finished, false);
+
+        game.soft_drop(true);
+        assert_eq!(game.state.is_finished, true);
+    }
 
     #[test]
-    const fn test_hold() {}
+    fn test_hold() {
+        let mut game = create_game();
+
+        game.hold();
+        assert_eq!(game.blocks.falling.id, BlockId(1));
+        game.hold();
+        assert_eq!(game.blocks.falling.id, BlockId(1));
+
+        game.hard_drop(true);
+        assert_eq!(game.blocks.falling.id, BlockId(2));
+        game.hold();
+        assert_eq!(game.blocks.falling.id, BlockId(0));
+    }
 }
