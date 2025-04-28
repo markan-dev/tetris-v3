@@ -47,7 +47,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
             .get_mut(position.x as usize)
     }
 
-    fn get_line_indices(&self) -> Vec<usize> {
+    fn line_indices(&self) -> Vec<usize> {
         self.points
             .iter()
             .enumerate()
@@ -89,7 +89,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
-    fn get_fields(&self) -> &[[Option<BlockId>; X]; Y] {
+    fn fields(&self) -> &[[Option<BlockId>; X]; Y] {
         &self.points
     }
 
@@ -112,7 +112,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     }
 
     fn collapse_lines(&mut self) -> Vec<usize> {
-        let line_indices = self.get_line_indices();
+        let line_indices = self.line_indices();
         self.remove_lines(&line_indices);
         self.collapse(&line_indices);
         line_indices
@@ -147,7 +147,7 @@ mod tests {
         let board = BoardImpl::<2, 4>::new();
         let expected_points = [[None, None]; 4];
 
-        assert_eq!(board.get_fields(), &expected_points);
+        assert_eq!(board.fields(), &expected_points);
     }
 
     #[test]

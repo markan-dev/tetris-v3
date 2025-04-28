@@ -121,7 +121,7 @@ mod tests {
     }
 
     #[test]
-    fn test_get_rotated() {
+    fn test_rotated() {
         let vector = Vector2I::new(2, 4);
         let offset = Vector2I::new(0, 1);
         let rotated = vector.rotated(offset);

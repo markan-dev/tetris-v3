@@ -26,10 +26,7 @@ where
 {
     type KeyId = KeyId;
 
-    fn get_action(
-        &self,
-        _key_id: Option<Self::KeyId>,
-    ) -> Option<&InputActionId> {
+    fn action(&self, _key_id: Option<Self::KeyId>) -> Option<&InputActionId> {
         None
     }
 }

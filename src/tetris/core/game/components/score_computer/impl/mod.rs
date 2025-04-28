@@ -60,11 +60,11 @@ impl<'a> ScoreComputerImpl<'a> {
     ) -> Vec<Cow<'a, ScoredActionConfig>> {
         actions
             .iter()
-            .filter_map(|a| self.get_action_config(a, lines.unwrap_or(0)))
+            .filter_map(|a| self.action_config(a, lines.unwrap_or(0)))
             .collect()
     }
 
-    const fn get_line_clear_action(
+    const fn line_clear_action(
         &self,
         lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
@@ -77,7 +77,7 @@ impl<'a> ScoreComputerImpl<'a> {
         }))
     }
 
-    const fn get_mini_t_spin_action(
+    const fn mini_t_spin_action(
         &self,
         lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
@@ -89,7 +89,7 @@ impl<'a> ScoreComputerImpl<'a> {
         }))
     }
 
-    const fn get_t_spin_action(
+    const fn t_spin_action(
         &self,
         lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
@@ -102,7 +102,7 @@ impl<'a> ScoreComputerImpl<'a> {
         }))
     }
 
-    const fn get_perfect_clear_action(
+    const fn perfect_clear_action(
         &self,
         lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
@@ -115,34 +115,31 @@ impl<'a> ScoreComputerImpl<'a> {
         }))
     }
 
-    const fn get_soft_drop_action(&self) -> Cow<'a, ScoredActionConfig> {
+    const fn soft_drop_action(&self) -> Cow<'a, ScoredActionConfig> {
         Cow::Borrowed(&self.config.soft_drop)
     }
 
-    fn get_hard_drop_action(
-        &self,
-        length: usize,
-    ) -> Cow<'a, ScoredActionConfig> {
+    fn hard_drop_action(&self, length: usize) -> Cow<'a, ScoredActionConfig> {
         Cow::Owned(ScoredActionConfig::with_multiplied_points(
             self.config.hard_drop.clone(),
             length,
         ))
     }
 
-    fn get_action_config(
+    fn action_config(
         &self,
         action: &ScoredAction,
         lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         match *action {
-            ScoredAction::LineClear => self.get_line_clear_action(lines),
-            ScoredAction::MiniTSpin => self.get_mini_t_spin_action(lines),
-            ScoredAction::TSpin => self.get_t_spin_action(lines),
-            ScoredAction::SoftDrop => Some(self.get_soft_drop_action()),
+            ScoredAction::LineClear => self.line_clear_action(lines),
+            ScoredAction::MiniTSpin => self.mini_t_spin_action(lines),
+            ScoredAction::TSpin => self.t_spin_action(lines),
+            ScoredAction::SoftDrop => Some(self.soft_drop_action()),
             ScoredAction::HardDrop(height) => {
-                Some(self.get_hard_drop_action(height))
+                Some(self.hard_drop_action(height))
             }
-            ScoredAction::PerfectClear => self.get_perfect_clear_action(lines),
+            ScoredAction::PerfectClear => self.perfect_clear_action(lines),
         }
     }
 }
@@ -154,7 +151,7 @@ fn create_points(
 ) -> Vec<Points> {
     action_configs
         .iter()
-        .map(|a| a.get_points(level, is_back_to_back))
+        .map(|a| a.points(level, is_back_to_back))
         .collect()
 }
 

@@ -42,7 +42,7 @@ impl ScoredActionConfig {
     }
 
     #[must_use]
-    pub fn get_points(&self, level: usize, is_back_to_back: bool) -> Points {
+    pub fn points(&self, level: usize, is_back_to_back: bool) -> Points {
         let mut points = self.points;
         if is_back_to_back {
             if let BackToBack::Apply(applier) = self.back_to_back {
@@ -155,14 +155,14 @@ mod tests {
         9;
         "apply_both"
     )]
-    fn test_get_points(
+    fn test_points(
         action_config: &ScoredActionConfig,
         is_back_to_back: bool,
         points: usize,
     ) {
         let level = 3;
         assert_eq!(
-            action_config.get_points(level, is_back_to_back),
+            action_config.points(level, is_back_to_back),
             Points::new(action_config.label, points)
         );
     }

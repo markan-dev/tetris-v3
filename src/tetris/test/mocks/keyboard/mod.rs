@@ -23,7 +23,7 @@ impl<const N: usize, InputAction> KeyboardMock<N, InputAction> {
 impl<const N: usize, Action: Clone> Keyboard for KeyboardMock<N, Action> {
     type Action = Action;
 
-    fn get_input_action(&mut self) -> Option<Self::Action> {
+    fn action(&mut self) -> Option<Self::Action> {
         let key = self.input_actions.get(self.index);
         if key.is_some() {
             self.index += 1;

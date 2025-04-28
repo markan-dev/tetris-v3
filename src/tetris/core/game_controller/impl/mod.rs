@@ -43,20 +43,18 @@ impl GameControllerImpl {
     }
 
     fn check_game_end(&mut self) {
-        if self.game.get_state().is_finished {
+        if self.game.state().is_finished {
             self.status = GameStatus::Ended;
         }
     }
 
     fn reset_timer(&mut self) {
-        self.timer.set_tick_duration(self.game.get_state().level);
+        self.timer.set_tick_duration(self.game.state().level);
         self.timer.reset();
     }
 
     fn handle_some_action(&mut self) -> bool {
-        self.keyboard
-            .get_input_action()
-            .is_none_or(|a| self.handle_action(a))
+        self.keyboard.action().is_none_or(|a| self.handle_action(a))
     }
 
     fn handle_action(&mut self, action: InputActionId) -> bool {
@@ -123,7 +121,7 @@ impl GameController for GameControllerImpl {
 
     fn play(&mut self) -> GameStats {
         while self.update() {}
-        let GameState { level, score, .. } = self.game.get_state();
+        let GameState { level, score, .. } = self.game.state();
         GameStats::new(*level, *score)
     }
 }

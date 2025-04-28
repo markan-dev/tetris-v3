@@ -71,7 +71,7 @@ mod tests {
     }
 
     #[test]
-    fn test_get_translated() {
+    fn test_translated() {
         let y_range = BlockYRange::new(3);
         let translated = y_range.translated(-2);
 

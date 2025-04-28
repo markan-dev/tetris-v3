@@ -58,11 +58,11 @@ impl<
 
     fn render_pixel(point: Option<BlockId>) -> StyledContent<&'static str> {
         point.map_or(Self::EMPTY_PIXEL.with(Color::Black), |id| {
-            Self::FILLED_PIXEL.with(Self::get_pixel_color(id))
+            Self::FILLED_PIXEL.with(Self::pixel_color(id))
         })
     }
 
-    const fn get_pixel_color(BlockId(id): BlockId) -> Color {
+    const fn pixel_color(BlockId(id): BlockId) -> Color {
         match id {
             0 => Color::Cyan,
             1 => Color::Yellow,

@@ -7,9 +7,9 @@ use tetris::input::Keyboard;
 use tetris::input::input_action_id::InputActionId;
 use tetris::ui::Ui;
 
-use super::{create_default_game, create_default_timer};
+use super::{create_game, create_timer};
 
-pub fn create_default_game_controller<
+pub fn create_game_controller<
     KeyId: Hash + Eq + Copy,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,
@@ -22,8 +22,8 @@ pub fn create_default_game_controller<
     keyboard: impl Keyboard<Action = InputActionId> + 'static,
     ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
 ) -> impl GameController {
-    let timer = create_default_timer();
-    let game = create_default_game(config, options, ui);
+    let timer = create_timer();
+    let game = create_game(config, options, ui);
 
     GameControllerImpl::new(Box::new(timer), Box::new(keyboard), Box::new(game))
 }

@@ -44,10 +44,7 @@ where
 {
     type KeyId = KeyId;
 
-    fn get_action(
-        &self,
-        key_id: Option<Self::KeyId>,
-    ) -> Option<&InputActionId> {
+    fn action(&self, key_id: Option<Self::KeyId>) -> Option<&InputActionId> {
         self.actions.get(&key_id?)
     }
 }
@@ -119,7 +116,7 @@ mod tests {
         None;
         "not exists"
     )]
-    fn test_get_action(
+    fn test_action(
         key_id: Option<&str>,
         expected_action: Option<InputActionId>,
     ) {
@@ -139,6 +136,6 @@ mod tests {
 
         let controls = ControlsImpl::new(&INPUT_KEYS);
 
-        assert_eq!(controls.get_action(key_id).copied(), expected_action);
+        assert_eq!(controls.action(key_id).copied(), expected_action);
     }
 }

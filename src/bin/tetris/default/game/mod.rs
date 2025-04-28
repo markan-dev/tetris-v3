@@ -9,7 +9,7 @@ use tetris::core::game::score_computer::ScoreComputerImpl;
 use tetris::core::game::{Game, GameComponents, GameImpl, GameOptions};
 use tetris::ui::Ui;
 
-pub fn create_default_game<
+pub fn create_game<
     KeyId: Hash + Eq + Copy,
     const BLOCK_SIZE: usize,
     const BLOCK_COUNT: usize,

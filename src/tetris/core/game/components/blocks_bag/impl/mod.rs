@@ -20,7 +20,7 @@ impl<const N: usize> BlocksBagImpl<N> {
         }
     }
 
-    fn get_next(&mut self) -> BlockId {
+    fn next(&mut self) -> BlockId {
         let item = &self.block_ids[self.index];
         self.index = (self.index + 1) % self.block_ids.len();
         *item
@@ -32,7 +32,7 @@ impl<const N: usize> BlocksBag for BlocksBagImpl<N> {
         if self.index == 0 {
             self.block_ids.shuffle(&mut self.rng);
         }
-        self.get_next()
+        self.next()
     }
 }
 

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-pub fn create_default_duration_computer() -> impl Fn(usize) -> Duration {
+pub fn create_duration_computer() -> impl Fn(usize) -> Duration {
     |level| {
         #[allow(
             clippy::cast_possible_truncation,

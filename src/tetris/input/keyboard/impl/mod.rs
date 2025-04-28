@@ -35,10 +35,10 @@ impl Drop for ConsoleKeyboardImpl {
 impl Keyboard for ConsoleKeyboardImpl {
     type Action = InputActionId;
 
-    fn get_input_action(&mut self) -> Option<Self::Action> {
+    fn action(&mut self) -> Option<Self::Action> {
         let pressed_key = poll(Duration::from_millis(8))
             .unwrap()
             .then(Self::read_key)?;
-        self.controls.get_action(pressed_key).copied()
+        self.controls.action(pressed_key).copied()
     }
 }

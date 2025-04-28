@@ -1,8 +1,6 @@
 mod default;
 
-use default::create_default_game_controller;
-use tetris::core::game::GameOptions;
-use tetris::input::ControlsImpl;
+use default::create_game_controller;
 use tetris::prelude::*;
 
 fn main() {
@@ -12,7 +10,7 @@ fn main() {
         ghost_enabled: true,
     };
 
-    let mut game_controller = create_default_game_controller(
+    let mut game_controller = create_game_controller(
         &CONFIG,
         options,
         ConsoleKeyboardImpl::new(Box::new(controls)),

@@ -37,7 +37,7 @@ impl GameMock {
 }
 
 impl Game for GameMock {
-    fn get_state(&self) -> &GameState {
+    fn state(&self) -> &GameState {
         &self.state
     }
 

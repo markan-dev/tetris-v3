@@ -55,7 +55,7 @@ impl<
         game
     }
 
-    fn get_translated_falling_block_points(&self) -> [Vector2I; BLOCK_SIZE] {
+    fn translated_falling_block_points(&self) -> [Vector2I; BLOCK_SIZE] {
         translate(self.blocks.falling.points, self.blocks.falling.position)
     }
 
@@ -70,11 +70,11 @@ impl<
     }
 
     fn generate_new_block(&mut self) {
-        let id = self.get_next_block();
+        let id = self.next_block();
         self.generate_block(id);
     }
 
-    fn get_next_block(&mut self) -> BlockId {
+    fn next_block(&mut self) -> BlockId {
         if BLOCK_QUEUE_SIZE == 0 {
             return self.cp.blocks_bag.next();
         }
@@ -88,29 +88,25 @@ impl<
         &self,
         id: BlockId,
     ) -> (FallingBlock<BLOCK_SIZE>, bool) {
-        let points = self.get_points(id, 0);
-        let y_range = self.get_y_range(id);
+        let points = self.points(id, 0);
+        let y_range = self.y_range(id);
         let (position, is_valid) =
             self.compute_initial_position(points, y_range);
         (FallingBlock::new(id, points, position), is_valid)
     }
 
-    fn get_points(
-        &self,
-        id: BlockId,
-        rotation: usize,
-    ) -> [Vector2I; BLOCK_SIZE] {
+    fn points(&self, id: BlockId, rotation: usize) -> [Vector2I; BLOCK_SIZE] {
         self.config
             .block_points
-            .get_points(id, rotation)
+            .points(id, rotation)
             .cloned()
             .unwrap_or_else(|_| [Vector2I::default(); BLOCK_SIZE])
     }
 
-    fn get_y_range(&self, id: BlockId) -> BlockYRange {
+    fn y_range(&self, id: BlockId) -> BlockYRange {
         self.config
             .block_points
-            .get_y_range(id)
+            .y_range(id)
             .cloned()
             .unwrap_or_default()
     }
@@ -141,7 +137,7 @@ impl<
         self.cp
             .board
             .insert_block(
-                &self.get_translated_falling_block_points(),
+                &self.translated_falling_block_points(),
                 self.blocks.falling.id,
             )
             .unwrap();
@@ -159,7 +155,7 @@ impl<
 
     fn add_points_for_line_clear(&mut self, lines: usize) {
         let mut actions = vec![];
-        if let Some(action) = self.get_line_clear_scored_action(lines) {
+        if let Some(action) = self.line_clear_scored_action(lines) {
             actions.push(action);
         }
         if self.cp.board.is_empty() {
@@ -168,7 +164,7 @@ impl<
         self.add_points(&actions, Some(lines));
     }
 
-    const fn get_line_clear_scored_action(
+    const fn line_clear_scored_action(
         &self,
         lines: usize,
     ) -> Option<ScoredAction> {
@@ -203,8 +199,7 @@ impl<
         &self,
         new_rotation: usize,
     ) -> Option<[Vector2I; BLOCK_SIZE]> {
-        let rotated_points =
-            self.get_points(self.blocks.falling.id, new_rotation);
+        let rotated_points = self.points(self.blocks.falling.id, new_rotation);
         let translated_points =
             translate(rotated_points, self.blocks.falling.position);
         self.cp
@@ -312,13 +307,13 @@ impl<
 
     fn draw_falling_block(&mut self, use_colors: bool) {
         self.cp.ui.draw_falling_block(
-            &self.get_translated_falling_block_points(),
+            &self.translated_falling_block_points(),
             use_colors.then_some(self.blocks.falling.id),
         );
     }
 
     fn draw_board(&mut self) {
-        self.cp.ui.draw_board(self.cp.board.get_fields());
+        self.cp.ui.draw_board(self.cp.board.fields());
     }
 
     fn draw_next_blocks(&mut self) {
@@ -357,7 +352,7 @@ impl<
         BOARD_HEIGHT,
     >
 {
-    fn get_state(&self) -> &GameState {
+    fn state(&self) -> &GameState {
         &self.state
     }
 
@@ -468,13 +463,13 @@ mod tests {
         assert_eq!(game.blocks.falling, expected_falling_block);
         assert_eq!(game.blocks.hold.can_store(), true);
         assert_eq!(game.cp.board.is_empty(), true);
-        assert_eq!(game.get_state(), expected_state);
+        assert_eq!(game.state(), expected_state);
     }
 
     #[test]
-    fn test_get_state() {
+    fn test_state() {
         let game = create_game();
-        assert_eq!(game.get_state(), &game.state);
+        assert_eq!(game.state(), &game.state);
     }
 
     #[test]
