@@ -65,7 +65,7 @@ impl<
         if !is_valid {
             self.state.is_finished = true;
         }
-        self.draw_falling_block(true);
+        self.draw_falling_block();
         self.draw_next_blocks();
     }
 
@@ -220,7 +220,6 @@ impl<
     }
 
     fn retrieve_hold_block(&mut self) {
-        self.draw_falling_block(false);
         if let Some(held_block_id) =
             self.blocks.hold.store(self.blocks.falling.id).unwrap()
         {
@@ -245,9 +244,8 @@ impl<
         &mut self,
         modify_block: impl FnOnce(&mut FallingBlock<BLOCK_SIZE>),
     ) {
-        self.draw_falling_block(false);
         modify_block(&mut self.blocks.falling);
-        self.draw_falling_block(true);
+        self.draw_falling_block();
     }
 
     fn add_points(&mut self, actions: &[ScoredAction], lines: Option<usize>) {
@@ -305,10 +303,10 @@ impl<
         }
     }
 
-    fn draw_falling_block(&mut self, use_colors: bool) {
+    fn draw_falling_block(&mut self) {
         self.cp.ui.draw_falling_block(
             &self.translated_falling_block_points(),
-            use_colors.then_some(self.blocks.falling.id),
+            self.blocks.falling.id,
         );
     }
 
@@ -331,7 +329,7 @@ impl<
     fn draw_all(&mut self) {
         self.draw_level();
         self.draw_board();
-        self.draw_falling_block(true);
+        self.draw_falling_block();
         self.draw_score(&[]);
     }
 }

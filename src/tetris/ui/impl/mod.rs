@@ -115,8 +115,10 @@ impl<
         self.fields_buffer = *fields;
     }
 
-    fn draw_falling_block(&mut self, points: &[Vector2I], id: Option<BlockId>) {
-        points.iter().for_each(|p| *self.at_mut(*p).unwrap() = id);
+    fn draw_falling_block(&mut self, points: &[Vector2I], id: BlockId) {
+        points
+            .iter()
+            .for_each(|p| *self.at_mut(*p).unwrap() = Some(id));
     }
 
     fn draw_level(&mut self, level: usize) {
