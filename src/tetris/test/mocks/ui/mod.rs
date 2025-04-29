@@ -30,7 +30,13 @@ impl<
     ) {
     }
 
-    fn draw_falling_block(&mut self, _points: &[Vector2I], _id: BlockId) {}
+    fn draw_falling_block(
+        &mut self,
+        _points: &[Vector2I],
+        _id: BlockId,
+        _ghost_y_offset: Option<usize>,
+    ) {
+    }
 
     fn draw_level(&mut self, _level: usize) {}
 

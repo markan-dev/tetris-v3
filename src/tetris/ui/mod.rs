@@ -16,7 +16,12 @@ pub trait Ui<
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn draw_falling_block(&mut self, points: &[Vector2I], id: BlockId);
+    fn draw_falling_block(
+        &mut self,
+        points: &[Vector2I],
+        id: BlockId,
+        ghost_y_offset: Option<usize>,
+    );
     fn draw_level(&mut self, level: usize);
     fn draw_score(&mut self, score: usize, points: &[Points]);
     fn draw_next_blocks(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);

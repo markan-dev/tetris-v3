@@ -75,8 +75,8 @@ impl<
         }
     }
 
+    #[allow(clippy::cast_sign_loss)]
     fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockId>> {
-        #[allow(clippy::cast_sign_loss)]
         self.fields_buffer
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
@@ -115,7 +115,15 @@ impl<
         self.fields_buffer = *fields;
     }
 
-    fn draw_falling_block(&mut self, points: &[Vector2I], id: BlockId) {
+    fn draw_falling_block(
+        &mut self,
+        points: &[Vector2I],
+        id: BlockId,
+        ghost_y_offset: Option<usize>,
+    ) {
+        if let Some(offset) = ghost_y_offset {
+            assert!(offset > 0);
+        }
         points
             .iter()
             .for_each(|p| *self.at_mut(*p).unwrap() = Some(id));

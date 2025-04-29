@@ -229,15 +229,16 @@ impl<
         }
     }
 
-    fn compute_lowest_position(&self) -> Vector2I {
-        let mut position = self.blocks.falling.position;
+    #[allow(clippy::cast_sign_loss)]
+    fn compute_hard_drop_distance(&self) -> usize {
+        let mut distance = 0;
         while self.cp.board.points_valid(&translate(
             self.blocks.falling.points,
-            position + Vector2I::DOWN,
+            self.blocks.falling.position + (0, distance + 1).into(),
         )) {
-            position.y += 1;
+            distance += 1;
         }
-        position
+        distance as usize
     }
 
     fn modify_block(
@@ -291,10 +292,9 @@ impl<
         self.cp.ui.render();
     }
 
-    fn hard_drop_and_render(&mut self, distance: i32, lock: bool) {
-        self.modify_block(|b| b.position.y += distance);
-        #[allow(clippy::cast_sign_loss)]
-        let distance = distance as usize;
+    #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+    fn hard_drop_and_render(&mut self, distance: usize, lock: bool) {
+        self.modify_block(|b| b.position.y += distance as i32);
         self.add_points(&[ScoredAction::HardDrop(distance)], None);
         if lock {
             self.place_and_render();
@@ -307,6 +307,9 @@ impl<
         self.cp.ui.draw_falling_block(
             &self.translated_falling_block_points(),
             self.blocks.falling.id,
+            self.state
+                .ghost_enabled
+                .then_some(self.compute_hard_drop_distance()),
         );
     }
 
@@ -370,8 +373,7 @@ impl<
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        let new_position = self.compute_lowest_position();
-        let distance = new_position.y - self.blocks.falling.position.y;
+        let distance = self.compute_hard_drop_distance();
         if distance == 0 {
             self.place_and_render();
         } else {
@@ -451,6 +453,7 @@ mod tests {
             level: 1,
             score: 0,
             is_finished: false,
+            ghost_enabled: false,
         };
         let expected_falling_block = FallingBlock::new(
             BlockId(0),

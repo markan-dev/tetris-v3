@@ -13,6 +13,7 @@ pub struct GameState {
     pub level: usize,
     pub score: usize,
     pub is_finished: bool,
+    pub ghost_enabled: bool,
 }
 
 impl GameState {
@@ -22,6 +23,7 @@ impl GameState {
             level: options.initial_level,
             score: 0,
             is_finished: false,
+            ghost_enabled: options.ghost_enabled,
         }
     }
 }
