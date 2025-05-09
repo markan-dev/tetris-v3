@@ -84,7 +84,7 @@ impl GameControllerImpl {
                     "soft_drop" => self.game.soft_drop(false),
                     "hold" => self.game.hold(),
                     _ => (),
-                };
+                }
                 self.reset_timer();
             }
         }
@@ -107,7 +107,7 @@ impl GameControllerImpl {
         }
     }
 
-    fn toggle_state_name(&mut self, status: GameStatus) {
+    const fn toggle_state_name(&mut self, status: GameStatus) {
         match status {
             GameStatus::Active => self.status = GameStatus::Paused,
             GameStatus::Paused => self.status = GameStatus::Active,

@@ -20,7 +20,7 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    fn compute_combo(&mut self, lines: Option<usize>) -> usize {
+    const fn compute_combo(&mut self, lines: Option<usize>) -> usize {
         if let Some(lines) = lines {
             if lines > 0 {
                 self.line_combo += 1;
