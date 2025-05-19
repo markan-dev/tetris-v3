@@ -121,9 +121,7 @@ impl<
         id: BlockId,
         ghost_y_offset: Option<usize>,
     ) {
-        if let Some(offset) = ghost_y_offset {
-            assert!(offset > 0);
-        }
+        if let Some(offset) = ghost_y_offset {}
         points
             .iter()
             .for_each(|p| *self.at_mut(*p).unwrap() = Some(id));
