@@ -4,6 +4,8 @@
 
 **tetris_v3** is a modern version of `Tetris` game written in `Rust`.
 
+## Docs
+
 > **Note** This project is under development.
 
 ## Prerequisites
