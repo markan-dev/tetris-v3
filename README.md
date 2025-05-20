@@ -1,3 +1,23 @@
-# Tetris V3
+# tetris_v3
 
-This is Tetris written in Rust.
+## Overview
+
+**tetris_v3** is a modern version of `Tetris` game written in `Rust`.
+
+> **Note** This project is under development.
+
+## Prerequisites
+
+- [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
+
+## Running
+
+Run the project with:
+
+```bash
+cargo run --release
+```
+
+## License
+
+This project is licensed under the `MIT` License. See the [LICENSE](LICENSE) file for details.
