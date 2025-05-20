@@ -6,7 +6,7 @@
 
 ## Docs
 
-> **Note** This project is currently under development.
+> **Warning** This project is currently under development.
 
 ## Prerequisites
 
