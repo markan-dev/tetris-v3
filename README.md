@@ -6,7 +6,7 @@
 
 ## Docs
 
-> **Note** This project is under development.
+> **Note** **tetris_v2** is currently under development.
 
 ## Prerequisites
 
