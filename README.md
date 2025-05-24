@@ -11,7 +11,7 @@
 To generate and open docs run:
 
 ```bash
-cargo doc --lib --no-deps
+cargo doc --lib --no-deps --open
 ```
 
 ## Prerequisites
