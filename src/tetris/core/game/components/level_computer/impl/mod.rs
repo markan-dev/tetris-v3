@@ -16,7 +16,7 @@ impl FixedLevelComputerImpl {
 }
 
 impl LevelComputer for FixedLevelComputerImpl {
-    fn compute_level_delta(&mut self, lines: usize) -> usize {
+    fn compute(&mut self, lines: usize) -> usize {
         self.line_count += lines;
         let levels = self.line_count / self.lines_per_level;
         self.line_count %= self.lines_per_level;
@@ -45,7 +45,7 @@ mod tests {
 
         let mut actual = [0; 5];
         lines.iter().enumerate().for_each(|(i, lines)| {
-            actual[i] = level_computer.compute_level_delta(*lines);
+            actual[i] = level_computer.compute(*lines);
         });
 
         assert_eq!(actual, expected);

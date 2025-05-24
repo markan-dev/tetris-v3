@@ -29,6 +29,14 @@ pub fn translate<const N: usize>(
     points.map(|p| p + position)
 }
 
+#[must_use]
+pub fn translate_vec(
+    points: Vec<Vector2I>,
+    position: Vector2I,
+) -> Vec<Vector2I> {
+    points.into_iter().map(|p| p + position).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
@@ -55,10 +63,19 @@ mod tests {
 
     #[test]
     fn test_translate() {
-        let actual: [Vector2I; 3] = points![(1, 2), (3, 4), (5, 6)];
+        let actual = points![(1, 2), (3, 4), (5, 6)];
         let position = (3, 5).into();
         let expected = points![(4, 7), (6, 9), (8, 11)];
 
         assert_eq!(translate(actual, position), expected);
+    }
+
+    #[test]
+    fn test_translate_vec() {
+        let actual = points![(1, 2), (3, 4), (5, 6)].to_vec();
+        let position = (3, 5).into();
+        let expected = points![(4, 7), (6, 9), (8, 11)].to_vec();
+
+        assert_eq!(translate_vec(actual, position), expected);
     }
 }

@@ -51,7 +51,6 @@ impl<
         };
         game.blocks.queue.fill_with(|| game.cp.blocks_bag.next());
         game.generate_new_block();
-        game.draw_all();
         game
     }
 
@@ -65,8 +64,9 @@ impl<
         if !is_valid {
             self.state.is_finished = true;
         }
-        self.draw_falling_block();
-        self.draw_next_blocks();
+        self.update_block_points();
+        self.update_block_position();
+        self.update_blocks_queue();
     }
 
     fn generate_new_block(&mut self) {
@@ -144,13 +144,15 @@ impl<
     }
 
     fn collapse_lines(&mut self) {
-        let lines = self.cp.board.collapse_lines().len();
-        self.add_points_for_line_clear(lines);
-        let level_delta = self.cp.level_computer.compute_level_delta(lines);
+        let line_indices = self.cp.board.collapse_lines();
+        let line_count = line_indices.len();
+        self.add_points_for_line_clear(line_count);
+        let level_delta = self.cp.level_computer.compute(line_count);
         if level_delta > 0 {
             self.state.level += level_delta;
-            self.draw_level();
+            self.update_level();
         }
+        self.cp.ui.remove_lines(&line_indices);
     }
 
     fn add_points_for_line_clear(&mut self, lines: usize) {
@@ -241,30 +243,22 @@ impl<
         distance as usize
     }
 
-    fn modify_block(
-        &mut self,
-        modify_block: impl FnOnce(&mut FallingBlock<BLOCK_SIZE>),
-    ) {
-        modify_block(&mut self.blocks.falling);
-        self.draw_falling_block();
-    }
-
     fn add_points(&mut self, actions: &[ScoredAction], lines: Option<usize>) {
         let points =
             self.cp
                 .score_computer
                 .compute(actions, self.state.level, lines);
         self.state.score += points.iter().map(|p| p.value).sum::<usize>();
-        self.draw_score(&points);
+        self.update_score(&points);
     }
 
     fn place_and_render(&mut self) {
         self.insert_block();
         self.collapse_lines();
         self.blocks.hold.reset();
-        self.draw_board();
+        self.update_board();
         self.generate_new_block();
-        self.cp.ui.render();
+        self.cp.ui.refresh();
     }
 
     fn soft_drop_and_render(&mut self) {
@@ -276,8 +270,9 @@ impl<
     }
 
     fn move_and_render(&mut self, by: Vector2I) {
-        self.modify_block(|b| b.position += by);
-        self.cp.ui.render();
+        self.blocks.falling.position += by;
+        self.update_block_position();
+        self.cp.ui.refresh();
     }
 
     fn rotate_and_render(
@@ -285,55 +280,54 @@ impl<
         new_rotation: usize,
         rotated_points: [Vector2I; BLOCK_SIZE],
     ) {
-        self.modify_block(|b| {
-            b.rotation = new_rotation;
-            b.points = rotated_points;
-        });
-        self.cp.ui.render();
+        self.blocks.falling.rotation = new_rotation;
+        self.blocks.falling.points = rotated_points;
+        self.update_block_points();
+        self.cp.ui.refresh();
     }
 
     #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
     fn hard_drop_and_render(&mut self, distance: usize, lock: bool) {
-        self.modify_block(|b| b.position.y += distance as i32);
+        self.blocks.falling.position.y += distance as i32;
         self.add_points(&[ScoredAction::HardDrop(distance)], None);
         if lock {
             self.place_and_render();
         } else {
-            self.cp.ui.render();
+            self.update_block_points();
+            self.cp.ui.refresh();
         }
     }
 
-    fn draw_falling_block(&mut self) {
-        self.cp.ui.draw_falling_block(
-            &self.translated_falling_block_points(),
+    fn update_block_points(&mut self) {
+        self.cp.ui.update_block_points(
+            &self.blocks.falling.points,
             self.blocks.falling.id,
+        );
+    }
+
+    fn update_block_position(&mut self) {
+        self.cp.ui.update_block_position(
+            self.blocks.falling.position,
             self.state
                 .ghost_enabled
                 .then_some(self.compute_hard_drop_distance()),
         );
     }
 
-    fn draw_board(&mut self) {
-        self.cp.ui.draw_board(self.cp.board.fields());
+    fn update_board(&mut self) {
+        self.cp.ui.update_board(self.cp.board.fields());
     }
 
-    fn draw_next_blocks(&mut self) {
-        self.cp.ui.draw_next_blocks(&self.blocks.queue);
+    fn update_blocks_queue(&mut self) {
+        self.cp.ui.update_blocks_queue(&self.blocks.queue);
     }
 
-    fn draw_level(&mut self) {
-        self.cp.ui.draw_level(self.state.level);
+    fn update_level(&mut self) {
+        self.cp.ui.update_level(self.state.level);
     }
 
-    fn draw_score(&mut self, points: &[Points]) {
-        self.cp.ui.draw_score(self.state.score, points);
-    }
-
-    fn draw_all(&mut self) {
-        self.draw_level();
-        self.draw_board();
-        self.draw_falling_block();
-        self.draw_score(&[]);
+    fn update_score(&mut self, points: &[Points]) {
+        self.cp.ui.update_score(self.state.score, points);
     }
 }
 
@@ -391,12 +385,16 @@ impl<
     fn hold(&mut self) {
         if self.blocks.hold.can_store() {
             self.retrieve_hold_block();
-            self.cp.ui.render();
+            self.cp.ui.refresh();
         }
     }
 
     fn play(&mut self) {
-        self.cp.ui.render();
+        self.update_board();
+        self.update_blocks_queue();
+        self.update_level();
+        self.update_score(&[]);
+        self.cp.ui.refresh();
     }
 }
 

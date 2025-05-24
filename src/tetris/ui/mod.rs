@@ -1,6 +1,13 @@
+pub mod color;
 mod r#impl;
+mod matrix;
+mod sprite;
+mod state;
 
 pub use r#impl::*;
+pub use matrix::*;
+pub use sprite::*;
+pub use state::*;
 
 use super::core::Vector2I;
 use crate::core::game::block::BlockId;
@@ -12,18 +19,19 @@ pub trait Ui<
     const BLOCK_QUEUE_SIZE: usize,
 >
 {
-    fn draw_board(
+    fn update_board(
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn draw_falling_block(
+    fn update_block_points(&mut self, points: &[Vector2I], id: BlockId);
+    fn update_block_position(
         &mut self,
-        points: &[Vector2I],
-        id: BlockId,
+        position: Vector2I,
         ghost_y_offset: Option<usize>,
     );
-    fn draw_level(&mut self, level: usize);
-    fn draw_score(&mut self, score: usize, points: &[Points]);
-    fn draw_next_blocks(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);
-    fn render(&self);
+    fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);
+    fn update_score(&mut self, score: usize, points: &[Points]);
+    fn update_level(&mut self, level: usize);
+    fn remove_lines(&mut self, indices: &[usize]);
+    fn refresh(&mut self);
 }

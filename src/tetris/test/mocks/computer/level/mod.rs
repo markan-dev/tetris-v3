@@ -16,7 +16,7 @@ impl Default for LevelComputerMock {
 }
 
 impl LevelComputer for LevelComputerMock {
-    fn compute_level_delta(&mut self, _lines: usize) -> usize {
+    fn compute(&mut self, _lines: usize) -> usize {
         0
     }
 }

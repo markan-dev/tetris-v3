@@ -24,25 +24,28 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
 {
-    fn draw_board(
+    fn update_board(
         &mut self,
         _fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
     }
 
-    fn draw_falling_block(
+    fn update_block_points(&mut self, _points: &[Vector2I], _id: BlockId) {}
+
+    fn update_block_position(
         &mut self,
-        _points: &[Vector2I],
-        _id: BlockId,
+        _position: Vector2I,
         _ghost_y_offset: Option<usize>,
     ) {
     }
 
-    fn draw_level(&mut self, _level: usize) {}
+    fn update_blocks_queue(&mut self, _blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {}
 
-    fn draw_next_blocks(&mut self, _blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {}
+    fn update_score(&mut self, _score: usize, _points: &[Points]) {}
 
-    fn render(&self) {}
+    fn update_level(&mut self, _level: usize) {}
 
-    fn draw_score(&mut self, _score: usize, _points: &[Points]) {}
+    fn remove_lines(&mut self, _indices: &[usize]) {}
+
+    fn refresh(&mut self) {}
 }
