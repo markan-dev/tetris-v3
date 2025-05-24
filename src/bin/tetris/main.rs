@@ -13,7 +13,6 @@ fn main() {
     let keyboard = create_console_keyboard(&CONFIG.controls);
     let ui = create_console_ui::<64, 64, 10, 20, 3>(&CONFIG.ui);
 
-    let mut game_controller =
-        create_game_controller(&CONFIG, options, keyboard, ui);
-    game_controller.play();
+    let mut game = create_game_controller(&CONFIG, options, keyboard, ui);
+    game.play();
 }
