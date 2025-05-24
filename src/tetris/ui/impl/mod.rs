@@ -53,12 +53,11 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn draw(&mut self, sprite: Sprite) {
+    fn draw(buffer: &mut [[ColorId; X]; Y], sprite: Sprite) {
         for shape in sprite.shapes {
             for pixel in translate_vec(shape.pixels, sprite.position) {
                 if Self::position_is_valid(pixel) {
-                    self.buffer[pixel.y as usize][pixel.x as usize] =
-                        shape.color;
+                    buffer[pixel.y as usize][pixel.x as usize] = shape.color;
                 }
             }
         }
@@ -112,7 +111,8 @@ impl<
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
-        self.draw(self.render_board(fields));
+        let sprite = self.render_board(fields);
+        Self::draw(&mut self.buffer, sprite);
     }
 
     fn update_block_points(&mut self, points: &[Vector2I], id: BlockId) {
@@ -133,16 +133,19 @@ impl<
     }
 
     fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {
-        self.draw(self.render_blocks_queue(blocks));
+        let sprite = self.render_blocks_queue(blocks);
+        Self::draw(&mut self.buffer, sprite);
     }
 
     fn update_score(&mut self, score: usize, points: &[Points]) {
-        self.draw(self.render_score(score));
+        let sprite = self.render_score(score);
+        Self::draw(&mut self.buffer, sprite);
         self.points_animation(points);
     }
 
     fn update_level(&mut self, level: usize) {
-        self.draw(self.render_level(level));
+        let sprite = self.render_level(level);
+        Self::draw(&mut self.buffer, sprite);
     }
 
     fn remove_lines(&mut self, indices: &[usize]) {
@@ -166,7 +169,15 @@ impl<
     }
 
     fn refresh(&mut self) {
-        let mut full_image = self.buffer.clone();
-        self.matrix.draw(&full_image);
+        let mut buffer = self.buffer;
+        Self::draw(&mut buffer, self.falling_block.clone());
+        if let Some(position) = self.ghost_position {
+            let shapes = self.falling_block.shapes.clone();
+            Self::draw(&mut buffer, Sprite { position, shapes });
+        }
+        if let Some(modal) = self.modal.clone() {
+            Self::draw(&mut buffer, modal);
+        }
+        self.matrix.draw(&buffer);
     }
 }

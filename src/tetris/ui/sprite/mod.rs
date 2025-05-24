@@ -4,6 +4,7 @@ pub use shape::*;
 
 use crate::core::Vector2I;
 
+#[derive(Clone)]
 pub struct Sprite {
     pub position: Vector2I,
     pub shapes: Vec<Shape>,
