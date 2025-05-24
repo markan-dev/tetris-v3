@@ -11,5 +11,3 @@
 # Sound
 
 # High Scores
-
-# Settings
