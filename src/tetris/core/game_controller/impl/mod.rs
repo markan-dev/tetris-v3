@@ -107,10 +107,16 @@ impl GameControllerImpl {
         }
     }
 
-    const fn toggle_state_name(&mut self, status: GameStatus) {
+    fn toggle_state_name(&mut self, status: GameStatus) {
         match status {
-            GameStatus::Active => self.status = GameStatus::Paused,
-            GameStatus::Paused => self.status = GameStatus::Active,
+            GameStatus::Active => {
+                self.status = GameStatus::Paused;
+                self.game.pause();
+            }
+            GameStatus::Paused => {
+                self.status = GameStatus::Active;
+                self.game.resume();
+            }
             _ => (),
         }
     }
@@ -220,7 +226,10 @@ mod tests {
         ],
         None,
         GameStatus::Paused,
-        &["Play"];
+        &[
+            "Play",
+            "Pause",
+        ];
         "paused"
     )]
     #[test_case(
@@ -242,6 +251,8 @@ mod tests {
         GameStatus::Active,
         &[
             "Play",
+            "Pause",
+            "Resume",
             "HardDrop(false)",
             "HardDrop(true)",
             "SoftDrop(true)",

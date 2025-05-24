@@ -2,12 +2,10 @@ pub mod color;
 mod r#impl;
 mod matrix;
 mod sprite;
-mod state;
 
 pub use r#impl::*;
 pub use matrix::*;
 pub use sprite::*;
-pub use state::*;
 
 use super::core::Vector2I;
 use crate::core::game::block::BlockId;
@@ -32,6 +30,10 @@ pub trait Ui<
     fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);
     fn update_score(&mut self, score: usize, points: &[Points]);
     fn update_level(&mut self, level: usize);
+    fn play(&mut self);
+    fn pause(&mut self);
+    fn resume(&mut self);
     fn remove_lines(&mut self, indices: &[usize]);
+    fn game_over(&mut self);
     fn refresh(&mut self);
 }

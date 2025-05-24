@@ -47,5 +47,13 @@ impl<
 
     fn remove_lines(&mut self, _indices: &[usize]) {}
 
+    fn play(&mut self) {}
+
+    fn pause(&mut self) {}
+
+    fn resume(&mut self) {}
+
+    fn game_over(&mut self) {}
+
     fn refresh(&mut self) {}
 }

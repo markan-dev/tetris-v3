@@ -63,6 +63,7 @@ impl<
         self.blocks.falling = falling_block;
         if !is_valid {
             self.state.is_finished = true;
+            self.cp.ui.game_over();
         }
         self.update_block_points();
         self.update_block_position();
@@ -395,6 +396,14 @@ impl<
         self.update_level();
         self.update_score(&[]);
         self.cp.ui.refresh();
+    }
+
+    fn pause(&mut self) {
+        self.cp.ui.pause();
+    }
+
+    fn resume(&mut self) {
+        self.cp.ui.resume();
     }
 }
 

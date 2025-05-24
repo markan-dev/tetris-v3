@@ -1,8 +1,9 @@
 use super::color::ColorId;
-use super::{Sprite, Ui, UiMatrix, UiSprites};
+use super::{Sprite, Ui, UiMatrix};
 use crate::core::Vector2I;
 use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::Points;
+use crate::core::utils::translate_vec;
 
 pub struct MatrixUiImpl<
     const X: usize,
@@ -13,7 +14,9 @@ pub struct MatrixUiImpl<
 > {
     matrix: Box<dyn UiMatrix<X, Y>>,
     buffer: [[ColorId; X]; Y],
-    sprites: UiSprites,
+    falling_block: Sprite,
+    ghost_position: Option<Vector2I>,
+    modal: Option<Sprite>,
 }
 
 impl<
@@ -29,14 +32,27 @@ impl<
         Self {
             matrix,
             buffer: [[ColorId::BLACK; X]; Y],
-            sprites: UiSprites {
-                board: Sprite::new(None),
-                block: Sprite::new(None),
-                ghost: Sprite::new(None),
-                blocks_queue: Sprite::new(None),
-                level: Sprite::new(None),
-                score: Sprite::new(None),
-            },
+            falling_block: Sprite::new(),
+            ghost_position: None,
+            modal: None,
+        }
+    }
+
+    #[allow(clippy::cast_sign_loss)]
+    fn position_is_valid(position: Vector2I) -> bool {
+        (0..X).contains(&(position.x as usize))
+            && (0..Y).contains(&(position.y as usize))
+    }
+
+    #[allow(clippy::cast_sign_loss)]
+    fn draw(&mut self, sprite: Sprite) {
+        for shape in sprite.shapes {
+            for pixel in translate_vec(shape.pixels, sprite.position) {
+                if Self::position_is_valid(pixel) {
+                    self.buffer[pixel.y as usize][pixel.x as usize] =
+                        shape.color;
+                }
+            }
         }
     }
 }
@@ -72,6 +88,14 @@ impl<
     fn update_level(&mut self, level: usize) {}
 
     fn remove_lines(&mut self, indices: &[usize]) {}
+
+    fn play(&mut self) {}
+
+    fn pause(&mut self) {}
+
+    fn resume(&mut self) {}
+
+    fn game_over(&mut self) {}
 
     fn refresh(&mut self) {
         self.matrix.draw(&self.buffer);

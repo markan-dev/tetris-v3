@@ -16,4 +16,6 @@ pub trait Game {
     fn soft_drop(&mut self, is_auto: bool);
     fn hold(&mut self);
     fn play(&mut self);
+    fn pause(&mut self);
+    fn resume(&mut self);
 }

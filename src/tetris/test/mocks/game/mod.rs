@@ -64,4 +64,12 @@ impl Game for GameMock {
     fn play(&mut self) {
         self.add_method_name("Play".into());
     }
+
+    fn pause(&mut self) {
+        self.add_method_name("Pause".into());
+    }
+
+    fn resume(&mut self) {
+        self.add_method_name("Resume".into());
+    }
 }
