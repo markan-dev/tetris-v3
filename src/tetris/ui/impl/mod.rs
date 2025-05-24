@@ -73,5 +73,7 @@ impl<
 
     fn remove_lines(&mut self, indices: &[usize]) {}
 
-    fn refresh(&mut self) {}
+    fn refresh(&mut self) {
+        self.matrix.draw(&self.buffer);
+    }
 }

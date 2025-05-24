@@ -1,50 +1,28 @@
 use std::io::stdout;
 
 use crossterm::ExecutableCommand;
-use crossterm::style::{Color, StyledContent, Stylize};
+use crossterm::style::{Color, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 
 use super::UiMatrix;
-use crate::core::Vector2I;
 use crate::ui::color::ColorId;
 
-pub struct ConsoleUIMatrixImpl<const X: usize, const Y: usize> {
-    pixels: [[StyledContent<char>; X]; Y],
-}
+pub struct ConsoleUIMatrixImpl<const X: usize, const Y: usize> {}
 
 impl<const X: usize, const Y: usize> ConsoleUIMatrixImpl<X, Y> {
-    const PIXEL_CHAR: char = '●';
+    const PIXEL: &'static str = "● ";
 
     #[must_use]
-    pub fn new() -> Self {
-        Self {
-            pixels: [[Self::PIXEL_CHAR.with(Color::Black); X]; Y],
-        }
+    pub const fn new() -> Self {
+        Self {}
     }
 
-    #[must_use]
-    #[allow(clippy::cast_sign_loss)]
-    fn position_is_valid(position: Vector2I) -> bool {
-        (0..X).contains(&(position.x as usize))
-            && (0..Y).contains(&(position.y as usize))
-    }
-
-    fn print_pixels(&self) {
-        let buffer = self
-            .pixels
-            .map(|r| r.map(|e| e.to_string()).join(" "))
+    fn print_pixels(pixels: &[[ColorId; X]; Y]) {
+        let buffer = pixels
+            .map(|r| r.map(|c| Self::PIXEL.with(color(c)).to_string()))
+            .concat()
             .join("\r\n");
         println!("{buffer}");
-    }
-
-    #[allow(clippy::cast_sign_loss)]
-    fn draw_pixels(&mut self, pixels: &[Vector2I], color: Color) {
-        for p in pixels {
-            if Self::position_is_valid(*p) {
-                self.pixels[p.y as usize][p.x as usize] =
-                    Self::PIXEL_CHAR.with(color);
-            }
-        }
     }
 }
 
@@ -54,7 +32,7 @@ impl<const X: usize, const Y: usize> Default for ConsoleUIMatrixImpl<X, Y> {
     }
 }
 
-const fn pixel_color(ColorId(id): ColorId) -> Color {
+const fn color(ColorId(id): ColorId) -> Color {
     match id {
         1 => Color::Cyan,
         2 => Color::Yellow,
@@ -78,10 +56,8 @@ impl<const X: usize, const Y: usize> UiMatrix<X, Y>
     for ConsoleUIMatrixImpl<X, Y>
 {
     #[allow(clippy::cast_sign_loss)]
-    fn draw(&mut self, pixels: &[Vector2I], color_id: ColorId) {
+    fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         clear_screen();
-        let color = pixel_color(color_id);
-        self.draw_pixels(pixels, color);
-        self.print_pixels();
+        Self::print_pixels(pixels);
     }
 }
