@@ -4,9 +4,15 @@
 
 **tetris_v3** is a modern version of `Tetris` game written in `Rust`.
 
+> **Warning** This project is currently under development.
+
 ## Docs
 
-> **Warning** This project is currently under development.
+To generate and open docs run:
+
+```bash
+cargo doc --lib --no-deps
+```
 
 ## Prerequisites
 
