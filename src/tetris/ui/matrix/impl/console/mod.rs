@@ -4,12 +4,12 @@ use crossterm::ExecutableCommand;
 use crossterm::style::{Color, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 
-use super::UiMatrix;
+use crate::ui::MatixDisplay;
 use crate::ui::color::ColorId;
 
-pub struct ConsoleUIMatrixImpl<const X: usize, const Y: usize> {}
+pub struct ConsoleMatrixDisplayImpl<const X: usize, const Y: usize> {}
 
-impl<const X: usize, const Y: usize> ConsoleUIMatrixImpl<X, Y> {
+impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
     const PIXEL: &'static str = "● ";
 
     #[must_use]
@@ -26,7 +26,9 @@ impl<const X: usize, const Y: usize> ConsoleUIMatrixImpl<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> Default for ConsoleUIMatrixImpl<X, Y> {
+impl<const X: usize, const Y: usize> Default
+    for ConsoleMatrixDisplayImpl<X, Y>
+{
     fn default() -> Self {
         Self::new()
     }
@@ -52,8 +54,8 @@ fn clear_screen() {
         .execute(Clear(ClearType::All));
 }
 
-impl<const X: usize, const Y: usize> UiMatrix<X, Y>
-    for ConsoleUIMatrixImpl<X, Y>
+impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
+    for ConsoleMatrixDisplayImpl<X, Y>
 {
     #[allow(clippy::cast_sign_loss)]
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {

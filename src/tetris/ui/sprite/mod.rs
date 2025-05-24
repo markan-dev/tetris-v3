@@ -10,10 +10,17 @@ pub struct Sprite {
 }
 
 impl Sprite {
+    #[must_use]
     pub const fn new() -> Self {
         Self {
             position: Vector2I::ZERO,
             shapes: Vec::new(),
         }
+    }
+}
+
+impl Default for Sprite {
+    fn default() -> Self {
+        Self::new()
     }
 }

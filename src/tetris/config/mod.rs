@@ -1,6 +1,7 @@
 mod controls;
 mod game;
 mod score_computer;
+mod ui;
 
 use std::hash::Hash;
 use std::ops::Mul;
@@ -9,6 +10,7 @@ pub use controls::*;
 use crossterm::event::KeyCode;
 pub use game::*;
 pub use score_computer::*;
+pub use ui::*;
 
 use self::scored_action::{BackToBack, LevelMultiplier, ScoredActionConfig};
 use super::core::Vector2I;
@@ -23,6 +25,7 @@ where
     pub block_ids: [BlockId; N],
     pub game: GameConfig<S, N>,
     pub score_computer: ScoreComputerConfig,
+    pub ui: UiConfig,
 }
 
 const B2B_APPLIER: fn(usize) -> usize = |p| p + p / 2;
@@ -184,5 +187,9 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),
+    },
+    ui: UiConfig {
+        board_position: Vector2I::new(17, 1),
+        block_size: 3,
     },
 };

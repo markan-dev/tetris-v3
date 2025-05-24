@@ -253,7 +253,7 @@ impl<
         self.update_score(&points);
     }
 
-    fn place_and_render(&mut self) {
+    fn place_and_refresh(&mut self) {
         self.insert_block();
         self.collapse_lines();
         self.blocks.hold.reset();
@@ -262,21 +262,21 @@ impl<
         self.cp.ui.refresh();
     }
 
-    fn soft_drop_and_render(&mut self) {
+    fn soft_drop_and_refresh(&mut self) {
         if self.can_move_by(Vector2I::DOWN) {
-            self.move_and_render(Vector2I::DOWN);
+            self.move_and_refresh(Vector2I::DOWN);
         } else {
-            self.place_and_render();
+            self.place_and_refresh();
         }
     }
 
-    fn move_and_render(&mut self, by: Vector2I) {
+    fn move_and_refresh(&mut self, by: Vector2I) {
         self.blocks.falling.position += by;
         self.update_block_position();
         self.cp.ui.refresh();
     }
 
-    fn rotate_and_render(
+    fn rotate_and_refresh(
         &mut self,
         new_rotation: usize,
         rotated_points: [Vector2I; BLOCK_SIZE],
@@ -288,11 +288,11 @@ impl<
     }
 
     #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
-    fn hard_drop_and_render(&mut self, distance: usize, lock: bool) {
+    fn hard_drop_and_refresh(&mut self, distance: usize, lock: bool) {
         self.blocks.falling.position.y += distance as i32;
         self.add_points(&[ScoredAction::HardDrop(distance)], None);
         if lock {
-            self.place_and_render();
+            self.place_and_refresh();
         } else {
             self.update_block_points();
             self.cp.ui.refresh();
@@ -355,7 +355,7 @@ impl<
     fn move_by(&mut self, by: i32) {
         let shift_vec = (by, 0).into();
         if self.can_move_by(shift_vec) {
-            self.move_and_render(shift_vec);
+            self.move_and_refresh(shift_vec);
         }
     }
 
@@ -363,16 +363,16 @@ impl<
         let new_rotation =
             Self::compute_next_rotation(self.blocks.falling.rotation, left);
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
-            self.rotate_and_render(new_rotation, rotated_points);
+            self.rotate_and_refresh(new_rotation, rotated_points);
         }
     }
 
     fn hard_drop(&mut self, lock: bool) {
         let distance = self.compute_hard_drop_distance();
         if distance == 0 {
-            self.place_and_render();
+            self.place_and_refresh();
         } else {
-            self.hard_drop_and_render(distance, lock);
+            self.hard_drop_and_refresh(distance, lock);
         }
     }
 
@@ -380,7 +380,7 @@ impl<
         if !is_auto {
             self.add_points(&[ScoredAction::SoftDrop], None);
         }
-        self.soft_drop_and_render();
+        self.soft_drop_and_refresh();
     }
 
     fn hold(&mut self) {
@@ -400,10 +400,12 @@ impl<
 
     fn pause(&mut self) {
         self.cp.ui.pause();
+        self.cp.ui.refresh();
     }
 
     fn resume(&mut self) {
         self.cp.ui.resume();
+        self.cp.ui.refresh();
     }
 }
 
