@@ -42,7 +42,7 @@ impl From<i32> for Vec2I {
     }
 }
 
-#[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+#[allow(clippy::cast_possible_wrap)]
 impl From<Vec2U> for Vec2I {
     fn from(value: Vec2U) -> Self {
         Self {

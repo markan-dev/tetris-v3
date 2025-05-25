@@ -102,7 +102,7 @@ impl<
             .block_points
             .points(id, rotation)
             .cloned()
-            .unwrap_or_else(|_| [Vec2I::default(); BLOCK_SIZE])
+            .unwrap_or([Vec2I::ZERO; BLOCK_SIZE])
     }
 
     fn y_range(&self, id: BlockId) -> BlockYRange {

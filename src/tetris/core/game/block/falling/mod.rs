@@ -25,8 +25,8 @@ impl<const N: usize> Default for FallingBlock<N> {
     fn default() -> Self {
         Self {
             id: BlockId::default(),
-            points: [Vec2I::default(); N],
-            position: Vec2I::default(),
+            points: [Vec2I::ZERO; N],
+            position: Vec2I::ZERO,
             rotation: 0,
         }
     }
