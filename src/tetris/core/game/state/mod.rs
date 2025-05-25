@@ -10,8 +10,8 @@ pub use status::*;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct GameState {
-    pub level: usize,
-    pub score: usize,
+    pub level: u32,
+    pub score: u32,
     pub is_finished: bool,
     pub ghost_enabled: bool,
 }

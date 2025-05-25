@@ -16,7 +16,7 @@ impl Default for LevelComputerMock {
 }
 
 impl LevelComputer for LevelComputerMock {
-    fn compute(&mut self, _lines: usize) -> usize {
+    fn compute(&mut self, _lines: u32) -> u32 {
         0
     }
 }

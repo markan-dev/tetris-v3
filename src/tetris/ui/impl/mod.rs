@@ -81,11 +81,11 @@ impl<
         Sprite::new()
     }
 
-    fn render_score(&self, score: usize) -> Sprite {
+    fn render_score(&self, score: u32) -> Sprite {
         Sprite::new()
     }
 
-    fn render_level(&self, level: usize) -> Sprite {
+    fn render_level(&self, level: u32) -> Sprite {
         Sprite::new()
     }
 
@@ -124,7 +124,7 @@ impl<
     fn update_block_position(
         &mut self,
         position: Vec2I,
-        ghost_y_offset: Option<usize>,
+        ghost_y_offset: Option<u32>,
     ) {
         self.falling_block.position = self.config.board_position
             + position.scaled(Vec2I::from(self.config.block_size as i32));
@@ -139,13 +139,13 @@ impl<
         Self::draw(&mut self.buffer, sprite);
     }
 
-    fn update_score(&mut self, score: usize, points: &[Points]) {
+    fn update_score(&mut self, score: u32, points: &[Points]) {
         let sprite = self.render_score(score);
         Self::draw(&mut self.buffer, sprite);
         self.points_animation(points);
     }
 
-    fn update_level(&mut self, level: usize) {
+    fn update_level(&mut self, level: u32) {
         let sprite = self.render_level(level);
         Self::draw(&mut self.buffer, sprite);
     }

@@ -1,13 +1,13 @@
 use super::LevelComputer;
 
 pub struct FixedLevelComputerImpl {
-    lines_per_level: usize,
-    line_count: usize,
+    lines_per_level: u32,
+    line_count: u32,
 }
 
 impl FixedLevelComputerImpl {
     #[must_use]
-    pub const fn new(lines_per_level: usize) -> Self {
+    pub const fn new(lines_per_level: u32) -> Self {
         Self {
             lines_per_level,
             line_count: 0,
@@ -16,7 +16,7 @@ impl FixedLevelComputerImpl {
 }
 
 impl LevelComputer for FixedLevelComputerImpl {
-    fn compute(&mut self, lines: usize) -> usize {
+    fn compute(&mut self, lines: u32) -> u32 {
         self.line_count += lines;
         let levels = self.line_count / self.lines_per_level;
         self.line_count %= self.lines_per_level;

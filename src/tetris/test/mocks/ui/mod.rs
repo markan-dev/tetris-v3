@@ -35,15 +35,15 @@ impl<
     fn update_block_position(
         &mut self,
         _position: Vec2I,
-        _ghost_y_offset: Option<usize>,
+        _ghost_y_offset: Option<u32>,
     ) {
     }
 
     fn update_blocks_queue(&mut self, _blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {}
 
-    fn update_score(&mut self, _score: usize, _points: &[Points]) {}
+    fn update_score(&mut self, _score: u32, _points: &[Points]) {}
 
-    fn update_level(&mut self, _level: usize) {}
+    fn update_level(&mut self, _level: u32) {}
 
     fn remove_lines(&mut self, _indices: &[usize]) {}
 

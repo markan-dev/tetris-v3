@@ -7,7 +7,7 @@ use std::time::Duration;
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap
 )]
-pub fn create_duration_computer() -> impl Fn(usize) -> Duration {
+pub fn create_duration_computer() -> impl Fn(u32) -> Duration {
     |level| {
         Duration::from_millis(
             ((level as f64 - 1.0)

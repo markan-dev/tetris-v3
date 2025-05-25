@@ -15,14 +15,14 @@ pub struct TimerImpl {
     last_update_time: SystemTime,
     time_elapsed: Duration,
     time_getter: Box<dyn FnMut() -> SystemTime>,
-    duration_computer: Box<dyn Fn(usize) -> Duration>,
+    duration_computer: Box<dyn Fn(u32) -> Duration>,
 }
 
 impl TimerImpl {
     #[must_use]
     pub fn new(
         time_getter: Box<dyn FnMut() -> SystemTime>,
-        duration_computer: Box<dyn Fn(usize) -> Duration>,
+        duration_computer: Box<dyn Fn(u32) -> Duration>,
     ) -> Self {
         Self {
             tick_duration: Duration::ZERO,
@@ -64,7 +64,7 @@ impl Timer for TimerImpl {
         self.time_elapsed = Duration::ZERO;
     }
 
-    fn set_tick_duration(&mut self, level: usize) {
+    fn set_tick_duration(&mut self, level: u32) {
         self.tick_duration = (self.duration_computer)(level);
     }
 }
@@ -76,7 +76,7 @@ mod tests {
 
     use super::*;
 
-    fn create_timer(initial_level: usize, duration_step: u64) -> TimerImpl {
+    fn create_timer(initial_level: u32, duration_step: u64) -> TimerImpl {
         let mut timer = TimerImpl::new(
             create_time_getter_mock(duration_step),
             create_tick_delay_computer_mock(),
@@ -85,8 +85,10 @@ mod tests {
         timer
     }
 
-    fn create_tick_delay_computer_mock() -> Box<dyn Fn(usize) -> Duration> {
-        Box::new(|initial_level| Duration::from_millis(initial_level as u64))
+    fn create_tick_delay_computer_mock() -> Box<dyn Fn(u32) -> Duration> {
+        Box::new(|initial_level| {
+            Duration::from_millis(u64::from(initial_level))
+        })
     }
 
     fn create_time_getter_mock(

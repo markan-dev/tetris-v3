@@ -147,7 +147,7 @@ impl<
 
     fn collapse_lines(&mut self) {
         let line_indices = self.cp.board.collapse_lines();
-        let line_count = line_indices.len();
+        let line_count = u32::try_from(line_indices.len()).unwrap();
         self.add_points_for_line_clear(line_count);
         let level_delta = self.cp.level_computer.compute(line_count);
         if level_delta > 0 {
@@ -157,7 +157,7 @@ impl<
         self.cp.ui.remove_lines(&line_indices);
     }
 
-    fn add_points_for_line_clear(&mut self, lines: usize) {
+    fn add_points_for_line_clear(&mut self, lines: u32) {
         let mut actions = vec![];
         if let Some(action) = self.line_clear_scored_action(lines) {
             actions.push(action);
@@ -170,7 +170,7 @@ impl<
 
     const fn line_clear_scored_action(
         &self,
-        lines: usize,
+        lines: u32,
     ) -> Option<ScoredAction> {
         if self.is_t_spin() {
             Some(ScoredAction::TSpin)
@@ -225,7 +225,7 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn compute_hard_drop_distance(&self) -> usize {
+    fn compute_hard_drop_distance(&self) -> u32 {
         let mut distance = 0;
         while self.cp.board.points_valid(
             &self.blocks.falling.points.translated(
@@ -234,13 +234,13 @@ impl<
         ) {
             distance += 1;
         }
-        distance as usize
+        distance as u32
     }
 
-    fn add_points(&mut self, actions: &[ScoredAction], lines: Option<usize>) {
+    fn add_points(&mut self, actions: &[ScoredAction], lines: Option<u32>) {
         let level = self.state.level;
         let points = self.cp.score_computer.compute(actions, level, lines);
-        self.state.score += points.iter().map(|p| p.value).sum::<usize>();
+        self.state.score += points.iter().map(|p| p.value).sum::<u32>();
         self.update_score(&points);
     }
 
@@ -279,7 +279,7 @@ impl<
     }
 
     #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
-    fn hard_drop_and_refresh(&mut self, distance: usize, lock: bool) {
+    fn hard_drop_and_refresh(&mut self, distance: u32, lock: bool) {
         self.blocks.falling.position.y += distance as i32;
         self.add_points(&[ScoredAction::HardDrop(distance)], None);
         if lock {

@@ -8,7 +8,7 @@ use crate::core::game::score_computer::Points;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct ScoredActionConfig {
-    pub points: usize,
+    pub points: u32,
     pub label: &'static str,
     pub back_to_back: BackToBack,
     pub level_multiplier: LevelMultiplier,
@@ -17,7 +17,7 @@ pub struct ScoredActionConfig {
 impl ScoredActionConfig {
     #[must_use]
     pub const fn new(
-        points: usize,
+        points: u32,
         label: &'static str,
         back_to_back: BackToBack,
         level_multiplier: LevelMultiplier,
@@ -31,10 +31,7 @@ impl ScoredActionConfig {
     }
 
     #[must_use]
-    pub const fn with_multiplied_points(
-        action: Self,
-        multiplier: usize,
-    ) -> Self {
+    pub const fn with_multiplied_points(action: Self, multiplier: u32) -> Self {
         Self {
             points: action.points * multiplier,
             ..action
@@ -42,7 +39,7 @@ impl ScoredActionConfig {
     }
 
     #[must_use]
-    pub fn points(&self, level: usize, is_back_to_back: bool) -> Points {
+    pub fn points(&self, level: u32, is_back_to_back: bool) -> Points {
         let mut points = self.points;
         if is_back_to_back {
             if let BackToBack::Apply(applier) = self.back_to_back {
@@ -63,8 +60,8 @@ mod tests {
 
     use super::*;
 
-    const LEVEL_APPLIER: fn(usize, usize) -> usize = |p, l| p + l;
-    const B2B_APPLIER: fn(usize) -> usize = |p| p + 2;
+    const LEVEL_APPLIER: fn(u32, u32) -> u32 = |p, l| p + l;
+    const B2B_APPLIER: fn(u32) -> u32 = |p| p + 2;
 
     #[test]
     fn test_new() {
@@ -158,7 +155,7 @@ mod tests {
     fn test_points(
         action_config: &ScoredActionConfig,
         is_back_to_back: bool,
-        points: usize,
+        points: u32,
     ) {
         let level = 3;
         assert_eq!(

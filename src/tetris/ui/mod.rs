@@ -25,11 +25,11 @@ pub trait Ui<
     fn update_block_position(
         &mut self,
         position: Vec2I,
-        ghost_y_offset: Option<usize>,
+        ghost_y_offset: Option<u32>,
     );
     fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);
-    fn update_score(&mut self, score: usize, points: &[Points]);
-    fn update_level(&mut self, level: usize);
+    fn update_score(&mut self, score: u32, points: &[Points]);
+    fn update_level(&mut self, level: u32);
     fn play(&mut self);
     fn pause(&mut self);
     fn resume(&mut self);

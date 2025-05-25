@@ -6,8 +6,8 @@ use crate::config::scored_action::{BackToBack, ScoredActionConfig};
 
 pub struct ScoreComputerImpl<'a> {
     config: &'a ScoreComputerConfig,
-    line_combo: usize,
-    back_to_back_combo: usize,
+    line_combo: u32,
+    back_to_back_combo: u32,
 }
 
 impl<'a> ScoreComputerImpl<'a> {
@@ -20,7 +20,7 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    const fn compute_combo(&mut self, lines: Option<usize>) -> usize {
+    const fn compute_combo(&mut self, lines: Option<u32>) -> u32 {
         if let Some(lines) = lines {
             if lines > 0 {
                 self.line_combo += 1;
@@ -56,7 +56,7 @@ impl<'a> ScoreComputerImpl<'a> {
     fn create_action_configs(
         &self,
         actions: &[ScoredAction],
-        lines: Option<usize>,
+        lines: Option<u32>,
     ) -> Vec<Cow<'a, ScoredActionConfig>> {
         actions
             .iter()
@@ -66,7 +66,7 @@ impl<'a> ScoreComputerImpl<'a> {
 
     const fn line_clear_action(
         &self,
-        lines: usize,
+        lines: u32,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             1 => &self.config.single,
@@ -79,7 +79,7 @@ impl<'a> ScoreComputerImpl<'a> {
 
     const fn mini_t_spin_action(
         &self,
-        lines: usize,
+        lines: u32,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             0 => &self.config.mini_t_spin,
@@ -91,7 +91,7 @@ impl<'a> ScoreComputerImpl<'a> {
 
     const fn t_spin_action(
         &self,
-        lines: usize,
+        lines: u32,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             0 => &self.config.t_spin,
@@ -104,7 +104,7 @@ impl<'a> ScoreComputerImpl<'a> {
 
     const fn perfect_clear_action(
         &self,
-        lines: usize,
+        lines: u32,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             1 => &self.config.perfect_clear_single,
@@ -119,25 +119,25 @@ impl<'a> ScoreComputerImpl<'a> {
         Cow::Borrowed(&self.config.soft_drop)
     }
 
-    fn hard_drop_action(&self, length: usize) -> Cow<'a, ScoredActionConfig> {
+    fn hard_drop_action(&self, distance: u32) -> Cow<'a, ScoredActionConfig> {
         Cow::Owned(ScoredActionConfig::with_multiplied_points(
             self.config.hard_drop.clone(),
-            length,
+            distance,
         ))
     }
 
     fn action_config(
         &self,
         action: &ScoredAction,
-        lines: usize,
+        lines: u32,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         match *action {
             ScoredAction::LineClear => self.line_clear_action(lines),
             ScoredAction::MiniTSpin => self.mini_t_spin_action(lines),
             ScoredAction::TSpin => self.t_spin_action(lines),
             ScoredAction::SoftDrop => Some(self.soft_drop_action()),
-            ScoredAction::HardDrop(height) => {
-                Some(self.hard_drop_action(height))
+            ScoredAction::HardDrop(distance) => {
+                Some(self.hard_drop_action(distance))
             }
             ScoredAction::PerfectClear => self.perfect_clear_action(lines),
         }
@@ -146,7 +146,7 @@ impl<'a> ScoreComputerImpl<'a> {
 
 fn create_points(
     action_configs: &[Cow<ScoredActionConfig>],
-    level: usize,
+    level: u32,
     is_back_to_back: bool,
 ) -> Vec<Points> {
     action_configs
@@ -159,8 +159,8 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
     fn compute(
         &mut self,
         actions: &[ScoredAction],
-        level: usize,
-        lines: Option<usize>,
+        level: u32,
+        lines: Option<u32>,
     ) -> Vec<Points> {
         let combo = self.compute_combo(lines);
         let mut action_configs = self.create_action_configs(actions, lines);
@@ -196,8 +196,8 @@ mod tests {
         ScoredAction::HardDrop(2),
         ScoredAction::PerfectClear,
     ];
-    const LEVEL_APPLIER: fn(usize, usize) -> usize = |p, _| p + 1;
-    const B2B_APPLIER: fn(usize) -> usize = |p| p + 2;
+    const LEVEL_APPLIER: fn(u32, u32) -> u32 = |p, _| p + 1;
+    const B2B_APPLIER: fn(u32) -> u32 = |p| p + 2;
     const CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         single: ScoredActionConfig::new(
             100,
@@ -380,7 +380,7 @@ mod tests {
         ];
         "tetris"
     )]
-    fn test_single_action(lines: Option<usize>, expected: &[Points]) {
+    fn test_single_action(lines: Option<u32>, expected: &[Points]) {
         let level = 2;
         let mut score_computer = ScoreComputerImpl::new(&CONFIG);
         assert_eq!(
