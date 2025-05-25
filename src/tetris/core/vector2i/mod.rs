@@ -24,6 +24,14 @@ impl Vector2I {
             y: self.x + offset.y,
         }
     }
+
+    #[must_use]
+    pub const fn scaled(self, scale: Self) -> Self {
+        Self {
+            x: self.x * scale.x,
+            y: self.y * scale.y,
+        }
+    }
 }
 
 impl From<(i32, i32)> for Vector2I {
@@ -83,6 +91,24 @@ mod tests {
     }
 
     #[test]
+    fn test_rotated() {
+        let vector = Vector2I::new(2, 4);
+        let offset = Vector2I::new(0, 1);
+        let rotated = vector.rotated(offset);
+
+        assert_eq!(rotated, (-4, 3).into());
+    }
+
+    #[test]
+    fn test_scaled() {
+        let vector = Vector2I::new(4, 3);
+        let scale = Vector2I::new(2, 4);
+        let scaled = vector.scaled(scale);
+
+        assert_eq!(scaled, (8, 12).into());
+    }
+
+    #[test]
     fn test_from_tuple() {
         let vector = Vector2I::from((3, 4));
 
@@ -93,6 +119,7 @@ mod tests {
     fn test_add_vector() {
         let vec1 = Vector2I::new(1, 2);
         let vec2 = Vector2I::new(7, 5);
+
         assert_eq!(vec1 + vec2, (8, 7).into());
     }
 
@@ -101,6 +128,7 @@ mod tests {
         let mut vec1 = Vector2I::new(1, 2);
         let vec2 = Vector2I::new(7, 5);
         vec1 += vec2;
+
         assert_eq!(vec1, (8, 7).into());
     }
 
@@ -108,6 +136,7 @@ mod tests {
     fn test_sub_vector() {
         let vec1 = Vector2I::new(5, 9);
         let vec2 = Vector2I::new(1, 3);
+
         assert_eq!(vec1 - vec2, (4, 6).into());
     }
 
@@ -118,14 +147,5 @@ mod tests {
         vec1 -= vec2;
 
         assert_eq!(vec1, (4, 6).into());
-    }
-
-    #[test]
-    fn test_rotated() {
-        let vector = Vector2I::new(2, 4);
-        let offset = Vector2I::new(0, 1);
-        let rotated = vector.rotated(offset);
-
-        assert_eq!(rotated, (-4, 3).into());
     }
 }
