@@ -1,4 +1,4 @@
-use crate::core::Vector2I;
+use crate::core::Vec2I;
 use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::Points;
 use crate::ui::Ui;
@@ -30,11 +30,11 @@ impl<
     ) {
     }
 
-    fn update_block_points(&mut self, _points: &[Vector2I], _id: BlockId) {}
+    fn update_block_points(&mut self, _points: &[Vec2I], _id: BlockId) {}
 
     fn update_block_position(
         &mut self,
-        _position: Vector2I,
+        _position: Vec2I,
         _ghost_y_offset: Option<usize>,
     ) {
     }

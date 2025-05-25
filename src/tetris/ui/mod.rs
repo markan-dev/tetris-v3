@@ -7,7 +7,7 @@ pub use r#impl::*;
 pub use matrix::*;
 pub use sprite::*;
 
-use super::core::Vector2I;
+use super::core::Vec2I;
 use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::Points;
 
@@ -21,10 +21,10 @@ pub trait Ui<
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn update_block_points(&mut self, points: &[Vector2I], id: BlockId);
+    fn update_block_points(&mut self, points: &[Vec2I], id: BlockId);
     fn update_block_position(
         &mut self,
-        position: Vector2I,
+        position: Vec2I,
         ghost_y_offset: Option<usize>,
     );
     fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]);

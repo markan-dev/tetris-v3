@@ -3,8 +3,8 @@ use thiserror::Error;
 use super::BlockId;
 use super::shape::BlockShape;
 use super::y_range::BlockYRange;
+use crate::core::Vec2I;
 use crate::core::utils::rotate;
-use crate::core::vector2i::Vector2I;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
@@ -17,7 +17,7 @@ pub enum BlockPointsError {
 }
 
 pub struct BlockPoints<const S: usize, const N: usize> {
-    points: [[[Vector2I; S]; MAX_BLOCK_ROTATION]; N],
+    points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
     y_ranges: [BlockYRange; N],
 }
 
@@ -34,7 +34,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         &self,
         id: BlockId,
         rotation: usize,
-    ) -> Result<&[Vector2I; S], BlockPointsError> {
+    ) -> Result<&[Vec2I; S], BlockPointsError> {
         self.optional_points(id.0, rotation)
             .ok_or(BlockPointsError::GetPoints(id, rotation))
     }
@@ -43,7 +43,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         &self,
         index: usize,
         rotation: usize,
-    ) -> Option<&[Vector2I; S]> {
+    ) -> Option<&[Vec2I; S]> {
         self.points.get(index)?.get(rotation)
     }
 
@@ -70,8 +70,8 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
 
     const fn create_points(
         block_shapes: &[BlockShape<S>; N],
-    ) -> [[[Vector2I; S]; MAX_BLOCK_ROTATION]; N] {
-        let mut points = [[[Vector2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
+    ) -> [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N] {
+        let mut points = [[[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
         let mut i = 0;
         while i < N {
             points[i] = Self::create_all_rotations(&block_shapes[i]);
@@ -82,8 +82,8 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
 
     const fn create_all_rotations(
         shape: &BlockShape<S>,
-    ) -> [[Vector2I; S]; MAX_BLOCK_ROTATION] {
-        let mut all_rotations = [[Vector2I::ZERO; S]; MAX_BLOCK_ROTATION];
+    ) -> [[Vec2I; S]; MAX_BLOCK_ROTATION] {
+        let mut all_rotations = [[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION];
         let mut points = shape.points;
         let mut i = 0;
         while i < MAX_BLOCK_ROTATION {
@@ -122,11 +122,11 @@ mod tests {
     fn test_points(
         id: BlockId,
         rotation: usize,
-        expected: &Result<[Vector2I; 1], BlockPointsError>,
+        expected: &Result<[Vec2I; 1], BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
             BlockShape::new(points![(1, 2)], None),
-            BlockShape::new(points![(3, 4)], Some((1, 0).into())),
+            BlockShape::new(points![(3, 4)], Some(Vec2I::new(1, 0))),
         ]);
 
         assert_eq!(&blocks.points(id, rotation).cloned(), expected);
@@ -141,7 +141,7 @@ mod tests {
     ) {
         let blocks = BlockPoints::new(&[
             BlockShape::new(points![(1, 2), (3, 0)], None),
-            BlockShape::new(points![(6, 3), (6, 1)], Some((1, 0).into())),
+            BlockShape::new(points![(6, 3), (6, 1)], Some(Vec2I::new(1, 0))),
         ]);
 
         assert_eq!(blocks.y_range(id).cloned(), *expected);

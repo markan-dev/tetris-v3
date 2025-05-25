@@ -13,7 +13,7 @@ pub use score_computer::*;
 pub use ui::*;
 
 use self::scored_action::{BackToBack, LevelMultiplier, ScoredActionConfig};
-use super::core::Vector2I;
+use super::core::Vec2I;
 use crate::core::game::block::{BlockId, BlockPoints, BlockShape};
 use crate::points;
 
@@ -57,11 +57,11 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         block_points: BlockPoints::new(&[
             BlockShape::new(
                 points![(-1, 0), (0, 0), (1, 0), (2, 0)],
-                Some(Vector2I::new(1, 0)),
+                Some(Vec2I::new(1, 0)),
             ),
             BlockShape::new(
                 points![(0, -1), (1, -1), (0, 0), (1, 0)],
-                Some(Vector2I::new(0, -1)),
+                Some(Vec2I::new(0, -1)),
             ),
             BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], None),
             BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], None),
@@ -69,7 +69,7 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
             BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
             BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
         ]),
-        initial_block_position: Vector2I::new(4, 2),
+        initial_block_position: Vec2I::new(4, 2),
         board_offset: 1,
     },
     score_computer: ScoreComputerConfig {
@@ -189,7 +189,7 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         ),
     },
     ui: UiConfig {
-        board_position: Vector2I::new(17, 1),
+        board_position: Vec2I::new(17, 1),
         block_size: 3,
     },
 };

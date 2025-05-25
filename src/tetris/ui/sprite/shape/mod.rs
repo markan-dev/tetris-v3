@@ -1,8 +1,8 @@
-use crate::core::Vector2I;
+use crate::core::Vec2I;
 use crate::ui::color::ColorId;
 
 #[derive(Clone)]
 pub struct Shape {
-    pub pixels: Vec<Vector2I>,
+    pub pixels: Vec<Vec2I>,
     pub color: ColorId,
 }

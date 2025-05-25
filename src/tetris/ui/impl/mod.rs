@@ -1,10 +1,10 @@
 use super::color::ColorId;
 use super::{MatixDisplay, Shape, Sprite, Ui};
 use crate::config::UiConfig;
-use crate::core::Vector2I;
+use crate::core::Vec2I;
 use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::Points;
-use crate::core::utils::translate_vec;
+use crate::core::utils::Translate;
 
 pub struct UiImpl<
     'a,
@@ -18,7 +18,7 @@ pub struct UiImpl<
     matrix: Box<dyn MatixDisplay<X, Y>>,
     buffer: [[ColorId; X]; Y],
     falling_block: Sprite,
-    ghost_position: Option<Vector2I>,
+    ghost_position: Option<Vec2I>,
     modal: Option<Sprite>,
 }
 
@@ -47,7 +47,7 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn position_is_valid(position: Vector2I) -> bool {
+    fn position_is_valid(position: Vec2I) -> bool {
         (0..X).contains(&(position.x as usize))
             && (0..Y).contains(&(position.y as usize))
     }
@@ -55,7 +55,7 @@ impl<
     #[allow(clippy::cast_sign_loss)]
     fn draw(buffer: &mut [[ColorId; X]; Y], sprite: Sprite) {
         for shape in sprite.shapes {
-            for pixel in translate_vec(shape.pixels, sprite.position) {
+            for pixel in shape.pixels.translated(sprite.position) {
                 if Self::position_is_valid(pixel) {
                     buffer[pixel.y as usize][pixel.x as usize] = shape.color;
                 }
@@ -70,7 +70,7 @@ impl<
         Sprite::new()
     }
 
-    fn render_block(&self, points: &[Vector2I], id: BlockId) -> Vec<Shape> {
+    fn render_block(&self, points: &[Vec2I], id: BlockId) -> Vec<Shape> {
         Vec::new()
     }
 
@@ -115,7 +115,7 @@ impl<
         Self::draw(&mut self.buffer, sprite);
     }
 
-    fn update_block_points(&mut self, points: &[Vector2I], id: BlockId) {
+    fn update_block_points(&mut self, points: &[Vec2I], id: BlockId) {
         self.falling_block.shapes = self.render_block(points, id);
     }
 
@@ -123,12 +123,14 @@ impl<
     #[allow(clippy::cast_possible_truncation)]
     fn update_block_position(
         &mut self,
-        position: Vector2I,
+        position: Vec2I,
         ghost_y_offset: Option<usize>,
     ) {
-        self.falling_block.position = self.config.board_position + position;
+        self.falling_block.position = self.config.board_position
+            + position.scaled(Vec2I::from(self.config.block_size as i32));
         self.ghost_position = ghost_y_offset.map(|o| {
-            self.config.board_position + position + Vector2I::new(0, o as i32)
+            self.falling_block.position
+                + Vec2I::new(0, (self.config.block_size * o) as i32)
         });
     }
 

@@ -1,8 +1,8 @@
-use crate::core::Vector2I;
+use crate::core::Vec2I;
 use crate::core::game::block::BlockPoints;
 
 pub struct GameConfig<const S: usize, const N: usize> {
     pub block_points: BlockPoints<S, N>,
-    pub initial_block_position: Vector2I,
+    pub initial_block_position: Vec2I,
     pub board_offset: u16,
 }

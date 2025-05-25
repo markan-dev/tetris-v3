@@ -1,5 +1,5 @@
 use super::{Board, BoardError};
-use crate::core::Vector2I;
+use crate::core::Vec2I;
 use crate::core::game::block::BlockId;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -23,7 +23,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
 
     fn insert(
         &mut self,
-        position: Vector2I,
+        position: Vec2I,
         block_id: BlockId,
     ) -> Result<(), BoardError> {
         if let Some(cell) = self.at_mut(position) {
@@ -34,14 +34,14 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn at(&self, position: Vector2I) -> Option<&Option<BlockId>> {
+    fn at(&self, position: Vec2I) -> Option<&Option<BlockId>> {
         self.points
             .get(position.y as usize)?
             .get(position.x as usize)
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn at_mut(&mut self, position: Vector2I) -> Option<&mut Option<BlockId>> {
+    fn at_mut(&mut self, position: Vec2I) -> Option<&mut Option<BlockId>> {
         self.points
             .get_mut(position.y as usize)?
             .get_mut(position.x as usize)
@@ -97,7 +97,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
         self.points.iter().all(|r| r.iter().all(Option::is_none))
     }
 
-    fn points_valid(&self, points: &[Vector2I]) -> bool {
+    fn points_valid(&self, points: &[Vec2I]) -> bool {
         points
             .iter()
             .all(|pos| self.at(*pos).is_some_and(Option::is_none))
@@ -105,7 +105,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
 
     fn insert_block(
         &mut self,
-        points: &[Vector2I],
+        points: &[Vec2I],
         block_id: BlockId,
     ) -> Result<(), BoardError> {
         points.iter().try_for_each(|p| self.insert(*p, block_id))
@@ -173,10 +173,7 @@ mod tests {
         true;
         "valid"
     )]
-    fn test_points_valid<const N: usize>(
-        points: [Vector2I; N],
-        expected: bool,
-    ) {
+    fn test_points_valid<const N: usize>(points: [Vec2I; N], expected: bool) {
         let board = BoardImpl {
             points: board_points![
                 [0 _ 0]
@@ -192,7 +189,7 @@ mod tests {
         board_points![[_]],
         points![(1, 0)],
         BlockId(1),
-        &Err(BoardError::OutOfBounds((1, 0).into())),
+        &Err(BoardError::OutOfBounds(Vec2I::new(1, 0))),
         board_points![[_]];
         "out of bounds"
     )]
@@ -218,7 +215,7 @@ mod tests {
     )]
     fn test_insert_block<const X: usize, const Y: usize, const N: usize>(
         points: [[Option<BlockId>; X]; Y],
-        block_points: [Vector2I; N],
+        block_points: [Vec2I; N],
         block_id: BlockId,
         expected_result: &Result<(), BoardError>,
         expected_points: [[Option<BlockId>; X]; Y],

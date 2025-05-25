@@ -1,4 +1,4 @@
-use crate::core::Vector2I;
+use crate::core::Vec2I;
 
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
 pub struct BlockYRange {
@@ -18,7 +18,7 @@ impl BlockYRange {
     }
 
     #[must_use]
-    pub const fn from_points(points: &[Vector2I]) -> Self {
+    pub const fn from_points(points: &[Vec2I]) -> Self {
         if points.is_empty() {
             return Self::ZERO;
         }

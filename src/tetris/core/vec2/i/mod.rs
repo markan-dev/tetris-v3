@@ -1,12 +1,14 @@
 use std::ops::{Add, AddAssign, Sub, SubAssign};
 
+use super::Vec2U;
+
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
-pub struct Vector2I {
+pub struct Vec2I {
     pub x: i32,
     pub y: i32,
 }
 
-impl Vector2I {
+impl Vec2I {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
     pub const RIGHT: Self = Self::new(1, 0);
@@ -34,16 +36,23 @@ impl Vector2I {
     }
 }
 
-impl From<(i32, i32)> for Vector2I {
-    fn from(value: (i32, i32)) -> Self {
+impl From<i32> for Vec2I {
+    fn from(value: i32) -> Self {
+        Self { x: value, y: value }
+    }
+}
+
+#[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
+impl From<Vec2U> for Vec2I {
+    fn from(value: Vec2U) -> Self {
         Self {
-            x: value.0,
-            y: value.1,
+            x: value.x as i32,
+            y: value.y as i32,
         }
     }
 }
 
-impl Add for Vector2I {
+impl Add for Vec2I {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
@@ -54,13 +63,13 @@ impl Add for Vector2I {
     }
 }
 
-impl AddAssign for Vector2I {
+impl AddAssign for Vec2I {
     fn add_assign(&mut self, rhs: Self) {
         *self = *self + rhs;
     }
 }
 
-impl Sub for Vector2I {
+impl Sub for Vec2I {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
@@ -71,7 +80,7 @@ impl Sub for Vector2I {
     }
 }
 
-impl SubAssign for Vector2I {
+impl SubAssign for Vec2I {
     fn sub_assign(&mut self, rhs: Self) {
         *self = *self - rhs;
     }
@@ -85,67 +94,74 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let vector = Vector2I::new(1, 2);
+        let vector = Vec2I::new(1, 2);
 
-        assert_eq!(vector, Vector2I { x: 1, y: 2 });
+        assert_eq!(vector, Vec2I { x: 1, y: 2 });
     }
 
     #[test]
     fn test_rotated() {
-        let vector = Vector2I::new(2, 4);
-        let offset = Vector2I::new(0, 1);
+        let vector = Vec2I::new(2, 4);
+        let offset = Vec2I::new(0, 1);
         let rotated = vector.rotated(offset);
 
-        assert_eq!(rotated, (-4, 3).into());
+        assert_eq!(rotated, Vec2I::new(-4, 3));
     }
 
     #[test]
     fn test_scaled() {
-        let vector = Vector2I::new(4, 3);
-        let scale = Vector2I::new(2, 4);
+        let vector = Vec2I::new(4, 3);
+        let scale = Vec2I::new(2, 4);
         let scaled = vector.scaled(scale);
 
-        assert_eq!(scaled, (8, 12).into());
+        assert_eq!(scaled, Vec2I::new(8, 12));
     }
 
     #[test]
-    fn test_from_tuple() {
-        let vector = Vector2I::from((3, 4));
+    fn test_from_i32() {
+        let vector = Vec2I::from(5);
 
-        assert_eq!(vector, Vector2I { x: 3, y: 4 });
+        assert_eq!(vector, Vec2I { x: 5, y: 5 });
+    }
+
+    #[test]
+    fn test_from_vec2u() {
+        let vector = Vec2I::from(Vec2U::new(2, 3));
+
+        assert_eq!(vector, Vec2I { x: 2, y: 3 });
     }
 
     #[test]
     fn test_add_vector() {
-        let vec1 = Vector2I::new(1, 2);
-        let vec2 = Vector2I::new(7, 5);
+        let vec1 = Vec2I::new(1, 2);
+        let vec2 = Vec2I::new(7, 5);
 
-        assert_eq!(vec1 + vec2, (8, 7).into());
+        assert_eq!(vec1 + vec2, Vec2I::new(8, 7));
     }
 
     #[test]
     fn test_add_assign_vector() {
-        let mut vec1 = Vector2I::new(1, 2);
-        let vec2 = Vector2I::new(7, 5);
+        let mut vec1 = Vec2I::new(1, 2);
+        let vec2 = Vec2I::new(7, 5);
         vec1 += vec2;
 
-        assert_eq!(vec1, (8, 7).into());
+        assert_eq!(vec1, Vec2I::new(8, 7));
     }
 
     #[test]
     fn test_sub_vector() {
-        let vec1 = Vector2I::new(5, 9);
-        let vec2 = Vector2I::new(1, 3);
+        let vec1 = Vec2I::new(5, 9);
+        let vec2 = Vec2I::new(1, 3);
 
-        assert_eq!(vec1 - vec2, (4, 6).into());
+        assert_eq!(vec1 - vec2, Vec2I::new(4, 6));
     }
 
     #[test]
     fn test_sub_assign_vector() {
-        let mut vec1 = Vector2I::new(5, 9);
-        let vec2 = Vector2I::new(1, 3);
+        let mut vec1 = Vec2I::new(5, 9);
+        let vec2 = Vec2I::new(1, 3);
         vec1 -= vec2;
 
-        assert_eq!(vec1, (4, 6).into());
+        assert_eq!(vec1, Vec2I::new(4, 6));
     }
 }
