@@ -7,15 +7,15 @@ pub type MethodName = Cow<'static, str>;
 
 pub struct GameMock {
     called_methods: Rc<RefCell<Vec<MethodName>>>,
-    end_after: Option<usize>,
-    counter: usize,
+    end_after: Option<u32>,
+    counter: u32,
     state: GameState,
 }
 
 impl GameMock {
     pub const fn new(
         called_methods: Rc<RefCell<Vec<MethodName>>>,
-        end_after: Option<usize>,
+        end_after: Option<u32>,
     ) -> Self {
         Self {
             called_methods,

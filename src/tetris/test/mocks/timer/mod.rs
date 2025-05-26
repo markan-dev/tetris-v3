@@ -2,7 +2,7 @@ use crate::core::game::timer::Timer;
 
 pub struct TimerMock {
     tick_every: u32,
-    count: usize,
+    count: u32,
 }
 
 impl TimerMock {
@@ -17,7 +17,7 @@ impl TimerMock {
 
 impl Timer for TimerMock {
     fn update(&mut self) -> bool {
-        self.count = (self.count + 1) % self.tick_every as usize;
+        self.count = (self.count + 1) % self.tick_every;
         self.count == 0
     }
 

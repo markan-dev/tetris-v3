@@ -282,7 +282,7 @@ mod tests {
     )]
     fn test_play<const N: usize>(
         input_actions: [InputActionId; N],
-        end_after: Option<usize>,
+        end_after: Option<u32>,
         expected_status: GameStatus,
         expected_called_methods: &[&str],
     ) {
