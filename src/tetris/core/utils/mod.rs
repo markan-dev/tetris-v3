@@ -1,3 +1,7 @@
+mod translate;
+
+pub use translate::*;
+
 use super::Vec2I;
 
 #[macro_export]
@@ -19,23 +23,6 @@ pub const fn rotate<const N: usize>(
         i += 1;
     }
     rotated
-}
-
-pub trait Translate {
-    #[must_use]
-    fn translated(self, position: Vec2I) -> Self;
-}
-
-impl<const N: usize> Translate for [Vec2I; N] {
-    fn translated(self, position: Vec2I) -> Self {
-        self.map(|p| p + position)
-    }
-}
-
-impl Translate for Vec<Vec2I> {
-    fn translated(self, position: Vec2I) -> Self {
-        self.into_iter().map(|p| p + position).collect()
-    }
 }
 
 #[cfg(test)]
@@ -60,23 +47,5 @@ mod tests {
         let expected = points![(-2, 2), (-4, 4), (-6, 6)];
 
         assert_eq!(rotated_points, expected);
-    }
-
-    #[test]
-    fn test_translate_list() {
-        let list = points![(1, 2), (3, 4), (5, 6)];
-        let translated = list.translated(Vec2I::new(3, 5));
-        let expected = points![(4, 7), (6, 9), (8, 11)];
-
-        assert_eq!(translated, expected);
-    }
-
-    #[test]
-    fn test_translate_vec() {
-        let list = points![(1, 2), (3, 4), (5, 6)].to_vec();
-        let translated = list.translated(Vec2I::new(3, 5));
-        let expected = points![(4, 7), (6, 9), (8, 11)].to_vec();
-
-        assert_eq!(translated, expected);
     }
 }
