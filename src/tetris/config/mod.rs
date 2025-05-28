@@ -1,7 +1,7 @@
 mod controls;
 mod game;
 mod score_computer;
-mod ui;
+pub mod ui;
 
 use std::hash::Hash;
 use std::ops::Mul;
@@ -10,14 +10,19 @@ pub use controls::*;
 use crossterm::event::KeyCode;
 pub use game::*;
 pub use score_computer::*;
-pub use ui::*;
+use ui::{
+    UiBackgroundConfig, UiBlockConfig, UiBoardConfig, UiBorderConfig, UiConfig,
+    UiHoldBlockConfig,
+};
 
 use self::scored_action::{BackToBack, LevelMultiplier, ScoredActionConfig};
 use super::core::Vec2I;
+use crate::core::Vec2U;
 use crate::core::game::block::{BlockId, BlockPoints, BlockShape};
 use crate::points;
+use crate::ui::color::ColorId;
 
-pub struct Config<KeyId, const S: usize, const N: usize>
+pub struct Config<KeyId, const S: usize, const N: usize, const BORDERS: usize>
 where
     KeyId: Hash + Eq + Copy,
 {
@@ -25,12 +30,12 @@ where
     pub block_ids: [BlockId; N],
     pub game: GameConfig<S, N>,
     pub score_computer: ScoreComputerConfig,
-    pub ui: UiConfig,
+    pub ui: UiConfig<BORDERS>,
 }
 
 const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 
-pub const CONFIG: Config<KeyCode, 4, 7> = Config {
+pub const CONFIG: Config<KeyCode, 4, 7, 1> = Config {
     controls: ControlsConfig {
         move_left: KeyCode::Left,
         soft_drop: KeyCode::Down,
@@ -189,7 +194,21 @@ pub const CONFIG: Config<KeyCode, 4, 7> = Config {
         ),
     },
     ui: UiConfig {
-        board_position: Vec2I::new(17, 1),
-        block_size: 3,
+        background: UiBackgroundConfig {
+            color: ColorId::BLACK,
+        },
+        block: UiBlockConfig {
+            cube_size: 3,
+            hold: UiHoldBlockConfig {
+                position: Vec2I::new(5, 5),
+            },
+        },
+        board: UiBoardConfig {
+            position: Vec2I::new(17, 1),
+        },
+        border: UiBorderConfig {
+            color: ColorId(8),
+            shapes: [(Vec2I::new(0, 63), Vec2U::new(64, 1))],
+        },
     },
 };

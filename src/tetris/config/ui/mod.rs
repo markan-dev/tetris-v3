@@ -1,6 +1,16 @@
-use crate::core::Vec2I;
+mod background;
+mod block;
+mod board;
+mod border;
 
-pub struct UiConfig {
-    pub board_position: Vec2I,
-    pub block_size: u32,
+pub use background::*;
+pub use block::*;
+pub use board::*;
+pub use border::*;
+
+pub struct UiConfig<const BORDERS: usize> {
+    pub background: UiBackgroundConfig,
+    pub block: UiBlockConfig,
+    pub board: UiBoardConfig,
+    pub border: UiBorderConfig<BORDERS>,
 }

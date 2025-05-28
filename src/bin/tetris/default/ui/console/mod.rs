@@ -1,4 +1,8 @@
-use tetris::config::UiConfig;
+use std::collections::HashMap;
+
+use crossterm::style::Color;
+use tetris::config::ui::UiConfig;
+use tetris::ui::color::ColorId;
 use tetris::ui::{ConsoleMatrixDisplayImpl, Ui, UiImpl};
 
 pub fn create_console_ui<
@@ -7,11 +11,23 @@ pub fn create_console_ui<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_QUEUE_SIZE: usize,
+    const BORDERS: usize,
 >(
-    config: &'static UiConfig,
+    config: &'static UiConfig<BORDERS>,
 ) -> impl Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> {
+    let colors = HashMap::from([
+        (ColorId(1), Color::Cyan),
+        (ColorId(2), Color::Yellow),
+        (ColorId(3), Color::Red),
+        (ColorId(4), Color::Green),
+        (ColorId(5), Color::Magenta),
+        (ColorId(6), Color::DarkBlue),
+        (ColorId(7), Color::DarkYellow),
+        (ColorId(8), Color::White),
+    ]);
+
     let matrix_display =
-        ConsoleMatrixDisplayImpl::<DISPLAY_WITDH, DISPLAY_HEIGHT>::new();
+        ConsoleMatrixDisplayImpl::<DISPLAY_WITDH, DISPLAY_HEIGHT>::new(colors);
 
     UiImpl::new(config, Box::new(matrix_display))
 }

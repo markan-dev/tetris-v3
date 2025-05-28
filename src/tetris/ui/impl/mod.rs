@@ -1,9 +1,10 @@
 use super::color::ColorId;
-use super::{MatixDisplay, Sprite, Ui};
-use crate::config::UiConfig;
-use crate::core::Vec2I;
+use super::{MatixDisplay, Shape, Sprite, Ui};
+use crate::config::ui::UiConfig;
 use crate::core::game::block::BlockId;
 use crate::core::game::score_computer::Points;
+use crate::core::utils::Translate;
+use crate::core::{Vec2I, Vec2U};
 
 pub struct UiImpl<
     'a,
@@ -12,12 +13,14 @@ pub struct UiImpl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_QUEUE_SIZE: usize,
+    const BORDERS: usize,
 > {
-    config: &'a UiConfig,
+    config: &'a UiConfig<BORDERS>,
     matrix: Box<dyn MatixDisplay<X, Y>>,
     buffer: [[ColorId; X]; Y],
+    hold_block: Sprite,
     falling_block: Sprite,
-    ghost_position: Option<Vec2I>,
+    ghost_block_position: Option<Vec2I>,
     modal: Option<Sprite>,
 }
 
@@ -28,26 +31,52 @@ impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_QUEUE_SIZE: usize,
-> UiImpl<'a, X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+    const BORDERS: usize,
+> UiImpl<'a, X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE, BORDERS>
 {
     #[must_use]
     pub fn new(
-        config: &'a UiConfig,
+        config: &'a UiConfig<BORDERS>,
         matrix: Box<dyn MatixDisplay<X, Y>>,
     ) -> Self {
         let mut ui = Self {
             config,
             matrix,
             buffer: [[ColorId::BLACK; X]; Y],
+            hold_block: Sprite::default(),
             falling_block: Sprite::default(),
-            ghost_position: None,
+            ghost_block_position: None,
             modal: None,
         };
         ui.render_background();
+        ui.render_border();
         ui
     }
 
-    fn render_background(&mut self) {}
+    #[allow(clippy::cast_possible_truncation)]
+    fn render_background(&mut self) {
+        Self::draw(
+            &mut self.buffer,
+            &Sprite::new(
+                Vec2I::ZERO,
+                Shape::new(Vec2U::new(X as u32, Y as u32), None),
+                self.config.background.color,
+            ),
+        );
+    }
+
+    fn render_border(&mut self) {
+        for shape in self.config.border.shapes {
+            Self::draw(
+                &mut self.buffer,
+                &Sprite::new(
+                    shape.0,
+                    Shape::new(shape.1, None),
+                    self.config.border.color,
+                ),
+            );
+        }
+    }
 
     #[allow(clippy::cast_sign_loss)]
     fn position_is_valid(position: Vec2I) -> bool {
@@ -65,20 +94,54 @@ impl<
     }
 
     #[allow(clippy::cast_possible_wrap)]
-    fn compute_block_position(&self, position: Vec2I) -> Vec2I {
-        self.config.board_position
-            + position.scaled(Vec2I::from(self.config.block_size as i32))
+    fn compute_cube_position(&self, point: Vec2I) -> Vec2I {
+        point.scaled(Vec2I::from(self.config.block.cube_size as i32))
     }
 
+    #[allow(clippy::cast_possible_wrap)]
+    #[allow(clippy::cast_possible_truncation)]
     fn render_board(
         &self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) -> Vec<Sprite> {
-        Vec::new()
+        let shape = Shape::new(Vec2U::from(self.config.block.cube_size), None);
+        fields
+            .iter()
+            .enumerate()
+            .flat_map(|(y, e)| {
+                e.iter().enumerate().map({
+                    let shape = shape.clone();
+                    move |(x, c)| {
+                        let point = Vec2I::new(x as i32, y as i32);
+                        let position = self.compute_cube_position(point)
+                            + self.config.board.position;
+                        let color_id = c.map_or(ColorId::BLACK, block_color);
+                        Sprite::new(position, shape.clone(), color_id)
+                    }
+                })
+            })
+            .collect()
     }
 
-    fn render_block(&self, points: &[Vec2I], id: BlockId) -> Sprite {
-        Sprite::default()
+    fn render_block(
+        &self,
+        points: &[Vec2I],
+        id: BlockId,
+        position: Vec2I,
+    ) -> Sprite {
+        let cube = Shape::new(Vec2U::from(self.config.block.cube_size), None);
+        let pixels = points
+            .iter()
+            .flat_map(|p| {
+                let position = self.compute_cube_position(*p);
+                cube.pixels.clone().translated(position)
+            })
+            .collect();
+        Sprite::new(
+            position,
+            Shape::new(Vec2U::ZERO, Some(pixels)),
+            block_color(id),
+        )
     }
 
     fn render_blocks_queue(
@@ -105,27 +168,37 @@ impl<
     fn remove_lines_animation(&mut self, indices: &[usize]) {}
 }
 
+const fn block_color(BlockId(id): BlockId) -> ColorId {
+    ColorId(id + 1)
+}
+
 impl<
     const X: usize,
     const Y: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_QUEUE_SIZE: usize,
+    const BORDERS: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
-    for UiImpl<'_, X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
+    for UiImpl<'_, X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE, BORDERS>
 {
+    fn update_hold_block(&mut self, points: &[Vec2I], id: BlockId) {
+        let position = self.config.block.hold.position;
+        self.hold_block = self.render_block(points, id, position);
+    }
+
     fn update_board(
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
-        let sprites = self.render_board(fields);
-        for sprite in sprites {
+        for sprite in self.render_board(fields) {
             Self::draw(&mut self.buffer, &sprite);
         }
     }
 
     fn update_block_points(&mut self, points: &[Vec2I], id: BlockId) {
-        self.falling_block = self.render_block(points, id);
+        let position = self.falling_block.position;
+        self.falling_block = self.render_block(points, id, position);
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -135,9 +208,11 @@ impl<
         position: Vec2I,
         ghost_y_offset: Option<u32>,
     ) {
-        self.falling_block.position = self.compute_block_position(position);
-        self.ghost_position = ghost_y_offset.map(|o| {
-            self.compute_block_position(position + Vec2I::new(0, o as i32))
+        let position = self.compute_cube_position(position);
+        self.falling_block.position = position + self.config.board.position;
+        self.ghost_block_position = ghost_y_offset.map(|o| {
+            let offset = self.compute_cube_position(Vec2I::new(0, o as i32));
+            self.falling_block.position + offset
         });
     }
 
@@ -179,8 +254,9 @@ impl<
 
     fn refresh(&mut self) {
         let mut buffer = self.buffer;
+        Self::draw(&mut buffer, &self.hold_block);
         Self::draw(&mut buffer, &self.falling_block);
-        if let Some(position) = self.ghost_position {
+        if let Some(position) = self.ghost_block_position {
             let ghost_block = self.falling_block.clone().positioned(position);
             Self::draw(&mut buffer, &ghost_block);
         }

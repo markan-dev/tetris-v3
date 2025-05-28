@@ -31,10 +31,10 @@ impl ScoredActionConfig {
     }
 
     #[must_use]
-    pub const fn with_multiplied_points(action: Self, multiplier: u32) -> Self {
+    pub fn with_multiplied_points(&self, multiplier: u32) -> Self {
         Self {
-            points: action.points * multiplier,
-            ..action
+            points: self.points * multiplier,
+            ..self.clone()
         }
     }
 
@@ -88,8 +88,7 @@ mod tests {
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         );
-        let action_config =
-            ScoredActionConfig::with_multiplied_points(action_config, 3);
+        let action_config = action_config.with_multiplied_points(3);
         let expected_action_config = ScoredActionConfig {
             points: 6,
             ..action_config.clone()

@@ -120,10 +120,7 @@ impl<'a> ScoreComputerImpl<'a> {
     }
 
     fn hard_drop_action(&self, distance: u32) -> Cow<'a, ScoredActionConfig> {
-        Cow::Owned(ScoredActionConfig::with_multiplied_points(
-            self.config.hard_drop.clone(),
-            distance,
-        ))
+        Cow::Owned(self.config.hard_drop.with_multiplied_points(distance))
     }
 
     fn action_config(
@@ -166,10 +163,7 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
         let mut action_configs = self.create_action_configs(actions, lines);
         if combo > 1 {
             action_configs.push(Cow::Owned(
-                ScoredActionConfig::with_multiplied_points(
-                    self.config.combo.clone(),
-                    combo,
-                ),
+                self.config.combo.with_multiplied_points(combo),
             ));
         }
         let is_back_to_back = self.is_back_to_back(&action_configs);

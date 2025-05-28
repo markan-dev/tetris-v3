@@ -17,6 +17,7 @@ pub trait Ui<
     const BLOCK_QUEUE_SIZE: usize,
 >
 {
+    fn update_hold_block(&mut self, points: &[Vec2I], id: BlockId);
     fn update_board(
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],

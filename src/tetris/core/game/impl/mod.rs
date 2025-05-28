@@ -215,6 +215,8 @@ impl<
     }
 
     fn retrieve_hold_block(&mut self) {
+        let id = self.blocks.falling.id;
+        self.cp.ui.update_hold_block(&self.points(id, 0), id);
         if let Some(held_block_id) =
             self.blocks.hold.store(self.blocks.falling.id).unwrap()
         {

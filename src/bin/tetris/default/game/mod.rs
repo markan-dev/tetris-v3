@@ -16,8 +16,9 @@ pub fn create_game<
     const BLOCK_QUEUE_SIZE: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
+    const BORDERS: usize,
 >(
-    config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT>,
+    config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT, BORDERS>,
     options: GameOptions,
     ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
 ) -> impl Game {

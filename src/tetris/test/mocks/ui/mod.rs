@@ -24,6 +24,8 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
 {
+    fn update_hold_block(&mut self, _points: &[Vec2I], _id: BlockId) {}
+
     fn update_board(
         &mut self,
         _fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],

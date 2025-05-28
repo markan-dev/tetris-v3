@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::io::stdout;
 
 use crossterm::ExecutableCommand;
@@ -7,43 +8,29 @@ use crossterm::terminal::{Clear, ClearType};
 use crate::ui::MatixDisplay;
 use crate::ui::color::ColorId;
 
-pub struct ConsoleMatrixDisplayImpl<const X: usize, const Y: usize> {}
+pub struct ConsoleMatrixDisplayImpl<const X: usize, const Y: usize> {
+    colors: HashMap<ColorId, Color>,
+}
 
 impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
     const PIXEL: &'static str = "● ";
 
     #[must_use]
-    pub const fn new() -> Self {
-        Self {}
+    pub const fn new(colors: HashMap<ColorId, Color>) -> Self {
+        Self { colors }
     }
 
-    fn print_pixels(pixels: &[[ColorId; X]; Y]) {
+    fn pixel(&self, id: ColorId) -> String {
+        Self::PIXEL
+            .with(self.colors.get(&id).copied().unwrap_or(Color::Black))
+            .to_string()
+    }
+
+    fn print_pixels(&self, pixels: &[[ColorId; X]; Y]) {
         let buffer = pixels
-            .map(|r| r.map(|c| Self::PIXEL.with(color(c)).to_string()))
-            .concat()
+            .map(|r| r.map(|c| self.pixel(c)).concat())
             .join("\r\n");
         println!("{buffer}");
-    }
-}
-
-impl<const X: usize, const Y: usize> Default
-    for ConsoleMatrixDisplayImpl<X, Y>
-{
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-const fn color(ColorId(id): ColorId) -> Color {
-    match id {
-        1 => Color::Cyan,
-        2 => Color::Yellow,
-        3 => Color::Red,
-        4 => Color::Green,
-        5 => Color::Magenta,
-        6 => Color::DarkBlue,
-        7 => Color::DarkYellow,
-        _ => Color::Black,
     }
 }
 
@@ -60,6 +47,6 @@ impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
     #[allow(clippy::cast_sign_loss)]
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         clear_screen();
-        Self::print_pixels(pixels);
+        self.print_pixels(pixels);
     }
 }
