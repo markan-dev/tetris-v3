@@ -6,6 +6,7 @@ use crossterm::event::KeyCode;
 use default::{
     create_console_keyboard, create_console_ui, create_game_controller,
 };
+use tetris::core::block::BlockId;
 use tetris::prelude::*;
 
 const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;

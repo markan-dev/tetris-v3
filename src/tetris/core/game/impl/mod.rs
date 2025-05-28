@@ -1,9 +1,9 @@
-use super::block::{BlockId, BlockYRange, FallingBlock};
 use super::score_computer::{Points, ScoredAction};
 use super::state::GameState;
 use super::{Game, GameBlocks, GameComponents, GameOptions};
 use crate::config::game::{GameConfig, MAX_BLOCK_ROTATION};
 use crate::core::Vec2I;
+use crate::core::block::{BlockId, BlockYRange, FallingBlock};
 use crate::core::utils::Translate;
 
 pub struct GameImpl<

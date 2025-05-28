@@ -1,4 +1,4 @@
-use crate::core::game::block::BlockId;
+use crate::core::block::BlockId;
 use crate::core::game::blocks_bag::BlocksBag;
 
 pub struct BlocksBagMock {

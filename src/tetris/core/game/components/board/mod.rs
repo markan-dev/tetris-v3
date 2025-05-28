@@ -4,7 +4,7 @@ pub use r#impl::*;
 use thiserror::Error;
 
 use crate::core::Vec2I;
-use crate::core::game::block::BlockId;
+use crate::core::block::BlockId;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BoardError {

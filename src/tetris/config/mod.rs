@@ -10,7 +10,7 @@ use game::GameConfig;
 use score_computer::ScoreComputerConfig;
 use ui::UiConfig;
 
-use crate::core::game::block::BlockId;
+use crate::core::block::BlockId;
 
 pub struct Config<KeyId, const S: usize, const N: usize, const BORDERS: usize>
 where

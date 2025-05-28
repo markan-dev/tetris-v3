@@ -8,7 +8,7 @@ pub use matrix::*;
 pub use sprite::*;
 
 use super::core::Vec2I;
-use crate::core::game::block::BlockId;
+use crate::core::block::BlockId;
 use crate::core::game::score_computer::Points;
 
 pub trait Ui<

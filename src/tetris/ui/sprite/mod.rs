@@ -28,6 +28,7 @@ impl Sprite {
         Self { position, ..self }
     }
 
+    #[must_use]
     pub fn pixels(&self) -> Vec<Vec2I> {
         self.shape.pixels.clone().translated(self.position)
     }

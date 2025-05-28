@@ -1,6 +1,6 @@
 use super::{Board, BoardError};
 use crate::core::Vec2I;
-use crate::core::game::block::BlockId;
+use crate::core::block::BlockId;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BoardImpl<const X: usize, const Y: usize> {
@@ -125,6 +125,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
+    use crate::core::block::BlockId;
     use crate::points;
 
     macro_rules! px {

@@ -2,9 +2,8 @@ use thiserror::Error;
 
 use super::BlockShape;
 use crate::core::Vec2I;
-use crate::core::game::block::BlockYRange;
+use crate::core::block::{BlockId, BlockYRange};
 use crate::core::utils::rotate;
-use crate::prelude::BlockId;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
@@ -101,6 +100,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
+    use crate::core::block::BlockId;
     use crate::points;
 
     #[test_case(BlockId(1), 0, &Ok(points![(3, 4)]); "id_1_rotation_0")]

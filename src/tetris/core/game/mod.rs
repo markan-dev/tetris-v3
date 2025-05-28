@@ -1,5 +1,3 @@
-pub mod block;
-
 mod components;
 mod r#impl;
 mod state;
