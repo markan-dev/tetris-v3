@@ -1,6 +1,8 @@
 mod bitmap;
+mod colored;
 
 pub use bitmap::*;
+pub use colored::*;
 
 use super::Rectangle;
 use crate::core::utils::Translate;
@@ -9,13 +11,13 @@ use crate::core::{Vec2I, Vec2U};
 #[derive(Default, Clone)]
 pub struct Sprite {
     pub position: Vec2I,
-    pub shape: Bitmap,
+    pub bitmap: Bitmap,
 }
 
 impl Sprite {
     #[must_use]
-    pub const fn new(position: Vec2I, shape: Bitmap) -> Self {
-        Self { position, shape }
+    pub const fn new(position: Vec2I, bitmap: Bitmap) -> Self {
+        Self { position, bitmap }
     }
 
     #[must_use]
@@ -24,8 +26,8 @@ impl Sprite {
     }
 
     #[must_use]
-    pub fn pixels(&self) -> Vec<Vec2I> {
-        self.shape.pixels.clone().translated(self.position)
+    pub fn pixels(self) -> Vec<Vec2I> {
+        self.bitmap.pixels.translated(self.position)
     }
 }
 
