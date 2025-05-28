@@ -1,10 +1,10 @@
 use thiserror::Error;
 
-use super::BlockId;
-use super::shape::BlockShape;
-use super::y_range::BlockYRange;
+use super::BlockShape;
 use crate::core::Vec2I;
+use crate::core::game::block::BlockYRange;
 use crate::core::utils::rotate;
+use crate::prelude::BlockId;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 

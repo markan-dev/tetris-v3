@@ -1,6 +1,6 @@
-use scored_action::ScoredActionConfig;
+mod scored_action;
 
-pub mod scored_action;
+pub use scored_action::*;
 
 pub struct ScoreComputerConfig {
     pub single: ScoredActionConfig,

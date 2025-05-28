@@ -1,5 +1,13 @@
-pub use super::config::CONFIG;
+pub use super::config::controls::*;
+pub use super::config::game::*;
+pub use super::config::score_computer::*;
+pub use super::config::ui::*;
+pub use super::config::*;
 pub use super::core::game::GameOptions;
+pub use super::core::game::block::BlockId;
 pub use super::core::game_controller::GameController;
+pub use super::core::{Vec2I, Vec2U};
 pub use super::input::{ConsoleKeyboardImpl, ControlsImpl};
+pub use super::points;
+pub use super::ui::color::ColorId;
 pub use super::ui::{ConsoleMatrixDisplayImpl, UiImpl};

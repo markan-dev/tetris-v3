@@ -1,5 +1,5 @@
 use crossterm::event::KeyCode;
-use tetris::config::ControlsConfig;
+use tetris::config::controls::ControlsConfig;
 use tetris::input::input_action_id::InputActionId;
 use tetris::input::{ConsoleKeyboardImpl, ControlsImpl, Keyboard};
 

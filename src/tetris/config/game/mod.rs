@@ -1,5 +1,8 @@
+mod block;
+
+pub use block::*;
+
 use crate::core::Vec2I;
-use crate::core::game::block::BlockPoints;
 
 pub struct GameConfig<const S: usize, const N: usize> {
     pub block_points: BlockPoints<S, N>,

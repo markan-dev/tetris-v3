@@ -1,8 +1,9 @@
 use std::borrow::Cow;
 
 use super::{Points, ScoreComputer, ScoredAction};
-use crate::config::ScoreComputerConfig;
-use crate::config::scored_action::{BackToBack, ScoredActionConfig};
+use crate::config::score_computer::{
+    BackToBack, ScoreComputerConfig, ScoredActionConfig,
+};
 
 pub struct ScoreComputerImpl<'a> {
     config: &'a ScoreComputerConfig,
@@ -180,7 +181,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::config::scored_action::LevelMultiplier;
+    use crate::config::score_computer::LevelMultiplier;
 
     const ALL_ACTIONS: [ScoredAction; 6] = [
         ScoredAction::LineClear,

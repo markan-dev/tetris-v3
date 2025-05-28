@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::hash::Hash;
 
 use super::Controls;
-use crate::config::ControlsConfig;
+use crate::config::controls::ControlsConfig;
 use crate::input::input_action_id::InputActionId;
 
 pub struct ControlsImpl<KeyId>

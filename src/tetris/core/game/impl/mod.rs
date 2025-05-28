@@ -1,8 +1,8 @@
-use super::block::{BlockId, BlockYRange, FallingBlock, MAX_BLOCK_ROTATION};
+use super::block::{BlockId, BlockYRange, FallingBlock};
 use super::score_computer::{Points, ScoredAction};
 use super::state::GameState;
 use super::{Game, GameBlocks, GameComponents, GameOptions};
-use crate::config::GameConfig;
+use crate::config::game::{GameConfig, MAX_BLOCK_ROTATION};
 use crate::core::Vec2I;
 use crate::core::utils::Translate;
 
@@ -407,7 +407,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::core::game::block::{BlockPoints, BlockShape};
+    use crate::config::game::{BlockPoints, BlockShape};
     use crate::core::game::board::BoardImpl;
     use crate::points;
     use crate::test::mocks::{
