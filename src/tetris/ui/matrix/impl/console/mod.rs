@@ -5,8 +5,8 @@ use crossterm::ExecutableCommand;
 use crossterm::style::{Color, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 
-use crate::ui::MatixDisplay;
 use crate::ui::color::ColorId;
+use crate::ui::matrix::MatixDisplay;
 
 pub struct ConsoleMatrixDisplayImpl<const X: usize, const Y: usize> {
     colors: HashMap<ColorId, Color>,

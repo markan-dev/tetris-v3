@@ -1,6 +1,6 @@
 use std::time::SystemTime;
 
-use tetris::core::game::timer::{Timer, TimerImpl};
+use tetris::core::game::components::timer::{Timer, TimerImpl};
 
 use super::create_duration_computer;
 

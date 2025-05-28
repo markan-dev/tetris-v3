@@ -2,11 +2,12 @@ use std::hash::Hash;
 
 use rand::rng;
 use tetris::config::Config;
-use tetris::core::game::blocks_bag::BlocksBagImpl;
-use tetris::core::game::board::BoardImpl;
-use tetris::core::game::level_computer::FixedLevelComputerImpl;
-use tetris::core::game::score_computer::ScoreComputerImpl;
-use tetris::core::game::{Game, GameComponents, GameImpl, GameOptions};
+use tetris::core::game::components::GameComponents;
+use tetris::core::game::components::blocks_bag::BlocksBagImpl;
+use tetris::core::game::components::board::BoardImpl;
+use tetris::core::game::components::level_computer::FixedLevelComputerImpl;
+use tetris::core::game::components::score_computer::ScoreComputerImpl;
+use tetris::core::game::{Game, GameImpl, GameOptions};
 use tetris::ui::Ui;
 
 pub fn create_game<

@@ -1,4 +1,6 @@
-use crate::core::game::score_computer::{Points, ScoreComputer, ScoredAction};
+use crate::core::game::components::score_computer::{
+    Points, ScoreComputer, ScoredAction,
+};
 
 pub struct ScoreComputerMock;
 

@@ -1,6 +1,4 @@
-mod r#impl;
-
-pub use r#impl::*;
+pub mod r#impl;
 
 use super::color::ColorId;
 

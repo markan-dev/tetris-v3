@@ -1,6 +1,4 @@
-mod console_impl;
-
-pub use console_impl::*;
+pub mod r#impl;
 
 pub trait Keyboard {
     type Action;

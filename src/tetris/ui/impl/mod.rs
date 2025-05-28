@@ -1,8 +1,10 @@
+use super::Ui;
 use super::color::ColorId;
-use super::{MatixDisplay, Shape, Sprite, Ui};
+use super::matrix::MatixDisplay;
+use super::sprite::{Bitmap, Sprite};
 use crate::config::ui::UiConfig;
 use crate::core::block::BlockId;
-use crate::core::game::score_computer::Points;
+use crate::core::game::components::score_computer::Points;
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
 
@@ -18,8 +20,8 @@ pub struct UiImpl<
     config: &'a UiConfig<BORDERS>,
     matrix: Box<dyn MatixDisplay<X, Y>>,
     buffer: [[ColorId; X]; Y],
-    hold_block: Sprite,
-    falling_block: Sprite,
+    hold_block: (Sprite, ColorId),
+    falling_block: (Sprite, ColorId),
     ghost_block_position: Option<Vec2I>,
     modal: Option<Sprite>,
 }
@@ -43,8 +45,8 @@ impl<
             config,
             matrix,
             buffer: [[ColorId::BLACK; X]; Y],
-            hold_block: Sprite::default(),
-            falling_block: Sprite::default(),
+            hold_block: Default::default(),
+            falling_block: Default::default(),
             ghost_block_position: None,
             modal: None,
         };
@@ -55,26 +57,14 @@ impl<
 
     #[allow(clippy::cast_possible_truncation)]
     fn render_background(&mut self) {
-        Self::draw(
-            &mut self.buffer,
-            &Sprite::new(
-                Vec2I::ZERO,
-                Shape::new(Vec2U::new(X as u32, Y as u32), None),
-                self.config.background.color,
-            ),
-        );
+        let sprite = Sprite::from(Vec2U::new(X as u32, Y as u32));
+        Self::draw(&mut self.buffer, &sprite, self.config.background.color);
     }
 
     fn render_border(&mut self) {
-        for shape in self.config.border.shapes {
-            Self::draw(
-                &mut self.buffer,
-                &Sprite::new(
-                    shape.0,
-                    Shape::new(shape.1, None),
-                    self.config.border.color,
-                ),
-            );
+        for rectangle in &self.config.border.rectangles {
+            let sprite = Sprite::from(rectangle.clone());
+            Self::draw(&mut self.buffer, &sprite, self.config.border.color);
         }
     }
 
@@ -85,10 +75,14 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn draw(buffer: &mut [[ColorId; X]; Y], sprite: &Sprite) {
+    fn draw(
+        buffer: &mut [[ColorId; X]; Y],
+        sprite: &Sprite,
+        color_id: ColorId,
+    ) {
         for pos in sprite.pixels() {
             if Self::position_is_valid(pos) {
-                buffer[pos.y as usize][pos.x as usize] = sprite.color_id;
+                buffer[pos.y as usize][pos.x as usize] = color_id;
             }
         }
     }
@@ -103,8 +97,8 @@ impl<
     fn render_board(
         &self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
-    ) -> Vec<Sprite> {
-        let shape = Shape::new(Vec2U::from(self.config.block.cube_size), None);
+    ) -> Vec<(Sprite, ColorId)> {
+        let shape = Bitmap::from(Vec2U::from(self.config.block.cube_size));
         fields
             .iter()
             .enumerate()
@@ -116,7 +110,7 @@ impl<
                         let position = self.compute_cube_position(point)
                             + self.config.board.position;
                         let color_id = c.map_or(ColorId::BLACK, block_color);
-                        Sprite::new(position, shape.clone(), color_id)
+                        (Sprite::new(position, shape.clone()), color_id)
                     }
                 })
             })
@@ -128,8 +122,8 @@ impl<
         points: &[Vec2I],
         id: BlockId,
         position: Vec2I,
-    ) -> Sprite {
-        let cube = Shape::new(Vec2U::from(self.config.block.cube_size), None);
+    ) -> (Sprite, ColorId) {
+        let cube = Bitmap::from(Vec2U::from(self.config.block.cube_size));
         let pixels = points
             .iter()
             .flat_map(|p| {
@@ -137,11 +131,8 @@ impl<
                 cube.pixels.clone().translated(position)
             })
             .collect();
-        Sprite::new(
-            position,
-            Shape::new(Vec2U::ZERO, Some(pixels)),
-            block_color(id),
-        )
+        let shape = Bitmap::new(Vec2U::ZERO, pixels);
+        (Sprite::new(position, shape), block_color(id))
     }
 
     fn render_blocks_queue(
@@ -191,13 +182,13 @@ impl<
         &mut self,
         fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
-        for sprite in self.render_board(fields) {
-            Self::draw(&mut self.buffer, &sprite);
+        for (sprite, color_id) in self.render_board(fields) {
+            Self::draw(&mut self.buffer, &sprite, color_id);
         }
     }
 
     fn update_block_points(&mut self, points: &[Vec2I], id: BlockId) {
-        let position = self.falling_block.position;
+        let position = self.falling_block.0.position;
         self.falling_block = self.render_block(points, id, position);
     }
 
@@ -209,27 +200,27 @@ impl<
         ghost_y_offset: Option<u32>,
     ) {
         let position = self.compute_cube_position(position);
-        self.falling_block.position = position + self.config.board.position;
+        self.falling_block.0.position = position + self.config.board.position;
         self.ghost_block_position = ghost_y_offset.map(|o| {
             let offset = self.compute_cube_position(Vec2I::new(0, o as i32));
-            self.falling_block.position + offset
+            self.falling_block.0.position + offset
         });
     }
 
     fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {
         let sprite = self.render_blocks_queue(blocks);
-        Self::draw(&mut self.buffer, &sprite);
+        Self::draw(&mut self.buffer, &sprite, ColorId::BLACK);
     }
 
     fn update_score(&mut self, score: u32, points: &[Points]) {
         let sprite = self.render_score(score);
-        Self::draw(&mut self.buffer, &sprite);
+        Self::draw(&mut self.buffer, &sprite, ColorId::BLACK);
         self.points_animation(points);
     }
 
     fn update_level(&mut self, level: u32) {
         let sprite = self.render_level(level);
-        Self::draw(&mut self.buffer, &sprite);
+        Self::draw(&mut self.buffer, &sprite, ColorId::BLACK);
     }
 
     fn remove_lines(&mut self, indices: &[usize]) {
@@ -254,14 +245,14 @@ impl<
 
     fn refresh(&mut self) {
         let mut buffer = self.buffer;
-        Self::draw(&mut buffer, &self.hold_block);
-        Self::draw(&mut buffer, &self.falling_block);
+        Self::draw(&mut buffer, &self.hold_block.0, self.hold_block.1);
+        Self::draw(&mut buffer, &self.falling_block.0, self.falling_block.1);
         if let Some(position) = self.ghost_block_position {
-            let ghost_block = self.falling_block.clone().positioned(position);
-            Self::draw(&mut buffer, &ghost_block);
+            let ghost_block = self.falling_block.0.clone().positioned(position);
+            Self::draw(&mut buffer, &ghost_block, self.falling_block.1);
         }
         if let Some(modal) = self.modal.clone() {
-            Self::draw(&mut buffer, &modal);
+            Self::draw(&mut buffer, &modal, ColorId::BLACK);
         }
         self.matrix.draw(&buffer);
     }

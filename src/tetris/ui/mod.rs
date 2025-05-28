@@ -1,15 +1,15 @@
 pub mod color;
 mod r#impl;
-mod matrix;
-mod sprite;
+pub mod matrix;
+mod rectangle;
+pub mod sprite;
 
 pub use r#impl::*;
-pub use matrix::*;
-pub use sprite::*;
+pub use rectangle::*;
 
 use super::core::Vec2I;
 use crate::core::block::BlockId;
-use crate::core::game::score_computer::Points;
+use crate::core::game::components::score_computer::Points;
 
 pub trait Ui<
     const BOARD_WIDTH: usize,

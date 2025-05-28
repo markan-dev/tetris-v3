@@ -1,4 +1,4 @@
-use crate::core::game::level_computer::LevelComputer;
+use crate::core::game::components::level_computer::LevelComputer;
 
 pub struct LevelComputerMock;
 

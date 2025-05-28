@@ -1,6 +1,7 @@
-use super::score_computer::{Points, ScoredAction};
+use super::components::GameComponents;
+use super::components::score_computer::{Points, ScoredAction};
 use super::state::GameState;
-use super::{Game, GameBlocks, GameComponents, GameOptions};
+use super::{Game, GameBlocks, GameOptions};
 use crate::config::game::{GameConfig, MAX_BLOCK_ROTATION};
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockYRange, FallingBlock};
@@ -408,7 +409,7 @@ mod tests {
 
     use super::*;
     use crate::config::game::{BlockPoints, BlockShape};
-    use crate::core::game::board::BoardImpl;
+    use crate::core::game::components::board::BoardImpl;
     use crate::points;
     use crate::test::mocks::{
         BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,

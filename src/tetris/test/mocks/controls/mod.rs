@@ -1,6 +1,6 @@
 use std::hash::Hash;
 
-use crate::input::Controls;
+use crate::input::controls::Controls;
 use crate::input::input_action_id::InputActionId;
 
 pub struct ControlsMock<KeyId>

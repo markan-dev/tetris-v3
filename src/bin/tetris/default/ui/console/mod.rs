@@ -3,7 +3,8 @@ use std::collections::HashMap;
 use crossterm::style::Color;
 use tetris::config::ui::UiConfig;
 use tetris::ui::color::ColorId;
-use tetris::ui::{ConsoleMatrixDisplayImpl, Ui, UiImpl};
+use tetris::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
+use tetris::ui::{Ui, UiImpl};
 
 pub fn create_console_ui<
     const DISPLAY_WITDH: usize,

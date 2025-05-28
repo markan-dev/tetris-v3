@@ -3,8 +3,8 @@ use std::hash::Hash;
 use tetris::config::Config;
 use tetris::core::game::GameOptions;
 use tetris::core::game_controller::{GameController, GameControllerImpl};
-use tetris::input::Keyboard;
 use tetris::input::input_action_id::InputActionId;
+use tetris::input::keyboard::Keyboard;
 use tetris::ui::Ui;
 
 use super::{create_game, create_timer};

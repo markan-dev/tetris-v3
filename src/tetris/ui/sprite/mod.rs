@@ -1,26 +1,21 @@
-mod shape;
+mod bitmap;
 
-pub use shape::*;
+pub use bitmap::*;
 
-use super::color::ColorId;
-use crate::core::Vec2I;
+use super::Rectangle;
 use crate::core::utils::Translate;
+use crate::core::{Vec2I, Vec2U};
 
 #[derive(Default, Clone)]
 pub struct Sprite {
     pub position: Vec2I,
-    pub shape: Shape,
-    pub color_id: ColorId,
+    pub shape: Bitmap,
 }
 
 impl Sprite {
     #[must_use]
-    pub const fn new(position: Vec2I, shape: Shape, color_id: ColorId) -> Self {
-        Self {
-            position,
-            shape,
-            color_id,
-        }
+    pub const fn new(position: Vec2I, shape: Bitmap) -> Self {
+        Self { position, shape }
     }
 
     #[must_use]
@@ -34,8 +29,14 @@ impl Sprite {
     }
 }
 
-impl From<char> for Sprite {
-    fn from(value: char) -> Self {
-        Self::default()
+impl From<Vec2U> for Sprite {
+    fn from(value: Vec2U) -> Self {
+        Self::new(Vec2I::ZERO, Bitmap::from(value))
+    }
+}
+
+impl From<Rectangle> for Sprite {
+    fn from(value: Rectangle) -> Self {
+        Self::new(value.position, Bitmap::from(value.size))
     }
 }

@@ -1,8 +1,8 @@
 use super::GameController;
-use crate::core::game::timer::Timer;
+use crate::core::game::components::timer::Timer;
 use crate::core::game::{Game, GameState, GameStats, GameStatus};
-use crate::input::Keyboard;
 use crate::input::input_action_id::InputActionId;
+use crate::input::keyboard::Keyboard;
 
 pub struct GameControllerImpl {
     status: GameStatus,

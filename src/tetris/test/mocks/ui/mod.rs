@@ -1,6 +1,6 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockId;
-use crate::core::game::score_computer::Points;
+use crate::core::game::components::score_computer::Points;
 use crate::ui::Ui;
 
 pub struct UiMock {}
