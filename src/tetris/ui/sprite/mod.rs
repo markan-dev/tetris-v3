@@ -1,6 +1,8 @@
 mod colored;
+mod renderer;
 
 pub use colored::*;
+pub use renderer::*;
 
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};

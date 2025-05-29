@@ -4,6 +4,7 @@ use crossterm::style::Color;
 use tetris::config::ui::UiConfig;
 use tetris::ui::color::ColorId;
 use tetris::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
+use tetris::ui::sprite::SpriteRendererImpl;
 use tetris::ui::{Ui, UiImpl};
 
 pub fn create_console_ui<
@@ -30,6 +31,10 @@ pub fn create_console_ui<
 
     let matrix_display =
         ConsoleMatrixDisplayImpl::<DISPLAY_WITDH, DISPLAY_HEIGHT>::new(colors);
+    let renderer =
+        SpriteRendererImpl::<DISPLAY_WITDH, DISPLAY_HEIGHT, BORDERS>::new(
+            config,
+        );
 
-    UiImpl::new(config, Box::new(matrix_display))
+    UiImpl::new(Box::new(matrix_display), Box::new(renderer))
 }

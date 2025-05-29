@@ -1,5 +1,3 @@
-# Renderer
-
 # Matrix UI
 
 # SRS
