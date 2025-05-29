@@ -21,8 +21,9 @@ impl Default for UiMock {
 impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
+    const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
-> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
+> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE> for UiMock
 {
     fn update_hold_block(&mut self, _points: &[Vec2I], _id: BlockId) {}
 
@@ -41,7 +42,11 @@ impl<
     ) {
     }
 
-    fn update_blocks_queue(&mut self, _blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {}
+    fn update_blocks_queue(
+        &mut self,
+        _blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
+    ) {
+    }
 
     fn update_score(&mut self, _score: u32, _points: &[Points]) {}
 

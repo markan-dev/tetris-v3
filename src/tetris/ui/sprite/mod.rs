@@ -1,12 +1,10 @@
-mod bitmap;
 mod colored;
 
-pub use bitmap::*;
 pub use colored::*;
 
-use super::Rectangle;
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
+use crate::ui::{Bitmap, Rectangle};
 
 #[derive(Default, Clone)]
 pub struct Sprite {

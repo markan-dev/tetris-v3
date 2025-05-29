@@ -21,7 +21,12 @@ pub fn create_game_controller<
     config: &'static Config<KeyId, BLOCK_SIZE, BLOCK_COUNT, BORDERS>,
     options: GameOptions,
     keyboard: impl Keyboard<Action = InputActionId> + 'static,
-    ui: impl Ui<{ BOARD_WIDTH }, { BOARD_HEIGHT }, { BLOCK_QUEUE_SIZE }> + 'static,
+    ui: impl Ui<
+        { BOARD_WIDTH },
+        { BOARD_HEIGHT },
+        { BLOCK_SIZE },
+        { BLOCK_QUEUE_SIZE },
+    > + 'static,
 ) -> impl GameController {
     let timer = create_timer();
     let game = create_game(config, options, ui);

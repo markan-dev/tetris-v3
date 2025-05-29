@@ -17,7 +17,7 @@ pub struct GameImpl<
 > {
     config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
     blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
-    cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>,
+    cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>,
     state: GameState,
 }
 
@@ -42,7 +42,12 @@ impl<
     pub fn new(
         config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
         options: &GameOptions,
-        cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>,
+        cp: GameComponents<
+            BOARD_WIDTH,
+            BOARD_HEIGHT,
+            BLOCK_SIZE,
+            BLOCK_QUEUE_SIZE,
+        >,
     ) -> Self {
         let mut game = GameImpl {
             config,
@@ -217,10 +222,9 @@ impl<
 
     fn retrieve_hold_block(&mut self) {
         let id = self.blocks.falling.id;
-        self.cp.ui.update_hold_block(&self.points(id, 0), id);
-        if let Some(held_block_id) =
-            self.blocks.hold.store(self.blocks.falling.id).unwrap()
-        {
+        let falling_block = self.points(id, 0);
+        self.cp.ui.update_hold_block(&falling_block, id);
+        if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
             self.generate_block(held_block_id);
         } else {
             self.generate_new_block();
@@ -314,7 +318,9 @@ impl<
     }
 
     fn update_blocks_queue(&mut self) {
-        self.cp.ui.update_blocks_queue(&self.blocks.queue);
+        self.cp.ui.update_blocks_queue(
+            self.blocks.queue.map(|id| self.points(id, 0)),
+        );
     }
 
     fn update_level(&mut self) {
@@ -431,7 +437,7 @@ mod tests {
         let score_computer = ScoreComputerMock::new();
         let ui = UiMock::new();
 
-        let components = GameComponents::<3, 4, 2> {
+        let components = GameComponents::<3, 4, 2, 2> {
             board: Box::new(board),
             blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),

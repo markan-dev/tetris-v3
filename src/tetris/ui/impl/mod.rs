@@ -1,7 +1,7 @@
-use super::Ui;
 use super::color::ColorId;
 use super::matrix::MatixDisplay;
-use super::sprite::{Bitmap, ColoredSprite, Sprite};
+use super::sprite::{ColoredSprite, Sprite};
+use super::{Bitmap, Ui};
 use crate::config::ui::UiConfig;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
@@ -14,13 +14,13 @@ pub struct UiImpl<
     const Y: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
+    const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
 > {
     config: &'a UiConfig<BORDERS>,
     matrix: Box<dyn MatixDisplay<X, Y>>,
     buffer: [[ColorId; X]; Y],
-    hold_block: ColoredSprite,
     falling_block: ColoredSprite,
     ghost_block_position: Option<Vec2I>,
     modal: Option<ColoredSprite>,
@@ -32,9 +32,20 @@ impl<
     const Y: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
+    const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
-> UiImpl<'a, X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE, BORDERS>
+>
+    UiImpl<
+        'a,
+        X,
+        Y,
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+        BLOCK_SIZE,
+        BLOCK_QUEUE_SIZE,
+        BORDERS,
+    >
 {
     #[must_use]
     pub fn new(
@@ -45,7 +56,6 @@ impl<
             config,
             matrix,
             buffer: [[ColorId::BLACK; X]; Y],
-            hold_block: ColoredSprite::default(),
             falling_block: ColoredSprite::default(),
             ghost_block_position: None,
             modal: None,
@@ -134,7 +144,7 @@ impl<
 
     fn render_blocks_queue(
         &self,
-        blocks: &[BlockId; BLOCK_QUEUE_SIZE],
+        points: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
     ) -> Vec<ColoredSprite> {
         Vec::new()
     }
@@ -148,6 +158,14 @@ impl<
     }
 
     fn render_modal(&self, text: &str) -> ColoredSprite {
+        ColoredSprite::default()
+    }
+
+    fn render_hold_block(
+        &self,
+        points: &[Vec2I],
+        id: BlockId,
+    ) -> ColoredSprite {
         ColoredSprite::default()
     }
 
@@ -165,14 +183,24 @@ impl<
     const Y: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
+    const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
-> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>
-    for UiImpl<'_, X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE, BORDERS>
+> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
+    for UiImpl<
+        '_,
+        X,
+        Y,
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+        BLOCK_SIZE,
+        BLOCK_QUEUE_SIZE,
+        BORDERS,
+    >
 {
     fn update_hold_block(&mut self, points: &[Vec2I], id: BlockId) {
-        let position = self.config.block.hold.position;
-        self.hold_block = self.render_block(points, id, position);
+        let sprite = self.render_hold_block(points, id);
+        Self::draw(&mut self.buffer, sprite);
     }
 
     fn update_board(
@@ -204,7 +232,10 @@ impl<
         });
     }
 
-    fn update_blocks_queue(&mut self, blocks: &[BlockId; BLOCK_QUEUE_SIZE]) {
+    fn update_blocks_queue(
+        &mut self,
+        blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
+    ) {
         for sprite in self.render_blocks_queue(blocks) {
             Self::draw(&mut self.buffer, sprite);
         }
@@ -243,7 +274,6 @@ impl<
 
     fn refresh(&mut self) {
         let mut buffer = self.buffer;
-        Self::draw(&mut buffer, self.hold_block.clone());
         Self::draw(&mut buffer, self.falling_block.clone());
         if let Some(position) = self.ghost_block_position {
             let ghost_block = self.falling_block.clone().positioned(position);

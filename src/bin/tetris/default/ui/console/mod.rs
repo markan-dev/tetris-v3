@@ -11,11 +11,12 @@ pub fn create_console_ui<
     const DISPLAY_HEIGHT: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
+    const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
 >(
     config: &'static UiConfig<BORDERS>,
-) -> impl Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> {
+) -> impl Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE> {
     let colors = HashMap::from([
         (ColorId(1), Color::Cyan),
         (ColorId(2), Color::Yellow),
