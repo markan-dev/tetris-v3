@@ -2,9 +2,9 @@ use super::Ui;
 use super::color::ColorId;
 use super::matrix::MatixDisplay;
 use super::sprite::{ColoredSprite, SpriteRenderer};
-use crate::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
+use crate::core::{Vec2I, Vec2U};
 
 pub struct UiImpl<
     const X: usize,
@@ -66,8 +66,7 @@ impl<
         Self::draw(&mut self.buffer, self.renderer.render_background());
     }
 
-    #[allow(clippy::cast_sign_loss)]
-    fn position_is_valid(position: Vec2I) -> bool {
+    fn position_is_valid(position: Vec2U) -> bool {
         (0..X).contains(&(position.x as usize))
             && (0..Y).contains(&(position.y as usize))
     }
@@ -75,7 +74,8 @@ impl<
     #[allow(clippy::cast_sign_loss)]
     fn draw(buffer: &mut [[ColorId; X]; Y], sprite: ColoredSprite) {
         let color_id = sprite.color_id;
-        for pos in sprite.pixels() {
+        for pixel in sprite.pixels() {
+            let pos = Vec2U::from(pixel);
             if Self::position_is_valid(pos) {
                 buffer[pos.y as usize][pos.x as usize] = color_id;
             }
