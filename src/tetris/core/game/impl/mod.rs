@@ -1,10 +1,11 @@
+use super::Game;
 use super::components::GameComponents;
 use super::components::score_computer::{Points, ScoredAction};
 use super::state::GameState;
-use super::{Game, GameBlocks, GameOptions};
-use crate::config::game::{GameConfig, MAX_BLOCK_ROTATION};
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockYRange, FallingBlock};
+use crate::core::game::state::GameBlocks;
+use crate::core::game::{GameConfig, GameOptions, MAX_BLOCK_ROTATION};
 use crate::core::utils::Translate;
 
 pub struct GameImpl<
@@ -412,8 +413,8 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::config::game::{BlockPoints, BlockShape};
     use crate::core::game::components::board::BoardImpl;
+    use crate::core::game::{BlockPoints, BlockShape, GameConfig, GameOptions};
     use crate::points;
     use crate::test::mocks::{
         BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,

@@ -1,6 +1,7 @@
 use super::GameController;
+use crate::core::game::Game;
 use crate::core::game::components::timer::Timer;
-use crate::core::game::{Game, GameState, GameStats, GameStatus};
+use crate::core::game::state::{GameState, GameStats, GameStatus};
 use crate::input::input_action_id::InputActionId;
 use crate::input::keyboard::Keyboard;
 

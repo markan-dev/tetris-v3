@@ -1,7 +1,9 @@
+mod config;
 mod r#impl;
 mod points;
 mod scored_action;
 
+pub use config::*;
 pub use r#impl::*;
 pub use points::*;
 pub use scored_action::*;

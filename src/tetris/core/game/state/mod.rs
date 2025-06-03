@@ -1,12 +1,12 @@
 mod blocks;
-mod options;
 mod stats;
 mod status;
 
 pub use blocks::*;
-pub use options::*;
 pub use stats::*;
 pub use status::*;
+
+use crate::core::game::GameOptions;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct GameState {

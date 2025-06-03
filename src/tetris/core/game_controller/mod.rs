@@ -2,7 +2,7 @@ mod r#impl;
 
 pub use r#impl::*;
 
-use super::game::GameStats;
+use crate::core::game::state::GameStats;
 
 pub trait GameController {
     type Action;

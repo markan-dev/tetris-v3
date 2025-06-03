@@ -14,6 +14,7 @@ pub struct UiImpl<
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
+    const BORDERS: usize,
 > {
     matrix: Box<dyn MatixDisplay<X, Y>>,
     renderer: Box<
@@ -22,6 +23,7 @@ pub struct UiImpl<
                 BOARD_HEIGHT,
                 BLOCK_SIZE,
                 BLOCK_QUEUE_SIZE,
+                BORDERS,
             >,
     >,
     buffer: [[ColorId; X]; Y],
@@ -37,7 +39,17 @@ impl<
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
-> UiImpl<X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
+    const BORDERS: usize,
+>
+    UiImpl<
+        X,
+        Y,
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+        BLOCK_SIZE,
+        BLOCK_QUEUE_SIZE,
+        BORDERS,
+    >
 {
     #[must_use]
     pub fn new(
@@ -48,6 +60,7 @@ impl<
                     BOARD_HEIGHT,
                     BLOCK_SIZE,
                     BLOCK_QUEUE_SIZE,
+                    BORDERS,
                 >,
         >,
     ) -> Self {
@@ -63,8 +76,13 @@ impl<
         ui
     }
 
+    #[allow(clippy::cast_possible_truncation)]
     fn draw_background(&mut self) {
-        Self::draw(&mut self.buffer, self.renderer.render_background());
+        Self::draw(
+            &mut self.buffer,
+            self.renderer
+                .render_background(Vec2U::new(X as u32, Y as u32)),
+        );
         for sprite in self.renderer.render_border() {
             Self::draw(&mut self.buffer, sprite);
         }
@@ -98,8 +116,17 @@ impl<
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
+    const BORDERS: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
-    for UiImpl<X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
+    for UiImpl<
+        X,
+        Y,
+        BOARD_WIDTH,
+        BOARD_HEIGHT,
+        BLOCK_SIZE,
+        BLOCK_QUEUE_SIZE,
+        BORDERS,
+    >
 {
     fn hold_block_changed(&mut self, points: &[Vec2I], id: BlockId) {
         let sprite = self.renderer.render_hold_block(points, id);

@@ -1,20 +1,23 @@
+mod config;
 mod r#impl;
 
+pub use config::*;
 pub use r#impl::*;
 
 use super::ColoredSprite;
-use crate::core::Vec2I;
-use crate::prelude::BlockId;
+use crate::core::block::BlockId;
+use crate::core::{Vec2I, Vec2U};
 
 pub trait SpriteRenderer<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
     const BLOCK_QUEUE_SIZE: usize,
+    const BORDERS: usize,
 >
 {
-    fn render_background(&self) -> ColoredSprite;
-    fn render_border(&self) -> Vec<ColoredSprite>;
+    fn render_background(&self, size: Vec2U) -> ColoredSprite;
+    fn render_border(&self) -> [ColoredSprite; BORDERS];
     fn render_board(
         &self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],

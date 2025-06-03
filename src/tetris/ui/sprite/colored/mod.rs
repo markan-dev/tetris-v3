@@ -1,5 +1,5 @@
 use super::Sprite;
-use crate::prelude::ColorId;
+use crate::ui::color::ColorId;
 
 #[derive(Default, Clone)]
 pub struct ColoredSprite {

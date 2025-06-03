@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use super::{Points, ScoreComputer, ScoredAction};
-use crate::config::score_computer::{
+use crate::core::game::components::score_computer::{
     BackToBack, ScoreComputerConfig, ScoredActionConfig,
 };
 
@@ -181,7 +181,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::config::score_computer::LevelMultiplier;
+    use crate::core::game::components::score_computer::LevelMultiplier;
 
     const ALL_ACTIONS: [ScoredAction; 6] = [
         ScoredAction::LineClear,

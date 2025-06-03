@@ -2,7 +2,8 @@ use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use crate::core::game::{Game, GameOptions, GameState};
+use crate::core::game::state::GameState;
+use crate::core::game::{Game, GameOptions};
 pub type MethodName = Cow<'static, str>;
 
 pub struct GameMock {
