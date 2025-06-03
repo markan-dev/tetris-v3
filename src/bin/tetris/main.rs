@@ -176,7 +176,7 @@ const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
     quit: KeyCode::Esc,
 };
 
-const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<2> = SpriteRendererConfig {
+const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> = SpriteRendererConfig {
     colors: SpriteRendererColorsConfig {
         bg: ColorId::BLACK,
         border: ColorId(8),
@@ -184,8 +184,18 @@ const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<2> = SpriteRendererConfig {
     },
     board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
     border: [
-        Rectangle::new(Vec2I::new(0, 0), Vec2U::new(64, 1)),
+        Rectangle::new(Vec2I::new(0, 0), Vec2U::new(1, 64)),
+        Rectangle::new(Vec2I::new(16, 0), Vec2U::new(1, 64)),
+        Rectangle::new(Vec2I::new(47, 0), Vec2U::new(1, 64)),
+        Rectangle::new(Vec2I::new(63, 0), Vec2U::new(1, 64)),
         Rectangle::new(Vec2I::new(0, 63), Vec2U::new(64, 1)),
+        Rectangle::new(Vec2I::new(1, 0), Vec2U::new(15, 1)),
+        Rectangle::new(Vec2I::new(1, 11), Vec2U::new(15, 1)),
+        Rectangle::new(Vec2I::new(1, 21), Vec2U::new(15, 1)),
+        Rectangle::new(Vec2I::new(1, 53), Vec2U::new(15, 1)),
+        Rectangle::new(Vec2I::new(48, 0), Vec2U::new(15, 1)),
+        Rectangle::new(Vec2I::new(48, 31), Vec2U::new(15, 1)),
+        Rectangle::new(Vec2I::new(48, 41), Vec2U::new(15, 1)),
     ],
     cube_size: 3,
     hold_block: Rectangle::new(Vec2I::new(1, 1), Vec2U::new(15, 10)),
