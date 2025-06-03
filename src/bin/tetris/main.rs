@@ -7,7 +7,6 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use rand::rng;
 use tetris::prelude::*;
-use tetris::ui::WrappedArgs;
 
 const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 

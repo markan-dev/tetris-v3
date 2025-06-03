@@ -21,4 +21,4 @@ pub use super::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
 pub use super::ui::renderer::{
     SpriteRendererColorsConfig, SpriteRendererConfig, SpriteRendererImpl,
 };
-pub use super::ui::{Rectangle, UiImpl};
+pub use super::ui::{Rectangle, UiImpl, WrappedArgs};
