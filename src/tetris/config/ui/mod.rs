@@ -1,16 +1,13 @@
 mod background;
 mod block;
-mod board;
-mod border;
 
 pub use background::*;
 pub use block::*;
-pub use board::*;
-pub use border::*;
+
+use crate::ui::Rectangle;
 
 pub struct UiConfig<const BORDERS: usize> {
-    pub background: UiBackgroundConfig,
+    pub bg: UiBackgroundConfig<BORDERS>,
     pub block: UiBlockConfig,
-    pub board: UiBoardConfig,
-    pub border: UiBorderConfig<BORDERS>,
+    pub board: Rectangle,
 }

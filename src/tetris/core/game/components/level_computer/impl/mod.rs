@@ -38,7 +38,7 @@ mod tests {
     }
 
     #[test]
-    fn test_compute_level_delta() {
+    fn test_compute() {
         let mut level_computer = FixedLevelComputerImpl::new(3);
         let lines = [0, 1, 2, 4, 5];
         let expected = [0, 0, 1, 1, 2];

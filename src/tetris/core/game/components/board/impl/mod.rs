@@ -89,7 +89,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
-    fn fields(&self) -> &[[Option<BlockId>; X]; Y] {
+    fn points(&self) -> &[[Option<BlockId>; X]; Y] {
         &self.points
     }
 
@@ -148,7 +148,7 @@ mod tests {
         let board = BoardImpl::<2, 4>::new();
         let expected_points = [[None, None]; 4];
 
-        assert_eq!(board.fields(), &expected_points);
+        assert_eq!(board.points(), &expected_points);
     }
 
     #[test]

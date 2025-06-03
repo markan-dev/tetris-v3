@@ -25,40 +25,40 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE> for UiMock
 {
-    fn update_hold_block(&mut self, _points: &[Vec2I], _id: BlockId) {}
+    fn hold_block_changed(&mut self, _points: &[Vec2I], _id: BlockId) {}
 
-    fn update_board(
+    fn board_points_changed(
         &mut self,
-        _fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        _points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
     }
 
-    fn update_block_points(&mut self, _points: &[Vec2I], _id: BlockId) {}
+    fn block_points_changed(&mut self, _points: &[Vec2I], _id: BlockId) {}
 
-    fn update_block_position(
+    fn block_position_changed(
         &mut self,
         _position: Vec2I,
         _ghost_y_offset: Option<u32>,
     ) {
     }
 
-    fn update_blocks_queue(
+    fn blocks_queue_changed(
         &mut self,
         _blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
     ) {
     }
 
-    fn update_score(&mut self, _score: u32, _points: &[Points]) {}
+    fn score_changed(&mut self, _score: u32, _points: &[Points]) {}
 
-    fn update_level(&mut self, _level: u32) {}
+    fn level_changed(&mut self, _level: u32) {}
 
-    fn remove_lines(&mut self, _indices: &[usize]) {}
+    fn lines_removed(&mut self, _indices: &[usize]) {}
 
-    fn play(&mut self) {}
+    fn play_pressed(&mut self) {}
 
-    fn pause(&mut self) {}
+    fn pause_pressed(&mut self) {}
 
-    fn resume(&mut self) {}
+    fn resume_pressed(&mut self) {}
 
     fn game_over(&mut self) {}
 

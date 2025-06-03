@@ -5,6 +5,7 @@ use super::sprite::{ColoredSprite, SpriteRenderer};
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::core::{Vec2I, Vec2U};
+use crate::ui::sprite::Sprite;
 
 pub struct UiImpl<
     const X: usize,
@@ -64,6 +65,9 @@ impl<
 
     fn draw_background(&mut self) {
         Self::draw(&mut self.buffer, self.renderer.render_background());
+        for sprite in self.renderer.render_border() {
+            Self::draw(&mut self.buffer, sprite);
+        }
     }
 
     fn position_is_valid(position: Vec2U) -> bool {
@@ -72,9 +76,9 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn draw(buffer: &mut [[ColorId; X]; Y], sprite: ColoredSprite) {
-        let color_id = sprite.color_id;
-        for pixel in sprite.pixels() {
+    fn draw(buffer: &mut [[ColorId; X]; Y], colored: ColoredSprite) {
+        let color_id = colored.color_id;
+        for pixel in colored.sprite.pixels() {
             let pos = Vec2U::from(pixel);
             if Self::position_is_valid(pos) {
                 buffer[pos.y as usize][pos.x as usize] = color_id;
@@ -97,40 +101,42 @@ impl<
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
     for UiImpl<X, Y, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
 {
-    fn update_hold_block(&mut self, points: &[Vec2I], id: BlockId) {
+    fn hold_block_changed(&mut self, points: &[Vec2I], id: BlockId) {
         let sprite = self.renderer.render_hold_block(points, id);
         Self::draw(&mut self.buffer, sprite);
     }
 
-    fn update_board(
+    fn board_points_changed(
         &mut self,
-        fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
-        for sprite in self.renderer.render_board(fields) {
+        for sprite in self.renderer.render_board(points) {
             Self::draw(&mut self.buffer, sprite);
         }
     }
 
-    fn update_block_points(&mut self, points: &[Vec2I], id: BlockId) {
+    fn block_points_changed(&mut self, points: &[Vec2I], id: BlockId) {
         let position = self.falling_block.sprite.position;
-        self.falling_block = self.renderer.render_block(points, id, position);
+        self.falling_block =
+            self.renderer.render_falling_block(points, id, position);
     }
 
     #[allow(clippy::cast_possible_wrap)]
     #[allow(clippy::cast_possible_truncation)]
-    fn update_block_position(
+    fn block_position_changed(
         &mut self,
         position: Vec2I,
         ghost_y_offset: Option<u32>,
     ) {
-        let (block_position, ghost_position) = self
-            .renderer
-            .compute_block_position(position, ghost_y_offset);
-        self.falling_block.sprite.position = block_position;
-        self.ghost_block_position = ghost_position;
+        self.falling_block.sprite.position =
+            self.renderer.board_cube_position(position);
+        self.ghost_block_position = ghost_y_offset.map(|o| {
+            self.renderer
+                .board_cube_position(position + Vec2I::new(0, o as i32))
+        });
     }
 
-    fn update_blocks_queue(
+    fn blocks_queue_changed(
         &mut self,
         blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
     ) {
@@ -139,30 +145,30 @@ impl<
         }
     }
 
-    fn update_score(&mut self, score: u32, points: &[Points]) {
+    fn score_changed(&mut self, score: u32, points: &[Points]) {
         let sprite = self.renderer.render_score(score);
         Self::draw(&mut self.buffer, sprite);
         self.points_animation(points);
     }
 
-    fn update_level(&mut self, level: u32) {
+    fn level_changed(&mut self, level: u32) {
         let sprite = self.renderer.render_level(level);
         Self::draw(&mut self.buffer, sprite);
     }
 
-    fn remove_lines(&mut self, indices: &[usize]) {
+    fn lines_removed(&mut self, indices: &[usize]) {
         self.remove_lines_animation(indices);
     }
 
-    fn play(&mut self) {
+    fn play_pressed(&mut self) {
         self.modal = None;
     }
 
-    fn pause(&mut self) {
+    fn pause_pressed(&mut self) {
         self.modal = Some(self.renderer.render_modal("PAUSED"));
     }
 
-    fn resume(&mut self) {
+    fn resume_pressed(&mut self) {
         self.modal = None;
     }
 
@@ -174,7 +180,10 @@ impl<
         let mut buffer = self.buffer;
         Self::draw(&mut buffer, self.falling_block.clone());
         if let Some(position) = self.ghost_block_position {
-            let ghost_block = self.falling_block.clone().positioned(position);
+            let ghost_block = ColoredSprite::new(
+                self.falling_block.color_id,
+                Sprite::new(position, self.falling_block.sprite.bitmap.clone()),
+            );
             Self::draw(&mut buffer, ghost_block);
         }
         if let Some(modal) = self.modal.clone() {

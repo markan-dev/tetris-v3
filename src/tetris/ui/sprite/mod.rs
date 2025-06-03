@@ -1,12 +1,14 @@
+mod bitmap;
 mod colored;
 mod renderer;
 
+pub use bitmap::*;
 pub use colored::*;
 pub use renderer::*;
 
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::{Bitmap, Rectangle};
+use crate::ui::Rectangle;
 
 #[derive(Default, Clone)]
 pub struct Sprite {
@@ -21,13 +23,17 @@ impl Sprite {
     }
 
     #[must_use]
-    pub fn positioned(self, position: Vec2I) -> Self {
-        Self { position, ..self }
+    pub fn pixels(self) -> Vec<Vec2I> {
+        self.bitmap.pixels.translated(self.position)
     }
 
     #[must_use]
-    pub fn pixels(self) -> Vec<Vec2I> {
-        self.bitmap.pixels.translated(self.position)
+    pub fn centered(rectangle: &Rectangle, bitmap: Bitmap) -> Self {
+        let position = Vec2I::from(Vec2U::new(
+            (bitmap.size.x - rectangle.size.x) / 2,
+            (bitmap.size.y - rectangle.size.y) / 2,
+        )) + rectangle.position;
+        Self::new(position, bitmap)
     }
 }
 

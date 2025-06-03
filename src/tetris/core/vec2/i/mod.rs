@@ -27,11 +27,12 @@ impl Vec2I {
         }
     }
 
+    #[allow(clippy::cast_possible_wrap)]
     #[must_use]
-    pub const fn scaled(self, scale: Self) -> Self {
+    pub const fn scaled(self, scale: u32) -> Self {
         Self {
-            x: self.x * scale.x,
-            y: self.y * scale.y,
+            x: self.x * scale as i32,
+            y: self.y * scale as i32,
         }
     }
 }
@@ -111,10 +112,9 @@ mod tests {
     #[test]
     fn test_scaled() {
         let vector = Vec2I::new(4, 3);
-        let scale = Vec2I::new(2, 4);
-        let scaled = vector.scaled(scale);
+        let scaled = vector.scaled(2);
 
-        assert_eq!(scaled, Vec2I::new(8, 12));
+        assert_eq!(scaled, Vec2I::new(8, 6));
     }
 
     #[test]

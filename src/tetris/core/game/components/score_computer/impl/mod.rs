@@ -21,7 +21,7 @@ impl<'a> ScoreComputerImpl<'a> {
         }
     }
 
-    const fn compute_combo(&mut self, lines: Option<u32>) -> u32 {
+    const fn combo_count(&mut self, lines: Option<u32>) -> u32 {
         if let Some(lines) = lines {
             if lines > 0 {
                 self.line_combo += 1;
@@ -160,11 +160,11 @@ impl ScoreComputer for ScoreComputerImpl<'_> {
         level: u32,
         lines: Option<u32>,
     ) -> Vec<Points> {
-        let combo = self.compute_combo(lines);
+        let combo_count = self.combo_count(lines);
         let mut action_configs = self.create_action_configs(actions, lines);
-        if combo > 1 {
+        if combo_count > 1 {
             action_configs.push(Cow::Owned(
-                self.config.combo.with_multiplied_points(combo),
+                self.config.combo.with_multiplied_points(combo_count),
             ));
         }
         let is_back_to_back = self.is_back_to_back(&action_configs);

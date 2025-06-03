@@ -17,9 +17,9 @@ pub trait SpriteRenderer<
     fn render_border(&self) -> Vec<ColoredSprite>;
     fn render_board(
         &self,
-        fields: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) -> Vec<ColoredSprite>;
-    fn render_block(
+    fn render_falling_block(
         &self,
         points: &[Vec2I],
         id: BlockId,
@@ -34,9 +34,5 @@ pub trait SpriteRenderer<
     fn render_modal(&self, text: &str) -> ColoredSprite;
     fn render_hold_block(&self, points: &[Vec2I], id: BlockId)
     -> ColoredSprite;
-    fn compute_block_position(
-        &self,
-        position: Vec2I,
-        ghost_y_offset: Option<u32>,
-    ) -> (Vec2I, Option<Vec2I>);
+    fn board_cube_position(&self, position: Vec2I) -> Vec2I;
 }

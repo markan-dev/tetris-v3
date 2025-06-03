@@ -10,7 +10,7 @@ use tetris::prelude::*;
 
 const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 
-const CONFIG: Config<KeyCode, 4, 7, 1> = Config {
+const CONFIG: Config<KeyCode, 4, 7, 2> = Config {
     controls: ControlsConfig {
         move_left: KeyCode::Left,
         soft_drop: KeyCode::Down,
@@ -169,22 +169,21 @@ const CONFIG: Config<KeyCode, 4, 7, 1> = Config {
         ),
     },
     ui: UiConfig {
-        background: UiBackgroundConfig {
+        bg: UiBackgroundConfig {
             color: ColorId::BLACK,
+            border: UiBorderConfig {
+                color: ColorId(8),
+                rectangles: [
+                    Rectangle::new(Vec2I::new(0, 0), Vec2U::new(64, 1)),
+                    Rectangle::new(Vec2I::new(0, 63), Vec2U::new(64, 1)),
+                ],
+            },
         },
         block: UiBlockConfig {
             cube_size: 3,
-            hold: UiHoldBlockConfig {
-                position: Vec2I::new(5, 5),
-            },
+            hold: Rectangle::new(Vec2I::new(1, 1), Vec2U::new(15, 10)),
         },
-        board: UiBoardConfig {
-            position: Vec2I::new(17, 1),
-        },
-        border: UiBorderConfig {
-            color: ColorId(8),
-            rectangles: [Rectangle::new(Vec2I::new(0, 63), Vec2U::new(64, 1))],
-        },
+        board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
     },
 };
 
@@ -194,7 +193,7 @@ fn main() {
         ghost_enabled: true,
     };
     let keyboard = create_console_keyboard(&CONFIG.controls);
-    let ui = create_console_ui::<64, 64, 10, 20, 4, 3, 1>(&CONFIG.ui);
+    let ui = create_console_ui::<64, 64, 10, 21, 4, 3, 2>(&CONFIG.ui);
 
     let mut game = create_game_controller(&CONFIG, options, keyboard, ui);
     game.play();

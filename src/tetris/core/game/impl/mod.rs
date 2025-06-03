@@ -21,6 +21,14 @@ pub struct GameImpl<
     state: GameState,
 }
 
+const fn next_rotation(initial_rotation: usize, left: bool) -> usize {
+    if left {
+        (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
+    } else {
+        (initial_rotation + 1) % MAX_BLOCK_ROTATION
+    }
+}
+
 impl<
     'a,
     const BLOCK_SIZE: usize,
@@ -98,8 +106,7 @@ impl<
     ) -> (FallingBlock<BLOCK_SIZE>, bool) {
         let points = self.points(id, 0);
         let y_range = self.y_range(id);
-        let (position, is_valid) =
-            self.compute_initial_position(points, y_range);
+        let (position, is_valid) = self.initial_position(points, y_range);
         (FallingBlock::new(id, points, position), is_valid)
     }
 
@@ -119,7 +126,7 @@ impl<
             .unwrap_or_default()
     }
 
-    fn compute_initial_position(
+    fn initial_position(
         &self,
         points: [Vec2I; BLOCK_SIZE],
         y_range: BlockYRange,
@@ -160,7 +167,9 @@ impl<
             self.state.level += level_delta;
             self.update_level();
         }
-        self.cp.ui.remove_lines(&line_indices);
+        if !line_indices.is_empty() {
+            self.cp.ui.lines_removed(&line_indices);
+        }
     }
 
     fn add_points_for_line_clear(&mut self, lines: u32) {
@@ -209,21 +218,10 @@ impl<
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
-    const fn compute_next_rotation(
-        initial_rotation: usize,
-        left: bool,
-    ) -> usize {
-        if left {
-            (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
-        } else {
-            (initial_rotation + 1) % MAX_BLOCK_ROTATION
-        }
-    }
-
     fn retrieve_hold_block(&mut self) {
         let id = self.blocks.falling.id;
         let falling_block = self.points(id, 0);
-        self.cp.ui.update_hold_block(&falling_block, id);
+        self.cp.ui.hold_block_changed(&falling_block, id);
         if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
             self.generate_block(held_block_id);
         } else {
@@ -232,7 +230,7 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn compute_hard_drop_distance(&self) -> u32 {
+    fn hard_drop_distance(&self) -> u32 {
         let mut distance = 0;
         while self.cp.board.points_valid(
             &self.blocks.falling.points.translated(
@@ -282,6 +280,7 @@ impl<
         self.blocks.falling.rotation = new_rotation;
         self.blocks.falling.points = rotated_points;
         self.update_block_points();
+        self.update_block_position();
         self.cp.ui.refresh();
     }
 
@@ -298,37 +297,37 @@ impl<
     }
 
     fn update_block_points(&mut self) {
-        self.cp.ui.update_block_points(
+        self.cp.ui.block_points_changed(
             &self.blocks.falling.points,
             self.blocks.falling.id,
         );
     }
 
     fn update_block_position(&mut self) {
-        self.cp.ui.update_block_position(
+        self.cp.ui.block_position_changed(
             self.blocks.falling.position,
             self.state
                 .ghost_enabled
-                .then_some(self.compute_hard_drop_distance()),
+                .then_some(self.hard_drop_distance()),
         );
     }
 
     fn update_board(&mut self) {
-        self.cp.ui.update_board(self.cp.board.fields());
+        self.cp.ui.board_points_changed(self.cp.board.points());
     }
 
     fn update_blocks_queue(&mut self) {
-        self.cp.ui.update_blocks_queue(
+        self.cp.ui.blocks_queue_changed(
             self.blocks.queue.map(|id| self.points(id, 0)),
         );
     }
 
     fn update_level(&mut self) {
-        self.cp.ui.update_level(self.state.level);
+        self.cp.ui.level_changed(self.state.level);
     }
 
     fn update_score(&mut self, points: &[Points]) {
-        self.cp.ui.update_score(self.state.score, points);
+        self.cp.ui.score_changed(self.state.score, points);
     }
 }
 
@@ -360,15 +359,14 @@ impl<
     }
 
     fn rotate(&mut self, left: bool) {
-        let new_rotation =
-            Self::compute_next_rotation(self.blocks.falling.rotation, left);
+        let new_rotation = next_rotation(self.blocks.falling.rotation, left);
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
             self.rotate_and_refresh(new_rotation, rotated_points);
         }
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        let distance = self.compute_hard_drop_distance();
+        let distance = self.hard_drop_distance();
         if distance == 0 {
             self.place_and_refresh();
         } else {
@@ -399,12 +397,12 @@ impl<
     }
 
     fn pause(&mut self) {
-        self.cp.ui.pause();
+        self.cp.ui.pause_pressed();
         self.cp.ui.refresh();
     }
 
     fn resume(&mut self) {
-        self.cp.ui.resume();
+        self.cp.ui.resume_pressed();
         self.cp.ui.refresh();
     }
 }

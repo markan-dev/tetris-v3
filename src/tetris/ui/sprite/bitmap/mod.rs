@@ -1,3 +1,4 @@
+use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
 
 #[derive(Default, Clone)]
@@ -10,6 +11,19 @@ impl Bitmap {
     #[must_use]
     pub const fn new(size: Vec2U, pixels: Vec<Vec2I>) -> Self {
         Self { size, pixels }
+    }
+
+    #[must_use]
+    pub fn from_block(points: &[Vec2I], cube_size: u32) -> Self {
+        let cube = Self::from(Vec2U::from(cube_size));
+        let pixels = points
+            .iter()
+            .flat_map(|p| {
+                let position = p.scaled(cube_size);
+                cube.pixels.clone().translated(position)
+            })
+            .collect();
+        Self::new(Vec2U::ZERO, pixels)
     }
 }
 
