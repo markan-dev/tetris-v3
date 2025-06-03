@@ -262,5 +262,6 @@ fn main() {
         Box::new(keyboard),
         Box::new(game),
     );
+
     controller.play();
 }
