@@ -33,7 +33,7 @@ impl Sprite {
             (bitmap.size.x - rectangle.size.x) / 2,
             (bitmap.size.y - rectangle.size.y) / 2,
         )) + rectangle.position;
-        Self::new(position, bitmap)
+        Self::new(position, Bitmap::new(rectangle.size, bitmap.pixels))
     }
 }
 
