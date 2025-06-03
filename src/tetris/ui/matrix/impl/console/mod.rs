@@ -30,7 +30,7 @@ impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
         let buffer = pixels
             .map(|r| r.map(|c| self.pixel(c)).concat())
             .join("\r\n");
-        println!("{buffer}");
+        println!("\r{buffer}");
     }
 }
 
