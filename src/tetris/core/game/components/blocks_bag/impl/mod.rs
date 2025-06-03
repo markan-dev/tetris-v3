@@ -64,8 +64,7 @@ mod tests {
         let rng = Box::new(StepRng::new(0, 0));
         let mut bag = BlocksBagImpl::new(block_ids, rng);
 
-        let mut actual = [BlockId::default(); 7];
-        actual.fill_with(|| bag.next());
+        let actual = [(); 7].map(|()| bag.next());
 
         assert_eq!(actual, expected);
     }
