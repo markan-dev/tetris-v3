@@ -177,7 +177,7 @@ const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
 };
 
 const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<2> = SpriteRendererConfig {
-    colors: UiColorsConfig {
+    colors: SpriteRendererColorsConfig {
         bg: ColorId::BLACK,
         border: ColorId(8),
         text: ColorId(3),

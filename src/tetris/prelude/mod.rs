@@ -19,6 +19,6 @@ pub use super::points;
 pub use super::ui::color::ColorId;
 pub use super::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
 pub use super::ui::sprite::{
-    SpriteRendererConfig, SpriteRendererImpl, UiColorsConfig,
+    SpriteRendererConfig, SpriteRendererImpl, SpriteRendererColorsConfig,
 };
 pub use super::ui::{Rectangle, UiImpl};
