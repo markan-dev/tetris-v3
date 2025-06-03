@@ -1,5 +1,6 @@
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
+use crate::ui::Rectangle;
 
 #[derive(Default, Clone)]
 pub struct Bitmap {
@@ -24,6 +25,15 @@ impl Bitmap {
             })
             .collect();
         Self::new(Vec2U::ZERO, pixels)
+    }
+
+    #[must_use]
+    pub fn centered(self, rectangle: &Rectangle) -> Self {
+        let position = Vec2I::from(Vec2U::new(
+            (self.size.x - rectangle.size.x) / 2,
+            (self.size.y - rectangle.size.y) / 2,
+        )) + rectangle.position;
+        Self::new(rectangle.size, self.pixels.translated(position))
     }
 }
 

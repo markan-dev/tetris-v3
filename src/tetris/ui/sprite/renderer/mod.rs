@@ -12,8 +12,10 @@ pub trait SpriteRenderer<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const SCORE_TEXT_LENGTH: usize,
+    const LEVEL_TEXT_LENGTH: usize,
 >
 {
     fn render_background(&self, size: Vec2U) -> ColoredSprite;
@@ -31,9 +33,9 @@ pub trait SpriteRenderer<
     fn render_blocks_queue(
         &self,
         points: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
-    ) -> Vec<ColoredSprite>;
-    fn render_score(&self, score: u32) -> ColoredSprite;
-    fn render_level(&self, level: u32) -> ColoredSprite;
+    ) -> [ColoredSprite; BLOCK_QUEUE_SIZE];
+    fn render_score(&self, score: u32) -> [ColoredSprite; SCORE_TEXT_LENGTH];
+    fn render_level(&self, level: u32) -> [ColoredSprite; LEVEL_TEXT_LENGTH];
     fn render_modal(&self, text: &str) -> ColoredSprite;
     fn render_hold_block(&self, points: &[Vec2I], id: BlockId)
     -> ColoredSprite;

@@ -1,8 +1,11 @@
 use super::SpriteRenderer;
 use crate::core::block::BlockId;
 use crate::core::{Vec2I, Vec2U};
+use crate::ui::Rectangle;
 use crate::ui::color::ColorId;
-use crate::ui::sprite::{Bitmap, ColoredSprite, Sprite, SpriteRendererConfig};
+use crate::ui::sprite::{
+    Bitmap, ColoredSprite, Sprite, SpriteRendererConfig, WrapList,
+};
 
 pub struct SpriteRendererImpl<'a, const BORDERS: usize> {
     config: &'a SpriteRendererConfig<BORDERS>,
@@ -28,19 +31,23 @@ impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const SCORE_TEXT_LENGTH: usize,
+    const LEVEL_TEXT_LENGTH: usize,
 >
     SpriteRenderer<
         BOARD_WIDTH,
         BOARD_HEIGHT,
         BLOCK_SIZE,
-        BLOCK_QUEUE_SIZE,
         BORDERS,
+        BLOCK_QUEUE_SIZE,
+        SCORE_TEXT_LENGTH,
+        LEVEL_TEXT_LENGTH,
     > for SpriteRendererImpl<'_, BORDERS>
 {
     fn render_background(&self, size: Vec2U) -> ColoredSprite {
-        let sprite = Sprite::from(size);
+        let sprite = Sprite::from(Bitmap::from(size));
         ColoredSprite::new(self.config.colors.bg, sprite)
     }
 
@@ -86,16 +93,32 @@ impl<
     fn render_blocks_queue(
         &self,
         points: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
-    ) -> Vec<ColoredSprite> {
-        Vec::new()
+    ) -> [ColoredSprite; BLOCK_QUEUE_SIZE] {
+        let display = Rectangle::from(self.config.block_display_size);
+        points
+            .map(|p| {
+                Bitmap::from_block(&p, self.config.cube_size).centered(&display)
+            })
+            .wrapped(&self.config.blocks_queue)
+            .map(|s| ColoredSprite::new(ColorId::BLACK, s))
     }
 
-    fn render_score(&self, score: u32) -> ColoredSprite {
-        ColoredSprite::default()
+    fn render_score(&self, score: u32) -> [ColoredSprite; SCORE_TEXT_LENGTH] {
+        let formatted_text = number_as_text(score, SCORE_TEXT_LENGTH);
+        let mut chars = formatted_text.chars();
+        [(); SCORE_TEXT_LENGTH]
+            .map(|()| Bitmap::from(chars.next().unwrap()))
+            .wrapped(&self.config.score)
+            .map(|s| ColoredSprite::new(self.config.colors.score, s))
     }
 
-    fn render_level(&self, level: u32) -> ColoredSprite {
-        ColoredSprite::default()
+    fn render_level(&self, level: u32) -> [ColoredSprite; LEVEL_TEXT_LENGTH] {
+        let formatted_text = number_as_text(level, LEVEL_TEXT_LENGTH);
+        let mut chars = formatted_text.chars();
+        [(); LEVEL_TEXT_LENGTH]
+            .map(|()| Bitmap::from(chars.next().unwrap()))
+            .wrapped(&self.config.level)
+            .map(|s| ColoredSprite::new(self.config.colors.level, s))
     }
 
     fn render_modal(&self, text: &str) -> ColoredSprite {
@@ -107,13 +130,27 @@ impl<
         points: &[Vec2I],
         id: BlockId,
     ) -> ColoredSprite {
-        let bitmap = Bitmap::from_block(points, self.config.cube_size);
-        let sprite = Sprite::centered(&self.config.hold_block, bitmap);
+        let display = Rectangle::new(
+            self.config.hold_block_position,
+            self.config.block_display_size,
+        );
+        let bitmap = Bitmap::from_block(points, self.config.cube_size)
+            .centered(&display);
+        let sprite = Sprite::from(bitmap);
         ColoredSprite::new(block_color(id), sprite)
     }
 
     #[allow(clippy::cast_possible_wrap)]
     fn board_cube_position(&self, position: Vec2I) -> Vec2I {
         self.board_cube_position(position)
+    }
+}
+
+fn number_as_text(value: u32, length: usize) -> String {
+    let text = value.to_string();
+    if text.len() > length {
+        "9".repeat(length)
+    } else {
+        format!("{text: >length$}")
     }
 }

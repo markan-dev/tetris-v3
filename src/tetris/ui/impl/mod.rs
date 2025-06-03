@@ -13,8 +13,10 @@ pub struct UiImpl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const SCORE_TEXT_LENGTH: usize,
+    const LEVEL_TEXT_LENGTH: usize,
 > {
     matrix: Box<dyn MatixDisplay<X, Y>>,
     renderer: Box<
@@ -22,8 +24,10 @@ pub struct UiImpl<
                 BOARD_WIDTH,
                 BOARD_HEIGHT,
                 BLOCK_SIZE,
-                BLOCK_QUEUE_SIZE,
                 BORDERS,
+                BLOCK_QUEUE_SIZE,
+                SCORE_TEXT_LENGTH,
+                LEVEL_TEXT_LENGTH,
             >,
     >,
     buffer: [[ColorId; X]; Y],
@@ -38,8 +42,10 @@ impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const SCORE_TEXT_LENGTH: usize,
+    const LEVEL_TEXT_LENGTH: usize,
 >
     UiImpl<
         X,
@@ -47,8 +53,10 @@ impl<
         BOARD_WIDTH,
         BOARD_HEIGHT,
         BLOCK_SIZE,
-        BLOCK_QUEUE_SIZE,
         BORDERS,
+        BLOCK_QUEUE_SIZE,
+        SCORE_TEXT_LENGTH,
+        LEVEL_TEXT_LENGTH,
     >
 {
     #[must_use]
@@ -59,8 +67,10 @@ impl<
                     BOARD_WIDTH,
                     BOARD_HEIGHT,
                     BLOCK_SIZE,
-                    BLOCK_QUEUE_SIZE,
                     BORDERS,
+                    BLOCK_QUEUE_SIZE,
+                    SCORE_TEXT_LENGTH,
+                    LEVEL_TEXT_LENGTH,
                 >,
         >,
     ) -> Self {
@@ -115,8 +125,10 @@ impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
     const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
     const BORDERS: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+    const SCORE_TEXT_LENGTH: usize,
+    const LEVEL_TEXT_LENGTH: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
     for UiImpl<
         X,
@@ -124,8 +136,10 @@ impl<
         BOARD_WIDTH,
         BOARD_HEIGHT,
         BLOCK_SIZE,
-        BLOCK_QUEUE_SIZE,
         BORDERS,
+        BLOCK_QUEUE_SIZE,
+        SCORE_TEXT_LENGTH,
+        LEVEL_TEXT_LENGTH,
     >
 {
     fn hold_block_changed(&mut self, points: &[Vec2I], id: BlockId) {
@@ -173,14 +187,16 @@ impl<
     }
 
     fn score_changed(&mut self, score: u32, points: &[Points]) {
-        let sprite = self.renderer.render_score(score);
-        Self::draw(&mut self.buffer, sprite);
+        for sprite in self.renderer.render_score(score) {
+            Self::draw(&mut self.buffer, sprite);
+        }
         self.points_animation(points);
     }
 
     fn level_changed(&mut self, level: u32) {
-        let sprite = self.renderer.render_level(level);
-        Self::draw(&mut self.buffer, sprite);
+        for sprite in self.renderer.render_level(level) {
+            Self::draw(&mut self.buffer, sprite);
+        }
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {

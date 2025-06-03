@@ -7,6 +7,7 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use rand::rng;
 use tetris::prelude::*;
+use tetris::ui::sprite::WrappedArgs;
 
 const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 
@@ -14,6 +15,8 @@ const MATRIX_SIZE: usize = 64;
 const BOARD_WIDTH: usize = 10;
 const BOARD_HEIGHT: usize = 21;
 const BLOCK_QUEUE_SIZE: usize = 3;
+const SCORE_TEXT_LENGTH: usize = 9;
+const LEVEL_TEXT_LENGTH: usize = 3;
 
 const BLOCK_IDS: [BlockId; 7] = [
     BlockId(0),
@@ -180,9 +183,10 @@ const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> = SpriteRendererConfig {
     colors: SpriteRendererColorsConfig {
         bg: ColorId::BLACK,
         border: ColorId(8),
-        text: ColorId(3),
+        score: ColorId(3),
+        level: ColorId(3),
+        modal: ColorId(3),
     },
-    board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
     border: [
         Rectangle::new(Vec2I::new(0, 0), Vec2U::new(1, 64)),
         Rectangle::new(Vec2I::new(16, 0), Vec2U::new(1, 64)),
@@ -197,8 +201,25 @@ const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> = SpriteRendererConfig {
         Rectangle::new(Vec2I::new(48, 31), Vec2U::new(15, 1)),
         Rectangle::new(Vec2I::new(48, 41), Vec2U::new(15, 1)),
     ],
+    blocks_queue: WrappedArgs {
+        position: Vec2I::new(48, 1),
+        row_width: 15,
+        gaps: Vec2U::ZERO,
+    },
+    score: WrappedArgs {
+        position: Vec2I::new(48, 32),
+        row_width: 15,
+        gaps: Vec2U::new(1, 1),
+    },
+    level: WrappedArgs {
+        position: Vec2I::new(1, 12),
+        row_width: 15,
+        gaps: Vec2U::new(1, 1),
+    },
+    board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
+    block_display_size: Vec2U::new(15, 10),
+    hold_block_position: Vec2I::new(1, 1),
     cube_size: 3,
-    hold_block: Rectangle::new(Vec2I::new(1, 1), Vec2U::new(15, 10)),
 };
 
 fn main() {
@@ -237,10 +258,17 @@ fn main() {
             ConsoleMatrixDisplayImpl::<MATRIX_SIZE, MATRIX_SIZE>::new(colors);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG);
 
-        UiImpl::<_, _, _, _, _, BLOCK_QUEUE_SIZE, _>::new(
-            Box::new(matrix_display),
-            Box::new(renderer),
-        )
+        UiImpl::<
+            _,
+            _,
+            _,
+            _,
+            _,
+            _,
+            BLOCK_QUEUE_SIZE,
+            SCORE_TEXT_LENGTH,
+            LEVEL_TEXT_LENGTH,
+        >::new(Box::new(matrix_display), Box::new(renderer))
     };
 
     let components = {
