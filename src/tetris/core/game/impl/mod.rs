@@ -5,8 +5,9 @@ use super::state::GameState;
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockYRange, FallingBlock};
 use crate::core::game::state::GameBlocks;
-use crate::core::game::{GameConfig, GameOptions, MAX_BLOCK_ROTATION};
-use crate::core::utils::Translate;
+use crate::core::game::{GameConfig, GameOptions};
+use crate::core::utils::{Translate, next_rotation};
+use crate::ui::UiBlock;
 
 pub struct GameImpl<
     'a,
@@ -20,14 +21,6 @@ pub struct GameImpl<
     blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>,
     state: GameState,
-}
-
-const fn next_rotation(initial_rotation: usize, left: bool) -> usize {
-    if left {
-        (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
-    } else {
-        (initial_rotation + 1) % MAX_BLOCK_ROTATION
-    }
 }
 
 impl<
@@ -221,8 +214,8 @@ impl<
 
     fn retrieve_hold_block(&mut self) {
         let id = self.blocks.falling.id;
-        let falling_block = self.points(id, 0);
-        self.cp.ui.hold_block_changed(&falling_block, id);
+        let ui_block = UiBlock::new(self.points(id, 0), id);
+        self.cp.ui.hold_block_changed(ui_block);
         if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
             self.generate_block(held_block_id);
         } else {
@@ -298,10 +291,9 @@ impl<
     }
 
     fn update_block_points(&mut self) {
-        self.cp.ui.block_points_changed(
-            &self.blocks.falling.points,
-            self.blocks.falling.id,
-        );
+        let falling_block = &self.blocks.falling;
+        let ui_block = UiBlock::new(falling_block.points, falling_block.id);
+        self.cp.ui.block_points_changed(ui_block);
     }
 
     fn update_block_position(&mut self) {
@@ -319,7 +311,9 @@ impl<
 
     fn update_blocks_queue(&mut self) {
         self.cp.ui.blocks_queue_changed(
-            self.blocks.queue.map(|id| self.points(id, 0)),
+            self.blocks
+                .queue
+                .map(|id| UiBlock::new(self.points(id, 0), id)),
         );
     }
 

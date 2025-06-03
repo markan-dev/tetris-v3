@@ -1,10 +1,11 @@
 use super::Ui;
 use super::color::ColorId;
 use super::matrix::MatixDisplay;
-use super::sprite::{ColoredSprite, SpriteRenderer};
+use super::sprite::renderer::SpriteRenderer;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::core::{Vec2I, Vec2U};
+use crate::ui::UiBlock;
 use crate::ui::sprite::Sprite;
 
 pub struct UiImpl<
@@ -31,9 +32,10 @@ pub struct UiImpl<
             >,
     >,
     buffer: [[ColorId; X]; Y],
-    falling_block: ColoredSprite,
-    ghost_block_position: Option<Vec2I>,
-    modal: Option<ColoredSprite>,
+    falling_block: Sprite,
+    falling_block_position: Vec2I,
+    ghost_block_offset: Option<Vec2I>,
+    modal: Option<Sprite>,
 }
 
 impl<
@@ -78,8 +80,9 @@ impl<
             matrix,
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
-            falling_block: ColoredSprite::default(),
-            ghost_block_position: None,
+            falling_block: Sprite::default(),
+            falling_block_position: Vec2I::ZERO,
+            ghost_block_offset: None,
             modal: None,
         };
         ui.draw_background();
@@ -104,12 +107,11 @@ impl<
     }
 
     #[allow(clippy::cast_sign_loss)]
-    fn draw(buffer: &mut [[ColorId; X]; Y], colored: ColoredSprite) {
-        let color_id = colored.color_id;
-        for pixel in colored.sprite.pixels() {
+    fn draw(buffer: &mut [[ColorId; X]; Y], sprite: Sprite) {
+        for pixel in sprite.pixels {
             let pos = Vec2U::from(pixel);
             if Self::position_is_valid(pos) {
-                buffer[pos.y as usize][pos.x as usize] = color_id;
+                buffer[pos.y as usize][pos.x as usize] = sprite.color_id;
             }
         }
     }
@@ -142,8 +144,8 @@ impl<
         LEVEL_TEXT_LENGTH,
     >
 {
-    fn hold_block_changed(&mut self, points: &[Vec2I], id: BlockId) {
-        let sprite = self.renderer.render_hold_block(points, id);
+    fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
+        let sprite = self.renderer.render_hold_block(block);
         Self::draw(&mut self.buffer, sprite);
     }
 
@@ -156,10 +158,10 @@ impl<
         }
     }
 
-    fn block_points_changed(&mut self, points: &[Vec2I], id: BlockId) {
-        let position = self.falling_block.sprite.position;
-        self.falling_block =
-            self.renderer.render_falling_block(points, id, position);
+    fn block_points_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
+        self.falling_block = self
+            .renderer
+            .render_falling_block(block, self.falling_block_position);
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -169,17 +171,16 @@ impl<
         position: Vec2I,
         ghost_y_offset: Option<u32>,
     ) {
-        self.falling_block.sprite.position =
+        self.falling_block_position =
             self.renderer.board_cube_position(position);
-        self.ghost_block_position = ghost_y_offset.map(|o| {
-            self.renderer
-                .board_cube_position(position + Vec2I::new(0, o as i32))
+        self.ghost_block_offset = ghost_y_offset.map(|o| {
+            self.renderer.board_cube_position(Vec2I::new(0, o as i32))
         });
     }
 
     fn blocks_queue_changed(
         &mut self,
-        blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
+        blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
         for sprite in self.renderer.render_blocks_queue(blocks) {
             Self::draw(&mut self.buffer, sprite);
@@ -222,11 +223,8 @@ impl<
     fn refresh(&mut self) {
         let mut buffer = self.buffer;
         Self::draw(&mut buffer, self.falling_block.clone());
-        if let Some(position) = self.ghost_block_position {
-            let ghost_block = ColoredSprite::new(
-                self.falling_block.color_id,
-                Sprite::new(position, self.falling_block.sprite.bitmap.clone()),
-            );
+        if let Some(offset) = self.ghost_block_offset {
+            let ghost_block = self.falling_block.clone().positioned(offset);
             Self::draw(&mut buffer, ghost_block);
         }
         if let Some(modal) = self.modal.clone() {

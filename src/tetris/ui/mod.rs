@@ -1,9 +1,12 @@
+mod block;
 pub mod color;
 mod r#impl;
 pub mod matrix;
 mod rectangle;
 pub mod sprite;
+pub mod utils;
 
+pub use block::*;
 pub use r#impl::*;
 pub use rectangle::*;
 
@@ -18,12 +21,12 @@ pub trait Ui<
     const BLOCK_QUEUE_SIZE: usize,
 >
 {
-    fn hold_block_changed(&mut self, points: &[Vec2I], id: BlockId);
+    fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>);
     fn board_points_changed(
         &mut self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn block_points_changed(&mut self, points: &[Vec2I], id: BlockId);
+    fn block_points_changed(&mut self, block: UiBlock<BLOCK_SIZE>);
     fn block_position_changed(
         &mut self,
         position: Vec2I,
@@ -31,7 +34,7 @@ pub trait Ui<
     );
     fn blocks_queue_changed(
         &mut self,
-        blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
+        blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     );
     fn score_changed(&mut self, score: u32, points: &[Points]);
     fn level_changed(&mut self, level: u32);

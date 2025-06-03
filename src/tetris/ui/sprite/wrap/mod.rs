@@ -1,5 +1,5 @@
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::sprite::{Bitmap, Sprite};
+use crate::ui::sprite::Sprite;
 
 pub struct WrappedArgs {
     pub position: Vec2I,
@@ -18,24 +18,19 @@ impl WrappedArgs {
     }
 }
 
-pub trait WrapList<const N: usize> {
+pub trait Wrap {
     #[must_use]
-    fn wrapped(self, args: &WrappedArgs) -> [Sprite; N];
+    fn wrapped(self, args: &WrappedArgs) -> Self;
 }
 
-pub trait WrapVec {
-    #[must_use]
-    fn wrapped(self, args: &WrappedArgs) -> Vec<Sprite>;
-}
-
-impl WrapVec for Vec<Bitmap> {
-    fn wrapped(self, args: &WrappedArgs) -> Vec<Sprite> {
+impl Wrap for Vec<Sprite> {
+    fn wrapped(self, args: &WrappedArgs) -> Self {
         todo!()
     }
 }
 
-impl<const N: usize> WrapList<N> for [Bitmap; N] {
-    fn wrapped(self, args: &WrappedArgs) -> [Sprite; N] {
+impl<const N: usize> Wrap for [Sprite; N] {
+    fn wrapped(self, args: &WrappedArgs) -> Self {
         todo!()
     }
 }

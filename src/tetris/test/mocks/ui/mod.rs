@@ -1,7 +1,7 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
-use crate::ui::Ui;
+use crate::ui::{Ui, UiBlock};
 
 pub struct UiMock {}
 
@@ -25,7 +25,7 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE> for UiMock
 {
-    fn hold_block_changed(&mut self, _points: &[Vec2I], _id: BlockId) {}
+    fn hold_block_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {}
 
     fn board_points_changed(
         &mut self,
@@ -33,7 +33,7 @@ impl<
     ) {
     }
 
-    fn block_points_changed(&mut self, _points: &[Vec2I], _id: BlockId) {}
+    fn block_points_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {}
 
     fn block_position_changed(
         &mut self,
@@ -44,7 +44,7 @@ impl<
 
     fn blocks_queue_changed(
         &mut self,
-        _blocks: [[Vec2I; BLOCK_SIZE]; BLOCK_QUEUE_SIZE],
+        _blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
     }
 

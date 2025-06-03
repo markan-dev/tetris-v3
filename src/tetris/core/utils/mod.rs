@@ -3,6 +3,7 @@ mod translate;
 pub use translate::*;
 
 use super::Vec2I;
+use crate::core::game::MAX_BLOCK_ROTATION;
 
 #[macro_export]
 macro_rules! points {
@@ -23,6 +24,15 @@ pub const fn rotate<const N: usize>(
         i += 1;
     }
     rotated
+}
+
+#[must_use]
+pub const fn next_rotation(initial_rotation: usize, left: bool) -> usize {
+    if left {
+        (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
+    } else {
+        (initial_rotation + 1) % MAX_BLOCK_ROTATION
+    }
 }
 
 #[cfg(test)]
