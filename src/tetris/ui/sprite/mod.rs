@@ -1,12 +1,11 @@
-pub mod renderer;
 mod wrap;
 
 pub use wrap::*;
 
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::prelude::ColorId;
 use crate::ui::Rectangle;
+use crate::ui::color::ColorId;
 use crate::ui::utils::rectangle_pixels;
 
 #[derive(Default, Clone)]

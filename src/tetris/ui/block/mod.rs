@@ -1,5 +1,5 @@
 use crate::core::Vec2I;
-use crate::prelude::BlockId;
+use crate::ui::BlockId;
 
 #[derive(Clone)]
 pub struct UiBlock<const N: usize> {

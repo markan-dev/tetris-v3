@@ -18,7 +18,7 @@ pub use super::input::keyboard::r#impl::ConsoleKeyboardImpl;
 pub use super::points;
 pub use super::ui::color::ColorId;
 pub use super::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
-pub use super::ui::sprite::renderer::{
+pub use super::ui::renderer::{
     SpriteRendererColorsConfig, SpriteRendererConfig, SpriteRendererImpl,
 };
 pub use super::ui::{Rectangle, UiImpl};

@@ -1,7 +1,7 @@
 use super::Ui;
 use super::color::ColorId;
 use super::matrix::MatixDisplay;
-use super::sprite::renderer::SpriteRenderer;
+use super::renderer::SpriteRenderer;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::core::{Vec2I, Vec2U};

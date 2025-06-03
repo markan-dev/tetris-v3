@@ -3,12 +3,14 @@ pub mod color;
 mod r#impl;
 pub mod matrix;
 mod rectangle;
-pub mod sprite;
+pub mod renderer;
+mod sprite;
 pub mod utils;
 
 pub use block::*;
 pub use r#impl::*;
 pub use rectangle::*;
+pub use sprite::*;
 
 use super::core::Vec2I;
 use crate::core::block::BlockId;
