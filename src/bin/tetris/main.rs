@@ -6,30 +6,7 @@ use std::time::{Duration, SystemTime};
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use rand::rng;
-use tetris::core::block::BlockId;
-use tetris::core::game::components::GameComponents;
-use tetris::core::game::components::blocks_bag::BlocksBagImpl;
-use tetris::core::game::components::board::BoardImpl;
-use tetris::core::game::components::level_computer::FixedLevelComputerImpl;
-use tetris::core::game::components::score_computer::{
-    BackToBack, LevelMultiplier, ScoreComputerConfig, ScoreComputerImpl,
-    ScoredActionConfig,
-};
-use tetris::core::game::components::timer::TimerImpl;
-use tetris::core::game::{
-    BlockPoints, BlockShape, GameConfig, GameImpl, GameOptions,
-};
-use tetris::core::game_controller::{GameController, GameControllerImpl};
-use tetris::core::{Vec2I, Vec2U};
-use tetris::input::controls::{ControlsConfig, ControlsImpl};
-use tetris::input::keyboard::r#impl::ConsoleKeyboardImpl;
-use tetris::points;
-use tetris::ui::color::ColorId;
-use tetris::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
-use tetris::ui::sprite::{
-    SpriteRendererConfig, SpriteRendererImpl, UiColorsConfig,
-};
-use tetris::ui::{Rectangle, UiImpl};
+use tetris::prelude::*;
 
 const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 
