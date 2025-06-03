@@ -6,7 +6,7 @@ use crate::ui::color::ColorId;
 use crate::ui::renderer::config::SpriteRendererConfig;
 use crate::ui::sprite::{Sprite, Wrap};
 use crate::ui::utils::rectangle_pixels;
-use crate::ui::{Rectangle, UiBlock};
+use crate::ui::{Rectangle, UiBlock, WrappedArgs};
 
 pub struct SpriteRendererImpl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
 {
@@ -43,6 +43,21 @@ impl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
     #[must_use]
     fn char_sprite(&self, char: char, color_id: ColorId) -> Sprite {
         Sprite::default()
+    }
+
+    fn str_sprite<const N: usize>(
+        &self,
+        text: impl AsRef<str>,
+        color_id: ColorId,
+        wrapped_args: &WrappedArgs,
+    ) -> [Sprite; N] {
+        let mut chars = text.as_ref().chars();
+        [(); N]
+            .map(|()| {
+                let char = chars.next().unwrap();
+                self.char_sprite(char, color_id)
+            })
+            .wrapped(wrapped_args)
     }
 }
 
@@ -122,25 +137,19 @@ impl<
     }
 
     fn render_score(&self, score: u32) -> [Sprite; SCORE_TEXT_LENGTH] {
-        let text = number_as_text(score, SCORE_TEXT_LENGTH);
-        let mut chars = text.chars();
-        [(); SCORE_TEXT_LENGTH]
-            .map(|()| {
-                let char = chars.next().unwrap();
-                self.char_sprite(char, self.config.colors.score)
-            })
-            .wrapped(&self.config.score)
+        self.str_sprite(
+            number_as_text(score, SCORE_TEXT_LENGTH),
+            self.config.colors.score,
+            &self.config.score,
+        )
     }
 
     fn render_level(&self, level: u32) -> [Sprite; LEVEL_TEXT_LENGTH] {
-        let formatted_text = number_as_text(level, LEVEL_TEXT_LENGTH);
-        let mut chars = formatted_text.chars();
-        [(); LEVEL_TEXT_LENGTH]
-            .map(|()| {
-                let char = chars.next().unwrap();
-                self.char_sprite(char, self.config.colors.score)
-            })
-            .wrapped(&self.config.score)
+        self.str_sprite(
+            number_as_text(level, LEVEL_TEXT_LENGTH),
+            self.config.colors.level,
+            &self.config.level,
+        )
     }
 
     fn render_modal(&self, text: &str) -> Sprite {
