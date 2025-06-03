@@ -3,7 +3,6 @@ use thiserror::Error;
 use super::BlockShape;
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockYRange};
-use crate::core::utils::rotate;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
@@ -18,6 +17,20 @@ pub enum BlockPointsError {
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
     y_ranges: [BlockYRange; N],
+}
+
+#[must_use]
+const fn rotate<const N: usize>(
+    points: &[Vec2I; N],
+    offset: Vec2I,
+) -> [Vec2I; N] {
+    let mut rotated = [Vec2I::ZERO; N];
+    let mut i = 0;
+    while i < N {
+        rotated[i] = points[i].rotated(offset);
+        i += 1;
+    }
+    rotated
 }
 
 impl<const S: usize, const N: usize> BlockPoints<S, N> {
@@ -145,5 +158,15 @@ mod tests {
         ]);
 
         assert_eq!(blocks.y_range(id).cloned(), *expected);
+    }
+
+    #[test]
+    fn test_rotate() {
+        let rotated_points =
+            rotate(&points![(1, 2), (3, 4), (5, 6)], Vec2I::new(0, 1));
+
+        let expected = points![(-2, 2), (-4, 4), (-6, 6)];
+
+        assert_eq!(rotated_points, expected);
     }
 }

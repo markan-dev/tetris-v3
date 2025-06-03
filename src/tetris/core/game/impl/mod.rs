@@ -5,8 +5,8 @@ use super::state::GameState;
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockYRange, FallingBlock};
 use crate::core::game::state::GameBlocks;
-use crate::core::game::{GameConfig, GameOptions};
-use crate::core::utils::{Translate, next_rotation};
+use crate::core::game::{GameConfig, GameOptions, MAX_BLOCK_ROTATION};
+use crate::core::utils::Translate;
 use crate::ui::UiBlock;
 
 pub struct GameImpl<
@@ -21,6 +21,15 @@ pub struct GameImpl<
     blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>,
     state: GameState,
+}
+
+#[must_use]
+const fn next_rotation(initial_rotation: usize, left: bool) -> usize {
+    if left {
+        (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
+    } else {
+        (initial_rotation + 1) % MAX_BLOCK_ROTATION
+    }
 }
 
 impl<

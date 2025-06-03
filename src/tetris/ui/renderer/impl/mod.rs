@@ -65,6 +65,15 @@ const fn block_color(BlockId(id): BlockId) -> ColorId {
     ColorId(id + 1)
 }
 
+fn format_value(value: u32, length: usize) -> String {
+    let text = value.to_string();
+    if text.len() > length {
+        "9".repeat(length)
+    } else {
+        format!("{text: >length$}")
+    }
+}
+
 impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
@@ -138,7 +147,7 @@ impl<
 
     fn render_score(&self, score: u32) -> [Sprite; SCORE_TEXT_LENGTH] {
         self.str_sprite(
-            number_as_text(score, SCORE_TEXT_LENGTH),
+            format_value(score, SCORE_TEXT_LENGTH),
             self.config.colors.score,
             &self.config.score,
         )
@@ -146,7 +155,7 @@ impl<
 
     fn render_level(&self, level: u32) -> [Sprite; LEVEL_TEXT_LENGTH] {
         self.str_sprite(
-            number_as_text(level, LEVEL_TEXT_LENGTH),
+            format_value(level, LEVEL_TEXT_LENGTH),
             self.config.colors.level,
             &self.config.level,
         )
@@ -167,14 +176,5 @@ impl<
     #[allow(clippy::cast_possible_wrap)]
     fn board_cube_position(&self, position: Vec2I) -> Vec2I {
         self.board_cube_position(position)
-    }
-}
-
-fn number_as_text(value: u32, length: usize) -> String {
-    let text = value.to_string();
-    if text.len() > length {
-        "9".repeat(length)
-    } else {
-        format!("{text: >length$}")
     }
 }
