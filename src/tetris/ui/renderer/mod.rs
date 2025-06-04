@@ -25,11 +25,7 @@ pub trait SpriteRenderer<
         &self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) -> Vec<Sprite>;
-    fn render_falling_block(
-        &self,
-        block: UiBlock<BLOCK_SIZE>,
-        position: Vec2I,
-    ) -> Sprite;
+    fn render_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
     fn render_blocks_queue(
         &self,
         points: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],

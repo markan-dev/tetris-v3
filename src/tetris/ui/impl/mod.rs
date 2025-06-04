@@ -32,9 +32,9 @@ pub struct UiImpl<
             >,
     >,
     buffer: [[ColorId; X]; Y],
-    falling_block: Sprite,
+    falling_block_sprite: Sprite,
     falling_block_position: Vec2I,
-    ghost_block_offset: Option<Vec2I>,
+    ghost_position: Option<Vec2I>,
     modal: Option<Sprite>,
 }
 
@@ -80,9 +80,9 @@ impl<
             matrix,
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
-            falling_block: Sprite::default(),
+            falling_block_sprite: Sprite::default(),
             falling_block_position: Vec2I::ZERO,
-            ghost_block_offset: None,
+            ghost_position: None,
             modal: None,
         };
         ui.draw_background();
@@ -119,6 +119,10 @@ impl<
     fn points_animation(&mut self, points: &[Points]) {}
 
     fn remove_lines_animation(&mut self, indices: &[usize]) {}
+
+    fn falling_block_at(&self, position: Vec2I) -> Sprite {
+        self.falling_block_sprite.clone().positioned(position)
+    }
 }
 
 impl<
@@ -159,9 +163,7 @@ impl<
     }
 
     fn block_points_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
-        self.falling_block = self
-            .renderer
-            .render_falling_block(block, self.falling_block_position);
+        self.falling_block_sprite = self.renderer.render_block(block);
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -173,8 +175,9 @@ impl<
     ) {
         self.falling_block_position =
             self.renderer.board_cube_position(position);
-        self.ghost_block_offset = ghost_y_offset.map(|o| {
-            self.renderer.board_cube_position(Vec2I::new(0, o as i32))
+        self.ghost_position = ghost_y_offset.map(|o| {
+            self.renderer
+                .board_cube_position(position + Vec2I::new(0, o as i32))
         });
     }
 
@@ -222,9 +225,10 @@ impl<
 
     fn refresh(&mut self) {
         let mut buffer = self.buffer;
-        Self::draw(&mut buffer, self.falling_block.clone());
-        if let Some(offset) = self.ghost_block_offset {
-            let ghost_block = self.falling_block.clone().positioned(offset);
+        let falling_block = self.falling_block_at(self.falling_block_position);
+        Self::draw(&mut buffer, falling_block);
+        if let Some(ghost_position) = self.ghost_position {
+            let ghost_block = self.falling_block_at(ghost_position);
             Self::draw(&mut buffer, ghost_block);
         }
         if let Some(modal) = self.modal.clone() {

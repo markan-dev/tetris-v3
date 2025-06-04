@@ -127,12 +127,8 @@ impl<
             .collect()
     }
 
-    fn render_falling_block(
-        &self,
-        block: UiBlock<BLOCK_SIZE>,
-        position: Vec2I,
-    ) -> Sprite {
-        self.block_sprite(&block).positioned(position)
+    fn render_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
+        self.block_sprite(&block)
     }
 
     fn render_blocks_queue(
