@@ -93,16 +93,15 @@ impl<
         LEVEL_TEXT_LENGTH,
     > for SpriteRendererImpl<'_, BLOCK_SIZE, BORDERS>
 {
-    fn render_background(&self, size: Vec2U) -> Sprite {
-        let rect = &Rectangle::from(size);
-        Sprite::from_rect(rect, self.config.colors.bg)
-    }
-
-    fn render_border(&self) -> [Sprite; BORDERS] {
-        self.config
+    fn render_bg(&self, size: Vec2U) -> Vec<Sprite> {
+        let rect = Rectangle::from(size);
+        let bg = Sprite::from_rect(&rect, self.config.colors.bg);
+        let borders = self
+            .config
             .border
-            .clone()
-            .map(|r| Sprite::from_rect(&r, self.config.colors.border))
+            .iter()
+            .map(|r| Sprite::from_rect(r, self.config.colors.border));
+        std::iter::once(bg).chain(borders).collect()
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -127,8 +126,13 @@ impl<
             .collect()
     }
 
-    fn render_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
+    fn render_falling_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
         self.block_sprite(&block)
+            .positioned(self.config.board.position)
+    }
+
+    fn render_ghost_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
+        Sprite::default()
     }
 
     fn render_blocks_queue(
@@ -172,5 +176,9 @@ impl<
     #[allow(clippy::cast_possible_wrap)]
     fn board_cube_position(&self, position: Vec2I) -> Vec2I {
         self.board_cube_position(position)
+    }
+
+    fn covering_sprite(&self, sprite: Sprite) -> Sprite {
+        sprite.colored(self.config.colors.bg)
     }
 }

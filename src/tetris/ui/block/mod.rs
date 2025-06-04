@@ -3,13 +3,13 @@ use crate::ui::BlockId;
 
 #[derive(Clone)]
 pub struct UiBlock<const N: usize> {
-    pub points: [Vec2I; N],
     pub id: BlockId,
+    pub points: [Vec2I; N],
 }
 
 impl<const N: usize> UiBlock<N> {
     #[must_use]
-    pub const fn new(points: [Vec2I; N], id: BlockId) -> Self {
-        Self { points, id }
+    pub const fn new(id: BlockId, points: [Vec2I; N]) -> Self {
+        Self { id, points }
     }
 }

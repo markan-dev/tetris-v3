@@ -1,7 +1,8 @@
 use std::collections::HashMap;
-use std::io::stdout;
+use std::io;
 
 use crossterm::ExecutableCommand;
+use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 
@@ -15,8 +16,10 @@ pub struct ConsoleMatrixDisplayImpl<const X: usize, const Y: usize> {
 impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
     const PIXEL: &'static str = "● ";
 
+    #[allow(clippy::cast_possible_truncation)]
     #[must_use]
-    pub const fn new(colors: HashMap<ColorId, Color>) -> Self {
+    pub fn new(colors: HashMap<ColorId, Color>) -> Self {
+        io::stdout().execute(Hide).unwrap();
         Self { colors }
     }
 
@@ -30,15 +33,8 @@ impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
         let buffer = pixels
             .map(|r| r.map(|c| self.pixel(c)).concat())
             .join("\r\n");
-        println!("\r{buffer}");
+        println!("{buffer}");
     }
-}
-
-fn clear_screen() {
-    _ = stdout()
-        .execute(Clear(ClearType::Purge))
-        .unwrap()
-        .execute(Clear(ClearType::All));
 }
 
 impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
@@ -46,7 +42,17 @@ impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
 {
     #[allow(clippy::cast_sign_loss)]
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
-        clear_screen();
+        io::stdout().execute(MoveTo(0, 0)).unwrap();
         self.print_pixels(pixels);
+    }
+}
+
+impl<const X: usize, const Y: usize> Drop for ConsoleMatrixDisplayImpl<X, Y> {
+    fn drop(&mut self) {
+        io::stdout()
+            .execute(Clear(ClearType::All))
+            .unwrap()
+            .execute(MoveTo(0, 0))
+            .unwrap();
     }
 }

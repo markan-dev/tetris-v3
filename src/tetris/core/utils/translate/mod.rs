@@ -1,4 +1,5 @@
 use crate::core::Vec2I;
+use crate::ui::UiBlock;
 
 pub trait Translate {
     #[must_use]
@@ -14,6 +15,13 @@ impl<const N: usize> Translate for [Vec2I; N] {
 impl Translate for Vec<Vec2I> {
     fn translated(self, position: Vec2I) -> Self {
         self.into_iter().map(|p| p + position).collect()
+    }
+}
+
+impl<const N: usize> Translate for UiBlock<N> {
+    fn translated(self, position: Vec2I) -> Self {
+        let points = self.points.translated(position);
+        Self { points, ..self }
     }
 }
 

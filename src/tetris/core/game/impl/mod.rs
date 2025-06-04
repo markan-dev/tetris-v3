@@ -1,6 +1,6 @@
 use super::Game;
 use super::components::GameComponents;
-use super::components::score_computer::{Points, ScoredAction};
+use super::components::score_computer::ScoredAction;
 use super::state::GameState;
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockYRange, FallingBlock};
@@ -83,8 +83,6 @@ impl<
             self.state.is_finished = true;
             self.cp.ui.game_over();
         }
-        self.update_block_points();
-        self.update_block_position();
         self.update_blocks_queue();
     }
 
@@ -147,8 +145,9 @@ impl<
         (position, valid)
     }
 
-    fn can_be_moved_up(&self, y_range: BlockYRange) -> bool {
-        y_range.min > 0 && y_range.max > i32::from(self.config.board_offset)
+    #[allow(clippy::cast_possible_wrap)]
+    const fn can_be_moved_up(&self, y_range: BlockYRange) -> bool {
+        y_range.min > 0 && y_range.max > self.config.board_offset as i32
     }
 
     fn insert_block(&mut self) {
@@ -168,7 +167,7 @@ impl<
         let level_delta = self.cp.level_computer.compute(line_count);
         if level_delta > 0 {
             self.state.level += level_delta;
-            self.update_level();
+            self.cp.ui.level_changed(self.state.level);
         }
         if !line_indices.is_empty() {
             self.cp.ui.lines_removed(&line_indices);
@@ -223,13 +222,14 @@ impl<
 
     fn retrieve_hold_block(&mut self) {
         let id = self.blocks.falling.id;
-        let ui_block = UiBlock::new(self.points(id, 0), id);
+        let ui_block = UiBlock::new(id, self.points(id, 0));
         self.cp.ui.hold_block_changed(ui_block);
         if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
             self.generate_block(held_block_id);
         } else {
             self.generate_new_block();
         }
+        self.update_falling_block(true);
     }
 
     #[allow(clippy::cast_sign_loss)]
@@ -249,15 +249,16 @@ impl<
         let level = self.state.level;
         let points = self.cp.score_computer.compute(actions, level, lines);
         self.state.score += points.iter().map(|p| p.value).sum::<u32>();
-        self.update_score(&points);
+        self.cp.ui.score_changed(self.state.score, &points);
     }
 
     fn place_and_refresh(&mut self) {
         self.insert_block();
         self.collapse_lines();
         self.blocks.hold.reset();
-        self.update_board();
+        self.cp.ui.board_changed(self.cp.board.points());
         self.generate_new_block();
+        self.update_falling_block(false);
         self.cp.ui.refresh();
     }
 
@@ -271,7 +272,7 @@ impl<
 
     fn move_and_refresh(&mut self, by: Vec2I) {
         self.blocks.falling.position += by;
-        self.update_block_position();
+        self.update_falling_block(true);
         self.cp.ui.refresh();
     }
 
@@ -282,8 +283,7 @@ impl<
     ) {
         self.blocks.falling.rotation = new_rotation;
         self.blocks.falling.points = rotated_points;
-        self.update_block_points();
-        self.update_block_position();
+        self.update_falling_block(true);
         self.cp.ui.refresh();
     }
 
@@ -294,44 +294,33 @@ impl<
         if lock {
             self.place_and_refresh();
         } else {
-            self.update_block_points();
+            self.update_falling_block(true);
             self.cp.ui.refresh();
         }
     }
 
-    fn update_block_points(&mut self) {
-        let falling_block = &self.blocks.falling;
-        let ui_block = UiBlock::new(falling_block.points, falling_block.id);
-        self.cp.ui.block_points_changed(ui_block);
-    }
-
-    fn update_block_position(&mut self) {
-        self.cp.ui.block_position_changed(
-            self.blocks.falling.position,
-            self.state
-                .ghost_enabled
-                .then_some(self.hard_drop_distance()),
+    fn update_falling_block(&mut self, cover_previous: bool) {
+        let ui_block = UiBlock::new(
+            self.blocks.falling.id,
+            self.translated_falling_block_points(),
         );
-    }
-
-    fn update_board(&mut self) {
-        self.cp.ui.board_points_changed(self.cp.board.points());
+        let ghost_y_offset = self
+            .state
+            .ghost_enabled
+            .then_some(self.hard_drop_distance());
+        self.cp.ui.falling_block_changed(
+            ui_block,
+            ghost_y_offset,
+            cover_previous,
+        );
     }
 
     fn update_blocks_queue(&mut self) {
         self.cp.ui.blocks_queue_changed(
             self.blocks
                 .queue
-                .map(|id| UiBlock::new(self.points(id, 0), id)),
+                .map(|id| UiBlock::new(id, self.points(id, 0))),
         );
-    }
-
-    fn update_level(&mut self) {
-        self.cp.ui.level_changed(self.state.level);
-    }
-
-    fn update_score(&mut self, points: &[Points]) {
-        self.cp.ui.score_changed(self.state.score, points);
     }
 }
 
@@ -393,10 +382,11 @@ impl<
     }
 
     fn play(&mut self) {
-        self.update_board();
+        self.cp.ui.board_changed(self.cp.board.points());
         self.update_blocks_queue();
-        self.update_level();
-        self.update_score(&[]);
+        self.cp.ui.level_changed(self.state.level);
+        self.cp.ui.score_changed(self.state.score, &[]);
+        self.update_falling_block(false);
         self.cp.ui.refresh();
     }
 

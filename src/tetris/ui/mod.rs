@@ -1,5 +1,6 @@
 mod block;
 pub mod color;
+mod components;
 mod r#impl;
 pub mod matrix;
 mod rectangle;
@@ -8,11 +9,11 @@ mod sprite;
 pub mod utils;
 
 pub use block::*;
+pub use components::*;
 pub use r#impl::*;
 pub use rectangle::*;
 pub use sprite::*;
 
-use super::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 
@@ -24,15 +25,15 @@ pub trait Ui<
 >
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>);
-    fn board_points_changed(
+    fn board_changed(
         &mut self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn block_points_changed(&mut self, block: UiBlock<BLOCK_SIZE>);
-    fn block_position_changed(
+    fn falling_block_changed(
         &mut self,
-        position: Vec2I,
+        block: UiBlock<BLOCK_SIZE>,
         ghost_y_offset: Option<u32>,
+        cover_previous: bool,
     );
     fn blocks_queue_changed(
         &mut self,

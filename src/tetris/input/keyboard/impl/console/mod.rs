@@ -1,7 +1,11 @@
+use std::io;
 use std::time::Duration;
 
+use crossterm::ExecutableCommand;
 use crossterm::event::{Event, KeyCode, poll, read};
-use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
+use crossterm::terminal::{
+    Clear, ClearType, disable_raw_mode, enable_raw_mode,
+};
 
 use crate::input::controls::Controls;
 use crate::input::input_action_id::InputActionId;
@@ -19,10 +23,14 @@ impl ConsoleKeyboardImpl {
     }
 
     fn read_key() -> Option<KeyCode> {
-        if let Event::Key(key) = read().unwrap() {
-            return Some(key.code);
+        match read().unwrap() {
+            Event::Key(key) => Some(key.code),
+            Event::Resize(_, _) => {
+                io::stdout().execute(Clear(ClearType::All)).unwrap();
+                None
+            }
+            _ => None,
         }
-        None
     }
 }
 

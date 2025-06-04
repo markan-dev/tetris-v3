@@ -8,7 +8,7 @@ use crate::ui::Rectangle;
 use crate::ui::color::ColorId;
 use crate::ui::utils::rectangle_pixels;
 
-#[derive(Default, Clone)]
+#[derive(Default, Clone, Debug)]
 pub struct Sprite {
     pub size: Vec2U,
     pub pixels: Vec<Vec2I>,
@@ -41,12 +41,18 @@ impl Sprite {
             (rectangle.size.x - self.size.x) / 2,
             (rectangle.size.y - self.size.y) / 2,
         )) + rectangle.position;
-        Self::new(rectangle.size, self.pixels, self.color_id)
-            .positioned(position)
+        let size = rectangle.size;
+        Self { size, ..self }.positioned(position)
     }
 
     #[must_use]
     pub fn positioned(self, position: Vec2I) -> Self {
-        Self::new(self.size, self.pixels.translated(position), self.color_id)
+        let pixels = self.pixels.translated(position);
+        Self { pixels, ..self }
+    }
+
+    #[must_use]
+    pub fn colored(self, color_id: ColorId) -> Self {
+        Self { color_id, ..self }
     }
 }

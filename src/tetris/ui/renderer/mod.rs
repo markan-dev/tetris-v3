@@ -19,13 +19,13 @@ pub trait SpriteRenderer<
     const LEVEL_TEXT_LENGTH: usize,
 >
 {
-    fn render_background(&self, size: Vec2U) -> Sprite;
-    fn render_border(&self) -> [Sprite; BORDERS];
+    fn render_bg(&self, size: Vec2U) -> Vec<Sprite>;
     fn render_board(
         &self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) -> Vec<Sprite>;
-    fn render_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
+    fn render_falling_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
+    fn render_ghost_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
     fn render_blocks_queue(
         &self,
         points: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
@@ -35,4 +35,5 @@ pub trait SpriteRenderer<
     fn render_modal(&self, text: &str) -> Sprite;
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
     fn board_cube_position(&self, position: Vec2I) -> Vec2I;
+    fn covering_sprite(&self, sprite: Sprite) -> Sprite;
 }

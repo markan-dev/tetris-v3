@@ -1,4 +1,3 @@
-use crate::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::ui::{Ui, UiBlock};
@@ -27,18 +26,17 @@ impl<
 {
     fn hold_block_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {}
 
-    fn board_points_changed(
+    fn board_changed(
         &mut self,
         _points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
     }
 
-    fn block_points_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {}
-
-    fn block_position_changed(
+    fn falling_block_changed(
         &mut self,
-        _position: Vec2I,
+        _block: UiBlock<BLOCK_SIZE>,
         _ghost_y_offset: Option<u32>,
+        _cover_previous: bool,
     ) {
     }
 
