@@ -1,7 +1,7 @@
 # Matrix UI
 
 - ghost
-- text rendering
+- char
 - modal
 
 # Animations
