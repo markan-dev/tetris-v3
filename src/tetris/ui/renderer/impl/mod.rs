@@ -1,6 +1,6 @@
 use super::SpriteRenderer;
-use crate::core::block::BlockId;
-use crate::core::utils::Translate;
+use crate::core::block::{BlockId, BlockRange};
+use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::color::ColorId;
 use crate::ui::renderer::config::SpriteRendererConfig;
@@ -26,6 +26,11 @@ impl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
         self.config.board.position + position.scaled(self.config.cube_size)
     }
 
+    fn block_size(&self, block_range: &BlockRange) -> Vec2U {
+        Vec2U::from(block_range.max - block_range.min + Vec2I::from(1))
+            .scaled(self.config.cube_size)
+    }
+
     #[must_use]
     fn block_sprite(&self, block: &UiBlock<BLOCK_SIZE>) -> Sprite {
         let cube_pixels = rectangle_pixels(Vec2U::from(self.config.cube_size));
@@ -33,11 +38,12 @@ impl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
             .points
             .iter()
             .flat_map(|p| {
-                let position = p.scaled(self.config.cube_size);
-                cube_pixels.clone().translated(position)
+                let pos = (*p - block.range.min).scaled(self.config.cube_size);
+                cube_pixels.clone().translated(pos)
             })
             .collect();
-        Sprite::new(Vec2U::ZERO, pixels, block_color(block.id))
+        let size = self.block_size(&block.range);
+        Sprite::new(size, pixels, block_color(block.id))
     }
 
     #[must_use]

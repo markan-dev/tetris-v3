@@ -15,14 +15,6 @@ impl Vec2U {
     pub const fn new(x: u32, y: u32) -> Self {
         Self { x, y }
     }
-
-    #[must_use]
-    pub const fn scaled(self, scale: Self) -> Self {
-        Self {
-            x: self.x * scale.x,
-            y: self.y * scale.y,
-        }
-    }
 }
 
 impl From<u32> for Vec2U {
@@ -86,15 +78,6 @@ mod tests {
         let vector = Vec2U::new(1, 2);
 
         assert_eq!(vector, Vec2U { x: 1, y: 2 });
-    }
-
-    #[test]
-    fn test_scaled() {
-        let vector = Vec2U::new(4, 3);
-        let scale = Vec2U::new(2, 4);
-        let scaled = vector.scaled(scale);
-
-        assert_eq!(scaled, Vec2U::new(8, 12));
     }
 
     #[test]

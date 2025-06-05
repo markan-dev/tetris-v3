@@ -26,15 +26,6 @@ impl Vec2I {
             y: self.x + offset.y,
         }
     }
-
-    #[allow(clippy::cast_possible_wrap)]
-    #[must_use]
-    pub const fn scaled(self, scale: u32) -> Self {
-        Self {
-            x: self.x * scale as i32,
-            y: self.y * scale as i32,
-        }
-    }
 }
 
 impl From<i32> for Vec2I {
@@ -107,14 +98,6 @@ mod tests {
         let rotated = vector.rotated(offset);
 
         assert_eq!(rotated, Vec2I::new(-4, 3));
-    }
-
-    #[test]
-    fn test_scaled() {
-        let vector = Vec2I::new(4, 3);
-        let scaled = vector.scaled(2);
-
-        assert_eq!(scaled, Vec2I::new(8, 6));
     }
 
     #[test]
