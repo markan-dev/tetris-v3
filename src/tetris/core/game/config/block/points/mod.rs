@@ -2,21 +2,21 @@ use thiserror::Error;
 
 use super::BlockShape;
 use crate::core::Vec2I;
-use crate::core::block::{BlockId, BlockYRange};
+use crate::core::block::{BlockId, BlockRange};
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {
-    #[error("Points of brick with id {0:?} and rotation {1} do not exist")]
+    #[error("Points with id {0:?} and rotation {1} do not exist")]
     GetPoints(BlockId, usize),
-    #[error("YRange of brick with id {0:?} does not exist")]
-    GetYRange(BlockId),
+    #[error("BlockRange with id {0:?} does not exist")]
+    GetRange(BlockId),
 }
 
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
-    y_ranges: [BlockYRange; N],
+    ranges: [BlockRange; N],
 }
 
 #[must_use]
@@ -38,7 +38,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
     pub const fn new(block_shapes: &[BlockShape<S>; N]) -> Self {
         Self {
             points: Self::create_points(block_shapes),
-            y_ranges: Self::create_y_ranges(block_shapes),
+            ranges: Self::create_ranges(block_shapes),
         }
     }
 
@@ -59,25 +59,20 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         self.points.get(index)?.get(rotation)
     }
 
-    pub fn y_range(
-        &self,
-        id: BlockId,
-    ) -> Result<&BlockYRange, BlockPointsError> {
-        self.y_ranges
-            .get(id.0)
-            .ok_or(BlockPointsError::GetYRange(id))
+    pub fn range(&self, id: BlockId) -> Result<&BlockRange, BlockPointsError> {
+        self.ranges.get(id.0).ok_or(BlockPointsError::GetRange(id))
     }
 
-    const fn create_y_ranges(
+    const fn create_ranges(
         block_shapes: &[BlockShape<S>; N],
-    ) -> [BlockYRange; N] {
-        let mut y_ranges = [BlockYRange::ZERO; N];
+    ) -> [BlockRange; N] {
+        let mut ranges = [BlockRange::ZERO; N];
         let mut i = 0;
         while i < N {
-            y_ranges[i] = BlockYRange::from_points(&block_shapes[i].points);
+            ranges[i] = BlockRange::new(&block_shapes[i].points);
             i += 1;
         }
-        y_ranges
+        ranges
     }
 
     const fn create_points(
@@ -145,19 +140,37 @@ mod tests {
         assert_eq!(&blocks.points(id, rotation).cloned(), expected);
     }
 
-    #[test_case(BlockId(0), &Ok(BlockYRange { min: 0, max: 2 }); "first")]
-    #[test_case(BlockId(1), &Ok(BlockYRange { min: 1, max: 3 }); "second")]
-    #[test_case(BlockId(2), &Err(BlockPointsError::GetYRange(BlockId(2))); "non existing")]
-    fn test_y_range(
+    #[test_case(
+        BlockId(0),
+        &Ok(BlockRange {
+            min: Vec2I::new(1, 0),
+            max: Vec2I::new(3, 2),
+        });
+        "first"
+    )]
+    #[test_case(
+        BlockId(1),
+        &Ok(BlockRange {
+            min: Vec2I::new(6, 1),
+            max: Vec2I::new(6, 3),
+        });
+        "second"
+    )]
+    #[test_case(
+        BlockId(2),
+        &Err(BlockPointsError::GetRange(BlockId(2)));
+        "non existing"
+    )]
+    fn test_range(
         id: BlockId,
-        expected: &Result<BlockYRange, BlockPointsError>,
+        expected: &Result<BlockRange, BlockPointsError>,
     ) {
         let blocks = BlockPoints::new(&[
             BlockShape::new(points![(1, 2), (3, 0)], None),
             BlockShape::new(points![(6, 3), (6, 1)], Some(Vec2I::new(1, 0))),
         ]);
 
-        assert_eq!(blocks.y_range(id).cloned(), *expected);
+        assert_eq!(blocks.range(id).cloned(), *expected);
     }
 
     #[test]

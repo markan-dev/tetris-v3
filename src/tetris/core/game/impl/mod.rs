@@ -3,7 +3,7 @@ use super::components::GameComponents;
 use super::components::score_computer::ScoredAction;
 use super::state::GameState;
 use crate::core::Vec2I;
-use crate::core::block::{BlockId, BlockYRange, FallingBlock};
+use crate::core::block::{BlockId, BlockRange, FallingBlock};
 use crate::core::game::state::GameBlocks;
 use crate::core::game::{GameConfig, GameOptions, MAX_BLOCK_ROTATION};
 use crate::core::utils::Translate;
@@ -105,13 +105,22 @@ impl<
         &self,
         id: BlockId,
     ) -> (FallingBlock<BLOCK_SIZE>, bool) {
-        let points = self.points(id, 0);
-        let y_range = self.y_range(id);
-        let (position, is_valid) = self.initial_position(points, y_range);
+        let points = self.block_points(id, 0);
+        let range = self
+            .config
+            .block_points
+            .range(id)
+            .unwrap_or(&BlockRange::ZERO);
+        let (position, is_valid) =
+            self.initial_position(points, range.min.y, range.max.y);
         (FallingBlock::new(id, points, position), is_valid)
     }
 
-    fn points(&self, id: BlockId, rotation: usize) -> [Vec2I; BLOCK_SIZE] {
+    fn block_points(
+        &self,
+        id: BlockId,
+        rotation: usize,
+    ) -> [Vec2I; BLOCK_SIZE] {
         self.config
             .block_points
             .points(id, rotation)
@@ -119,10 +128,10 @@ impl<
             .unwrap_or([Vec2I::ZERO; BLOCK_SIZE])
     }
 
-    fn y_range(&self, id: BlockId) -> BlockYRange {
+    fn block_range(&self, id: BlockId) -> BlockRange {
         self.config
             .block_points
-            .y_range(id)
+            .range(id)
             .cloned()
             .unwrap_or_default()
     }
@@ -130,24 +139,24 @@ impl<
     fn initial_position(
         &self,
         points: [Vec2I; BLOCK_SIZE],
-        y_range: BlockYRange,
+        min_y: i32,
+        max_y: i32,
     ) -> (Vec2I, bool) {
-        let mut position = self.config.initial_block_position;
+        let mut pos = self.config.initial_block_position;
         let valid = loop {
-            let valid =
-                self.cp.board.points_valid(&points.translated(position));
-            if !valid && self.can_be_moved_up(y_range.translated(position.y)) {
-                position.y -= 1;
+            let valid = self.cp.board.points_valid(&points.translated(pos));
+            if !valid && self.should_be_moved_up(min_y + pos.y, max_y + pos.y) {
+                pos.y -= 1;
             } else {
                 break valid;
             }
         };
-        (position, valid)
+        (pos, valid)
     }
 
     #[allow(clippy::cast_possible_wrap)]
-    const fn can_be_moved_up(&self, y_range: BlockYRange) -> bool {
-        y_range.min > 0 && y_range.max > self.config.board_offset as i32
+    const fn should_be_moved_up(&self, min_y: i32, max_y: i32) -> bool {
+        min_y > 0 && max_y > self.config.board_offset as i32
     }
 
     fn insert_block(&mut self) {
@@ -215,14 +224,15 @@ impl<
     }
 
     fn can_rotate(&self, new_rotation: usize) -> Option<[Vec2I; BLOCK_SIZE]> {
-        let rotated = self.points(self.blocks.falling.id, new_rotation);
+        let rotated = self.block_points(self.blocks.falling.id, new_rotation);
         let translated = rotated.translated(self.blocks.falling.position);
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
     fn retrieve_hold_block(&mut self) {
         let id = self.blocks.falling.id;
-        let ui_block = UiBlock::new(id, self.points(id, 0));
+        let ui_block =
+            UiBlock::new(id, self.block_points(id, 0), self.block_range(id));
         self.cp.ui.hold_block_changed(ui_block);
         if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
             self.generate_block(held_block_id);
@@ -303,6 +313,7 @@ impl<
         let ui_block = UiBlock::new(
             self.blocks.falling.id,
             self.translated_falling_block_points(),
+            BlockRange::ZERO,
         );
         let ghost_y_offset = self
             .state
@@ -316,11 +327,9 @@ impl<
     }
 
     fn update_blocks_queue(&mut self) {
-        self.cp.ui.blocks_queue_changed(
-            self.blocks
-                .queue
-                .map(|id| UiBlock::new(id, self.points(id, 0))),
-        );
+        self.cp.ui.blocks_queue_changed(self.blocks.queue.map(|id| {
+            UiBlock::new(id, self.block_points(id, 0), self.block_range(id))
+        }));
     }
 }
 
@@ -423,6 +432,11 @@ mod tests {
             board_offset: 0,
         };
 
+        let options = GameOptions {
+            initial_level: 1,
+            ghost_enabled: false,
+        };
+
         let board = BoardImpl::new();
         let bag = BlocksBagMock::new();
         let level_computer = LevelComputerMock::new();
@@ -437,14 +451,7 @@ mod tests {
             ui: Box::new(ui),
         };
 
-        GameImpl::new(
-            &CONFIG,
-            &GameOptions {
-                initial_level: 1,
-                ghost_enabled: false,
-            },
-            components,
-        )
+        GameImpl::new(&CONFIG, &options, components)
     }
 
     #[test]
