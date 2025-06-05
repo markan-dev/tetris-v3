@@ -1,1 +1,1 @@
-allowed-duplicate-crates = ["wasi", "windows-sys"]
+allowed-duplicate-crates = ["wasi"]
