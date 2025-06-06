@@ -1,3 +1,5 @@
+use std::iter::once;
+
 use super::SpriteRenderer;
 use crate::core::block::{BlockId, BlockRange};
 use crate::core::utils::{Scale, Translate};
@@ -107,7 +109,7 @@ impl<
             .border
             .iter()
             .map(|r| Sprite::from_rect(r, self.config.colors.border));
-        std::iter::once(bg).chain(borders).collect()
+        once(bg).chain(borders).collect()
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -138,7 +140,9 @@ impl<
     }
 
     fn render_ghost_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
-        Sprite::default()
+        self.block_sprite(&block)
+            .positioned(self.config.board.position)
+            .border()
     }
 
     fn render_blocks_queue(

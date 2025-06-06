@@ -55,4 +55,26 @@ impl Sprite {
     pub fn colored(self, color_id: ColorId) -> Self {
         Self { color_id, ..self }
     }
+
+    #[must_use]
+    pub fn border(self) -> Self {
+        let pixels = border_pixels(&self.pixels);
+        Self { pixels, ..self }
+    }
+}
+
+fn border_pixels(pixels: &[Vec2I]) -> Vec<Vec2I> {
+    pixels
+        .iter()
+        .map(|&p| (p, !pixel_is_surrounded(p, pixels)))
+        .filter_map(|(p, keep)| keep.then_some(p))
+        .collect()
+}
+
+fn pixel_is_surrounded(pixel: Vec2I, pixels: &[Vec2I]) -> bool {
+    rectangle_pixels(Vec2U::from(3))
+        .translated(pixel - Vec2I::from(1))
+        .iter()
+        .filter(|p| **p != pixel)
+        .all(|p| pixels.contains(p))
 }
