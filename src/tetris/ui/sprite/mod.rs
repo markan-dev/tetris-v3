@@ -39,7 +39,7 @@ impl Sprite {
     pub fn centered(self, rectangle: &Rectangle) -> Self {
         let position = Vec2I::from(Vec2U::new(
             (rectangle.size.x - self.size.x) / 2,
-            (rectangle.size.y - self.size.y) / 2,
+            (rectangle.size.y - self.size.y).div_ceil(2),
         )) + rectangle.position;
         let size = rectangle.size;
         Self { size, ..self }.positioned(position)
