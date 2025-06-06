@@ -1,6 +1,5 @@
 # Matrix UI
 
-- ghost
 - char
 - modal
 
