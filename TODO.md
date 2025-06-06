@@ -2,8 +2,7 @@
 
 - char
 - modal
-
-# Animations
+- animations
 
 # SRS
 
