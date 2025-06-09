@@ -2,19 +2,14 @@ mod block;
 pub mod color;
 mod components;
 mod r#impl;
-mod letter;
 pub mod matrix;
-mod rectangle;
+mod messages;
 pub mod renderer;
-mod sprite;
-pub mod utils;
 
 pub use block::*;
 pub use components::*;
 pub use r#impl::*;
-pub use letter::*;
-pub use rectangle::*;
-pub use sprite::*;
+pub use messages::*;
 
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;

@@ -1,6 +1,6 @@
 # Matrix UI
 
-- modal
+- refactor (wrapped)
 - animations
 
 # SRS

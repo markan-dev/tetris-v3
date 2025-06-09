@@ -16,10 +16,12 @@ pub use super::core::{Vec2I, Vec2U};
 pub use super::input::controls::{ControlsConfig, ControlsImpl};
 pub use super::input::keyboard::r#impl::ConsoleKeyboardImpl;
 pub use super::points;
+pub use super::ui::UiImpl;
 pub use super::ui::color::ColorId;
 pub use super::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
-pub use super::ui::renderer::{
-    SpriteRendererColors, SpriteRendererConfig, SpriteRendererImpl,
-    SpriteRendererLabeledValue,
+pub use super::ui::renderer::config::{
+    SpriteRendererColors, SpriteRendererConfig, SpriteRendererLabeledValue,
+    SpriteRendererModal, letter,
 };
-pub use super::ui::{Rectangle, Sprite, UiImpl, WrappedArgs, letter};
+pub use super::ui::renderer::utils::WrappedArgs;
+pub use super::ui::renderer::{Rectangle, Shape, SpriteRendererImpl};

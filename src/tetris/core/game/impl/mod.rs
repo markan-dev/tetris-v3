@@ -79,11 +79,11 @@ impl<
     fn generate_block(&mut self, id: BlockId) {
         let (falling_block, is_valid) = self.create_falling_block(id);
         self.blocks.falling = falling_block;
+        self.update_blocks_queue();
         if !is_valid {
             self.state.is_finished = true;
             self.cp.ui.game_over();
         }
-        self.update_blocks_queue();
     }
 
     fn generate_new_block(&mut self) {

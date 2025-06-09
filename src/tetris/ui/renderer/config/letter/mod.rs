@@ -1,11 +1,10 @@
 use crate::core::{Vec2I, Vec2U};
-use crate::prelude::ColorId;
-use crate::ui::Sprite;
+use crate::ui::renderer::Shape;
 
 #[allow(clippy::cast_possible_wrap)]
 #[allow(clippy::cast_possible_truncation)]
 #[must_use]
-pub fn letter<const N: usize>(shape: [&'static str; N]) -> Sprite {
+pub fn letter<const N: usize>(shape: [&'static str; N]) -> Shape {
     let width = shape.first().map(|r| r.len()).unwrap_or_default();
     let size = Vec2U::new(width as u32, shape.len() as u32);
     let pixels = shape
@@ -17,5 +16,5 @@ pub fn letter<const N: usize>(shape: [&'static str; N]) -> Sprite {
             })
         })
         .collect();
-    Sprite::new(size, pixels, ColorId::BLACK)
+    Shape::new(size, pixels)
 }

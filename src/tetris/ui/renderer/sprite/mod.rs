@@ -1,12 +1,8 @@
-mod wrap;
-
-pub use wrap::*;
-
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::Rectangle;
 use crate::ui::color::ColorId;
-use crate::ui::utils::rectangle_pixels;
+use crate::ui::renderer::utils::{Position, rectangle_pixels};
+use crate::ui::renderer::{Rectangle, Shape};
 
 #[derive(Default, Clone, Debug)]
 pub struct Sprite {
@@ -36,20 +32,19 @@ impl Sprite {
     }
 
     #[must_use]
-    #[allow(clippy::cast_possible_wrap)]
-    pub fn centered(self, rectangle: &Rectangle) -> Self {
-        let position = Vec2I::new(
-            (rectangle.size.x as i32 - self.size.x as i32) / 2,
-            (rectangle.size.y as i32 - self.size.y as i32 + 1) / 2,
-        ) + rectangle.position;
-        let size = rectangle.size;
-        Self { size, ..self }.positioned(position)
+    pub fn from_shape(shape: Shape, color_id: ColorId) -> Self {
+        Self::new(shape.size, shape.pixels, color_id)
     }
 
     #[must_use]
-    pub fn positioned(self, position: Vec2I) -> Self {
-        let pixels = self.pixels.translated(position);
-        Self { pixels, ..self }
+    #[allow(clippy::cast_possible_wrap)]
+    pub fn centered(self, container_size: Vec2U) -> Self {
+        let position = Vec2I::new(
+            (container_size.x as i32 - self.size.x as i32) / 2,
+            (container_size.y as i32 - self.size.y as i32 + 1) / 2,
+        );
+        let size = container_size;
+        Self { size, ..self }.positioned(position)
     }
 
     #[must_use]
@@ -58,13 +53,13 @@ impl Sprite {
     }
 
     #[must_use]
-    pub fn border(self) -> Self {
-        let pixels = border_pixels(&self.pixels);
+    pub fn outline(self) -> Self {
+        let pixels = outline_pixels(&self.pixels);
         Self { pixels, ..self }
     }
 }
 
-fn border_pixels(pixels: &[Vec2I]) -> Vec<Vec2I> {
+fn outline_pixels(pixels: &[Vec2I]) -> Vec<Vec2I> {
     pixels
         .iter()
         .map(|&p| (p, !pixel_is_surrounded(p, pixels)))

@@ -34,6 +34,7 @@ fn main() {
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
 
         UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
+            &UI_MESSAGES,
             Box::new(matrix_display),
             Box::new(renderer),
         )

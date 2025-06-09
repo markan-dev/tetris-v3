@@ -5,6 +5,7 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use lazy_static::lazy_static;
 use tetris::prelude::*;
+use tetris::ui::UiMessages;
 
 pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 
@@ -46,115 +47,115 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
 pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     single: ScoredActionConfig::new(
         100,
-        "single",
+        "SINGLE",
         BackToBack::Break,
         LevelMultiplier::Apply(u32::mul),
     ),
     double: ScoredActionConfig::new(
         200,
-        "double",
+        "DOUBLE",
         BackToBack::Break,
         LevelMultiplier::Apply(u32::mul),
     ),
     triple: ScoredActionConfig::new(
         500,
-        "triple",
+        "TRIPLE",
         BackToBack::Break,
         LevelMultiplier::Apply(u32::mul),
     ),
     tetris: ScoredActionConfig::new(
         800,
-        "tetris",
+        "TETRIS",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(u32::mul),
     ),
     mini_t_spin: ScoredActionConfig::new(
         100,
-        "mini_t_spin",
+        "MINI_T_SPIN",
         BackToBack::Ignore,
         LevelMultiplier::Apply(u32::mul),
     ),
     t_spin: ScoredActionConfig::new(
         400,
-        "t_spin",
+        "T_SPIN",
         BackToBack::Ignore,
         LevelMultiplier::Apply(u32::mul),
     ),
     mini_t_spin_single: ScoredActionConfig::new(
         200,
-        "mini_t_spin_single",
+        "MINI_T_SPIN_SINGLE",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(u32::mul),
     ),
     t_spin_single: ScoredActionConfig::new(
         800,
-        "t_spin_single",
+        "T_SPIN_SINGLE",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(u32::mul),
     ),
     mini_t_spin_double: ScoredActionConfig::new(
         400,
-        "mini_t_spin_double",
+        "MINI_T_SPIN_DOUBLE",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(u32::mul),
     ),
     t_spin_double: ScoredActionConfig::new(
         1200,
-        "t_spin_double",
+        "T_SPIN_DOUBLE",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(u32::mul),
     ),
     t_spin_triple: ScoredActionConfig::new(
         1600,
-        "t_spin_triple",
+        "T_SPIN_TRIPLE",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(u32::mul),
     ),
     soft_drop: ScoredActionConfig::new(
         1,
-        "soft_drop",
+        "SOFT_DROP",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
     hard_drop: ScoredActionConfig::new(
         2,
-        "hard_drop",
+        "HARD_DROP",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
     perfect_clear_single: ScoredActionConfig::new(
         900,
-        "perfect_clear_single",
+        "PERFECT_CLEAR_SINGLE",
         BackToBack::Ignore,
         LevelMultiplier::Apply(u32::mul),
     ),
     perfect_clear_double: ScoredActionConfig::new(
         1500,
-        "perfect_clear_double",
+        "PERFECT_CLEAR_DOUBLE",
         BackToBack::Ignore,
         LevelMultiplier::Apply(u32::mul),
     ),
     perfect_clear_triple: ScoredActionConfig::new(
         2300,
-        "perfect_clear_triple",
+        "PERFECT_CLEAR_TRIPLE",
         BackToBack::Ignore,
         LevelMultiplier::Apply(u32::mul),
     ),
     perfect_clear_tetris: ScoredActionConfig::new(
         2800,
-        "perfect_clear_tetris",
+        "PERFECT_CLEAR_TETRIS",
         BackToBack::Apply(|_| 4000),
         LevelMultiplier::Apply(u32::mul),
     ),
     combo: ScoredActionConfig::new(
         50,
-        "combo",
+        "COMBO",
         BackToBack::Ignore,
         LevelMultiplier::Apply(u32::mul),
     ),
     back_to_back: ScoredActionConfig::new(
         0,
-        "back_to_back",
+        "BACK_TO_BACK",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
@@ -174,6 +175,11 @@ pub const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
     quit: KeyCode::Esc,
 };
 
+pub const UI_MESSAGES: UiMessages = UiMessages {
+    paused: "PAUSED",
+    game_over: "GAME OVER",
+};
+
 pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
     SpriteRendererConfig {
         colors: SpriteRendererColors {
@@ -183,7 +189,9 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             score_value: ColorId(3),
             level_label: ColorId(3),
             level_value: ColorId(3),
-            modal: ColorId(3),
+            modal_bg: ColorId::BLACK,
+            modal_border: ColorId(8),
+            modal_text: ColorId(3),
         },
         border: [
             Rectangle::new(Vec2I::new(0, 0), Vec2U::new(1, 64)),
@@ -204,7 +212,7 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             label: WrappedArgs {
                 position: Vec2I::new(50, 34),
                 row_width: 11,
-                gaps: Vec2U::new(1, 0),
+                gaps: Vec2U::new(1, 1),
             },
             value_length: 9,
             value: WrappedArgs {
@@ -218,7 +226,7 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             label: WrappedArgs {
                 position: Vec2I::new(3, 14),
                 row_width: 11,
-                gaps: Vec2U::new(1, 0),
+                gaps: Vec2U::new(1, 1),
             },
             value_length: 3,
             value: WrappedArgs {
@@ -227,13 +235,23 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
                 gaps: Vec2U::new(1, 1),
             },
         },
+        modal: SpriteRendererModal {
+            display: Rectangle::new(Vec2I::ZERO, Vec2U::new(64, 64)),
+            text: WrappedArgs {
+                position: Vec2I::ZERO,
+                row_width: 58,
+                gaps: Vec2U::new(1, 1),
+            },
+            padding: Vec2U::new(6, 2),
+            border_width: Vec2U::new(1, 1),
+        },
         blocks_queue: WrappedArgs {
             position: Vec2I::new(48, 1),
             row_width: 15,
             gaps: Vec2U::ZERO,
         },
         board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
-        block_display_size: Vec2U::new(15, 10),
+        block_centered_display: Vec2U::new(15, 10),
         hold_block_position: Vec2I::new(1, 1),
         cube_size: 3,
     };
@@ -252,7 +270,7 @@ lazy_static! {
     ]);
 
     #[rustfmt::skip]
-    pub static ref FONT: HashMap<char, Sprite> = HashMap::from([
+    pub static ref FONT: HashMap<char, Shape> = HashMap::from([
         ('A', letter([
             "xxx",
             "x x",
@@ -350,8 +368,7 @@ lazy_static! {
             "x xx",
             "x  x",
             "x  x",
-        ])
-        ),
+        ])),
         ('O', letter([
             "xxx",
             "x x",

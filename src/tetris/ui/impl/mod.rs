@@ -1,4 +1,4 @@
-use std::mem::{swap, take};
+use std::mem::take;
 
 use super::Ui;
 use super::color::ColorId;
@@ -8,11 +8,12 @@ use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::UiBlock;
 use crate::ui::components::UiComponents;
-use crate::ui::sprite::Sprite;
+use crate::ui::renderer::Sprite;
+use crate::ui::{UiBlock, UiMessages};
 
 pub struct UiImpl<
+    'a,
     const X: usize,
     const Y: usize,
     const BOARD_WIDTH: usize,
@@ -21,6 +22,7 @@ pub struct UiImpl<
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
 > {
+    messages: &'a UiMessages,
     matrix: Box<dyn MatixDisplay<X, Y>>,
     renderer: Box<
         dyn SpriteRenderer<
@@ -32,10 +34,11 @@ pub struct UiImpl<
             >,
     >,
     buffer: [[ColorId; X]; Y],
-    cp: UiComponents<BLOCK_QUEUE_SIZE>,
+    cp: UiComponents,
 }
 
 impl<
+    'a,
     const X: usize,
     const Y: usize,
     const BOARD_WIDTH: usize,
@@ -45,6 +48,7 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 >
     UiImpl<
+        'a,
         X,
         Y,
         BOARD_WIDTH,
@@ -56,6 +60,7 @@ impl<
 {
     #[must_use]
     pub fn new(
+        messages: &'a UiMessages,
         matrix: Box<dyn MatixDisplay<X, Y>>,
         renderer: Box<
             dyn SpriteRenderer<
@@ -68,10 +73,11 @@ impl<
         >,
     ) -> Self {
         let mut ui = Self {
+            messages,
             matrix,
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
-            cp: UiComponents::new(),
+            cp: UiComponents::default(),
         };
         ui.draw_bg();
         ui
@@ -86,11 +92,11 @@ impl<
     fn draw_all(&mut self) {
         self.draw_many(self.cp.bg.clone());
         self.draw(self.cp.hold_block.clone());
-        self.draw_many(self.cp.level.clone());
+        self.draw(self.cp.level.clone());
         self.draw_many(self.cp.board.clone());
         self.draw_falling_block();
         self.draw_many(self.cp.blocks_queue.clone());
-        self.draw_many(self.cp.score.clone());
+        self.draw(self.cp.score.clone());
     }
 
     fn position_is_valid(position: Vec2U) -> bool {
@@ -152,6 +158,7 @@ impl<
     const BLOCK_QUEUE_SIZE: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
     for UiImpl<
+        '_,
         X,
         Y,
         BOARD_WIDTH,
@@ -198,7 +205,7 @@ impl<
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
-        let previous = take_sprites(&mut self.cp.blocks_queue);
+        let previous = take(&mut self.cp.blocks_queue);
         self.cover_many(previous);
         self.cp.blocks_queue = self.renderer.render_blocks_queue(blocks);
         self.draw_many(self.cp.blocks_queue.clone());
@@ -206,17 +213,17 @@ impl<
 
     fn score_changed(&mut self, score: u32, points: &[Points]) {
         let previous = take(&mut self.cp.score);
-        self.cover_many(previous);
+        self.cover(previous);
         self.cp.score = self.renderer.render_score(score);
-        self.draw_many(self.cp.score.clone());
+        self.draw(self.cp.score.clone());
         self.points_animation(points);
     }
 
     fn level_changed(&mut self, level: u32) {
         let previous = take(&mut self.cp.level);
-        self.cover_many(previous);
+        self.cover(previous);
         self.cp.level = self.renderer.render_level(level);
-        self.draw_many(self.cp.level.clone());
+        self.draw(self.cp.level.clone());
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {
@@ -226,8 +233,8 @@ impl<
     fn play_pressed(&mut self) {}
 
     fn pause_pressed(&mut self) {
-        let modal = self.renderer.render_modal("PAUSED");
-        self.draw(modal);
+        let modal = self.renderer.render_modal(self.messages.paused);
+        self.draw_many(modal);
     }
 
     fn resume_pressed(&mut self) {
@@ -235,17 +242,11 @@ impl<
     }
 
     fn game_over(&mut self) {
-        let modal = self.renderer.render_modal("GAME OVER");
-        self.draw(modal);
+        let modal = self.renderer.render_modal(self.messages.game_over);
+        self.draw_many(modal);
     }
 
     fn refresh(&mut self) {
         self.matrix.draw(&self.buffer);
     }
-}
-
-fn take_sprites<const N: usize>(sprites: &mut [Sprite; N]) -> [Sprite; N] {
-    let mut default = [(); N].map(|()| Sprite::default());
-    swap(sprites, &mut default);
-    default
 }

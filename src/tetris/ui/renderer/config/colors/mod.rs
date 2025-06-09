@@ -7,5 +7,7 @@ pub struct SpriteRendererColors {
     pub score_value: ColorId,
     pub level_label: ColorId,
     pub level_value: ColorId,
-    pub modal: ColorId,
+    pub modal_bg: ColorId,
+    pub modal_border: ColorId,
+    pub modal_text: ColorId,
 }

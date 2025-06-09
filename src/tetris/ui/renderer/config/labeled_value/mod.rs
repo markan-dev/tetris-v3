@@ -1,4 +1,4 @@
-use crate::ui::WrappedArgs;
+use crate::ui::renderer::utils::WrappedArgs;
 
 pub struct SpriteRendererLabeledValue {
     pub label_text: &'static str,

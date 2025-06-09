@@ -40,8 +40,8 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::core::block::BlockId;
     use crate::points;
-    use crate::prelude::BlockId;
     #[test]
     fn test_translated_list() {
         let list = points![(1, 2), (3, 4), (5, 6)];
