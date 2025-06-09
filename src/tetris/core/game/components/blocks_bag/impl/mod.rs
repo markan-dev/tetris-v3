@@ -4,31 +4,38 @@ use rand::seq::SliceRandom;
 use super::BlocksBag;
 use crate::core::block::BlockId;
 
-pub struct BlocksBagImpl<const N: usize> {
-    block_ids: [BlockId; N],
+pub struct BlocksBagImpl<'a, const N: usize> {
+    block_ids: &'a [BlockId; N],
     rng: Box<dyn RngCore>,
+    indicies: [usize; N],
     index: usize,
 }
 
-impl<const N: usize> BlocksBagImpl<N> {
+impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     #[must_use]
-    pub fn new(block_ids: [BlockId; N], rng: Box<dyn RngCore>) -> Self {
+    pub fn new(block_ids: &'a [BlockId; N], rng: Box<dyn RngCore>) -> Self {
+        let mut i = 0;
         Self {
             block_ids,
             rng,
+            indicies: [0; N].map(move |_| {
+                let elem = i;
+                i += 1;
+                elem
+            }),
             index: 0,
         }
     }
 }
 
-impl<const N: usize> BlocksBag for BlocksBagImpl<N> {
+impl<const N: usize> BlocksBag for BlocksBagImpl<'_, N> {
     fn next(&mut self) -> BlockId {
         if self.index == 0 {
-            self.block_ids.shuffle(&mut self.rng);
+            self.indicies.shuffle(&mut self.rng);
         }
-        let item = &self.block_ids[self.index];
+        let item_index = self.indicies[self.index];
         self.index = (self.index + 1) % self.block_ids.len();
-        *item
+        self.block_ids[item_index]
     }
 }
 
@@ -62,7 +69,7 @@ mod tests {
         ];
 
         let rng = Box::new(StepRng::new(0, 0));
-        let mut bag = BlocksBagImpl::new(block_ids, rng);
+        let mut bag = BlocksBagImpl::new(&block_ids, rng);
 
         let actual = [(); 7].map(|()| bag.next());
 

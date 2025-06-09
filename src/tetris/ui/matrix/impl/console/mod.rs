@@ -9,16 +9,16 @@ use crossterm::terminal::{Clear, ClearType};
 use crate::ui::color::ColorId;
 use crate::ui::matrix::MatixDisplay;
 
-pub struct ConsoleMatrixDisplayImpl<const X: usize, const Y: usize> {
-    colors: HashMap<ColorId, Color>,
+pub struct ConsoleMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
+    colors: &'a HashMap<ColorId, Color>,
 }
 
-impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
+impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
     const PIXEL: &'static str = "● ";
 
     #[allow(clippy::cast_possible_truncation)]
     #[must_use]
-    pub fn new(colors: HashMap<ColorId, Color>) -> Self {
+    pub fn new(colors: &'a HashMap<ColorId, Color>) -> Self {
         io::stdout().execute(Hide).unwrap();
         Self { colors }
     }
@@ -38,7 +38,7 @@ impl<const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
-    for ConsoleMatrixDisplayImpl<X, Y>
+    for ConsoleMatrixDisplayImpl<'_, X, Y>
 {
     #[allow(clippy::cast_sign_loss)]
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
@@ -47,7 +47,9 @@ impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
     }
 }
 
-impl<const X: usize, const Y: usize> Drop for ConsoleMatrixDisplayImpl<X, Y> {
+impl<const X: usize, const Y: usize> Drop
+    for ConsoleMatrixDisplayImpl<'_, X, Y>
+{
     fn drop(&mut self) {
         io::stdout()
             .execute(Clear(ClearType::All))

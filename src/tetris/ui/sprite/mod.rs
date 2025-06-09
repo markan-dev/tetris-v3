@@ -36,11 +36,12 @@ impl Sprite {
     }
 
     #[must_use]
+    #[allow(clippy::cast_possible_wrap)]
     pub fn centered(self, rectangle: &Rectangle) -> Self {
-        let position = Vec2I::from(Vec2U::new(
-            (rectangle.size.x - self.size.x) / 2,
-            (rectangle.size.y - self.size.y).div_ceil(2),
-        )) + rectangle.position;
+        let position = Vec2I::new(
+            (rectangle.size.x as i32 - self.size.x as i32) / 2,
+            (rectangle.size.y as i32 - self.size.y as i32 + 1) / 2,
+        ) + rectangle.position;
         let size = rectangle.size;
         Self { size, ..self }.positioned(position)
     }

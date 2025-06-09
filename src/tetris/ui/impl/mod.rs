@@ -20,8 +20,6 @@ pub struct UiImpl<
     const BLOCK_SIZE: usize,
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
-    const SCORE_TEXT_LENGTH: usize,
-    const LEVEL_TEXT_LENGTH: usize,
 > {
     matrix: Box<dyn MatixDisplay<X, Y>>,
     renderer: Box<
@@ -31,12 +29,10 @@ pub struct UiImpl<
                 BLOCK_SIZE,
                 BORDERS,
                 BLOCK_QUEUE_SIZE,
-                SCORE_TEXT_LENGTH,
-                LEVEL_TEXT_LENGTH,
             >,
     >,
     buffer: [[ColorId; X]; Y],
-    cp: UiComponents<BLOCK_QUEUE_SIZE, SCORE_TEXT_LENGTH, LEVEL_TEXT_LENGTH>,
+    cp: UiComponents<BLOCK_QUEUE_SIZE>,
 }
 
 impl<
@@ -47,8 +43,6 @@ impl<
     const BLOCK_SIZE: usize,
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
-    const SCORE_TEXT_LENGTH: usize,
-    const LEVEL_TEXT_LENGTH: usize,
 >
     UiImpl<
         X,
@@ -58,8 +52,6 @@ impl<
         BLOCK_SIZE,
         BORDERS,
         BLOCK_QUEUE_SIZE,
-        SCORE_TEXT_LENGTH,
-        LEVEL_TEXT_LENGTH,
     >
 {
     #[must_use]
@@ -72,8 +64,6 @@ impl<
                     BLOCK_SIZE,
                     BORDERS,
                     BLOCK_QUEUE_SIZE,
-                    SCORE_TEXT_LENGTH,
-                    LEVEL_TEXT_LENGTH,
                 >,
         >,
     ) -> Self {
@@ -160,8 +150,6 @@ impl<
     const BLOCK_SIZE: usize,
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
-    const SCORE_TEXT_LENGTH: usize,
-    const LEVEL_TEXT_LENGTH: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
     for UiImpl<
         X,
@@ -171,8 +159,6 @@ impl<
         BLOCK_SIZE,
         BORDERS,
         BLOCK_QUEUE_SIZE,
-        SCORE_TEXT_LENGTH,
-        LEVEL_TEXT_LENGTH,
     >
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
@@ -219,7 +205,7 @@ impl<
     }
 
     fn score_changed(&mut self, score: u32, points: &[Points]) {
-        let previous = take_sprites(&mut self.cp.score);
+        let previous = take(&mut self.cp.score);
         self.cover_many(previous);
         self.cp.score = self.renderer.render_score(score);
         self.draw_many(self.cp.score.clone());
@@ -227,10 +213,10 @@ impl<
     }
 
     fn level_changed(&mut self, level: u32) {
-        let previous = take_sprites(&mut self.cp.level);
+        let previous = take(&mut self.cp.level);
         self.cover_many(previous);
         self.cp.level = self.renderer.render_level(level);
-        self.draw_many(self.cp.score.clone());
+        self.draw_many(self.cp.level.clone());
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {

@@ -2,6 +2,7 @@ mod block;
 pub mod color;
 mod components;
 mod r#impl;
+mod letter;
 pub mod matrix;
 mod rectangle;
 pub mod renderer;
@@ -11,6 +12,7 @@ pub mod utils;
 pub use block::*;
 pub use components::*;
 pub use r#impl::*;
+pub use letter::*;
 pub use rectangle::*;
 pub use sprite::*;
 

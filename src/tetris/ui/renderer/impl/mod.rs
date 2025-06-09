@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::iter::once;
 
 use super::SpriteRenderer;
@@ -10,17 +11,25 @@ use crate::ui::sprite::{Sprite, Wrap};
 use crate::ui::utils::rectangle_pixels;
 use crate::ui::{Rectangle, UiBlock, WrappedArgs};
 
-pub struct SpriteRendererImpl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
-{
+pub struct SpriteRendererImpl<
+    'a,
+    'b,
+    const BLOCK_SIZE: usize,
+    const BORDERS: usize,
+> {
     config: &'a SpriteRendererConfig<BORDERS>,
+    font: &'b HashMap<char, Sprite>,
 }
 
-impl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
-    SpriteRendererImpl<'a, BLOCK_SIZE, BORDERS>
+impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
+    SpriteRendererImpl<'a, 'b, BLOCK_SIZE, BORDERS>
 {
     #[must_use]
-    pub const fn new(config: &'a SpriteRendererConfig<BORDERS>) -> Self {
-        Self { config }
+    pub const fn new(
+        config: &'a SpriteRendererConfig<BORDERS>,
+        font: &'b HashMap<char, Sprite>,
+    ) -> Self {
+        Self { config, font }
     }
 
     #[allow(clippy::missing_const_for_fn)]
@@ -50,21 +59,23 @@ impl<'a, const BLOCK_SIZE: usize, const BORDERS: usize>
 
     #[must_use]
     fn char_sprite(&self, char: char, color_id: ColorId) -> Sprite {
-        Sprite::default()
+        self.font
+            .get(&char)
+            .cloned()
+            .map(|c| c.colored(color_id))
+            .unwrap_or_default()
     }
 
-    fn str_sprite<const N: usize>(
+    fn str_sprite(
         &self,
         text: impl AsRef<str>,
         color_id: ColorId,
         wrapped_args: &WrappedArgs,
-    ) -> [Sprite; N] {
-        let mut chars = text.as_ref().chars();
-        [(); N]
-            .map(|()| {
-                let char = chars.next().unwrap();
-                self.char_sprite(char, color_id)
-            })
+    ) -> Vec<Sprite> {
+        text.as_ref()
+            .chars()
+            .map(|c| self.char_sprite(c, color_id))
+            .collect::<Vec<_>>()
             .wrapped(wrapped_args)
     }
 }
@@ -88,8 +99,6 @@ impl<
     const BLOCK_SIZE: usize,
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
-    const SCORE_TEXT_LENGTH: usize,
-    const LEVEL_TEXT_LENGTH: usize,
 >
     SpriteRenderer<
         BOARD_WIDTH,
@@ -97,19 +106,31 @@ impl<
         BLOCK_SIZE,
         BORDERS,
         BLOCK_QUEUE_SIZE,
-        SCORE_TEXT_LENGTH,
-        LEVEL_TEXT_LENGTH,
-    > for SpriteRendererImpl<'_, BLOCK_SIZE, BORDERS>
+    > for SpriteRendererImpl<'_, '_, BLOCK_SIZE, BORDERS>
 {
     fn render_bg(&self, size: Vec2U) -> Vec<Sprite> {
         let rect = Rectangle::from(size);
         let bg = Sprite::from_rect(&rect, self.config.colors.bg);
+        let score_label = self.str_sprite(
+            self.config.score.label_text,
+            self.config.colors.score_label,
+            &self.config.score.label,
+        );
+        let level_label = self.str_sprite(
+            self.config.level.label_text,
+            self.config.colors.level_label,
+            &self.config.level.label,
+        );
         let borders = self
             .config
             .border
             .iter()
             .map(|r| Sprite::from_rect(r, self.config.colors.border));
-        once(bg).chain(borders).collect()
+        once(bg)
+            .chain(score_label)
+            .chain(level_label)
+            .chain(borders)
+            .collect()
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -155,19 +176,19 @@ impl<
             .wrapped(&self.config.blocks_queue)
     }
 
-    fn render_score(&self, score: u32) -> [Sprite; SCORE_TEXT_LENGTH] {
+    fn render_score(&self, score: u32) -> Vec<Sprite> {
         self.str_sprite(
-            format_value(score, SCORE_TEXT_LENGTH),
-            self.config.colors.score,
-            &self.config.score,
+            format_value(score, self.config.score.value_length),
+            self.config.colors.score_value,
+            &self.config.score.value,
         )
     }
 
-    fn render_level(&self, level: u32) -> [Sprite; LEVEL_TEXT_LENGTH] {
+    fn render_level(&self, level: u32) -> Vec<Sprite> {
         self.str_sprite(
-            format_value(level, LEVEL_TEXT_LENGTH),
-            self.config.colors.level,
-            &self.config.level,
+            format_value(level, self.config.level.value_length),
+            self.config.colors.level_value,
+            &self.config.level.value,
         )
     }
 

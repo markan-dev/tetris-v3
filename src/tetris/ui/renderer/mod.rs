@@ -15,8 +15,6 @@ pub trait SpriteRenderer<
     const BLOCK_SIZE: usize,
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
-    const SCORE_TEXT_LENGTH: usize,
-    const LEVEL_TEXT_LENGTH: usize,
 >
 {
     fn render_bg(&self, size: Vec2U) -> Vec<Sprite>;
@@ -30,8 +28,8 @@ pub trait SpriteRenderer<
         &self,
         points: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) -> [Sprite; BLOCK_QUEUE_SIZE];
-    fn render_score(&self, score: u32) -> [Sprite; SCORE_TEXT_LENGTH];
-    fn render_level(&self, level: u32) -> [Sprite; LEVEL_TEXT_LENGTH];
+    fn render_score(&self, score: u32) -> Vec<Sprite>;
+    fn render_level(&self, level: u32) -> Vec<Sprite>;
     fn render_modal(&self, text: &str) -> Sprite;
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
     fn board_cube_position(&self, position: Vec2I) -> Vec2I;

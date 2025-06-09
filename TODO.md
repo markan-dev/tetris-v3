@@ -1,6 +1,5 @@
 # Matrix UI
 
-- char
 - modal
 - animations
 
