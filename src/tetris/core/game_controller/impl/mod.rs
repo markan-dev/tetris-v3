@@ -76,6 +76,12 @@ impl GameControllerImpl {
             _ => (),
         }
     }
+
+    fn start_game(&mut self) {
+        self.status = GameStatus::Active;
+        self.game.play();
+        self.reset_timer();
+    }
 }
 
 impl GameController for GameControllerImpl {
@@ -86,9 +92,7 @@ impl GameController for GameControllerImpl {
             if let Some(action) = self.keyboard.action() {
                 match (action, self.status) {
                     (InputAction::Play, GameStatus::Initialized) => {
-                        self.status = GameStatus::Active;
-                        self.game.play();
-                        self.reset_timer();
+                        self.start_game();
                     }
                     (InputAction::Pause, _) => self.toggle_pause(),
                     (InputAction::Quit, _) => break,
