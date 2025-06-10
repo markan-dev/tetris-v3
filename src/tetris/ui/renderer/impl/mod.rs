@@ -88,7 +88,7 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
         for c in text.as_ref().chars() {
             let shape = self.font.get(&c).cloned().unwrap_or_default();
             let should_break_line = c == '\n'
-                || line.size.x == 0
+                || line.size.x != 0
                     && line.size.x + config.gaps.x + shape.size.x
                         > config.max_width;
             if should_break_line {
