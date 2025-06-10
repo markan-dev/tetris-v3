@@ -277,259 +277,259 @@ lazy_static! {
 
     #[rustfmt::skip]
     pub static ref FONT: HashMap<char, Shape> = HashMap::from([
-        ('A', letter([
+        ('A', Shape::from([
             "xxx",
             "x x",
             "xxx",
             "x x",
             "x x",
         ])),
-        ('B', letter([
+        ('B', Shape::from([
             "xx ",
             "x x",
             "xx ",
             "x x",
             "xx ",
         ])),
-        ('C', letter([
+        ('C', Shape::from([
             "xxx",
             "x  ",
             "x  ",
             "x  ",
             "xxx",
         ])),
-        ('D', letter([
+        ('D', Shape::from([
             "xx ",
             "x x",
             "x x",
             "x x",
             "xx ",
         ])),
-        ('E', letter([
+        ('E', Shape::from([
             "xxx",
             "x  ",
             "xxx",
             "x  ",
             "xxx",
         ])),
-        ('F', letter([
+        ('F', Shape::from([
             "xxx",
             "x  ",
             "xxx",
             "x  ",
             "x  ",
         ])),
-        ('G', letter([
+        ('G', Shape::from([
             " xx",
             "x  ",
             "x x",
             "x x",
             " xx",
         ])),
-        ('H', letter([
+        ('H', Shape::from([
             "x x",
             "x x",
             "xxx",
             "x x",
             "x x",
         ])),
-        ('I', letter([
+        ('I', Shape::from([
             " x ",
             " x ",
             " x ",
             " x ",
             " x ",
         ])),
-        ('J', letter([
+        ('J', Shape::from([
             "  x",
             "  x",
             "  x",
             "x x",
             " x ",
         ])),
-        ('K', letter([
+        ('K', Shape::from([
             "x x",
             "x x",
             "xx ",
             "x x",
             "x x",
         ])),
-        ('L', letter([
+        ('L', Shape::from([
             "x  ",
             "x  ",
             "x  ",
             "x  ",
             "xxx",
         ])),
-        ('M', letter([
+        ('M', Shape::from([
             "x   x",
             "xx xx",
             "x x x",
             "x   x",
             "x   x",
         ])),
-        ('N', letter([
+        ('N', Shape::from([
             "x  x",
             "xx x",
             "x xx",
             "x  x",
             "x  x",
         ])),
-        ('O', letter([
+        ('O', Shape::from([
             "xxx",
             "x x",
             "x x",
             "x x",
             "xxx",
         ])),
-        ('P', letter([
+        ('P', Shape::from([
             "xxx",
             "x x",
             "xxx",
             "x  ",
             "x  ",
         ])),
-        ('Q', letter([
+        ('Q', Shape::from([
             " x  ",
             "x x ",
             "x x ",
             "x x ",
             " x x",
         ])),
-        ('R', letter([
+        ('R', Shape::from([
             "xx ",
             "x x",
             "xx ",
             "x x",
             "x x",
         ])),
-        ('S', letter([
+        ('S', Shape::from([
             "xxx",
             "x  ",
             "xxx",
             "  x",
             "xxx",
         ])),
-        ('T', letter([
+        ('T', Shape::from([
             "xxx",
             " x ",
             " x ",
             " x ",
             " x ",
         ])),
-        ('U', letter([
+        ('U', Shape::from([
             "x x",
             "x x",
             "x x",
             "x x",
             "xxx",
         ])),
-        ('V', letter([
+        ('V', Shape::from([
             "x x",
             "x x",
             "x x",
             "x x",
             " x ",
         ])),
-        ('W', letter([
+        ('W', Shape::from([
             "x   x",
             "x   x",
             "x x x",
             "xx xx",
             "x   x",
         ])),
-        ('X', letter([
+        ('X', Shape::from([
             "   ",
             "x x",
             " x ",
             "x x",
             "   ",
         ])),
-        ('Y', letter([
+        ('Y', Shape::from([
             "x x",
             "x x",
             " x ",
             " x ",
             " x ",
         ])),
-        ('Z', letter([
+        ('Z', Shape::from([
             "xxx",
             "  x",
             " x ",
             "x  ",
             "xxx",
         ])),
-        ('0', letter([
+        ('0', Shape::from([
             "xxx",
             "x x",
             "x x",
             "x x",
             "xxx",
         ])),
-        ('1', letter([
+        ('1', Shape::from([
             "  x",
             "  x",
             "  x",
             "  x",
             "  x",
         ])),
-        ('2', letter([
+        ('2', Shape::from([
             "xxx",
             "  x",
             "xxx",
             "x  ",
             "xxx",
         ])),
-        ('3', letter([
+        ('3', Shape::from([
             "xxx",
             "  x",
             "xxx",
             "  x",
             "xxx",
         ])),
-        ('4', letter([
+        ('4', Shape::from([
             "x x",
             "x x",
             "xxx",
             "  x",
             "  x",
         ])),
-        ('5', letter([
+        ('5', Shape::from([
             "xxx",
             "x  ",
             "xxx",
             "  x",
             "xxx",
         ])),
-        ('6', letter([
+        ('6', Shape::from([
             "xxx",
             "x  ",
             "xxx",
             "x x",
             "xxx",
         ])),
-        ('7', letter([
+        ('7', Shape::from([
             "xxx",
             "  x",
             "  x",
             "  x",
             "  x",
         ])),
-        ('8', letter([
+        ('8', Shape::from([
             "xxx",
             "x x",
             "xxx",
             "x x",
             "xxx",
         ])),
-        ('9', letter([
+        ('9', Shape::from([
             "xxx",
             "x x",
             "xxx",
             "  x",
             "xxx",
         ])),
-        (' ', letter([
+        (' ', Shape::from([
             "   ",
             "   ",
             "   ",
