@@ -184,7 +184,7 @@ impl<
     }
 
     fn add_points_for_line_clear(&mut self, lines: u32) {
-        let mut actions = vec![];
+        let mut actions = Vec::new();
         if let Some(action) = self.line_clear_scored_action(lines) {
             actions.push(action);
         }

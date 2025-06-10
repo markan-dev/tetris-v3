@@ -70,22 +70,24 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
                 .chars()
                 .map(|c| self.font.get(&c).cloned().unwrap_or_default());
             let first = shapes.next().unwrap_or_default();
-            shapes.fold(first, |Shape { size, pixels }, s| {
-                let offset = Vec2I::new((size.x + config.gaps.x) as i32, 0);
-                let x = size.x + config.gaps.x + s.size.x;
-                let y = if s.size.y > size.y { s.size.y } else { size.y };
+            shapes.fold(first, |acc, s| {
+                let offset = Vec2I::new((acc.size.x + config.gaps.x) as i32, 0);
+                let x = acc.size.x + config.gaps.x + s.size.x;
+                let y = s.size.y.max(acc.size.y);
                 let size = Vec2U::new(x, y);
-                Shape::new(size, [pixels, s.pixels.translated(offset)].concat())
+                let pixels = [acc.pixels, s.pixels.translated(offset)].concat();
+                Shape::new(size, pixels)
             })
         });
         let first = line_shapes.next().unwrap_or_default();
         let shape = line_shapes
-            .fold(first, |Shape { size, pixels }, l| {
-                let offset = Vec2I::new(0, (size.y + config.gaps.y) as i32);
-                let x = if l.size.x > size.x { l.size.x } else { size.x };
-                let y = size.y + config.gaps.y + l.size.y;
+            .fold(first, |acc, l| {
+                let offset = Vec2I::new(0, (acc.size.y + config.gaps.y) as i32);
+                let x = l.size.x.max(acc.size.x);
+                let y = acc.size.y + config.gaps.y + l.size.y;
                 let size = Vec2U::new(x, y);
-                Shape::new(size, [pixels, l.pixels.translated(offset)].concat())
+                let pixels = [acc.pixels, l.pixels.translated(offset)].concat();
+                Shape::new(size, pixels)
             })
             .translated(config.position);
         Sprite::new(shape, color_id)
