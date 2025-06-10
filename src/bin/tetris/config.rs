@@ -5,7 +5,6 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use lazy_static::lazy_static;
 use tetris::prelude::*;
-use tetris::ui::UiMessages;
 
 pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 
@@ -182,7 +181,7 @@ pub const UI_MESSAGES: UiMessages = UiMessages {
 
 pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
     SpriteRendererConfig {
-        colors: SpriteRendererColors {
+        colors: SrColorsConfig {
             bg: ColorId::BLACK,
             border: ColorId(8),
             score_label: ColorId(3),
@@ -207,49 +206,45 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             Rectangle::new(Vec2I::new(48, 31), Vec2U::new(15, 1)),
             Rectangle::new(Vec2I::new(48, 41), Vec2U::new(15, 1)),
         ],
-        score: SpriteRendererLabeledValue {
+        score: SrLabeledValueConfig {
             label_text: "SCO",
-            label: WrappedArgs {
+            label: SrTextConfig {
                 position: Vec2I::new(50, 34),
-                row_width: 11,
+                max_width: 11,
                 gaps: Vec2U::new(1, 1),
             },
             value_length: 9,
-            value: WrappedArgs {
+            value: SrTextConfig {
                 position: Vec2I::new(50, 44),
-                row_width: 11,
+                max_width: 11,
                 gaps: Vec2U::new(1, 1),
             },
         },
-        level: SpriteRendererLabeledValue {
+        level: SrLabeledValueConfig {
             label_text: "LVL",
-            label: WrappedArgs {
+            label: SrTextConfig {
                 position: Vec2I::new(3, 14),
-                row_width: 11,
+                max_width: 11,
                 gaps: Vec2U::new(1, 1),
             },
             value_length: 3,
-            value: WrappedArgs {
+            value: SrTextConfig {
                 position: Vec2I::new(3, 56),
-                row_width: 11,
+                max_width: 11,
                 gaps: Vec2U::new(1, 1),
             },
         },
-        modal: SpriteRendererModal {
+        modal: SrModalConfig {
             display: Rectangle::new(Vec2I::ZERO, Vec2U::new(64, 64)),
-            text: WrappedArgs {
+            message: SrTextConfig {
                 position: Vec2I::ZERO,
-                row_width: 58,
+                max_width: 58,
                 gaps: Vec2U::new(1, 1),
             },
             padding: Vec2U::new(6, 2),
-            border_width: Vec2U::new(1, 1),
+            border: Vec2U::new(1, 1),
         },
-        blocks_queue: WrappedArgs {
-            position: Vec2I::new(48, 1),
-            row_width: 15,
-            gaps: Vec2U::ZERO,
-        },
+        blocks_queue_position: Vec2I::new(48, 1),
         board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
         block_centered_display: Vec2U::new(15, 10),
         hold_block_position: Vec2I::new(1, 1),

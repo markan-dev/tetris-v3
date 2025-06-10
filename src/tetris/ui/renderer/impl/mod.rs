@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::mem::take;
 
 use super::SpriteRenderer;
 use crate::core::block::{BlockId, BlockRange};
@@ -6,11 +7,9 @@ use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::UiBlock;
 use crate::ui::color::ColorId;
-use crate::ui::renderer::config::SpriteRendererConfig;
-use crate::ui::renderer::utils::{
-    Position, Wrap, WrappedArgs, rectangle_pixels,
-};
-use crate::ui::renderer::{Rectangle, Shape, Sprite};
+use crate::ui::renderer::config::{SpriteRendererConfig, SrTextConfig};
+use crate::ui::renderer::utils::rectangle_pixels;
+use crate::ui::renderer::{Shape, Sprite};
 
 pub struct SpriteRendererImpl<
     'a,
@@ -54,28 +53,65 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
                 cube_pixels.clone().translated(pos)
             })
             .collect();
-        let size = self.block_size(&block.range);
-        Sprite::new(size, pixels, block_color(block.id))
-    }
-
-    #[must_use]
-    fn char_shape(&self, char: char) -> Shape {
-        self.font.get(&char).cloned().unwrap_or_default()
+        let shape = Shape::new(self.block_size(&block.range), pixels);
+        Sprite::new(shape, block_color(block.id))
     }
 
     fn str_sprite(
         &self,
         text: impl AsRef<str>,
         color_id: ColorId,
-        wrapped_args: &WrappedArgs,
+        config: &SrTextConfig,
     ) -> Sprite {
-        let (shapes, size) = text
-            .as_ref()
-            .chars()
-            .map(|c| self.char_shape(c))
-            .wrapped(wrapped_args);
-        let pixels = shapes.into_iter().flat_map(|s| s.pixels).collect();
-        Sprite::new(size, pixels, color_id)
+        let shape = self
+            .line_sprites(text, config)
+            .into_iter()
+            .reduce(|Shape { size, pixels }, l| {
+                let x = if l.size.x > size.x { l.size.x } else { size.x };
+                let y = size.y + l.size.y + config.gaps.y;
+                let size = Vec2U::new(x, y);
+                Shape::new(size, [pixels, l.pixels].concat())
+            })
+            .unwrap_or_default()
+            .translated(config.position);
+        Sprite::new(shape, color_id)
+    }
+
+    #[allow(clippy::cast_possible_wrap)]
+    fn line_sprites(
+        &self,
+        text: impl AsRef<str>,
+        config: &SrTextConfig,
+    ) -> Vec<Shape> {
+        let mut lines = Vec::new();
+        let mut line = Shape::default();
+        for c in text.as_ref().chars() {
+            let shape = self.font.get(&c).cloned().unwrap_or_default();
+            let should_break_line = c == '\n'
+                || !line.pixels.is_empty()
+                    && line.size.x + config.gaps.x + shape.size.x
+                        > config.max_width;
+            if should_break_line {
+                lines.push(take(&mut line));
+            }
+            if c != '\n' {
+                if line.pixels.is_empty() {
+                    line = shape;
+                } else {
+                    line.pixels.append(&mut shape.pixels.translated(
+                        Vec2I::new((line.size.x + config.gaps.x) as i32, 0),
+                    ));
+                    line.size.x += shape.size.x + config.gaps.x;
+                    if shape.size.y > line.size.y {
+                        line.size.y = shape.size.y;
+                    }
+                }
+            }
+        }
+        if !line.pixels.is_empty() {
+            lines.push(line);
+        }
+        lines
     }
 }
 
@@ -108,8 +144,7 @@ impl<
     > for SpriteRendererImpl<'_, '_, BLOCK_SIZE, BORDERS>
 {
     fn render_bg(&self, size: Vec2U) -> Vec<Sprite> {
-        let rect = Rectangle::from(size);
-        let bg = Sprite::from_rect(&rect, self.config.colors.bg);
+        let bg = Sprite::new(Shape::from(size), self.config.colors.bg);
         let score_label = self.str_sprite(
             self.config.score.label_text,
             self.config.colors.score_label,
@@ -120,11 +155,10 @@ impl<
             self.config.colors.level_label,
             &self.config.level.label,
         );
-        let borders = self
-            .config
-            .border
-            .iter()
-            .map(|r| Sprite::from_rect(r, self.config.colors.border));
+        let borders = self.config.border.into_iter().map(|r| {
+            Sprite::new(Shape::from(r.size), self.config.colors.border)
+                .translated(r.position)
+        });
         [bg, score_label, level_label]
             .into_iter()
             .chain(borders)
@@ -137,7 +171,7 @@ impl<
         &self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) -> Vec<Sprite> {
-        let cube_size = Vec2U::from(self.config.cube_size);
+        let cube_shape = &Shape::from(Vec2U::from(self.config.cube_size));
         points
             .iter()
             .enumerate()
@@ -145,9 +179,9 @@ impl<
                 e.iter().enumerate().map(move |(x, c)| {
                     let coords = Vec2I::new(x as i32, y as i32);
                     let position = self.board_cube_position(coords);
-                    let rect = Rectangle::new(position, cube_size);
+                    let shape = cube_shape.clone().translated(position);
                     let color_id = c.map_or(self.config.colors.bg, block_color);
-                    Sprite::from_rect(&rect, color_id)
+                    Sprite::new(shape, color_id)
                 })
             })
             .collect()
@@ -155,27 +189,31 @@ impl<
 
     fn render_falling_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
         self.block_sprite(&block)
-            .positioned(self.config.board.position)
+            .translated(self.config.board.position)
     }
 
     fn render_ghost_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
         self.block_sprite(&block)
-            .positioned(self.config.board.position)
+            .translated(self.config.board.position)
             .outline()
     }
 
+    #[allow(clippy::cast_possible_wrap)]
     fn render_blocks_queue(
         &self,
         points: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) -> Vec<Sprite> {
+        let mut position = self.config.blocks_queue_position;
         points
             .map(|b| {
-                self.block_sprite(&b)
+                let sprite = self
+                    .block_sprite(&b)
                     .centered(self.config.block_centered_display)
+                    .translated(position);
+                position.y += self.config.block_centered_display.y as i32;
+                sprite
             })
-            .into_iter()
-            .wrapped(&self.config.blocks_queue)
-            .0
+            .to_vec()
     }
 
     fn render_score(&self, score: u32) -> Sprite {
@@ -195,39 +233,32 @@ impl<
     }
 
     fn render_modal(&self, text: &str) -> Vec<Sprite> {
-        let text_sprite = self.str_sprite(
+        let message_sprite = self.str_sprite(
             text,
             self.config.colors.modal_text,
-            &self.config.modal.text,
+            &self.config.modal.message,
         );
-        let bg_size = text_sprite.size
-            + self.config.modal.padding
-            + self.config.modal.padding;
-        let bg = Sprite::from_rect(
-            &Rectangle::from(bg_size),
-            self.config.colors.modal_bg,
-        );
-        let border = Sprite::from_rect(
-            &Rectangle::from(
-                bg_size
-                    + self.config.modal.border_width
-                    + self.config.modal.border_width,
-            ),
-            self.config.colors.modal_border,
-        );
-        [border, bg, text_sprite]
-            .into_iter()
-            .map(|s| {
-                s.centered(self.config.modal.display.size)
-                    .positioned(self.config.modal.display.position)
-            })
-            .collect()
+        let bg = Shape::from(message_sprite.size);
+        let padding = Shape::border(bg.size, self.config.modal.padding);
+        let border = Shape::border(padding.size, self.config.modal.border);
+        [
+            Sprite::new(bg, self.config.colors.modal_bg),
+            Sprite::new(padding, self.config.colors.modal_bg),
+            Sprite::new(border, self.config.colors.modal_border),
+            message_sprite,
+        ]
+        .into_iter()
+        .map(|s| {
+            s.centered(self.config.modal.display.size)
+                .translated(self.config.modal.display.position)
+        })
+        .collect()
     }
 
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite {
         self.block_sprite(&block)
             .centered(self.config.block_centered_display)
-            .positioned(self.config.hold_block_position)
+            .translated(self.config.hold_block_position)
     }
 
     #[allow(clippy::cast_possible_wrap)]

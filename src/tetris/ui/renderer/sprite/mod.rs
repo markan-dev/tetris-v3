@@ -1,8 +1,8 @@
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
+use crate::prelude::Shape;
 use crate::ui::color::ColorId;
-use crate::ui::renderer::utils::{Position, rectangle_pixels};
-use crate::ui::renderer::{Rectangle, Shape};
+use crate::ui::renderer::utils::rectangle_pixels;
 
 #[derive(Default, Clone, Debug)]
 pub struct Sprite {
@@ -13,27 +13,12 @@ pub struct Sprite {
 
 impl Sprite {
     #[must_use]
-    pub const fn new(
-        size: Vec2U,
-        pixels: Vec<Vec2I>,
-        color_id: ColorId,
-    ) -> Self {
+    pub fn new(shape: Shape, color_id: ColorId) -> Self {
         Self {
-            size,
-            pixels,
+            size: shape.size,
+            pixels: shape.pixels,
             color_id,
         }
-    }
-
-    #[must_use]
-    pub fn from_rect(rectangle: &Rectangle, color_id: ColorId) -> Self {
-        Self::new(rectangle.size, rectangle_pixels(rectangle.size), color_id)
-            .positioned(rectangle.position)
-    }
-
-    #[must_use]
-    pub fn from_shape(shape: Shape, color_id: ColorId) -> Self {
-        Self::new(shape.size, shape.pixels, color_id)
     }
 
     #[must_use]
@@ -44,7 +29,7 @@ impl Sprite {
             (container_size.y as i32 - self.size.y as i32 + 1) / 2,
         );
         let size = container_size;
-        Self { size, ..self }.positioned(position)
+        Self { size, ..self }.translated(position)
     }
 
     #[must_use]

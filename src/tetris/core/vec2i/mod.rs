@@ -1,4 +1,4 @@
-use std::ops::{Add, AddAssign, Sub, SubAssign};
+use std::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 
 use super::Vec2U;
 
@@ -40,6 +40,17 @@ impl From<Vec2U> for Vec2I {
         Self {
             x: value.x as i32,
             y: value.y as i32,
+        }
+    }
+}
+
+impl Neg for Vec2I {
+    type Output = Self;
+
+    fn neg(self) -> Self::Output {
+        Self {
+            x: -self.x,
+            y: -self.y,
         }
     }
 }

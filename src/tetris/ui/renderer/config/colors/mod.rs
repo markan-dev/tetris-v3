@@ -1,6 +1,6 @@
 use crate::ui::color::ColorId;
 
-pub struct SpriteRendererColors {
+pub struct SrColorsConfig {
     pub bg: ColorId,
     pub border: ColorId,
     pub score_label: ColorId,

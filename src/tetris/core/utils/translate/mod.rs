@@ -1,6 +1,8 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockRange;
+use crate::prelude::Shape;
 use crate::ui::UiBlock;
+use crate::ui::renderer::Sprite;
 
 pub trait Translate {
     #[must_use]
@@ -32,6 +34,20 @@ impl Translate for BlockRange {
             min: self.min + position,
             max: self.max + position,
         }
+    }
+}
+
+impl Translate for Sprite {
+    fn translated(self, position: Vec2I) -> Self {
+        let pixels = self.pixels.translated(position);
+        Self { pixels, ..self }
+    }
+}
+
+impl Translate for Shape {
+    fn translated(self, position: Vec2I) -> Self {
+        let pixels = self.pixels.translated(position);
+        Self { pixels, ..self }
     }
 }
 
@@ -77,5 +93,15 @@ mod tests {
         let translated = y_range.translated(Vec2I::new(3, 2));
 
         assert_eq!(translated, BlockRange::new(&points![(4, 4), (6, 6)]));
+    }
+
+    #[test]
+    fn test_translated_sprite() {
+        panic!();
+    }
+
+    #[test]
+    fn test_translated_shape() {
+        panic!();
     }
 }

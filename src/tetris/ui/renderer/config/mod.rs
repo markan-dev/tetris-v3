@@ -2,25 +2,26 @@ mod colors;
 mod labeled_value;
 mod letter;
 mod modal;
+mod text;
 
 pub use colors::*;
 pub use labeled_value::*;
 pub use letter::*;
 pub use modal::*;
+pub use text::*;
 
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::renderer::Rectangle;
-use crate::ui::renderer::utils::WrappedArgs;
 
 pub struct SpriteRendererConfig<const BORDERS: usize> {
-    pub colors: SpriteRendererColors,
+    pub colors: SrColorsConfig,
     pub border: [Rectangle; BORDERS],
-    pub score: SpriteRendererLabeledValue,
-    pub level: SpriteRendererLabeledValue,
-    pub modal: SpriteRendererModal,
-    pub blocks_queue: WrappedArgs,
+    pub score: SrLabeledValueConfig,
+    pub level: SrLabeledValueConfig,
+    pub modal: SrModalConfig,
     pub board: Rectangle,
     pub block_centered_display: Vec2U,
+    pub blocks_queue_position: Vec2I,
     pub hold_block_position: Vec2I,
     pub cube_size: u32,
 }

@@ -1,8 +1,8 @@
-use crate::ui::renderer::utils::WrappedArgs;
+use crate::ui::renderer::config::SrTextConfig;
 
-pub struct SpriteRendererLabeledValue {
+pub struct SrLabeledValueConfig {
     pub label_text: &'static str,
-    pub label: WrappedArgs,
+    pub label: SrTextConfig,
     pub value_length: usize,
-    pub value: WrappedArgs,
+    pub value: SrTextConfig,
 }
