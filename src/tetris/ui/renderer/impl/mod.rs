@@ -57,22 +57,23 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
         Sprite::new(shape, block_color(block.id))
     }
 
+    #[allow(clippy::cast_possible_wrap)]
     fn str_sprite(
         &self,
         text: impl AsRef<str>,
         color_id: ColorId,
         config: &SrTextConfig,
     ) -> Sprite {
-        let shape = self
-            .line_sprites(text, config)
-            .into_iter()
-            .reduce(|Shape { size, pixels }, l| {
+        let mut line_sprites = self.line_sprites(text, config).into_iter();
+        let first = line_sprites.next().unwrap_or_default();
+        let shape = line_sprites
+            .fold(first, |Shape { size, pixels }, l| {
+                let offset = Vec2I::new(0, (size.y + config.gaps.y) as i32);
                 let x = if l.size.x > size.x { l.size.x } else { size.x };
                 let y = size.y + l.size.y + config.gaps.y;
                 let size = Vec2U::new(x, y);
-                Shape::new(size, [pixels, l.pixels].concat())
+                Shape::new(size, [pixels, l.pixels.translated(offset)].concat())
             })
-            .unwrap_or_default()
             .translated(config.position);
         Sprite::new(shape, color_id)
     }
@@ -88,7 +89,7 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
         for c in text.as_ref().chars() {
             let shape = self.font.get(&c).cloned().unwrap_or_default();
             let should_break_line = c == '\n'
-                || line.size.x != 0
+                || line.size.x > 0
                     && line.size.x + config.gaps.x + shape.size.x
                         > config.max_width;
             if should_break_line {
@@ -108,7 +109,7 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
                 }
             }
         }
-        if line.size.x != 0 {
+        if line.size.x > 0 {
             lines.push(line);
         }
         lines
