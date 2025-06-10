@@ -1,15 +1,14 @@
 mod block;
 pub mod color;
 mod components;
+pub mod config;
 mod r#impl;
 pub mod matrix;
-mod messages;
 pub mod renderer;
 
 pub use block::*;
 pub use components::*;
 pub use r#impl::*;
-pub use messages::*;
 
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;

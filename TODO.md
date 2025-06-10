@@ -1,6 +1,6 @@
 # Matrix UI
 
-- animations
+- points
 
 # SRS
 

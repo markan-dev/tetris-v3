@@ -24,7 +24,7 @@ fn main() {
             ConsoleMatrixDisplayImpl::<MATRIX_SIZE, MATRIX_SIZE>::new(&COLORS);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
         UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
-            &UI_MESSAGES,
+            &UI_CONFIG,
             Box::new(matrix_display),
             Box::new(renderer),
         )

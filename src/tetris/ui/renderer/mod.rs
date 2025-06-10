@@ -37,6 +37,7 @@ pub trait SpriteRenderer<
     fn render_level(&self, level: u32) -> Sprite;
     fn render_modal(&self, text: &str) -> Vec<Sprite>;
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
+    fn render_lines_animation_frames(&self, indices: &[usize]) -> Vec<Sprite>;
     fn board_cube_position(&self, position: Vec2I) -> Vec2I;
     fn covering_sprite(&self, sprite: Sprite) -> Sprite;
 }

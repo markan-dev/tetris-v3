@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::iter;
 
 use super::SpriteRenderer;
 use crate::core::block::{BlockId, BlockRange};
@@ -10,11 +11,14 @@ use crate::ui::renderer::config::{
     SpriteRendererConfig, SrTextConfig, SrValueFormatConfig,
 };
 use crate::ui::renderer::utils::rectangle_pixels;
-use crate::ui::renderer::{HConcat, Shape, Sprite, VConcat};
+use crate::ui::renderer::{
+    ConcatShape, HConcatShape, Shape, Sprite, VConcatShape,
+};
 
 pub struct SpriteRendererImpl<
     'a,
     'b,
+    const BOARD_WIDTH: usize,
     const BLOCK_SIZE: usize,
     const BORDERS: usize,
 > {
@@ -22,8 +26,13 @@ pub struct SpriteRendererImpl<
     font: &'b HashMap<char, Shape>,
 }
 
-impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
-    SpriteRendererImpl<'a, 'b, BLOCK_SIZE, BORDERS>
+impl<
+    'a,
+    'b,
+    const BOARD_WIDTH: usize,
+    const BLOCK_SIZE: usize,
+    const BORDERS: usize,
+> SpriteRendererImpl<'a, 'b, BOARD_WIDTH, BLOCK_SIZE, BORDERS>
 {
     #[must_use]
     pub const fn new(
@@ -71,9 +80,9 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
             .map(|l| {
                 l.chars()
                     .map(|c| self.font.get(&c).cloned().unwrap_or_default())
-                    .h_concat(config.gap.x)
+                    .h_concat_shape(config.gap.x)
             })
-            .v_concat(config.gap.y)
+            .v_concat_shape(config.gap.y)
             .translated(config.position);
         Sprite::new(shape, color_id)
     }
@@ -112,7 +121,7 @@ impl<
         BLOCK_SIZE,
         BORDERS,
         BLOCK_QUEUE_SIZE,
-    > for SpriteRendererImpl<'_, '_, BLOCK_SIZE, BORDERS>
+    > for SpriteRendererImpl<'_, '_, BOARD_WIDTH, BLOCK_SIZE, BORDERS>
 {
     fn render_bg(&self, size: Vec2U) -> Vec<Sprite> {
         let bg = Sprite::new(Shape::from(size), self.config.colors.bg);
@@ -233,6 +242,25 @@ impl<
     }
 
     #[allow(clippy::cast_possible_wrap)]
+    #[allow(clippy::cast_possible_truncation)]
+    fn render_lines_animation_frames(&self, indices: &[usize]) -> Vec<Sprite> {
+        let cube_shape = Shape::from(Vec2U::new(1, self.config.cube_size));
+        let lines_mask = indices
+            .iter()
+            .map(|i| {
+                let pos = self.board_cube_position(Vec2I::new(0, *i as i32));
+                cube_shape.clone().translated(pos)
+            })
+            .concat_shape();
+        (0..BOARD_WIDTH as i32 * self.config.cube_size as i32)
+            .map(|x| {
+                let shape = lines_mask.clone().translated(Vec2I::new(x, 0));
+                Sprite::new(shape, self.config.colors.bg)
+            })
+            .chain(iter::once(Sprite::default()))
+            .collect()
+    }
+
     fn board_cube_position(&self, position: Vec2I) -> Vec2I {
         self.board_cube_position(position)
     }

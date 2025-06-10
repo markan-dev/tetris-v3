@@ -184,9 +184,12 @@ pub const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
     quit: KeyCode::Esc,
 };
 
-pub const UI_MESSAGES: UiMessages = UiMessages {
-    paused: "PAUSED",
-    game_over: "GAME OVER",
+pub const UI_CONFIG: UiConfig = UiConfig {
+    messages: UiMessagesConfig {
+        paused: "PAUSED",
+        game_over: "GAME OVER",
+    },
+    lines_animation_delay: Duration::from_millis(5),
 };
 
 pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =

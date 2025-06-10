@@ -2,28 +2,41 @@ use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::renderer::Shape;
 
-pub trait HConcat {
-    fn h_concat(self, gap: u32) -> Shape;
+pub trait ConcatShape {
+    fn concat_shape(self) -> Shape;
 }
 
-impl<T> HConcat for T
+impl<T> ConcatShape for T
 where
     T: Iterator<Item = Shape>,
 {
-    fn h_concat(self, gap: u32) -> Shape {
+    fn concat_shape(self) -> Shape {
+        concat(self, 0, |_, _, _| (Vec2I::ZERO, Vec2U::ZERO))
+    }
+}
+
+pub trait HConcatShape {
+    fn h_concat_shape(self, gap: u32) -> Shape;
+}
+
+impl<T> HConcatShape for T
+where
+    T: Iterator<Item = Shape>,
+{
+    fn h_concat_shape(self, gap: u32) -> Shape {
         concat(self, gap, h_offset_and_size)
     }
 }
 
-pub trait VConcat {
-    fn v_concat(self, gap: u32) -> Shape;
+pub trait VConcatShape {
+    fn v_concat_shape(self, gap: u32) -> Shape;
 }
 
-impl<T> VConcat for T
+impl<T> VConcatShape for T
 where
     T: Iterator<Item = Shape>,
 {
-    fn v_concat(self, gap: u32) -> Shape {
+    fn v_concat_shape(self, gap: u32) -> Shape {
         concat(self, gap, v_offset_and_size)
     }
 }

@@ -1,4 +1,4 @@
-pub struct UiMessages {
+pub struct UiMessagesConfig {
     pub paused: &'static str,
     pub game_over: &'static str,
 }

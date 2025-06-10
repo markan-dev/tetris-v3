@@ -1,4 +1,4 @@
-use std::mem::take;
+use std::{mem, thread};
 
 use super::Ui;
 use super::color::ColorId;
@@ -8,9 +8,10 @@ use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
+use crate::ui::UiBlock;
 use crate::ui::components::UiComponents;
+use crate::ui::config::UiConfig;
 use crate::ui::renderer::Sprite;
-use crate::ui::{UiBlock, UiMessages};
 
 pub struct UiImpl<
     'a,
@@ -22,7 +23,7 @@ pub struct UiImpl<
     const BORDERS: usize,
     const BLOCK_QUEUE_SIZE: usize,
 > {
-    messages: &'a UiMessages,
+    config: &'a UiConfig,
     matrix: Box<dyn MatixDisplay<X, Y>>,
     renderer: Box<
         dyn SpriteRenderer<
@@ -60,7 +61,7 @@ impl<
 {
     #[must_use]
     pub fn new(
-        messages: &'a UiMessages,
+        config: &'a UiConfig,
         matrix: Box<dyn MatixDisplay<X, Y>>,
         renderer: Box<
             dyn SpriteRenderer<
@@ -73,7 +74,7 @@ impl<
         >,
     ) -> Self {
         let mut ui = Self {
-            messages,
+            config,
             matrix,
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
@@ -131,14 +132,21 @@ impl<
         }
     }
 
-    fn points_animation(&mut self, points: &[Points]) {}
-
-    fn remove_lines_animation(&mut self, indices: &[usize]) {}
+    fn remove_lines_animation(&mut self, indices: &[usize]) {
+        self.renderer
+            .render_lines_animation_frames(indices)
+            .into_iter()
+            .for_each(|s| {
+                self.draw(s);
+                self.refresh();
+                thread::sleep(self.config.lines_animation_delay);
+            });
+    }
 
     fn cover_falling_block(&mut self) {
-        let previous_falling_block = take(&mut self.cp.falling_block);
+        let previous_falling_block = mem::take(&mut self.cp.falling_block);
         self.cover(previous_falling_block);
-        if let Some(sprite) = take(&mut self.cp.ghost_block) {
+        if let Some(sprite) = mem::take(&mut self.cp.ghost_block) {
             self.cover(sprite);
         }
     }
@@ -172,7 +180,7 @@ impl<
     >
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
-        let previous = take(&mut self.cp.hold_block);
+        let previous = mem::take(&mut self.cp.hold_block);
         self.cover(previous);
         self.cp.hold_block = self.renderer.render_hold_block(block);
         self.draw(self.cp.hold_block.clone());
@@ -208,22 +216,21 @@ impl<
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
-        let previous = take(&mut self.cp.blocks_queue);
+        let previous = mem::take(&mut self.cp.blocks_queue);
         self.cover_many(previous);
         self.cp.blocks_queue = self.renderer.render_blocks_queue(blocks);
         self.draw_many(self.cp.blocks_queue.clone());
     }
 
-    fn score_changed(&mut self, score: u32, points: &[Points]) {
-        let previous = take(&mut self.cp.score);
+    fn score_changed(&mut self, score: u32, _points: &[Points]) {
+        let previous = mem::take(&mut self.cp.score);
         self.cover(previous);
         self.cp.score = self.renderer.render_score(score);
         self.draw(self.cp.score.clone());
-        self.points_animation(points);
     }
 
     fn level_changed(&mut self, level: u32) {
-        let previous = take(&mut self.cp.level);
+        let previous = mem::take(&mut self.cp.level);
         self.cover(previous);
         self.cp.level = self.renderer.render_level(level);
         self.draw(self.cp.level.clone());
@@ -236,7 +243,7 @@ impl<
     fn play_pressed(&mut self) {}
 
     fn pause_pressed(&mut self) {
-        let modal = self.renderer.render_modal(self.messages.paused);
+        let modal = self.renderer.render_modal(self.config.messages.paused);
         self.draw_many(modal);
     }
 
@@ -245,7 +252,7 @@ impl<
     }
 
     fn game_over(&mut self) {
-        let modal = self.renderer.render_modal(self.messages.game_over);
+        let modal = self.renderer.render_modal(self.config.messages.game_over);
         self.draw_many(modal);
     }
 
