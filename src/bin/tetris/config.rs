@@ -7,8 +7,26 @@ use crossterm::style::Color;
 use lazy_static::lazy_static;
 use tetris::prelude::*;
 
-pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
+pub const MATRIX_SIZE: usize = 64;
+pub const BOARD_WIDTH: usize = 10;
+pub const BOARD_HEIGHT: usize = 21;
+pub const BLOCK_QUEUE_SIZE: usize = 3;
 
+pub const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
+    move_left: KeyCode::Left,
+    soft_drop: KeyCode::Down,
+    move_right: KeyCode::Right,
+    rotate_right: KeyCode::Up,
+    rotate_left: KeyCode::Char('z'),
+    hard_drop: KeyCode::Char('x'),
+    locking_hard_drop: KeyCode::Char(' '),
+    hold: KeyCode::Char('c'),
+    play: KeyCode::Enter,
+    pause: KeyCode::Char('p'),
+    quit: KeyCode::Esc,
+};
+
+pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 pub const DURATION_COMPUTER: fn(u32) -> Duration = |level| {
     Duration::from_millis(
         ((level as f64 - 1.0)
@@ -17,11 +35,6 @@ pub const DURATION_COMPUTER: fn(u32) -> Duration = |level| {
             * 1000.0) as u64,
     )
 };
-
-pub const MATRIX_SIZE: usize = 64;
-pub const BOARD_WIDTH: usize = 10;
-pub const BOARD_HEIGHT: usize = 21;
-pub const BLOCK_QUEUE_SIZE: usize = 3;
 
 pub const BLOCK_IDS: [BlockId; 7] = [
     BlockId(0),
@@ -52,6 +65,87 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
     initial_block_position: Vec2I::new(4, 2),
     board_offset: 1,
 };
+
+pub const UI_CONFIG: UiConfig = UiConfig {
+    messages: UiMessagesConfig {
+        paused: "PAUSED",
+        game_over: "GAME OVER",
+    },
+    lines_animation_delay: Duration::from_millis(5),
+};
+
+pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
+    SpriteRendererConfig {
+        colors: SrColorsConfig {
+            bg: ColorId::BLACK,
+            border: ColorId(8),
+            score_label: ColorId(3),
+            score_value: ColorId(3),
+            level_label: ColorId(3),
+            level_value: ColorId(3),
+            modal_bg: ColorId::BLACK,
+            modal_border: ColorId(8),
+            modal_text: ColorId(3),
+        },
+        border: [
+            Rectangle::new(Vec2I::new(0, 0), Vec2U::new(1, 64)),
+            Rectangle::new(Vec2I::new(16, 0), Vec2U::new(1, 64)),
+            Rectangle::new(Vec2I::new(47, 0), Vec2U::new(1, 64)),
+            Rectangle::new(Vec2I::new(63, 0), Vec2U::new(1, 64)),
+            Rectangle::new(Vec2I::new(0, 63), Vec2U::new(64, 1)),
+            Rectangle::new(Vec2I::new(1, 0), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(1, 11), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(1, 21), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(1, 53), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(48, 0), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(48, 31), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(48, 41), Vec2U::new(15, 1)),
+        ],
+        score: SrLabeledValueConfig {
+            label_text: "SCO",
+            label: SrTextConfig {
+                position: Vec2I::new(50, 34),
+                gap: Vec2U::new(1, 1),
+            },
+            value_format: SrValueFormatConfig {
+                max_length: 9,
+                wrap_at: 3,
+            },
+            value: SrTextConfig {
+                position: Vec2I::new(50, 44),
+                gap: Vec2U::new(1, 1),
+            },
+        },
+        level: SrLabeledValueConfig {
+            label_text: "LVL",
+            label: SrTextConfig {
+                position: Vec2I::new(3, 14),
+                gap: Vec2U::new(1, 1),
+            },
+            value_format: SrValueFormatConfig {
+                max_length: 3,
+                wrap_at: 3,
+            },
+            value: SrTextConfig {
+                position: Vec2I::new(3, 56),
+                gap: Vec2U::new(1, 1),
+            },
+        },
+        modal: SrModalConfig {
+            display: Rectangle::new(Vec2I::ZERO, Vec2U::new(64, 64)),
+            message: SrTextConfig {
+                position: Vec2I::ZERO,
+                gap: Vec2U::new(1, 1),
+            },
+            padding: Vec2U::new(6, 2),
+            border: Vec2U::new(1, 1),
+        },
+        blocks_queue_position: Vec2I::new(48, 1),
+        board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
+        block_centered_display: Vec2U::new(15, 10),
+        hold_block_position: Vec2I::new(1, 1),
+        cube_size: 3,
+    };
 
 pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     single: ScoredActionConfig::new(
@@ -169,101 +263,6 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         LevelMultiplier::Ignore,
     ),
 };
-
-pub const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
-    move_left: KeyCode::Left,
-    soft_drop: KeyCode::Down,
-    move_right: KeyCode::Right,
-    rotate_right: KeyCode::Up,
-    rotate_left: KeyCode::Char('z'),
-    hard_drop: KeyCode::Char('x'),
-    locking_hard_drop: KeyCode::Char(' '),
-    hold: KeyCode::Char('c'),
-    play: KeyCode::Enter,
-    pause: KeyCode::Char('p'),
-    quit: KeyCode::Esc,
-};
-
-pub const UI_CONFIG: UiConfig = UiConfig {
-    messages: UiMessagesConfig {
-        paused: "PAUSED",
-        game_over: "GAME OVER",
-    },
-    lines_animation_delay: Duration::from_millis(5),
-};
-
-pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
-    SpriteRendererConfig {
-        colors: SrColorsConfig {
-            bg: ColorId::BLACK,
-            border: ColorId(8),
-            score_label: ColorId(3),
-            score_value: ColorId(3),
-            level_label: ColorId(3),
-            level_value: ColorId(3),
-            modal_bg: ColorId::BLACK,
-            modal_border: ColorId(8),
-            modal_text: ColorId(3),
-        },
-        border: [
-            Rectangle::new(Vec2I::new(0, 0), Vec2U::new(1, 64)),
-            Rectangle::new(Vec2I::new(16, 0), Vec2U::new(1, 64)),
-            Rectangle::new(Vec2I::new(47, 0), Vec2U::new(1, 64)),
-            Rectangle::new(Vec2I::new(63, 0), Vec2U::new(1, 64)),
-            Rectangle::new(Vec2I::new(0, 63), Vec2U::new(64, 1)),
-            Rectangle::new(Vec2I::new(1, 0), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(1, 11), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(1, 21), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(1, 53), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(48, 0), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(48, 31), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(48, 41), Vec2U::new(15, 1)),
-        ],
-        score: SrLabeledValueConfig {
-            label_text: "SCO",
-            label: SrTextConfig {
-                position: Vec2I::new(50, 34),
-                gap: Vec2U::new(1, 1),
-            },
-            value_format: SrValueFormatConfig {
-                max_length: 9,
-                wrap_at: 3,
-            },
-            value: SrTextConfig {
-                position: Vec2I::new(50, 44),
-                gap: Vec2U::new(1, 1),
-            },
-        },
-        level: SrLabeledValueConfig {
-            label_text: "LVL",
-            label: SrTextConfig {
-                position: Vec2I::new(3, 14),
-                gap: Vec2U::new(1, 1),
-            },
-            value_format: SrValueFormatConfig {
-                max_length: 3,
-                wrap_at: 3,
-            },
-            value: SrTextConfig {
-                position: Vec2I::new(3, 56),
-                gap: Vec2U::new(1, 1),
-            },
-        },
-        modal: SrModalConfig {
-            display: Rectangle::new(Vec2I::ZERO, Vec2U::new(64, 64)),
-            message: SrTextConfig {
-                position: Vec2I::ZERO,
-                gap: Vec2U::new(1, 1),
-            },
-            padding: Vec2U::new(6, 2),
-            border: Vec2U::new(1, 1),
-        },
-        blocks_queue_position: Vec2I::new(48, 1),
-        board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
-        block_centered_display: Vec2U::new(15, 10),
-        hold_block_position: Vec2I::new(1, 1),
-        cube_size: 3,
-    };
 
 lazy_static! {
     pub static ref COLORS: HashMap<ColorId, Color> = HashMap::from([

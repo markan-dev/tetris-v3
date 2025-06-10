@@ -1,7 +1,7 @@
 use super::GameController;
 use crate::core::game::Game;
 use crate::core::game::components::timer::Timer;
-use crate::core::game::state::{GameState, GameStats, GameStatus};
+use crate::core::game::state::{GameStats, GameStatus};
 use crate::input::input_action_id::InputActionId;
 use crate::input::keyboard::Keyboard;
 
@@ -27,14 +27,6 @@ impl GameControllerImpl {
         }
     }
 
-    fn update(&mut self) -> bool {
-        let quit = self.handle_some_action();
-        if self.status == GameStatus::Active {
-            self.handle_timer();
-        }
-        quit
-    }
-
     fn handle_timer(&mut self) {
         if self.timer.update() {
             self.game.soft_drop(true);
@@ -52,24 +44,6 @@ impl GameControllerImpl {
     fn reset_timer(&mut self) {
         self.timer.set_tick_duration(self.game.state().level);
         self.timer.reset();
-    }
-
-    fn handle_some_action(&mut self) -> bool {
-        self.keyboard.action().is_none_or(|a| self.handle_action(a))
-    }
-
-    fn handle_action(&mut self, action: InputActionId) -> bool {
-        match (action, self.status) {
-            (InputActionId::Game(action), GameStatus::Active) => {
-                self.handle_game_action(action);
-            }
-            (InputActionId::State(action), state) => {
-                self.handle_state_action(action, state);
-            }
-            (InputActionId::Quit, _) => return false,
-            _ => (),
-        }
-        true
     }
 
     fn handle_game_action(&mut self, action: &'static str) {
@@ -92,24 +66,20 @@ impl GameControllerImpl {
         self.check_game_end();
     }
 
-    fn handle_state_action(
-        &mut self,
-        action: &'static str,
-        status: GameStatus,
-    ) {
-        match (action, status) {
+    fn handle_state_action(&mut self, action: &'static str) {
+        match (action, self.status) {
             ("play", GameStatus::Initialized) => {
                 self.status = GameStatus::Active;
                 self.game.play();
                 self.reset_timer();
             }
-            ("pause", _) => self.toggle_state_name(status),
+            ("pause", _) => self.toggle_state_name(),
             _ => (),
         }
     }
 
-    fn toggle_state_name(&mut self, status: GameStatus) {
-        match status {
+    fn toggle_state_name(&mut self) {
+        match self.status {
             GameStatus::Active => {
                 self.status = GameStatus::Paused;
                 self.game.pause();
@@ -127,9 +97,24 @@ impl GameController for GameControllerImpl {
     type Action = InputActionId;
 
     fn play(&mut self) -> GameStats {
-        while self.update() {}
-        let GameState { level, score, .. } = self.game.state();
-        GameStats::new(*level, *score)
+        loop {
+            if let Some(action) = self.keyboard.action() {
+                match (action, self.status) {
+                    (InputActionId::Game(action), GameStatus::Active) => {
+                        self.handle_game_action(action);
+                    }
+                    (InputActionId::State(action), _) => {
+                        self.handle_state_action(action);
+                    }
+                    (InputActionId::Quit, _) => break,
+                    _ => (),
+                }
+            }
+            if self.status == GameStatus::Active {
+                self.handle_timer();
+            }
+        }
+        self.game.state().into()
     }
 }
 
