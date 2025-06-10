@@ -27,7 +27,7 @@ impl GameControllerImpl {
         }
     }
 
-    fn handle_timer(&mut self) {
+    fn tick(&mut self) {
         if self.timer.update() {
             self.game.soft_drop(true);
             self.check_game_end();
@@ -46,7 +46,7 @@ impl GameControllerImpl {
         self.timer.reset();
     }
 
-    fn handle_game_action(&mut self, action: InputAction) {
+    fn game_action(&mut self, action: InputAction) {
         match action {
             InputAction::Move(by) => self.game.move_by(by),
             InputAction::Rotate(by) => self.game.rotate(by),
@@ -96,14 +96,12 @@ impl GameController for GameControllerImpl {
                     }
                     (InputAction::Pause, _) => self.toggle_pause(),
                     (InputAction::Quit, _) => break,
-                    (game_action, GameStatus::Active) => {
-                        self.handle_game_action(game_action);
-                    }
+                    (action, GameStatus::Active) => self.game_action(action),
                     _ => (),
                 }
             }
             if self.status == GameStatus::Active {
-                self.handle_timer();
+                self.tick();
             }
         }
         self.game.state().into()
