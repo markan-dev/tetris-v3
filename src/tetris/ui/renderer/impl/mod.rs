@@ -145,8 +145,7 @@ impl<
             .collect()
     }
 
-    #[allow(clippy::cast_possible_wrap)]
-    #[allow(clippy::cast_possible_truncation)]
+    #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
     fn render_board(
         &self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
@@ -241,8 +240,7 @@ impl<
             .translated(self.config.hold_block_position)
     }
 
-    #[allow(clippy::cast_possible_wrap)]
-    #[allow(clippy::cast_possible_truncation)]
+    #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
     fn render_lines_animation_frames(&self, indices: &[usize]) -> Vec<Sprite> {
         let cube_shape = Shape::from(Vec2U::new(1, self.config.cube_size));
         let lines_mask = indices
