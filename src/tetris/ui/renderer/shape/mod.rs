@@ -1,3 +1,7 @@
+mod concat;
+
+pub use concat::*;
+
 use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::renderer::utils::rectangle_pixels;

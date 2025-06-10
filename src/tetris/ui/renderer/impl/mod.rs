@@ -10,7 +10,7 @@ use crate::ui::renderer::config::{
     SpriteRendererConfig, SrTextConfig, SrValueFormatConfig,
 };
 use crate::ui::renderer::utils::rectangle_pixels;
-use crate::ui::renderer::{Shape, Sprite};
+use crate::ui::renderer::{HConcat, Shape, Sprite, VConcat};
 
 pub struct SpriteRendererImpl<
     'a,
@@ -65,30 +65,15 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
         color_id: ColorId,
         config: &SrTextConfig,
     ) -> Sprite {
-        let mut line_shapes = text.as_ref().lines().map(|l| {
-            let mut shapes = l
-                .chars()
-                .map(|c| self.font.get(&c).cloned().unwrap_or_default());
-            let first = shapes.next().unwrap_or_default();
-            shapes.fold(first, |acc, s| {
-                let offset = Vec2I::new((acc.size.x + config.gaps.x) as i32, 0);
-                let x = acc.size.x + config.gaps.x + s.size.x;
-                let y = s.size.y.max(acc.size.y);
-                let size = Vec2U::new(x, y);
-                let pixels = [acc.pixels, s.pixels.translated(offset)].concat();
-                Shape::new(size, pixels)
+        let shape = text
+            .as_ref()
+            .lines()
+            .map(|l| {
+                l.chars()
+                    .map(|c| self.font.get(&c).cloned().unwrap_or_default())
+                    .h_concat(config.gap.x)
             })
-        });
-        let first = line_shapes.next().unwrap_or_default();
-        let shape = line_shapes
-            .fold(first, |acc, l| {
-                let offset = Vec2I::new(0, (acc.size.y + config.gaps.y) as i32);
-                let x = l.size.x.max(acc.size.x);
-                let y = acc.size.y + config.gaps.y + l.size.y;
-                let size = Vec2U::new(x, y);
-                let pixels = [acc.pixels, l.pixels.translated(offset)].concat();
-                Shape::new(size, pixels)
-            })
+            .v_concat(config.gap.y)
             .translated(config.position);
         Sprite::new(shape, color_id)
     }

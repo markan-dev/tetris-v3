@@ -220,7 +220,7 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             label_text: "SCO",
             label: SrTextConfig {
                 position: Vec2I::new(50, 34),
-                gaps: Vec2U::new(1, 1),
+                gap: Vec2U::new(1, 1),
             },
             value_format: SrValueFormatConfig {
                 max_length: 9,
@@ -228,14 +228,14 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             },
             value: SrTextConfig {
                 position: Vec2I::new(50, 44),
-                gaps: Vec2U::new(1, 1),
+                gap: Vec2U::new(1, 1),
             },
         },
         level: SrLabeledValueConfig {
             label_text: "LVL",
             label: SrTextConfig {
                 position: Vec2I::new(3, 14),
-                gaps: Vec2U::new(1, 1),
+                gap: Vec2U::new(1, 1),
             },
             value_format: SrValueFormatConfig {
                 max_length: 3,
@@ -243,14 +243,14 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             },
             value: SrTextConfig {
                 position: Vec2I::new(3, 56),
-                gaps: Vec2U::new(1, 1),
+                gap: Vec2U::new(1, 1),
             },
         },
         modal: SrModalConfig {
             display: Rectangle::new(Vec2I::ZERO, Vec2U::new(64, 64)),
             message: SrTextConfig {
                 position: Vec2I::ZERO,
-                gaps: Vec2U::new(1, 1),
+                gap: Vec2U::new(1, 1),
             },
             padding: Vec2U::new(6, 2),
             border: Vec2U::new(1, 1),
