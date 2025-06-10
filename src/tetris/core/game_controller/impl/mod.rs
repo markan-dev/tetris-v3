@@ -2,13 +2,13 @@ use super::GameController;
 use crate::core::game::Game;
 use crate::core::game::components::timer::Timer;
 use crate::core::game::state::{GameStats, GameStatus};
-use crate::input::input_action_id::InputActionId;
+use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
 
 pub struct GameControllerImpl {
     status: GameStatus,
     timer: Box<dyn Timer>,
-    keyboard: Box<dyn Keyboard<Action = InputActionId>>,
+    keyboard: Box<dyn Keyboard<Action = InputAction>>,
     game: Box<dyn Game>,
 }
 
@@ -16,7 +16,7 @@ impl GameControllerImpl {
     #[must_use]
     pub fn new(
         timer: Box<dyn Timer>,
-        keyboard: Box<dyn Keyboard<Action = InputActionId>>,
+        keyboard: Box<dyn Keyboard<Action = InputAction>>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
@@ -46,18 +46,15 @@ impl GameControllerImpl {
         self.timer.reset();
     }
 
-    fn handle_game_action(&mut self, action: &'static str) {
+    fn handle_game_action(&mut self, action: InputAction) {
         match action {
-            "move_left" => self.game.move_by(-1),
-            "move_right" => self.game.move_by(1),
-            "rotate_left" => self.game.rotate(true),
-            "rotate_right" => self.game.rotate(false),
+            InputAction::Move(by) => self.game.move_by(by),
+            InputAction::Rotate(by) => self.game.rotate(by),
             action => {
                 match action {
-                    "hard_drop" => self.game.hard_drop(false),
-                    "locking_hard_drop" => self.game.hard_drop(true),
-                    "soft_drop" => self.game.soft_drop(false),
-                    "hold" => self.game.hold(),
+                    InputAction::HardDrop(lock) => self.game.hard_drop(lock),
+                    InputAction::SoftDrop => self.game.soft_drop(false),
+                    InputAction::Hold => self.game.hold(),
                     _ => (),
                 }
                 self.reset_timer();
@@ -66,19 +63,7 @@ impl GameControllerImpl {
         self.check_game_end();
     }
 
-    fn handle_state_action(&mut self, action: &'static str) {
-        match (action, self.status) {
-            ("play", GameStatus::Initialized) => {
-                self.status = GameStatus::Active;
-                self.game.play();
-                self.reset_timer();
-            }
-            ("pause", _) => self.toggle_state_name(),
-            _ => (),
-        }
-    }
-
-    fn toggle_state_name(&mut self) {
+    fn toggle_pause(&mut self) {
         match self.status {
             GameStatus::Active => {
                 self.status = GameStatus::Paused;
@@ -94,19 +79,22 @@ impl GameControllerImpl {
 }
 
 impl GameController for GameControllerImpl {
-    type Action = InputActionId;
+    type Action = InputAction;
 
     fn play(&mut self) -> GameStats {
         loop {
             if let Some(action) = self.keyboard.action() {
                 match (action, self.status) {
-                    (InputActionId::Game(action), GameStatus::Active) => {
-                        self.handle_game_action(action);
+                    (InputAction::Play, GameStatus::Initialized) => {
+                        self.status = GameStatus::Active;
+                        self.game.play();
+                        self.reset_timer();
                     }
-                    (InputActionId::State(action), _) => {
-                        self.handle_state_action(action);
+                    (InputAction::Pause, _) => self.toggle_pause(),
+                    (InputAction::Quit, _) => break,
+                    (game_action, GameStatus::Active) => {
+                        self.handle_game_action(game_action);
                     }
-                    (InputActionId::Quit, _) => break,
                     _ => (),
                 }
             }
@@ -131,17 +119,17 @@ mod tests {
 
     #[test_case(
         [
-            InputActionId::Quit,
-            InputActionId::Game("move_left"),
-            InputActionId::Game("soft_drop"),
-            InputActionId::Game("move_right"),
-            InputActionId::Game("rotate_right"),
-            InputActionId::Game("rotate_left"),
-            InputActionId::Game("hard_drop"),
-            InputActionId::Game("locking_hard_drop"),
-            InputActionId::Game("hold"),
-            InputActionId::State("play"),
-            InputActionId::State("pause"),
+            InputAction::Quit,
+            InputAction::Move(-1),
+            InputAction::SoftDrop,
+            InputAction::Move(1),
+            InputAction::Rotate(1),
+            InputAction::Rotate(-1),
+            InputAction::HardDrop(false),
+            InputAction::HardDrop(true),
+            InputAction::Hold,
+            InputAction::Play,
+            InputAction::Pause,
         ],
         None,
         GameStatus::Initialized,
@@ -150,16 +138,16 @@ mod tests {
     )]
     #[test_case(
         [
-            InputActionId::Game("move_left"),
-            InputActionId::Game("soft_drop"),
-            InputActionId::Game("move_right"),
-            InputActionId::Game("rotate_right"),
-            InputActionId::Game("rotate_left"),
-            InputActionId::Game("hard_drop"),
-            InputActionId::Game("locking_hard_drop"),
-            InputActionId::Game("hold"),
-            InputActionId::State("pause"),
-            InputActionId::Quit,
+            InputAction::Move(-1),
+            InputAction::SoftDrop,
+            InputAction::Move(1),
+            InputAction::Rotate(1),
+            InputAction::Rotate(-1),
+            InputAction::HardDrop(false),
+            InputAction::HardDrop(true),
+            InputAction::Hold,
+            InputAction::Pause,
+            InputAction::Quit,
         ],
         None,
         GameStatus::Initialized,
@@ -168,16 +156,16 @@ mod tests {
     )]
     #[test_case(
         [
-            InputActionId::State("play"),
-            InputActionId::Game("move_left"),
-            InputActionId::Game("soft_drop"),
-            InputActionId::Game("move_right"),
-            InputActionId::Game("rotate_right"),
-            InputActionId::State("play"),
-            InputActionId::Game("rotate_left"),
-            InputActionId::Game("hard_drop"),
-            InputActionId::Game("locking_hard_drop"),
-            InputActionId::Game("hold"),
+            InputAction::Play,
+            InputAction::Move(-1),
+            InputAction::SoftDrop,
+            InputAction::Move(1),
+            InputAction::Rotate(1),
+            InputAction::Play,
+            InputAction::Rotate(-1),
+            InputAction::HardDrop(false),
+            InputAction::HardDrop(true),
+            InputAction::Hold,
         ],
         None,
         GameStatus::Active,
@@ -186,9 +174,9 @@ mod tests {
             "Move(-1)",
             "SoftDrop(false)",
             "Move(1)",
-            "Rotate(false)",
+            "Rotate(1)",
             "SoftDrop(true)",
-            "Rotate(true)",
+            "Rotate(-1)",
             "HardDrop(false)",
             "HardDrop(true)",
             "Hold",
@@ -198,17 +186,17 @@ mod tests {
     )]
     #[test_case(
         [
-            InputActionId::State("play"),
-            InputActionId::State("pause"),
-            InputActionId::State("play"),
-            InputActionId::Game("move_left"),
-            InputActionId::Game("soft_drop"),
-            InputActionId::Game("move_right"),
-            InputActionId::Game("rotate_right"),
-            InputActionId::Game("rotate_left"),
-            InputActionId::Game("hard_drop"),
-            InputActionId::Game("locking_hard_drop"),
-            InputActionId::Game("hold"),
+            InputAction::Play,
+            InputAction::Pause,
+            InputAction::Play,
+            InputAction::Move(-1),
+            InputAction::SoftDrop,
+            InputAction::Move(1),
+            InputAction::Rotate(1),
+            InputAction::Rotate(-1),
+            InputAction::HardDrop(false),
+            InputAction::HardDrop(true),
+            InputAction::Hold,
         ],
         None,
         GameStatus::Paused,
@@ -220,18 +208,18 @@ mod tests {
     )]
     #[test_case(
         [
-            InputActionId::State("play"),
-            InputActionId::State("pause"),
-            InputActionId::Game("move_left"),
-            InputActionId::Game("soft_drop"),
-            InputActionId::Game("move_right"),
-            InputActionId::Game("rotate_right"),
-            InputActionId::Game("rotate_left"),
-            InputActionId::State("pause"),
-            InputActionId::State("play"),
-            InputActionId::Game("hard_drop"),
-            InputActionId::Game("locking_hard_drop"),
-            InputActionId::Game("hold"),
+            InputAction::Play,
+            InputAction::Pause,
+            InputAction::Move(-1),
+            InputAction::SoftDrop,
+            InputAction::Move(1),
+            InputAction::Rotate(1),
+            InputAction::Rotate(-1),
+            InputAction::Pause,
+            InputAction::Play,
+            InputAction::HardDrop(false),
+            InputAction::HardDrop(true),
+            InputAction::Hold,
         ],
         None,
         GameStatus::Active,
@@ -248,13 +236,13 @@ mod tests {
     )]
     #[test_case(
         [
-            InputActionId::State("play"),
-            InputActionId::Game("move_left"),
-            InputActionId::Game("soft_drop"),
-            InputActionId::Game("rotate_right"),
-            InputActionId::Game("move_right"),
-            InputActionId::Game("locking_hard_drop"),
-            InputActionId::Game("hold"),
+            InputAction::Play,
+            InputAction::Move(-1),
+            InputAction::SoftDrop,
+            InputAction::Rotate(1),
+            InputAction::Move(1),
+            InputAction::HardDrop(true),
+            InputAction::Hold,
         ],
         Some(4),
         GameStatus::Ended,
@@ -262,12 +250,12 @@ mod tests {
             "Play",
             "Move(-1)",
             "SoftDrop(false)",
-            "Rotate(false)",
+            "Rotate(1)",
         ];
         "ended"
     )]
     fn test_play<const N: usize>(
-        input_actions: [InputActionId; N],
+        input_actions: [InputAction; N],
         end_after: Option<u32>,
         expected_status: GameStatus,
         expected_called_methods: &[&str],
@@ -275,7 +263,7 @@ mod tests {
         let called_methods = Rc::new(RefCell::new(Vec::new()));
         let mut controller = GameControllerImpl::new(
             Box::new(TimerMock::new(5)),
-            Box::new(KeyboardMock::new(input_actions, InputActionId::Quit)),
+            Box::new(KeyboardMock::new(input_actions, InputAction::Quit)),
             Box::new(GameMock::new(called_methods.clone(), end_after)),
         );
         controller.play();

@@ -46,8 +46,8 @@ impl Game for GameMock {
         self.add_method_name(format!("Move({by:?})").into());
     }
 
-    fn rotate(&mut self, left: bool) {
-        self.add_method_name(format!("Rotate({left:?})").into());
+    fn rotate(&mut self, by: i32) {
+        self.add_method_name(format!("Rotate({by:?})").into());
     }
 
     fn hard_drop(&mut self, lock: bool) {

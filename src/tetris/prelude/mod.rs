@@ -13,7 +13,7 @@ pub use super::core::game::{
 };
 pub use super::core::game_controller::{GameController, GameControllerImpl};
 pub use super::core::{Vec2I, Vec2U};
-pub use super::input::controls::{ControlsConfig, ControlsImpl};
+pub use super::input::InputAction;
 pub use super::input::keyboard::r#impl::ConsoleKeyboardImpl;
 pub use super::points;
 pub use super::ui::UiImpl;

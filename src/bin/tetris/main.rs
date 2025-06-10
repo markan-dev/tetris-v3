@@ -9,10 +9,7 @@ use rand::rng;
 use tetris::prelude::*;
 
 fn main() {
-    let keyboard = {
-        let controls = ControlsImpl::new(&CONTROLS_CONFIG);
-        ConsoleKeyboardImpl::new(Box::new(controls))
-    };
+    let keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
 
     let timer = {
         let time_getter = SystemTime::now;

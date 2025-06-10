@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::io;
 use std::time::Duration;
 
@@ -7,17 +8,16 @@ use crossterm::terminal::{
     Clear, ClearType, disable_raw_mode, enable_raw_mode,
 };
 
-use crate::input::controls::Controls;
-use crate::input::input_action_id::InputActionId;
+use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
 
-pub struct ConsoleKeyboardImpl {
-    controls: Box<dyn Controls<KeyId = KeyCode>>,
+pub struct ConsoleKeyboardImpl<'a> {
+    controls: &'a HashMap<KeyCode, InputAction>,
 }
 
-impl ConsoleKeyboardImpl {
+impl<'a> ConsoleKeyboardImpl<'a> {
     #[must_use]
-    pub fn new(controls: Box<dyn Controls<KeyId = KeyCode>>) -> Self {
+    pub fn new(controls: &'a HashMap<KeyCode, InputAction>) -> Self {
         enable_raw_mode().unwrap();
         Self { controls }
     }
@@ -25,7 +25,7 @@ impl ConsoleKeyboardImpl {
     fn read_key() -> Option<KeyCode> {
         match read().unwrap() {
             Event::Key(key) => Some(key.code),
-            Event::Resize(_, _) => {
+            Event::Resize(..) => {
                 io::stdout().execute(Clear(ClearType::All)).unwrap();
                 None
             }
@@ -34,19 +34,19 @@ impl ConsoleKeyboardImpl {
     }
 }
 
-impl Drop for ConsoleKeyboardImpl {
+impl Drop for ConsoleKeyboardImpl<'_> {
     fn drop(&mut self) {
         disable_raw_mode().unwrap();
     }
 }
 
-impl Keyboard for ConsoleKeyboardImpl {
-    type Action = InputActionId;
+impl Keyboard for ConsoleKeyboardImpl<'_> {
+    type Action = InputAction;
 
     fn action(&mut self) -> Option<Self::Action> {
         let pressed_key = poll(Duration::from_millis(8))
             .unwrap()
             .then(Self::read_key)?;
-        self.controls.action(pressed_key).copied()
+        pressed_key.and_then(|key| self.controls.get(&key).cloned())
     }
 }

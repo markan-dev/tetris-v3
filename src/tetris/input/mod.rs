@@ -1,3 +1,4 @@
-pub mod controls;
-pub mod input_action_id;
+mod action;
 pub mod keyboard;
+
+pub use action::*;

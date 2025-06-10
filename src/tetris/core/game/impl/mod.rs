@@ -24,12 +24,14 @@ pub struct GameImpl<
 }
 
 #[must_use]
-const fn next_rotation(initial_rotation: usize, left: bool) -> usize {
-    if left {
-        (initial_rotation + MAX_BLOCK_ROTATION - 1) % MAX_BLOCK_ROTATION
-    } else {
-        (initial_rotation + 1) % MAX_BLOCK_ROTATION
-    }
+#[allow(
+    clippy::cast_sign_loss,
+    clippy::cast_possible_wrap,
+    clippy::cast_possible_truncation
+)]
+const fn next_rotation(initial_rotation: usize, by: i32) -> usize {
+    ((initial_rotation + MAX_BLOCK_ROTATION) as i32 + by) as usize
+        % MAX_BLOCK_ROTATION
 }
 
 impl<
@@ -360,8 +362,8 @@ impl<
         }
     }
 
-    fn rotate(&mut self, left: bool) {
-        let new_rotation = next_rotation(self.blocks.falling.rotation, left);
+    fn rotate(&mut self, by: i32) {
+        let new_rotation = next_rotation(self.blocks.falling.rotation, by);
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
             self.rotate_and_refresh(new_rotation, rotated_points);
         }
@@ -500,12 +502,12 @@ mod tests {
         let mut game = create_game();
         game.blocks.falling.position = Vec2I::ZERO;
         for _ in 0..2 {
-            game.rotate(false);
+            game.rotate(1);
             assert_eq!(game.blocks.falling.rotation, 1);
             assert_eq!(game.blocks.falling.points, points![(0, 0), (0, 1)]);
         }
         for _ in 0..2 {
-            game.rotate(true);
+            game.rotate(-1);
             assert_eq!(game.blocks.falling.rotation, 0);
             assert_eq!(game.blocks.falling.points, points![(0, 0), (1, 0)]);
         }

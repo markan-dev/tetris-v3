@@ -12,19 +12,32 @@ pub const BOARD_WIDTH: usize = 10;
 pub const BOARD_HEIGHT: usize = 21;
 pub const BLOCK_QUEUE_SIZE: usize = 3;
 
-pub const CONTROLS_CONFIG: ControlsConfig<KeyCode> = ControlsConfig {
-    move_left: KeyCode::Left,
-    soft_drop: KeyCode::Down,
-    move_right: KeyCode::Right,
-    rotate_right: KeyCode::Up,
-    rotate_left: KeyCode::Char('z'),
-    hard_drop: KeyCode::Char('x'),
-    locking_hard_drop: KeyCode::Char(' '),
-    hold: KeyCode::Char('c'),
-    play: KeyCode::Enter,
-    pause: KeyCode::Char('p'),
-    quit: KeyCode::Esc,
-};
+lazy_static! {
+    pub static ref COLORS: HashMap<ColorId, Color> = HashMap::from([
+        (ColorId(0), Color::Black),
+        (ColorId(1), Color::Cyan),
+        (ColorId(2), Color::Yellow),
+        (ColorId(3), Color::Red),
+        (ColorId(4), Color::Green),
+        (ColorId(5), Color::Magenta),
+        (ColorId(6), Color::DarkBlue),
+        (ColorId(7), Color::DarkYellow),
+        (ColorId(8), Color::White),
+    ]);
+    pub static ref CONTROLS: HashMap<KeyCode, InputAction> = HashMap::from([
+        (KeyCode::Left, InputAction::Move(-1)),
+        (KeyCode::Down, InputAction::SoftDrop),
+        (KeyCode::Right, InputAction::Move(1)),
+        (KeyCode::Up, InputAction::Rotate(1)),
+        (KeyCode::Char('z'), InputAction::Rotate(-1)),
+        (KeyCode::Char('x'), InputAction::HardDrop(false)),
+        (KeyCode::Char(' '), InputAction::HardDrop(true)),
+        (KeyCode::Char('c'), InputAction::Hold),
+        (KeyCode::Enter, InputAction::Play),
+        (KeyCode::Char('p'), InputAction::Pause),
+        (KeyCode::Esc, InputAction::Quit),
+    ]);
+}
 
 pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
 pub const DURATION_COMPUTER: fn(u32) -> Duration = |level| {
@@ -265,18 +278,6 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
 };
 
 lazy_static! {
-    pub static ref COLORS: HashMap<ColorId, Color> = HashMap::from([
-        (ColorId(0), Color::Black),
-        (ColorId(1), Color::Cyan),
-        (ColorId(2), Color::Yellow),
-        (ColorId(3), Color::Red),
-        (ColorId(4), Color::Green),
-        (ColorId(5), Color::Magenta),
-        (ColorId(6), Color::DarkBlue),
-        (ColorId(7), Color::DarkYellow),
-        (ColorId(8), Color::White),
-    ]);
-
     #[rustfmt::skip]
     pub static ref FONT: HashMap<char, Shape> = HashMap::from([
         ('A', Shape::from([
