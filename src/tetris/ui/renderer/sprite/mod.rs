@@ -1,7 +1,7 @@
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::prelude::Shape;
 use crate::ui::color::ColorId;
+use crate::ui::renderer::Shape;
 use crate::ui::renderer::utils::rectangle_pixels;
 
 #[derive(Default, Clone, Debug)]

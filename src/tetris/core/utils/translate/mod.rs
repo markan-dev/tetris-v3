@@ -1,8 +1,7 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockRange;
-use crate::prelude::Shape;
 use crate::ui::UiBlock;
-use crate::ui::renderer::Sprite;
+use crate::ui::renderer::{Shape, Sprite};
 
 pub trait Translate {
     #[must_use]

@@ -138,13 +138,16 @@ impl<
     fn cover_falling_block(&mut self) {
         let previous_falling_block = take(&mut self.cp.falling_block);
         self.cover(previous_falling_block);
-        let previous_ghost_block = take(&mut self.cp.ghost_block);
-        _ = previous_ghost_block.map(|b| self.cover(b));
+        if let Some(sprite) = take(&mut self.cp.ghost_block) {
+            self.cover(sprite);
+        }
     }
 
     fn draw_falling_block(&mut self) {
         self.draw(self.cp.falling_block.clone());
-        _ = self.cp.ghost_block.clone().map(|b| self.draw(b));
+        if let Some(sprite) = self.cp.ghost_block.clone() {
+            self.draw(sprite);
+        }
     }
 }
 

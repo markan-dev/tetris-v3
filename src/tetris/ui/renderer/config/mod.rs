@@ -3,12 +3,14 @@ mod labeled_value;
 mod letter;
 mod modal;
 mod text;
+mod value_format;
 
 pub use colors::*;
 pub use labeled_value::*;
 pub use letter::*;
 pub use modal::*;
 pub use text::*;
+pub use value_format::*;
 
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::renderer::Rectangle;

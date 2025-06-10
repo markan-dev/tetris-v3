@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::mem::take;
 
 use super::SpriteRenderer;
 use crate::core::block::{BlockId, BlockRange};
@@ -7,7 +6,9 @@ use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::UiBlock;
 use crate::ui::color::ColorId;
-use crate::ui::renderer::config::{SpriteRendererConfig, SrTextConfig};
+use crate::ui::renderer::config::{
+    SpriteRendererConfig, SrTextConfig, SrValueFormatConfig,
+};
 use crate::ui::renderer::utils::rectangle_pixels;
 use crate::ui::renderer::{Shape, Sprite};
 
@@ -58,61 +59,36 @@ impl<'a, 'b, const BLOCK_SIZE: usize, const BORDERS: usize>
     }
 
     #[allow(clippy::cast_possible_wrap)]
-    fn str_sprite(
+    pub fn str_sprite(
         &self,
         text: impl AsRef<str>,
         color_id: ColorId,
         config: &SrTextConfig,
     ) -> Sprite {
-        let mut line_sprites = self.line_sprites(text, config).into_iter();
-        let first = line_sprites.next().unwrap_or_default();
-        let shape = line_sprites
+        let mut line_shapes = text.as_ref().lines().map(|l| {
+            let mut shapes = l
+                .chars()
+                .map(|c| self.font.get(&c).cloned().unwrap_or_default());
+            let first = shapes.next().unwrap_or_default();
+            shapes.fold(first, |Shape { size, pixels }, s| {
+                let offset = Vec2I::new((size.x + config.gaps.x) as i32, 0);
+                let x = size.x + config.gaps.x + s.size.x;
+                let y = if s.size.y > size.y { s.size.y } else { size.y };
+                let size = Vec2U::new(x, y);
+                Shape::new(size, [pixels, s.pixels.translated(offset)].concat())
+            })
+        });
+        let first = line_shapes.next().unwrap_or_default();
+        let shape = line_shapes
             .fold(first, |Shape { size, pixels }, l| {
                 let offset = Vec2I::new(0, (size.y + config.gaps.y) as i32);
                 let x = if l.size.x > size.x { l.size.x } else { size.x };
-                let y = size.y + l.size.y + config.gaps.y;
+                let y = size.y + config.gaps.y + l.size.y;
                 let size = Vec2U::new(x, y);
                 Shape::new(size, [pixels, l.pixels.translated(offset)].concat())
             })
             .translated(config.position);
         Sprite::new(shape, color_id)
-    }
-
-    #[allow(clippy::cast_possible_wrap)]
-    fn line_sprites(
-        &self,
-        text: impl AsRef<str>,
-        config: &SrTextConfig,
-    ) -> Vec<Shape> {
-        let mut lines = Vec::new();
-        let mut line = Shape::default();
-        for c in text.as_ref().chars() {
-            let shape = self.font.get(&c).cloned().unwrap_or_default();
-            let should_break_line = c == '\n'
-                || line.size.x > 0
-                    && line.size.x + config.gaps.x + shape.size.x
-                        > config.max_width;
-            if should_break_line {
-                lines.push(take(&mut line));
-            }
-            if c != '\n' {
-                if line.size.x == 0 {
-                    line = shape;
-                } else {
-                    line.pixels.append(&mut shape.pixels.translated(
-                        Vec2I::new((line.size.x + config.gaps.x) as i32, 0),
-                    ));
-                    line.size.x += shape.size.x + config.gaps.x;
-                    if shape.size.y > line.size.y {
-                        line.size.y = shape.size.y;
-                    }
-                }
-            }
-        }
-        if line.size.x > 0 {
-            lines.push(line);
-        }
-        lines
     }
 }
 
@@ -120,13 +96,20 @@ const fn block_color(BlockId(id): BlockId) -> ColorId {
     ColorId(id + 1)
 }
 
-fn format_value(value: u32, length: usize) -> String {
+fn format_value(value: u32, config: &SrValueFormatConfig) -> String {
     let text = value.to_string();
-    if text.len() > length {
-        "9".repeat(length)
+    let fixed_width_text = if text.len() > config.max_length {
+        str::repeat("9", config.max_length)
     } else {
-        format!("{text: >length$}")
-    }
+        format!("{text: >0$}", config.max_length)
+    };
+    fixed_width_text
+        .chars()
+        .collect::<Vec<_>>()
+        .chunks(config.wrap_at)
+        .map(|c| c.iter().collect::<String>())
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 impl<
@@ -219,7 +202,7 @@ impl<
 
     fn render_score(&self, score: u32) -> Sprite {
         self.str_sprite(
-            format_value(score, self.config.score.value_length),
+            format_value(score, &self.config.score.value_format),
             self.config.colors.score_value,
             &self.config.score.value,
         )
@@ -227,7 +210,7 @@ impl<
 
     fn render_level(&self, level: u32) -> Sprite {
         self.str_sprite(
-            format_value(level, self.config.level.value_length),
+            format_value(level, &self.config.level.value_format),
             self.config.colors.level_value,
             &self.config.level.value,
         )
