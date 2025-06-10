@@ -2,7 +2,7 @@
 
 mod config;
 
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use config::*;
 use rand::rng;
@@ -16,23 +16,13 @@ fn main() {
 
     let timer = {
         let time_getter = SystemTime::now;
-        let duration_computer = |level| {
-            Duration::from_millis(
-                ((level as f64 - 1.0)
-                    .mul_add(-0.007, 0.8)
-                    .powi(level as i32 - 1)
-                    * 1000.0) as u64,
-            )
-        };
-
-        TimerImpl::new(Box::new(time_getter), Box::new(duration_computer))
+        TimerImpl::new(Box::new(time_getter), Box::new(&DURATION_COMPUTER))
     };
 
     let ui = {
         let matrix_display =
             ConsoleMatrixDisplayImpl::<MATRIX_SIZE, MATRIX_SIZE>::new(&COLORS);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
-
         UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
             &UI_MESSAGES,
             Box::new(matrix_display),
@@ -45,7 +35,6 @@ fn main() {
         let bag = BlocksBagImpl::new(&BLOCK_IDS, Box::new(rng()));
         let level_computer = FixedLevelComputerImpl::new(10);
         let score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
-
         GameComponents {
             board: Box::new(board),
             blocks_bag: Box::new(bag),
@@ -60,7 +49,6 @@ fn main() {
             initial_level: 1,
             ghost_enabled: true,
         };
-
         GameImpl::new(&GAME_CONFIG, &options, components)
     };
 

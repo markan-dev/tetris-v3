@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::ops::Mul;
+use std::time::Duration;
 
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
@@ -7,6 +8,15 @@ use lazy_static::lazy_static;
 use tetris::prelude::*;
 
 pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
+
+pub const DURATION_COMPUTER: fn(u32) -> Duration = |level| {
+    Duration::from_millis(
+        ((level as f64 - 1.0)
+            .mul_add(-0.007, 0.8)
+            .powi(level as i32 - 1)
+            * 1000.0) as u64,
+    )
+};
 
 pub const MATRIX_SIZE: usize = 64;
 pub const BOARD_WIDTH: usize = 10;
