@@ -4,7 +4,7 @@ use crate::ui::color::ColorId;
 use crate::ui::renderer::Shape;
 use crate::ui::renderer::utils::rectangle_pixels;
 
-#[derive(Default, Clone, Debug)]
+#[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub struct Sprite {
     pub size: Vec2U,
     pub pixels: Vec<Vec2I>,

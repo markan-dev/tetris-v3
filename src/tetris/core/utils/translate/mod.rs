@@ -36,14 +36,14 @@ impl Translate for BlockRange {
     }
 }
 
-impl Translate for Sprite {
+impl Translate for Shape {
     fn translated(self, position: Vec2I) -> Self {
         let pixels = self.pixels.translated(position);
         Self { pixels, ..self }
     }
 }
 
-impl Translate for Shape {
+impl Translate for Sprite {
     fn translated(self, position: Vec2I) -> Self {
         let pixels = self.pixels.translated(position);
         Self { pixels, ..self }
@@ -55,8 +55,10 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::core::Vec2U;
     use crate::core::block::BlockId;
     use crate::points;
+    use crate::prelude::ColorId;
     #[test]
     fn test_translated_list() {
         let list = points![(1, 2), (3, 4), (5, 6)];
@@ -95,12 +97,27 @@ mod tests {
     }
 
     #[test]
-    fn test_translated_sprite() {
-        panic!();
+    fn test_translated_shape() {
+        let shape = Shape::new(Vec2U::ZERO, points![(1, 2), (3, 4)].to_vec());
+        let translated = shape.translated(Vec2I::new(3, 2));
+        let expected =
+            Shape::new(Vec2U::ZERO, points![(4, 4), (6, 6)].to_vec());
+
+        assert_eq!(translated, expected);
     }
 
     #[test]
-    fn test_translated_shape() {
-        panic!();
+    fn test_translated_sprite() {
+        let sprite = Sprite::new(
+            Shape::new(Vec2U::ZERO, points![(1, 2), (3, 4)].to_vec()),
+            ColorId::BLACK,
+        );
+        let translated = sprite.translated(Vec2I::new(3, 2));
+        let expected = Sprite::new(
+            Shape::new(Vec2U::ZERO, points![(4, 4), (6, 6)].to_vec()),
+            ColorId::BLACK,
+        );
+
+        assert_eq!(translated, expected);
     }
 }

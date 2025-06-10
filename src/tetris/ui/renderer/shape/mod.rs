@@ -2,7 +2,7 @@ use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::renderer::utils::rectangle_pixels;
 
-#[derive(Default, Clone, Debug)]
+#[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub struct Shape {
     pub size: Vec2U,
     pub pixels: Vec<Vec2I>,
