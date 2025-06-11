@@ -21,7 +21,7 @@ impl TickTimer {
         }
         self.elapsed_time += delta;
         let mut tick_count = 0;
-        while self.elapsed_time > self.duration {
+        while self.elapsed_time >= self.duration {
             tick_count += 1;
             self.elapsed_time -= self.duration;
         }
@@ -36,21 +36,46 @@ impl TickTimer {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
     use super::*;
 
     #[test]
     fn test_new() {
-        panic!()
+        let timer = TickTimer::new(Duration::from_millis(1));
+        let expected = TickTimer {
+            duration: Duration::from_millis(1),
+            elapsed_time: Duration::ZERO,
+        };
+
+        assert_eq!(timer, expected);
+    }
+
+    #[test_case(Duration::from_millis(1), 0; "0")]
+    #[test_case(Duration::from_millis(2), 1; "1")]
+    #[test_case(Duration::from_millis(5), 2; "2")]
+    fn test_tick_count(delta: Duration, tick_count: u32) {
+        let mut timer = TickTimer::new(Duration::from_millis(2));
+
+        assert_eq!(timer.tick_count(delta), tick_count);
     }
 
     #[test]
-    fn test_tick() {
-        panic!()
+    fn test_tick_count_zero_duration() {
+        let mut timer = TickTimer::new(Duration::ZERO);
+
+        assert_eq!(timer.tick_count(Duration::from_millis(0)), 1);
+        assert_eq!(timer.tick_count(Duration::from_millis(100)), 1);
     }
 
     #[test]
     fn test_reset() {
-        panic!()
+        let mut timer = TickTimer {
+            duration: Duration::ZERO,
+            elapsed_time: Duration::from_millis(100),
+        };
+        timer.reset();
+
+        assert_eq!(timer.elapsed_time, Duration::ZERO);
     }
 }
