@@ -91,9 +91,11 @@ impl<
     }
 
     fn cover_falling_block(&mut self) {
-        self.buffer.cover(mem::take(&mut self.sp.falling_block));
-        if let Some(sprite) = mem::take(&mut self.sp.ghost_block) {
-            self.buffer.cover(sprite);
+        if !self.lines_animation() {
+            self.buffer.cover(mem::take(&mut self.sp.falling_block));
+            if let Some(sprite) = mem::take(&mut self.sp.ghost_block) {
+                self.buffer.cover(sprite);
+            }
         }
     }
 
