@@ -1,6 +1,5 @@
 # Matrix UI
 
-- struct Buffer
 - points animation
 
 # SRS
