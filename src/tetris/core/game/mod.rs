@@ -21,4 +21,5 @@ pub trait Game {
     fn pause(&mut self);
     fn resume(&mut self);
     fn process(&mut self, delta: Duration);
+    fn lines_animation(&self) -> bool;
 }

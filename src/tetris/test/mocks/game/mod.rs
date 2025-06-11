@@ -82,4 +82,8 @@ impl Game for GameMock {
     fn process(&mut self, delta: Duration) {
         self.add_method_name(format!("process({delta:?})").into());
     }
+
+    fn lines_animation(&self) -> bool {
+        false
+    }
 }

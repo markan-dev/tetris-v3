@@ -61,4 +61,8 @@ impl<
     fn process(&mut self, _delta: Duration) {}
 
     fn animation_frame(&mut self, _delta: Duration) {}
+
+    fn lines_animation(&self) -> bool {
+        false
+    }
 }

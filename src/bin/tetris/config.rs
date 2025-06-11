@@ -5,7 +5,6 @@ use std::time::Duration;
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use lazy_static::lazy_static;
-use tetris::core::game::GameStateMessagesConfig;
 use tetris::prelude::*;
 
 pub const MATRIX_SIZE: usize = 64;
@@ -85,7 +84,10 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
 };
 
 pub const UI_CONFIG: UiConfig = UiConfig {
-    animation_frame_duration: Duration::from_millis(20),
+    animations: UiAnimationsConfig {
+        enabled: true,
+        frame_duration: Duration::from_millis(10),
+    },
 };
 
 pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =

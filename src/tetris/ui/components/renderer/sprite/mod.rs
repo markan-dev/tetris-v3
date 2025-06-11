@@ -1,8 +1,8 @@
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::color::ColorId;
-use crate::ui::renderer::Shape;
-use crate::ui::renderer::utils::rectangle_pixels;
+use crate::ui::components::renderer::Shape;
+use crate::ui::components::renderer::utils::rectangle_pixels;
 
 #[derive(Default, Clone, Debug, PartialEq, Eq)]
 pub struct Sprite {

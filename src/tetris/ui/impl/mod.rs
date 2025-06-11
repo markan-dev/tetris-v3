@@ -2,16 +2,16 @@ use std::mem;
 use std::time::Duration;
 
 use super::Ui;
-use super::color::ColorId;
-use super::matrix::MatixDisplay;
-use super::renderer::SpriteRenderer;
+use crate::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
+use crate::core::tick_timer::TickTimer;
 use crate::core::utils::Translate;
-use crate::core::{Vec2I, Vec2U};
+use crate::ui::components::matrix::MatrixDisplay;
+use crate::ui::components::renderer::SpriteRenderer;
 use crate::ui::config::UiConfig;
-use crate::ui::renderer::Sprite;
-use crate::ui::{UiBlock, UiSprites};
+use crate::ui::state::{UiBuffer, UiSprites};
+use crate::ui::{ColorId, UiBlock};
 
 pub struct UiImpl<
     'a,
@@ -24,7 +24,7 @@ pub struct UiImpl<
     const BLOCK_QUEUE_SIZE: usize,
 > {
     config: &'a UiConfig,
-    matrix: Box<dyn MatixDisplay<X, Y>>,
+    matrix: Box<dyn MatrixDisplay<X, Y>>,
     renderer: Box<
         dyn SpriteRenderer<
                 BOARD_WIDTH,
@@ -34,10 +34,9 @@ pub struct UiImpl<
                 BLOCK_QUEUE_SIZE,
             >,
     >,
-    buffer: [[ColorId; X]; Y],
+    buffer: UiBuffer<X, Y>,
     sp: UiSprites,
-    time_elapsed: Duration,
-    changed: bool,
+    animation_tick_timer: TickTimer,
 }
 
 impl<
@@ -64,7 +63,7 @@ impl<
     #[must_use]
     pub fn new(
         config: &'a UiConfig,
-        matrix: Box<dyn MatixDisplay<X, Y>>,
+        matrix: Box<dyn MatrixDisplay<X, Y>>,
         renderer: Box<
             dyn SpriteRenderer<
                     BOARD_WIDTH,
@@ -74,15 +73,17 @@ impl<
                     BLOCK_QUEUE_SIZE,
                 >,
         >,
+        bg_color: ColorId,
     ) -> Self {
         let mut ui = Self {
             config,
             matrix,
             renderer,
-            buffer: [[ColorId::BLACK; X]; Y],
+            buffer: UiBuffer::new(bg_color),
             sp: UiSprites::new(),
-            time_elapsed: Duration::ZERO,
-            changed: false,
+            animation_tick_timer: TickTimer::new(
+                config.animations.frame_duration,
+            ),
         };
         ui.draw_bg();
         ui
@@ -90,66 +91,46 @@ impl<
 
     #[allow(clippy::cast_possible_truncation)]
     fn draw_bg(&mut self) {
-        self.sp.bg = self.renderer.render_bg(Vec2U::new(X as u32, Y as u32));
-        self.draw_many(self.sp.bg.clone());
-    }
-
-    fn position_is_valid(position: Vec2U) -> bool {
-        (0..X).contains(&(position.x as usize))
-            && (0..Y).contains(&(position.y as usize))
-    }
-
-    #[allow(clippy::cast_sign_loss)]
-    fn draw(&mut self, sprite: Sprite) {
-        for pixel in sprite.pixels {
-            let pos = Vec2U::from(pixel);
-            if Self::position_is_valid(pos) {
-                self.buffer[pos.y as usize][pos.x as usize] = sprite.color_id;
-                self.changed = true;
-            }
-        }
-    }
-
-    #[allow(clippy::cast_sign_loss)]
-    fn cover(&mut self, sprite: Sprite) {
-        self.draw(self.renderer.covering_sprite(sprite));
-    }
-
-    fn draw_many(&mut self, sprites: impl IntoIterator<Item = Sprite>) {
-        for sprite in sprites {
-            self.draw(sprite);
-        }
-    }
-
-    fn cover_many(&mut self, sprites: impl IntoIterator<Item = Sprite>) {
-        for sprite in sprites {
-            self.cover(sprite);
-        }
+        self.buffer.clear();
+        self.sp.bg = self.renderer.render_bg();
+        self.buffer.draw_many(self.sp.bg.clone());
     }
 
     fn cover_falling_block(&mut self) {
-        let previous_falling_block = mem::take(&mut self.sp.falling_block);
-        self.cover(previous_falling_block);
+        self.buffer.cover(mem::take(&mut self.sp.falling_block));
         if let Some(sprite) = mem::take(&mut self.sp.ghost_block) {
-            self.cover(sprite);
+            self.buffer.cover(sprite);
         }
     }
 
     fn draw_falling_block(&mut self) {
-        self.draw(self.sp.falling_block.clone());
-        if let Some(sprite) = self.sp.ghost_block.clone() {
-            self.draw(sprite);
+        if !self.lines_animation() {
+            self.buffer.draw(self.sp.falling_block.clone());
+            if let Some(sprite) = self.sp.ghost_block.clone() {
+                self.buffer.draw(sprite);
+            }
+        }
+    }
+
+    fn draw_board(&mut self) {
+        if !self.lines_animation() {
+            self.buffer.draw_many(self.sp.board.clone());
         }
     }
 
     fn draw_all(&mut self) {
-        self.draw_many(self.sp.bg.clone());
-        self.draw(self.sp.hold_block.clone());
-        self.draw(self.sp.level.clone());
-        self.draw_many(self.sp.board.clone());
+        self.draw_bg();
+        self.buffer.draw(self.sp.hold_block.clone());
+        self.buffer.draw(self.sp.level.clone());
+        self.draw_board();
         self.draw_falling_block();
-        self.draw_many(self.sp.blocks_queue.clone());
-        self.draw(self.sp.score.clone());
+        self.buffer.draw_many(self.sp.blocks_queue.clone());
+        self.buffer.draw(self.sp.score.clone());
+    }
+
+    const fn frame_exists(&self) -> bool {
+        !(self.sp.animation_frames.is_empty()
+            && self.sp.lines_animation_frames.is_empty())
     }
 }
 
@@ -175,9 +156,9 @@ impl<
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
         let previous = mem::take(&mut self.sp.hold_block);
-        self.cover(previous);
+        self.buffer.cover(previous);
         self.sp.hold_block = self.renderer.render_hold_block(block);
-        self.draw(self.sp.hold_block.clone());
+        self.buffer.draw(self.sp.hold_block.clone());
     }
 
     fn board_changed(
@@ -185,7 +166,7 @@ impl<
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
         self.sp.board = self.renderer.render_board(points);
-        self.draw_many(self.sp.board.clone());
+        self.draw_board();
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -199,8 +180,9 @@ impl<
             self.cover_falling_block();
         }
         self.sp.ghost_block = ghost_y_offset.map(|o| {
-            let ghost_block = block.clone().translated(Vec2I::new(0, o as i32));
-            self.renderer.render_ghost_block(ghost_block)
+            self.renderer.render_ghost_block(
+                block.clone().translated(Vec2I::new(0, o as i32)),
+            )
         });
         self.sp.falling_block = self.renderer.render_falling_block(block);
         self.draw_falling_block();
@@ -210,61 +192,60 @@ impl<
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
-        let previous = mem::take(&mut self.sp.blocks_queue);
-        self.cover_many(previous);
+        self.buffer.cover_many(mem::take(&mut self.sp.blocks_queue));
         self.sp.blocks_queue = self.renderer.render_blocks_queue(blocks);
-        self.draw_many(self.sp.blocks_queue.clone());
+        self.buffer.draw_many(self.sp.blocks_queue.clone());
     }
 
     fn score_changed(&mut self, score: u32, _points: &[Points]) {
-        let previous = mem::take(&mut self.sp.score);
-        self.cover(previous);
+        self.buffer.cover(mem::take(&mut self.sp.score));
         self.sp.score = self.renderer.render_score(score);
-        self.draw(self.sp.score.clone());
+        self.buffer.draw(self.sp.score.clone());
     }
 
     fn level_changed(&mut self, level: u32) {
-        let previous = mem::take(&mut self.sp.level);
-        self.cover(previous);
+        self.buffer.cover(mem::take(&mut self.sp.level));
         self.sp.level = self.renderer.render_level(level);
-        self.draw(self.sp.level.clone());
+        self.buffer.draw(self.sp.level.clone());
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {
-        let sprites = self.renderer.render_lines_animation_frames(indices);
-        self.sp.animation_frames.extend(sprites);
+        if self.config.animations.enabled {
+            let frames = self.renderer.render_lines_animation_frames(indices);
+            self.sp.lines_animation_frames.extend(frames);
+        }
     }
 
     fn show_modal(&mut self, text: &'static str) {
-        let sprites = self.renderer.render_modal(text);
-        self.sp.modal = Some(sprites.clone());
-        self.draw_many(sprites);
+        self.buffer.draw_modal(self.renderer.render_modal(text));
     }
 
     fn hide_modal(&mut self) {
-        self.draw_all();
+        self.buffer.cover_modal();
     }
 
     fn process(&mut self, _delta: Duration) {
-        if self.changed {
-            self.matrix.draw(&self.buffer);
-            self.changed = false;
+        if let Some(buffer) = self.buffer.buffer() {
+            self.matrix.draw(&buffer);
         }
     }
 
     fn animation_frame(&mut self, delta: Duration) {
-        self.time_elapsed += delta;
-        while self.time_elapsed > self.config.animation_frame_duration {
-            self.time_elapsed -= self.config.animation_frame_duration;
-            if let Some(animation_frame) = self.sp.animation_frames.pop() {
-                self.draw(animation_frame);
-                if self.sp.animation_frames.is_empty() {
-                    self.draw_all();
-                }
-                if let Some(modal) = self.sp.modal.clone() {
-                    self.draw_many(modal);
-                }
+        let frame_existed = self.frame_exists();
+        for _ in 0..self.animation_tick_timer.tick_count(delta) {
+            if let Some(frame) = self.sp.animation_frames.pop() {
+                self.buffer.draw(frame);
+            }
+            if let Some(frame) = self.sp.lines_animation_frames.pop() {
+                self.buffer.draw(frame);
             }
         }
+        if frame_existed && !self.frame_exists() {
+            self.draw_all();
+        }
+    }
+
+    fn lines_animation(&self) -> bool {
+        !self.sp.lines_animation_frames.is_empty()
     }
 }

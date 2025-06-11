@@ -9,14 +9,14 @@ pub use stats::*;
 pub use status::*;
 
 use crate::core::game::GameOptions;
+use crate::core::tick_timer::TickTimer;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct GameState {
     pub status: GameStatus,
     pub level: u32,
     pub score: u32,
-    pub tick_duration: Duration,
-    pub elapsed_time: Duration,
+    pub tick_timer: TickTimer,
     pub ghost_enabled: bool,
 }
 
@@ -27,8 +27,7 @@ impl GameState {
             status: GameStatus::Initialized,
             level: options.initial_level,
             score: 0,
-            tick_duration: Duration::ZERO,
-            elapsed_time: Duration::ZERO,
+            tick_timer: TickTimer::new(Duration::ZERO),
             ghost_enabled: options.ghost_enabled,
         }
     }

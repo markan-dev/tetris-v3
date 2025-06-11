@@ -11,7 +11,7 @@ pub use text::*;
 pub use value_format::*;
 
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::renderer::Rectangle;
+use crate::ui::components::renderer::Rectangle;
 
 pub struct SpriteRendererConfig<const BORDERS: usize> {
     pub colors: SrColorsConfig,

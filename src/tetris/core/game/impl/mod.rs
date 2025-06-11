@@ -84,12 +84,8 @@ impl<
     }
 
     fn update_tick_duration(&mut self) {
-        self.state.tick_duration =
-            (self.cp.tick_duration_coputer)(self.state.level);
-    }
-
-    const fn reset_elapsed_time(&mut self) {
-        self.state.elapsed_time = Duration::ZERO;
+        let tick_duration = (self.cp.tick_duration_coputer)(self.state.level);
+        self.state.tick_timer.duration = tick_duration;
     }
 
     fn generate_block(&mut self, id: BlockId) {
@@ -200,6 +196,7 @@ impl<
         if !line_indices.is_empty() {
             self.cp.ui.lines_removed(&line_indices);
         }
+        self.cp.ui.board_changed(self.cp.board.points());
     }
 
     fn add_points_for_line_clear(&mut self, lines: u32) {
@@ -272,7 +269,6 @@ impl<
         self.insert_block();
         self.collapse_lines();
         self.blocks.hold.reset();
-        self.cp.ui.board_changed(self.cp.board.points());
         self.generate_new_block();
         self.falling_block_changed(false);
     }
@@ -357,20 +353,19 @@ impl<
             self.place_falling_block();
         } else {
             self.blocks.falling.position.y += distance as i32;
+            self.falling_block_changed(true);
             self.add_points(&[ScoredAction::HardDrop(distance)], None);
             if lock {
                 self.place_falling_block();
-            } else {
-                self.falling_block_changed(true);
             }
         }
-        self.reset_elapsed_time();
+        self.state.tick_timer.reset();
     }
 
     fn soft_drop(&mut self) {
         self.add_points(&[ScoredAction::SoftDrop], None);
         self.perform_soft_drop();
-        self.reset_elapsed_time();
+        self.state.tick_timer.reset();
     }
 
     fn hold(&mut self) {
@@ -388,7 +383,7 @@ impl<
                 self.generate_new_block();
             }
             self.falling_block_changed(true);
-            self.reset_elapsed_time();
+            self.state.tick_timer.reset();
         }
     }
 
@@ -411,14 +406,16 @@ impl<
 
     fn process(&mut self, delta: Duration) {
         if self.state.status == GameStatus::Active {
-            self.state.elapsed_time += delta;
-            while self.state.elapsed_time > self.state.tick_duration {
-                self.state.elapsed_time -= self.state.tick_duration;
+            for _ in 0..self.state.tick_timer.tick_count(delta) {
                 self.perform_soft_drop();
             }
             self.cp.ui.animation_frame(delta);
         }
         self.cp.ui.process(delta);
+    }
+
+    fn lines_animation(&self) -> bool {
+        self.cp.ui.lines_animation()
     }
 }
 
@@ -432,6 +429,7 @@ mod tests {
         BlockShape, GameBlockPointsConfig, GameConfig, GameOptions,
         GameStateMessagesConfig,
     };
+    use crate::core::tick_timer::TickTimer;
     use crate::points;
     use crate::test::mocks::{
         BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,
@@ -482,8 +480,7 @@ mod tests {
             status: GameStatus::Initialized,
             level: 1,
             score: 0,
-            tick_duration: Duration::from_millis(1),
-            elapsed_time: Duration::ZERO,
+            tick_timer: TickTimer::new(Duration::from_millis(1)),
             ghost_enabled: false,
         };
         let expected_falling_block = FallingBlock::new(

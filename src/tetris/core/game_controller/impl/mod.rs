@@ -62,7 +62,9 @@ impl GameController for GameControllerImpl {
                     (InputAction::Pause, status) => self.toggle_pause(status),
                     (InputAction::Quit, _) => break,
                     (action, GameStatus::Active) => {
-                        self.game_action(action);
+                        if !self.game.lines_animation() {
+                            self.game_action(action);
+                        }
                     }
                     _ => (),
                 }

@@ -1,7 +1,6 @@
 # Matrix UI
 
-- timer
-- pausing game on animation
+- struct Buffer
 - points animation
 
 # SRS

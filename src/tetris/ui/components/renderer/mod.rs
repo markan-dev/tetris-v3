@@ -10,9 +10,9 @@ pub use rectangle::*;
 pub use shape::*;
 pub use sprite::*;
 
+use crate::core::Vec2I;
 use crate::core::block::BlockId;
-use crate::core::{Vec2I, Vec2U};
-use crate::ui::UiBlock;
+use crate::ui::{ColorId, UiBlock};
 
 pub trait SpriteRenderer<
     const BOARD_WIDTH: usize,
@@ -22,7 +22,7 @@ pub trait SpriteRenderer<
     const BLOCK_QUEUE_SIZE: usize,
 >
 {
-    fn render_bg(&self, size: Vec2U) -> Vec<Sprite>;
+    fn render_bg(&self) -> Vec<Sprite>;
     fn render_board(
         &self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
@@ -39,5 +39,5 @@ pub trait SpriteRenderer<
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
     fn render_lines_animation_frames(&self, indices: &[usize]) -> Vec<Sprite>;
     fn board_cube_position(&self, position: Vec2I) -> Vec2I;
-    fn covering_sprite(&self, sprite: Sprite) -> Sprite;
+    fn bg_color(&self) -> ColorId;
 }

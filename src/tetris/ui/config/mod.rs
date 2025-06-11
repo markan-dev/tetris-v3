@@ -1,5 +1,7 @@
-use std::time::Duration;
+mod animations;
+
+pub use animations::*;
 
 pub struct UiConfig {
-    pub animation_frame_duration: Duration,
+    pub animations: UiAnimationsConfig,
 }

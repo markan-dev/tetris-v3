@@ -18,6 +18,7 @@ fn main() {
             &UI_CONFIG,
             Box::new(matrix_display),
             Box::new(renderer),
+            SPRITE_RENDERER_CONFIG.colors.bg,
         )
     };
 

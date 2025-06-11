@@ -7,11 +7,11 @@ use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::UiBlock;
 use crate::ui::color::ColorId;
-use crate::ui::renderer::config::{
+use crate::ui::components::renderer::config::{
     SpriteRendererConfig, SrTextConfig, SrValueFormatConfig,
 };
-use crate::ui::renderer::utils::rectangle_pixels;
-use crate::ui::renderer::{
+use crate::ui::components::renderer::utils::rectangle_pixels;
+use crate::ui::components::renderer::{
     ConcatShape, HConcatShape, Shape, Sprite, VConcatShape,
 };
 
@@ -123,8 +123,7 @@ impl<
         BLOCK_QUEUE_SIZE,
     > for SpriteRendererImpl<'_, '_, BOARD_WIDTH, BLOCK_SIZE, BORDERS>
 {
-    fn render_bg(&self, size: Vec2U) -> Vec<Sprite> {
-        let bg = Sprite::new(Shape::from(size), self.config.colors.bg);
+    fn render_bg(&self) -> Vec<Sprite> {
         let score_label = self.str_sprite(
             self.config.score.label_text,
             self.config.colors.score_label,
@@ -139,7 +138,7 @@ impl<
             Sprite::new(Shape::from(r.size), self.config.colors.border)
                 .translated(r.position)
         });
-        [bg, score_label, level_label]
+        [score_label, level_label]
             .into_iter()
             .chain(borders)
             .collect()
@@ -264,7 +263,7 @@ impl<
         self.board_cube_position(position)
     }
 
-    fn covering_sprite(&self, sprite: Sprite) -> Sprite {
-        sprite.colored(self.config.colors.bg)
+    fn bg_color(&self) -> ColorId {
+        self.config.colors.bg
     }
 }

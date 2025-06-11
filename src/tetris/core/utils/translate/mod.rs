@@ -1,7 +1,7 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockRange;
 use crate::ui::UiBlock;
-use crate::ui::renderer::{Shape, Sprite};
+use crate::ui::components::renderer::{Shape, Sprite};
 
 pub trait Translate {
     #[must_use]
@@ -58,7 +58,7 @@ mod tests {
     use crate::core::Vec2U;
     use crate::core::block::BlockId;
     use crate::points;
-    use crate::prelude::ColorId;
+    use crate::ui::ColorId;
     #[test]
     fn test_translated_list() {
         let list = points![(1, 2), (3, 4), (5, 6)];

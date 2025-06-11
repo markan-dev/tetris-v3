@@ -1,6 +1,6 @@
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::renderer::Shape;
+use crate::ui::components::renderer::Shape;
 
 pub trait ConcatShape {
     fn concat_shape(self) -> Shape;

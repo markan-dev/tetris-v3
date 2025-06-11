@@ -7,7 +7,7 @@ use crossterm::style::{Color, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 
 use crate::ui::color::ColorId;
-use crate::ui::matrix::MatixDisplay;
+use crate::ui::components::matrix::MatrixDisplay;
 
 pub struct ConsoleMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
     colors: &'a HashMap<ColorId, Color>,
@@ -37,7 +37,7 @@ impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> MatixDisplay<X, Y>
+impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
     for ConsoleMatrixDisplayImpl<'_, X, Y>
 {
     #[allow(clippy::cast_sign_loss)]
