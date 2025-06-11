@@ -1,6 +1,5 @@
 use crate::ui::renderer::Sprite;
 
-#[derive(Default)]
 pub struct UiSprites {
     pub bg: Vec<Sprite>,
     pub hold_block: Sprite,
@@ -10,4 +9,28 @@ pub struct UiSprites {
     pub falling_block: Sprite,
     pub ghost_block: Option<Sprite>,
     pub blocks_queue: Vec<Sprite>,
+    pub modal: Option<Vec<Sprite>>,
+}
+
+impl UiSprites {
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            bg: Vec::new(),
+            hold_block: Sprite::default(),
+            level: Sprite::default(),
+            score: Sprite::default(),
+            board: Vec::new(),
+            falling_block: Sprite::default(),
+            ghost_block: None,
+            blocks_queue: Vec::new(),
+            modal: None,
+        }
+    }
+}
+
+impl Default for UiSprites {
+    fn default() -> Self {
+        Self::new()
+    }
 }

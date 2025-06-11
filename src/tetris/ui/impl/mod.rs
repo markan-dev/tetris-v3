@@ -79,7 +79,7 @@ impl<
             matrix,
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
-            sp: UiSprites::default(),
+            sp: UiSprites::new(),
             changed: false,
         };
         ui.draw_bg();
