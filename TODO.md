@@ -1,8 +1,8 @@
 # Matrix UI
 
-- non-blocking lines animation
+- timer
+- pausing game on animation
 - points animation
-- time
 
 # SRS
 
