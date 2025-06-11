@@ -75,25 +75,19 @@ impl<
         >,
         bg_color: ColorId,
     ) -> Self {
+        let bg = renderer.render_bg();
         let mut ui = Self {
             config,
             matrix,
             renderer,
             buffer: UiBuffer::new(bg_color),
-            sp: UiSprites::new(),
+            sp: UiSprites::new(bg),
             animation_tick_timer: TickTimer::new(
                 config.animations.frame_duration,
             ),
         };
-        ui.draw_bg();
+        ui.buffer.draw_many(ui.sp.bg.clone());
         ui
-    }
-
-    #[allow(clippy::cast_possible_truncation)]
-    fn draw_bg(&mut self) {
-        self.buffer.clear();
-        self.sp.bg = self.renderer.render_bg();
-        self.buffer.draw_many(self.sp.bg.clone());
     }
 
     fn cover_falling_block(&mut self) {
@@ -119,18 +113,14 @@ impl<
     }
 
     fn draw_all(&mut self) {
-        self.draw_bg();
+        self.buffer.clear();
+        self.buffer.draw_many(self.sp.bg.clone());
         self.buffer.draw(self.sp.hold_block.clone());
         self.buffer.draw(self.sp.level.clone());
         self.draw_board();
         self.draw_falling_block();
         self.buffer.draw_many(self.sp.blocks_queue.clone());
         self.buffer.draw(self.sp.score.clone());
-    }
-
-    const fn frame_exists(&self) -> bool {
-        !(self.sp.animation_frames.is_empty()
-            && self.sp.lines_animation_frames.is_empty())
     }
 }
 
@@ -231,16 +221,13 @@ impl<
     }
 
     fn animation_frame(&mut self, delta: Duration) {
-        let frame_existed = self.frame_exists();
+        let animation_played = self.lines_animation();
         for _ in 0..self.animation_tick_timer.tick_count(delta) {
-            if let Some(frame) = self.sp.animation_frames.pop() {
-                self.buffer.draw(frame);
-            }
             if let Some(frame) = self.sp.lines_animation_frames.pop() {
                 self.buffer.draw(frame);
             }
         }
-        if frame_existed && !self.frame_exists() {
+        if animation_played && !self.lines_animation() {
             self.draw_all();
         }
     }

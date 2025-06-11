@@ -15,9 +15,9 @@ pub struct UiSprites {
 
 impl UiSprites {
     #[must_use]
-    pub fn new() -> Self {
+    pub fn new(bg: Vec<Sprite>) -> Self {
         Self {
-            bg: Vec::new(),
+            bg,
             hold_block: Sprite::default(),
             level: Sprite::default(),
             score: Sprite::default(),
@@ -28,11 +28,5 @@ impl UiSprites {
             animation_frames: Vec::new(),
             lines_animation_frames: Vec::new(),
         }
-    }
-}
-
-impl Default for UiSprites {
-    fn default() -> Self {
-        Self::new()
     }
 }
