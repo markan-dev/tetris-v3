@@ -9,17 +9,11 @@ use rand::rng;
 use tetris::prelude::*;
 
 fn main() {
-    let keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
-
-    let timer = {
-        let time_getter = SystemTime::now;
-        TimerImpl::new(Box::new(time_getter), Box::new(&DURATION_COMPUTER))
-    };
-
     let ui = {
         let matrix_display =
             ConsoleMatrixDisplayImpl::<MATRIX_SIZE, MATRIX_SIZE>::new(&COLORS);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
+
         UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
             &UI_CONFIG,
             Box::new(matrix_display),
@@ -32,11 +26,13 @@ fn main() {
         let bag = BlocksBagImpl::new(&BLOCK_IDS, Box::new(rng()));
         let level_computer = FixedLevelComputerImpl::new(10);
         let score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
+
         GameComponents {
             board: Box::new(board),
             blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),
             score_computer: Box::new(score_computer),
+            tick_duration_coputer: Box::new(&TICK_DURATION_COMPUTER),
             ui: Box::new(ui),
         }
     };
@@ -46,14 +42,20 @@ fn main() {
             initial_level: 1,
             ghost_enabled: true,
         };
+
         GameImpl::new(&GAME_CONFIG, &options, components)
     };
 
-    let mut controller = GameControllerImpl::new(
-        Box::new(timer),
-        Box::new(keyboard),
-        Box::new(game),
-    );
+    let mut controller = {
+        let timer = TimerImpl::new(Box::new(SystemTime::now));
+        let keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
+
+        GameControllerImpl::new(
+            Box::new(timer),
+            Box::new(keyboard),
+            Box::new(game),
+        )
+    };
 
     controller.play();
 }

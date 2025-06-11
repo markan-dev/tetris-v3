@@ -43,10 +43,7 @@ mod tests {
         let lines = [0, 1, 2, 4, 5];
         let expected = [0, 0, 1, 1, 2];
 
-        let mut actual = [0; 5];
-        lines.iter().enumerate().for_each(|(i, lines)| {
-            actual[i] = level_computer.compute(*lines);
-        });
+        let actual = lines.map(|l| level_computer.compute(l));
 
         assert_eq!(actual, expected);
     }

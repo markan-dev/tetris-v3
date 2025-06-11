@@ -47,6 +47,6 @@ impl Keyboard for ConsoleKeyboardImpl<'_> {
         let pressed_key = poll(Duration::from_millis(8))
             .unwrap()
             .then(Self::read_key)?;
-        pressed_key.and_then(|key| self.controls.get(&key).cloned())
+        pressed_key.and_then(|key| self.controls.get(&key).copied())
     }
 }

@@ -1,8 +1,9 @@
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::time::Duration;
 
-use crate::core::game::state::GameState;
+use crate::core::game::state::{GameState, GameStatus};
 use crate::core::game::{Game, GameOptions};
 pub type MethodName = Cow<'static, str>;
 
@@ -32,8 +33,9 @@ impl GameMock {
     fn add_method_name(&mut self, name: Cow<'static, str>) {
         self.called_methods.borrow_mut().push(name);
         self.counter += 1;
-        self.state.is_finished =
-            self.end_after.is_some_and(|max| self.counter >= max);
+        if self.end_after.is_some_and(|max| self.counter >= max) {
+            self.state.status = GameStatus::Ended;
+        }
     }
 }
 
@@ -43,34 +45,38 @@ impl Game for GameMock {
     }
 
     fn move_by(&mut self, by: i32) {
-        self.add_method_name(format!("Move({by:?})").into());
+        self.add_method_name(format!("move_by({by:?})").into());
     }
 
     fn rotate(&mut self, by: i32) {
-        self.add_method_name(format!("Rotate({by:?})").into());
+        self.add_method_name(format!("rotate({by:?})").into());
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        self.add_method_name(format!("HardDrop({lock:?})").into());
+        self.add_method_name(format!("hard_drop({lock:?})").into());
     }
 
-    fn soft_drop(&mut self, is_auto: bool) {
-        self.add_method_name(format!("SoftDrop({is_auto:?})").into());
+    fn soft_drop(&mut self) {
+        self.add_method_name("soft_drop()".into());
     }
 
     fn hold(&mut self) {
-        self.add_method_name("Hold".into());
+        self.add_method_name("hold()".into());
     }
 
     fn play(&mut self) {
-        self.add_method_name("Play".into());
+        self.add_method_name("play()".into());
     }
 
     fn pause(&mut self) {
-        self.add_method_name("Pause".into());
+        self.add_method_name("pause()".into());
     }
 
     fn resume(&mut self) {
-        self.add_method_name("Resume".into());
+        self.add_method_name("resume()".into());
+    }
+
+    fn process(&mut self, delta: Duration) {
+        self.add_method_name(format!("process({delta:?})").into());
     }
 }

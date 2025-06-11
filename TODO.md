@@ -1,6 +1,9 @@
 # Matrix UI
 
-- points
+- game state function tests
+- non-blocking lines animation
+- points animation
+- u64?
 
 # SRS
 

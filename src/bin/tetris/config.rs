@@ -40,7 +40,7 @@ lazy_static! {
 }
 
 pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
-pub const DURATION_COMPUTER: fn(u32) -> Duration = |level| {
+pub const TICK_DURATION_COMPUTER: fn(u32) -> Duration = |level| {
     Duration::from_millis(
         ((level as f64 - 1.0)
             .mul_add(-0.007, 0.8)

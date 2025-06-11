@@ -1,10 +1,12 @@
+use std::time::Duration;
+
 use super::Game;
 use super::components::GameComponents;
 use super::components::score_computer::ScoredAction;
 use super::state::GameState;
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockRange, FallingBlock};
-use crate::core::game::state::GameBlocks;
+use crate::core::game::state::{GameBlocks, GameStatus};
 use crate::core::game::{GameConfig, GameOptions, MAX_BLOCK_ROTATION};
 use crate::core::utils::Translate;
 use crate::ui::UiBlock;
@@ -18,8 +20,8 @@ pub struct GameImpl<
     const BOARD_HEIGHT: usize,
 > {
     config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
-    blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>,
+    blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     state: GameState,
 }
 
@@ -64,43 +66,53 @@ impl<
     ) -> Self {
         let mut game = GameImpl {
             config,
-            blocks: GameBlocks::new(),
             cp,
+            blocks: GameBlocks::new(),
             state: GameState::new(options),
         };
-        game.blocks.queue.fill_with(|| game.cp.blocks_bag.next());
-        game.generate_new_block();
+        game.initialize();
         game
     }
 
-    fn translated_falling_block_points(&self) -> [Vec2I; BLOCK_SIZE] {
-        let position = self.blocks.falling.position;
-        self.blocks.falling.points.translated(position)
+    fn initialize(&mut self) {
+        let id = self.cp.blocks_bag.next();
+        self.generate_block(id);
+        self.blocks.queue.fill_with(|| self.cp.blocks_bag.next());
+        self.update_tick_duration();
+        self.cp.ui.level_changed(self.state.level);
+        self.cp.ui.score_changed(self.state.score, &[]);
+    }
+
+    fn update_tick_duration(&mut self) {
+        self.state.tick_duration =
+            (self.cp.tick_duration_coputer)(self.state.level);
+    }
+
+    const fn reset_elapsed_time(&mut self) {
+        self.state.elapsed_time = Duration::ZERO;
     }
 
     fn generate_block(&mut self, id: BlockId) {
         let (falling_block, is_valid) = self.create_falling_block(id);
         self.blocks.falling = falling_block;
-        self.update_blocks_queue();
         if !is_valid {
-            self.state.is_finished = true;
+            self.state.status = GameStatus::Ended;
             self.cp.ui.game_over();
         }
     }
 
     fn generate_new_block(&mut self) {
-        let id = self.next_block();
+        let new_id = self.cp.blocks_bag.next();
+        let id = if BLOCK_QUEUE_SIZE == 0 {
+            new_id
+        } else {
+            let next = self.blocks.queue[0];
+            self.blocks.queue.rotate_left(1);
+            *self.blocks.queue.last_mut().unwrap() = new_id;
+            self.blocks_queue_changed();
+            next
+        };
         self.generate_block(id);
-    }
-
-    fn next_block(&mut self) -> BlockId {
-        if BLOCK_QUEUE_SIZE == 0 {
-            return self.cp.blocks_bag.next();
-        }
-        let next = *self.blocks.queue.first().unwrap();
-        self.blocks.queue.rotate_left(1);
-        *self.blocks.queue.last_mut().unwrap() = self.cp.blocks_bag.next();
-        next
     }
 
     fn create_falling_block(
@@ -165,7 +177,11 @@ impl<
         self.cp
             .board
             .insert_block(
-                &self.translated_falling_block_points(),
+                &self
+                    .blocks
+                    .falling
+                    .points
+                    .translated(self.blocks.falling.position),
                 self.blocks.falling.id,
             )
             .unwrap();
@@ -178,6 +194,7 @@ impl<
         let level_delta = self.cp.level_computer.compute(line_count);
         if level_delta > 0 {
             self.state.level += level_delta;
+            self.update_tick_duration();
             self.cp.ui.level_changed(self.state.level);
         }
         if !line_indices.is_empty() {
@@ -231,19 +248,6 @@ impl<
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
-    fn retrieve_hold_block(&mut self) {
-        let id = self.blocks.falling.id;
-        let ui_block =
-            UiBlock::new(id, self.block_points(id, 0), self.block_range(id));
-        self.cp.ui.hold_block_changed(ui_block);
-        if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
-            self.generate_block(held_block_id);
-        } else {
-            self.generate_new_block();
-        }
-        self.update_falling_block(true);
-    }
-
     #[allow(clippy::cast_sign_loss)]
     fn hard_drop_distance(&self) -> u32 {
         let mut distance = 0;
@@ -264,57 +268,31 @@ impl<
         self.cp.ui.score_changed(self.state.score, &points);
     }
 
-    fn place_and_refresh(&mut self) {
+    fn place_falling_block(&mut self) {
         self.insert_block();
         self.collapse_lines();
         self.blocks.hold.reset();
         self.cp.ui.board_changed(self.cp.board.points());
         self.generate_new_block();
-        self.update_falling_block(false);
-        self.cp.ui.refresh();
+        self.falling_block_changed(false);
     }
 
-    fn soft_drop_and_refresh(&mut self) {
+    fn perform_soft_drop(&mut self) {
         if self.can_move_by(Vec2I::DOWN) {
-            self.move_and_refresh(Vec2I::DOWN);
+            self.blocks.falling.position.y += 1;
+            self.falling_block_changed(true);
         } else {
-            self.place_and_refresh();
+            self.place_falling_block();
         }
     }
 
-    fn move_and_refresh(&mut self, by: Vec2I) {
-        self.blocks.falling.position += by;
-        self.update_falling_block(true);
-        self.cp.ui.refresh();
-    }
-
-    fn rotate_and_refresh(
-        &mut self,
-        new_rotation: usize,
-        rotated_points: [Vec2I; BLOCK_SIZE],
-    ) {
-        self.blocks.falling.rotation = new_rotation;
-        self.blocks.falling.points = rotated_points;
-        self.update_falling_block(true);
-        self.cp.ui.refresh();
-    }
-
-    #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
-    fn hard_drop_and_refresh(&mut self, distance: u32, lock: bool) {
-        self.blocks.falling.position.y += distance as i32;
-        self.add_points(&[ScoredAction::HardDrop(distance)], None);
-        if lock {
-            self.place_and_refresh();
-        } else {
-            self.update_falling_block(true);
-            self.cp.ui.refresh();
-        }
-    }
-
-    fn update_falling_block(&mut self, cover_previous: bool) {
+    fn falling_block_changed(&mut self, cover_previous: bool) {
         let ui_block = UiBlock::new(
             self.blocks.falling.id,
-            self.translated_falling_block_points(),
+            self.blocks
+                .falling
+                .points
+                .translated(self.blocks.falling.position),
             BlockRange::ZERO,
         );
         let ghost_y_offset = self
@@ -328,7 +306,7 @@ impl<
         );
     }
 
-    fn update_blocks_queue(&mut self) {
+    fn blocks_queue_changed(&mut self) {
         self.cp.ui.blocks_queue_changed(self.blocks.queue.map(|id| {
             UiBlock::new(id, self.block_points(id, 0), self.block_range(id))
         }));
@@ -358,57 +336,88 @@ impl<
     fn move_by(&mut self, by: i32) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
-            self.move_and_refresh(shift_vec);
+            self.blocks.falling.position += shift_vec;
+            self.falling_block_changed(true);
         }
     }
 
     fn rotate(&mut self, by: i32) {
         let new_rotation = next_rotation(self.blocks.falling.rotation, by);
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
-            self.rotate_and_refresh(new_rotation, rotated_points);
+            self.blocks.falling.rotation = new_rotation;
+            self.blocks.falling.points = rotated_points;
+            self.falling_block_changed(true);
         }
     }
 
+    #[allow(clippy::cast_possible_wrap)]
     fn hard_drop(&mut self, lock: bool) {
         let distance = self.hard_drop_distance();
         if distance == 0 {
-            self.place_and_refresh();
+            self.place_falling_block();
         } else {
-            self.hard_drop_and_refresh(distance, lock);
+            self.blocks.falling.position.y += distance as i32;
+            self.add_points(&[ScoredAction::HardDrop(distance)], None);
+            if lock {
+                self.place_falling_block();
+            } else {
+                self.falling_block_changed(true);
+            }
         }
+        self.reset_elapsed_time();
     }
 
-    fn soft_drop(&mut self, is_auto: bool) {
-        if !is_auto {
-            self.add_points(&[ScoredAction::SoftDrop], None);
-        }
-        self.soft_drop_and_refresh();
+    fn soft_drop(&mut self) {
+        self.add_points(&[ScoredAction::SoftDrop], None);
+        self.perform_soft_drop();
+        self.reset_elapsed_time();
     }
 
     fn hold(&mut self) {
         if self.blocks.hold.can_store() {
-            self.retrieve_hold_block();
-            self.cp.ui.refresh();
+            let id = self.blocks.falling.id;
+            let ui_block = UiBlock::new(
+                id,
+                self.block_points(id, 0),
+                self.block_range(id),
+            );
+            self.cp.ui.hold_block_changed(ui_block);
+            if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
+                self.generate_block(held_block_id);
+            } else {
+                self.generate_new_block();
+            }
+            self.falling_block_changed(true);
+            self.reset_elapsed_time();
         }
     }
 
     fn play(&mut self) {
+        self.state.status = GameStatus::Active;
         self.cp.ui.board_changed(self.cp.board.points());
-        self.update_blocks_queue();
-        self.cp.ui.level_changed(self.state.level);
-        self.cp.ui.score_changed(self.state.score, &[]);
-        self.update_falling_block(false);
-        self.cp.ui.refresh();
+        self.blocks_queue_changed();
+        self.falling_block_changed(false);
     }
 
     fn pause(&mut self) {
+        self.state.status = GameStatus::Paused;
         self.cp.ui.pause_pressed();
-        self.cp.ui.refresh();
     }
 
     fn resume(&mut self) {
+        self.state.status = GameStatus::Active;
         self.cp.ui.resume_pressed();
-        self.cp.ui.refresh();
+    }
+
+    fn process(&mut self, delta: Duration) {
+        if self.state.status == GameStatus::Active {
+            self.state.elapsed_time += delta;
+            if self.state.elapsed_time > self.state.tick_duration {
+                self.state.elapsed_time -= self.state.tick_duration;
+                self.perform_soft_drop();
+            }
+        }
+        self.cp.ui.process(delta);
     }
 }
 
@@ -443,6 +452,7 @@ mod tests {
         let bag = BlocksBagMock::new();
         let level_computer = LevelComputerMock::new();
         let score_computer = ScoreComputerMock::new();
+        let tick_duration_computer = |l| Duration::from_millis(u64::from(l));
         let ui = UiMock::new();
 
         let components = GameComponents::<3, 4, 2, 2> {
@@ -450,6 +460,7 @@ mod tests {
             blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),
             score_computer: Box::new(score_computer),
+            tick_duration_coputer: Box::new(tick_duration_computer),
             ui: Box::new(ui),
         };
 
@@ -460,9 +471,11 @@ mod tests {
     fn test_new() {
         let game = create_game();
         let expected_state = &GameState {
+            status: GameStatus::Initialized,
             level: 1,
             score: 0,
-            is_finished: false,
+            tick_duration: Duration::from_millis(1),
+            elapsed_time: Duration::ZERO,
             ghost_enabled: false,
         };
         let expected_falling_block = FallingBlock::new(
@@ -526,10 +539,10 @@ mod tests {
         game.hard_drop(true);
         assert_eq!(game.blocks.falling.id, BlockId(3));
         assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        assert_eq!(game.state.is_finished, false);
+        assert_eq!(game.state.status, GameStatus::Initialized);
 
         game.hard_drop(true);
-        assert_eq!(game.state.is_finished, true);
+        assert_eq!(game.state.status, GameStatus::Ended);
     }
 
     #[test]
@@ -548,10 +561,10 @@ mod tests {
         game.hard_drop(false);
         assert_eq!(game.blocks.falling.id, BlockId(3));
         assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        assert_eq!(game.state.is_finished, false);
+        assert_eq!(game.state.status, GameStatus::Initialized);
 
         game.hard_drop(false);
-        assert_eq!(game.state.is_finished, true);
+        assert_eq!(game.state.status, GameStatus::Ended);
     }
 
     #[test]
@@ -560,23 +573,23 @@ mod tests {
 
         #[allow(clippy::cast_sign_loss)]
         for i in 0..=1 {
-            game.soft_drop(true);
+            game.soft_drop();
             assert_eq!(game.blocks.falling.id, BlockId(i as usize));
             assert_eq!(game.blocks.falling.position, Vec2I::new(1, 2 - i));
-            game.soft_drop(true);
+            game.soft_drop();
             assert_eq!(game.blocks.falling.position, Vec2I::new(1, 3 - i));
         }
-        game.soft_drop(true);
+        game.soft_drop();
         assert_eq!(game.blocks.falling.id, BlockId(2));
         assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
 
-        game.soft_drop(true);
+        game.soft_drop();
         assert_eq!(game.blocks.falling.id, BlockId(3));
         assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        assert_eq!(game.state.is_finished, false);
+        assert_eq!(game.state.status, GameStatus::Initialized);
 
-        game.soft_drop(true);
-        assert_eq!(game.state.is_finished, true);
+        game.soft_drop();
+        assert_eq!(game.state.status, GameStatus::Ended);
     }
 
     #[test]

@@ -1,7 +1,7 @@
 use crate::ui::renderer::Sprite;
 
 #[derive(Default)]
-pub struct UiComponents {
+pub struct UiSprites {
     pub bg: Vec<Sprite>,
     pub hold_block: Sprite,
     pub level: Sprite,

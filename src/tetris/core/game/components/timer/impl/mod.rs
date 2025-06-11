@@ -11,138 +11,50 @@ pub enum TimerError {
 }
 
 pub struct TimerImpl {
-    tick_duration: Duration,
     last_update_time: SystemTime,
-    time_elapsed: Duration,
     time_getter: Box<dyn FnMut() -> SystemTime>,
-    duration_computer: Box<dyn Fn(u32) -> Duration>,
 }
 
 impl TimerImpl {
     #[must_use]
-    pub fn new(
-        time_getter: Box<dyn FnMut() -> SystemTime>,
-        duration_computer: Box<dyn Fn(u32) -> Duration>,
-    ) -> Self {
+    pub fn new(time_getter: Box<dyn FnMut() -> SystemTime>) -> Self {
         Self {
-            tick_duration: Duration::ZERO,
             last_update_time: SystemTime::UNIX_EPOCH,
-            time_elapsed: Duration::ZERO,
             time_getter,
-            duration_computer,
         }
-    }
-
-    fn update_elapsed_time(&mut self) -> Result<(), TimerError> {
-        let new_time = (self.time_getter)();
-        self.time_elapsed += new_time
-            .duration_since(self.last_update_time)
-            .map_err(|_| {
-                TimerError::BadTime(new_time, self.last_update_time)
-            })?;
-        self.last_update_time = new_time;
-        Ok(())
-    }
-
-    fn is_tick(&mut self) -> bool {
-        if self.time_elapsed >= self.tick_duration {
-            self.time_elapsed -= self.tick_duration;
-            return true;
-        }
-        false
     }
 }
 
 impl Timer for TimerImpl {
-    fn update(&mut self) -> bool {
-        self.update_elapsed_time().unwrap();
-        self.is_tick()
-    }
-
-    fn reset(&mut self) {
-        self.last_update_time = (self.time_getter)();
-        self.time_elapsed = Duration::ZERO;
-    }
-
-    fn set_tick_duration(&mut self, level: u32) {
-        self.tick_duration = (self.duration_computer)(level);
+    fn elapsed_time(&mut self) -> Duration {
+        let new_time = (self.time_getter)();
+        let time_elapsed = new_time
+            .duration_since(self.last_update_time)
+            .map_err(|_| TimerError::BadTime(new_time, self.last_update_time))
+            .unwrap();
+        self.last_update_time = new_time;
+        time_elapsed
     }
 }
 
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use test_case::test_case;
 
     use super::*;
 
-    fn create_timer(initial_level: u32, duration_step: u64) -> TimerImpl {
-        let mut timer = TimerImpl::new(
-            create_time_getter_mock(duration_step),
-            create_tick_delay_computer_mock(),
-        );
-        timer.set_tick_duration(initial_level);
-        timer
-    }
-
-    fn create_tick_delay_computer_mock() -> Box<dyn Fn(u32) -> Duration> {
-        Box::new(|initial_level| {
-            Duration::from_millis(u64::from(initial_level))
-        })
-    }
-
-    fn create_time_getter_mock(
-        duration_step: u64,
-    ) -> Box<dyn FnMut() -> SystemTime> {
-        let mut tick_duration = 0;
-        Box::new(move || {
-            let time =
-                SystemTime::UNIX_EPOCH + Duration::from_millis(tick_duration);
-            tick_duration += duration_step;
+    #[test]
+    fn test_time_elapsed() {
+        let mut time = SystemTime::UNIX_EPOCH;
+        let time_getter = move || {
+            time += Duration::from_millis(1);
             time
-        })
-    }
+        };
+        let mut timer = TimerImpl::new(Box::new(time_getter));
 
-    #[test_case(
-        3,
-        [false, false, false, false, true, false, false, true, false];
-        "with overflow"
-    )]
-    #[test_case(
-        5,
-        [false, false, true, false, true, false];
-        "without overflow"
-    )]
-    fn test_update<const N: usize>(duration_step: u64, expected: [bool; N]) {
-        let mut timer = create_timer(10, duration_step);
-        let mut actual = [false; N];
-        actual.fill_with(|| timer.update());
+        let actual = [(); 10].map(|()| timer.elapsed_time());
+        let expected = [Duration::from_millis(1); 10];
 
         assert_eq!(actual, expected);
-    }
-
-    #[test]
-    fn test_reset() {
-        let update_indices = [2];
-        let expected = [false, false, false, false, true, false, true, false];
-        let mut timer = create_timer(10, 4);
-
-        let mut actual = [false; 8];
-        for (i, item) in actual.iter_mut().enumerate() {
-            if update_indices.contains(&i) {
-                timer.reset();
-            }
-            *item = timer.update();
-        }
-
-        assert_eq!(actual, expected);
-    }
-
-    #[test]
-    fn test_set_tick_duration() {
-        let mut timer = create_timer(1, 4);
-        timer.set_tick_duration(8);
-
-        assert_eq!(timer.tick_duration, Duration::from_millis(8));
     }
 }

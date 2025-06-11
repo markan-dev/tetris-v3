@@ -1,3 +1,4 @@
+use std::time::Duration;
 use std::{mem, thread};
 
 use super::Ui;
@@ -8,10 +9,9 @@ use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::core::utils::Translate;
 use crate::core::{Vec2I, Vec2U};
-use crate::ui::UiBlock;
-use crate::ui::components::UiComponents;
 use crate::ui::config::UiConfig;
 use crate::ui::renderer::Sprite;
+use crate::ui::{UiBlock, UiSprites};
 
 pub struct UiImpl<
     'a,
@@ -35,7 +35,8 @@ pub struct UiImpl<
             >,
     >,
     buffer: [[ColorId; X]; Y],
-    cp: UiComponents,
+    sp: UiSprites,
+    changed: bool,
 }
 
 impl<
@@ -78,7 +79,8 @@ impl<
             matrix,
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
-            cp: UiComponents::default(),
+            sp: UiSprites::default(),
+            changed: false,
         };
         ui.draw_bg();
         ui
@@ -86,18 +88,18 @@ impl<
 
     #[allow(clippy::cast_possible_truncation)]
     fn draw_bg(&mut self) {
-        self.cp.bg = self.renderer.render_bg(Vec2U::new(X as u32, Y as u32));
-        self.draw_many(self.cp.bg.clone());
+        self.sp.bg = self.renderer.render_bg(Vec2U::new(X as u32, Y as u32));
+        self.draw_many(self.sp.bg.clone());
     }
 
     fn draw_all(&mut self) {
-        self.draw_many(self.cp.bg.clone());
-        self.draw(self.cp.hold_block.clone());
-        self.draw(self.cp.level.clone());
-        self.draw_many(self.cp.board.clone());
+        self.draw_many(self.sp.bg.clone());
+        self.draw(self.sp.hold_block.clone());
+        self.draw(self.sp.level.clone());
+        self.draw_many(self.sp.board.clone());
         self.draw_falling_block();
-        self.draw_many(self.cp.blocks_queue.clone());
-        self.draw(self.cp.score.clone());
+        self.draw_many(self.sp.blocks_queue.clone());
+        self.draw(self.sp.score.clone());
     }
 
     fn position_is_valid(position: Vec2U) -> bool {
@@ -111,6 +113,7 @@ impl<
             let pos = Vec2U::from(pixel);
             if Self::position_is_valid(pos) {
                 self.buffer[pos.y as usize][pos.x as usize] = sprite.color_id;
+                self.changed = true;
             }
         }
     }
@@ -138,22 +141,21 @@ impl<
             .into_iter()
             .for_each(|s| {
                 self.draw(s);
-                self.refresh();
                 thread::sleep(self.config.lines_animation_delay);
             });
     }
 
     fn cover_falling_block(&mut self) {
-        let previous_falling_block = mem::take(&mut self.cp.falling_block);
+        let previous_falling_block = mem::take(&mut self.sp.falling_block);
         self.cover(previous_falling_block);
-        if let Some(sprite) = mem::take(&mut self.cp.ghost_block) {
+        if let Some(sprite) = mem::take(&mut self.sp.ghost_block) {
             self.cover(sprite);
         }
     }
 
     fn draw_falling_block(&mut self) {
-        self.draw(self.cp.falling_block.clone());
-        if let Some(sprite) = self.cp.ghost_block.clone() {
+        self.draw(self.sp.falling_block.clone());
+        if let Some(sprite) = self.sp.ghost_block.clone() {
             self.draw(sprite);
         }
     }
@@ -180,18 +182,18 @@ impl<
     >
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
-        let previous = mem::take(&mut self.cp.hold_block);
+        let previous = mem::take(&mut self.sp.hold_block);
         self.cover(previous);
-        self.cp.hold_block = self.renderer.render_hold_block(block);
-        self.draw(self.cp.hold_block.clone());
+        self.sp.hold_block = self.renderer.render_hold_block(block);
+        self.draw(self.sp.hold_block.clone());
     }
 
     fn board_changed(
         &mut self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
-        self.cp.board = self.renderer.render_board(points);
-        self.draw_many(self.cp.board.clone());
+        self.sp.board = self.renderer.render_board(points);
+        self.draw_many(self.sp.board.clone());
     }
 
     #[allow(clippy::cast_possible_wrap)]
@@ -204,11 +206,11 @@ impl<
         if cover_previous {
             self.cover_falling_block();
         }
-        self.cp.ghost_block = ghost_y_offset.map(|o| {
+        self.sp.ghost_block = ghost_y_offset.map(|o| {
             let ghost_block = block.clone().translated(Vec2I::new(0, o as i32));
             self.renderer.render_ghost_block(ghost_block)
         });
-        self.cp.falling_block = self.renderer.render_falling_block(block);
+        self.sp.falling_block = self.renderer.render_falling_block(block);
         self.draw_falling_block();
     }
 
@@ -216,24 +218,24 @@ impl<
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
-        let previous = mem::take(&mut self.cp.blocks_queue);
+        let previous = mem::take(&mut self.sp.blocks_queue);
         self.cover_many(previous);
-        self.cp.blocks_queue = self.renderer.render_blocks_queue(blocks);
-        self.draw_many(self.cp.blocks_queue.clone());
+        self.sp.blocks_queue = self.renderer.render_blocks_queue(blocks);
+        self.draw_many(self.sp.blocks_queue.clone());
     }
 
     fn score_changed(&mut self, score: u32, _points: &[Points]) {
-        let previous = mem::take(&mut self.cp.score);
+        let previous = mem::take(&mut self.sp.score);
         self.cover(previous);
-        self.cp.score = self.renderer.render_score(score);
-        self.draw(self.cp.score.clone());
+        self.sp.score = self.renderer.render_score(score);
+        self.draw(self.sp.score.clone());
     }
 
     fn level_changed(&mut self, level: u32) {
-        let previous = mem::take(&mut self.cp.level);
+        let previous = mem::take(&mut self.sp.level);
         self.cover(previous);
-        self.cp.level = self.renderer.render_level(level);
-        self.draw(self.cp.level.clone());
+        self.sp.level = self.renderer.render_level(level);
+        self.draw(self.sp.level.clone());
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {
@@ -256,7 +258,9 @@ impl<
         self.draw_many(modal);
     }
 
-    fn refresh(&mut self) {
-        self.matrix.draw(&self.buffer);
+    fn process(&mut self, _delta: Duration) {
+        if self.changed {
+            self.matrix.draw(&self.buffer);
+        }
     }
 }

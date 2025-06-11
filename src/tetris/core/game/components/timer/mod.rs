@@ -1,9 +1,9 @@
 mod r#impl;
 
+use std::time::Duration;
+
 pub use r#impl::*;
 
 pub trait Timer {
-    fn update(&mut self) -> bool;
-    fn reset(&mut self);
-    fn set_tick_duration(&mut self, level: u32);
+    fn elapsed_time(&mut self) -> Duration;
 }

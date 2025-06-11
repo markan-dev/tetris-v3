@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::ui::{Ui, UiBlock};
@@ -60,5 +62,5 @@ impl<
 
     fn game_over(&mut self) {}
 
-    fn refresh(&mut self) {}
+    fn process(&mut self, _delta: Duration) {}
 }

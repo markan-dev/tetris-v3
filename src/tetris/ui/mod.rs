@@ -1,14 +1,16 @@
 mod block;
 pub mod color;
-mod components;
 pub mod config;
 mod r#impl;
 pub mod matrix;
 pub mod renderer;
+mod sprites;
+
+use std::time::Duration;
 
 pub use block::*;
-pub use components::*;
 pub use r#impl::*;
+pub use sprites::*;
 
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
@@ -42,5 +44,5 @@ pub trait Ui<
     fn resume_pressed(&mut self);
     fn lines_removed(&mut self, indices: &[usize]);
     fn game_over(&mut self);
-    fn refresh(&mut self);
+    fn process(&mut self, delta: Duration);
 }

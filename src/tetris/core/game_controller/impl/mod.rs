@@ -6,7 +6,6 @@ use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
 
 pub struct GameControllerImpl {
-    status: GameStatus,
     timer: Box<dyn Timer>,
     keyboard: Box<dyn Keyboard<Action = InputAction>>,
     game: Box<dyn Game>,
@@ -20,67 +19,33 @@ impl GameControllerImpl {
         game: Box<dyn Game>,
     ) -> Self {
         Self {
-            status: GameStatus::Initialized,
             timer,
             keyboard,
             game,
         }
     }
 
-    fn tick(&mut self) {
-        if self.timer.update() {
-            self.game.soft_drop(true);
-            self.check_game_end();
-            self.reset_timer();
-        }
-    }
-
-    fn check_game_end(&mut self) {
-        if self.game.state().is_finished {
-            self.status = GameStatus::Ended;
-        }
-    }
-
-    fn reset_timer(&mut self) {
-        self.timer.set_tick_duration(self.game.state().level);
-        self.timer.reset();
-    }
-
     fn game_action(&mut self, action: InputAction) {
         match action {
             InputAction::Move(by) => self.game.move_by(by),
             InputAction::Rotate(by) => self.game.rotate(by),
-            action => {
-                match action {
-                    InputAction::HardDrop(lock) => self.game.hard_drop(lock),
-                    InputAction::SoftDrop => self.game.soft_drop(false),
-                    InputAction::Hold => self.game.hold(),
-                    _ => (),
-                }
-                self.reset_timer();
-            }
-        }
-        self.check_game_end();
-    }
-
-    fn toggle_pause(&mut self) {
-        match self.status {
-            GameStatus::Active => {
-                self.status = GameStatus::Paused;
-                self.game.pause();
-            }
-            GameStatus::Paused => {
-                self.status = GameStatus::Active;
-                self.game.resume();
-            }
+            InputAction::HardDrop(lock) => self.game.hard_drop(lock),
+            InputAction::SoftDrop => self.game.soft_drop(),
+            InputAction::Hold => self.game.hold(),
             _ => (),
         }
     }
 
-    fn start_game(&mut self) {
-        self.status = GameStatus::Active;
-        self.game.play();
-        self.reset_timer();
+    fn toggle_pause(&mut self, status: GameStatus) {
+        match status {
+            GameStatus::Active => {
+                self.game.pause();
+            }
+            GameStatus::Paused => {
+                self.game.resume();
+            }
+            _ => (),
+        }
     }
 }
 
@@ -90,19 +55,19 @@ impl GameController for GameControllerImpl {
     fn play(&mut self) -> GameStats {
         loop {
             if let Some(action) = self.keyboard.action() {
-                match (action, self.status) {
+                match (action, self.game.state().status) {
                     (InputAction::Play, GameStatus::Initialized) => {
-                        self.start_game();
+                        self.game.play();
                     }
-                    (InputAction::Pause, _) => self.toggle_pause(),
+                    (InputAction::Pause, status) => self.toggle_pause(status),
                     (InputAction::Quit, _) => break,
-                    (action, GameStatus::Active) => self.game_action(action),
+                    (action, GameStatus::Active) => {
+                        self.game_action(action);
+                    }
                     _ => (),
                 }
             }
-            if self.status == GameStatus::Active {
-                self.tick();
-            }
+            self.game.process(self.timer.elapsed_time());
         }
         self.game.state().into()
     }
@@ -112,6 +77,7 @@ impl GameController for GameControllerImpl {
 mod tests {
     use std::cell::RefCell;
     use std::rc::Rc;
+    use std::time::Duration;
 
     use pretty_assertions::assert_eq;
     use test_case::test_case;
@@ -172,17 +138,25 @@ mod tests {
         None,
         GameStatus::Active,
         &[
-            "Play",
-            "Move(-1)",
-            "SoftDrop(false)",
-            "Move(1)",
-            "Rotate(1)",
-            "SoftDrop(true)",
-            "Rotate(-1)",
-            "HardDrop(false)",
-            "HardDrop(true)",
-            "Hold",
-            "SoftDrop(true)",
+            "play()",
+            "process(5ms)",
+            "move_by(-1)",
+            "process(5ms)",
+            "soft_drop()",
+            "process(5ms)",
+            "move_by(1)",
+            "process(5ms)",
+            "rotate(1)",
+            "process(5ms)",
+            "process(5ms)",
+            "rotate(-1)",
+            "process(5ms)",
+            "hard_drop(false)",
+            "process(5ms)",
+            "hard_drop(true)",
+            "process(5ms)",
+            "hold()",
+            "process(5ms)",
         ];
         "active"
     )]
@@ -203,8 +177,9 @@ mod tests {
         None,
         GameStatus::Paused,
         &[
-            "Play",
-            "Pause",
+            "play()",
+            "process(5ms)",
+            "pause()",
         ];
         "paused"
     )]
@@ -226,13 +201,18 @@ mod tests {
         None,
         GameStatus::Active,
         &[
-            "Play",
-            "Pause",
-            "Resume",
-            "HardDrop(false)",
-            "HardDrop(true)",
-            "SoftDrop(true)",
-            "Hold",
+            "play()",
+            "process(5ms)",
+            "pause()",
+            "resume()",
+            "process(5ms)",
+            "process(5ms)",
+            "hard_drop(false)",
+            "process(5ms)",
+            "hard_drop(true)",
+            "process(5ms)",
+            "hold()",
+            "process(5ms)",
         ];
         "double paused"
     )]
@@ -249,10 +229,10 @@ mod tests {
         Some(4),
         GameStatus::Ended,
         &[
-            "Play",
-            "Move(-1)",
-            "SoftDrop(false)",
-            "Rotate(1)",
+            "play()",
+            "process(5ms)",
+            "move_by(-1)",
+            "process(5ms)",
         ];
         "ended"
     )]
@@ -264,13 +244,13 @@ mod tests {
     ) {
         let called_methods = Rc::new(RefCell::new(Vec::new()));
         let mut controller = GameControllerImpl::new(
-            Box::new(TimerMock::new(5)),
+            Box::new(TimerMock::new(Duration::from_millis(5))),
             Box::new(KeyboardMock::new(input_actions, InputAction::Quit)),
             Box::new(GameMock::new(called_methods.clone(), end_after)),
         );
         controller.play();
 
         assert_eq!(*called_methods.borrow(), expected_called_methods);
-        assert_eq!(controller.status, expected_status);
+        assert_eq!(controller.game.state().status, expected_status);
     }
 }
