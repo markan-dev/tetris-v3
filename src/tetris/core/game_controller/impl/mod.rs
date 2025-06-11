@@ -119,7 +119,17 @@ mod tests {
         ],
         None,
         GameStatus::Initialized,
-        &[];
+        &[
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+        ];
         "initialized"
     )]
     #[test_case(
@@ -180,6 +190,16 @@ mod tests {
             "play()",
             "process(5ms)",
             "pause()",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
         ];
         "paused"
     )]
@@ -204,6 +224,12 @@ mod tests {
             "play()",
             "process(5ms)",
             "pause()",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
             "resume()",
             "process(5ms)",
             "process(5ms)",
@@ -232,6 +258,11 @@ mod tests {
             "play()",
             "process(5ms)",
             "move_by(-1)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
             "process(5ms)",
         ];
         "ended"

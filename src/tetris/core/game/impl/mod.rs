@@ -497,6 +497,30 @@ mod tests {
     }
 
     #[test]
+    fn test_play() {
+        let mut game = create_game();
+        game.play();
+
+        assert_eq!(game.state.status, GameStatus::Active);
+    }
+
+    #[test]
+    fn test_pause() {
+        let mut game = create_game();
+        game.pause();
+
+        assert_eq!(game.state.status, GameStatus::Paused);
+    }
+
+    #[test]
+    fn test_resume() {
+        let mut game = create_game();
+        game.resume();
+
+        assert_eq!(game.state.status, GameStatus::Active);
+    }
+
+    #[test]
     fn test_move_by() {
         let mut game = create_game();
         game.blocks.falling.position = Vec2I::new(1, 0);

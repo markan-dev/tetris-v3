@@ -65,14 +65,17 @@ impl Game for GameMock {
     }
 
     fn play(&mut self) {
+        self.state.status = GameStatus::Active;
         self.add_method_name("play()".into());
     }
 
     fn pause(&mut self) {
+        self.state.status = GameStatus::Paused;
         self.add_method_name("pause()".into());
     }
 
     fn resume(&mut self) {
+        self.state.status = GameStatus::Active;
         self.add_method_name("resume()".into());
     }
 
