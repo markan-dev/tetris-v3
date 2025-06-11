@@ -47,11 +47,11 @@ fn main() {
     };
 
     let mut controller = {
-        let timer = TimerImpl::new(Box::new(SystemTime::now));
+        let time = TimeImpl::new(Box::new(SystemTime::now));
         let keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
 
         GameControllerImpl::new(
-            Box::new(timer),
+            Box::new(time),
             Box::new(keyboard),
             Box::new(game),
         )

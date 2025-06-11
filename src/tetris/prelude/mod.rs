@@ -7,10 +7,10 @@ pub use super::core::game::components::score_computer::{
     BackToBack, LevelMultiplier, ScoreComputerConfig, ScoreComputerImpl,
     ScoredActionConfig,
 };
-pub use super::core::game::components::timer::TimerImpl;
 pub use super::core::game::{
-    GameBlockPointsConfig, BlockShape, GameConfig, GameImpl, GameOptions,
+    BlockShape, GameBlockPointsConfig, GameConfig, GameImpl, GameOptions,
 };
+pub use super::core::game_controller::time::TimeImpl;
 pub use super::core::game_controller::{GameController, GameControllerImpl};
 pub use super::core::{Vec2I, Vec2U};
 pub use super::input::InputAction;

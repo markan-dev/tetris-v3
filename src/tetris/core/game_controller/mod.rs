@@ -1,4 +1,5 @@
 mod r#impl;
+pub mod time;
 
 pub use r#impl::*;
 

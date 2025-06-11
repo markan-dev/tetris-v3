@@ -412,10 +412,11 @@ impl<
     fn process(&mut self, delta: Duration) {
         if self.state.status == GameStatus::Active {
             self.state.elapsed_time += delta;
-            if self.state.elapsed_time > self.state.tick_duration {
+            while self.state.elapsed_time > self.state.tick_duration {
                 self.state.elapsed_time -= self.state.tick_duration;
                 self.perform_soft_drop();
             }
+            self.cp.ui.animation_frame(delta);
         }
         self.cp.ui.process(delta);
     }

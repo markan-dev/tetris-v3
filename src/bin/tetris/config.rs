@@ -85,7 +85,7 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
 };
 
 pub const UI_CONFIG: UiConfig = UiConfig {
-    lines_animation_delay: Duration::from_millis(5),
+    animation_frame_duration: Duration::from_millis(20),
 };
 
 pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =

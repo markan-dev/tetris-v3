@@ -44,4 +44,5 @@ pub trait Ui<
     fn hide_modal(&mut self);
     fn lines_removed(&mut self, indices: &[usize]);
     fn process(&mut self, delta: Duration);
+    fn animation_frame(&mut self, delta: Duration);
 }

@@ -2,7 +2,6 @@ pub mod blocks_bag;
 pub mod board;
 pub mod level_computer;
 pub mod score_computer;
-pub mod timer;
 
 use std::time::Duration;
 

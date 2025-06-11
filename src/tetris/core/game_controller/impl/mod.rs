@@ -1,12 +1,12 @@
 use super::GameController;
 use crate::core::game::Game;
-use crate::core::game::components::timer::Timer;
 use crate::core::game::state::{GameStats, GameStatus};
+use crate::core::game_controller::time::Time;
 use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
 
 pub struct GameControllerImpl {
-    timer: Box<dyn Timer>,
+    time: Box<dyn Time>,
     keyboard: Box<dyn Keyboard<Action = InputAction>>,
     game: Box<dyn Game>,
 }
@@ -14,12 +14,12 @@ pub struct GameControllerImpl {
 impl GameControllerImpl {
     #[must_use]
     pub fn new(
-        timer: Box<dyn Timer>,
+        time: Box<dyn Time>,
         keyboard: Box<dyn Keyboard<Action = InputAction>>,
         game: Box<dyn Game>,
     ) -> Self {
         Self {
-            timer,
+            time,
             keyboard,
             game,
         }
@@ -67,7 +67,7 @@ impl GameController for GameControllerImpl {
                     _ => (),
                 }
             }
-            self.game.process(self.timer.elapsed_time());
+            self.game.process(self.time.elapsed_time());
         }
         self.game.state().into()
     }
@@ -83,7 +83,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::test::mocks::{GameMock, KeyboardMock, TimerMock};
+    use crate::test::mocks::{GameMock, KeyboardMock, TimeMock};
 
     #[test_case(
         [
@@ -275,7 +275,7 @@ mod tests {
     ) {
         let called_methods = Rc::new(RefCell::new(Vec::new()));
         let mut controller = GameControllerImpl::new(
-            Box::new(TimerMock::new(Duration::from_millis(5))),
+            Box::new(TimeMock::new(Duration::from_millis(5))),
             Box::new(KeyboardMock::new(input_actions, InputAction::Quit)),
             Box::new(GameMock::new(called_methods.clone(), end_after)),
         );

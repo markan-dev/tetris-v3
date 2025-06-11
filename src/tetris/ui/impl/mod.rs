@@ -1,5 +1,5 @@
+use std::mem;
 use std::time::Duration;
-use std::{mem, thread};
 
 use super::Ui;
 use super::color::ColorId;
@@ -36,6 +36,7 @@ pub struct UiImpl<
     >,
     buffer: [[ColorId; X]; Y],
     sp: UiSprites,
+    time_elapsed: Duration,
     changed: bool,
 }
 
@@ -80,6 +81,7 @@ impl<
             renderer,
             buffer: [[ColorId::BLACK; X]; Y],
             sp: UiSprites::new(),
+            time_elapsed: Duration::ZERO,
             changed: false,
         };
         ui.draw_bg();
@@ -125,16 +127,6 @@ impl<
         }
     }
 
-    fn remove_lines_animation(&mut self, indices: &[usize]) {
-        self.renderer
-            .render_lines_animation_frames(indices)
-            .into_iter()
-            .for_each(|s| {
-                self.draw(s);
-                thread::sleep(self.config.lines_animation_delay);
-            });
-    }
-
     fn cover_falling_block(&mut self) {
         let previous_falling_block = mem::take(&mut self.sp.falling_block);
         self.cover(previous_falling_block);
@@ -148,6 +140,16 @@ impl<
         if let Some(sprite) = self.sp.ghost_block.clone() {
             self.draw(sprite);
         }
+    }
+
+    fn draw_all(&mut self) {
+        self.draw_many(self.sp.bg.clone());
+        self.draw(self.sp.hold_block.clone());
+        self.draw(self.sp.level.clone());
+        self.draw_many(self.sp.board.clone());
+        self.draw_falling_block();
+        self.draw_many(self.sp.blocks_queue.clone());
+        self.draw(self.sp.score.clone());
     }
 }
 
@@ -229,7 +231,8 @@ impl<
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {
-        self.remove_lines_animation(indices);
+        let sprites = self.renderer.render_lines_animation_frames(indices);
+        self.sp.animation_frames.extend(sprites);
     }
 
     fn show_modal(&mut self, text: &'static str) {
@@ -239,19 +242,29 @@ impl<
     }
 
     fn hide_modal(&mut self) {
-        self.draw_many(self.sp.bg.clone());
-        self.draw(self.sp.hold_block.clone());
-        self.draw(self.sp.level.clone());
-        self.draw_many(self.sp.board.clone());
-        self.draw_falling_block();
-        self.draw_many(self.sp.blocks_queue.clone());
-        self.draw(self.sp.score.clone());
+        self.draw_all();
     }
 
     fn process(&mut self, _delta: Duration) {
         if self.changed {
             self.matrix.draw(&self.buffer);
             self.changed = false;
+        }
+    }
+
+    fn animation_frame(&mut self, delta: Duration) {
+        self.time_elapsed += delta;
+        while self.time_elapsed > self.config.animation_frame_duration {
+            self.time_elapsed -= self.config.animation_frame_duration;
+            if let Some(animation_frame) = self.sp.animation_frames.pop() {
+                self.draw(animation_frame);
+                if self.sp.animation_frames.is_empty() {
+                    self.draw_all();
+                }
+                if let Some(modal) = self.sp.modal.clone() {
+                    self.draw_many(modal);
+                }
+            }
         }
     }
 }

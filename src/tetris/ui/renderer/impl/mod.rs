@@ -256,6 +256,7 @@ impl<
                 Sprite::new(shape, self.config.colors.bg)
             })
             .chain(iter::once(Sprite::default()))
+            .rev()
             .collect()
     }
 

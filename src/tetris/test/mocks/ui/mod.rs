@@ -59,4 +59,6 @@ impl<
     fn hide_modal(&mut self) {}
 
     fn process(&mut self, _delta: Duration) {}
+
+    fn animation_frame(&mut self, _delta: Duration) {}
 }

@@ -2,6 +2,7 @@
 
 - non-blocking lines animation
 - points animation
+- time
 
 # SRS
 

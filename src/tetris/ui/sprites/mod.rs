@@ -10,6 +10,7 @@ pub struct UiSprites {
     pub ghost_block: Option<Sprite>,
     pub blocks_queue: Vec<Sprite>,
     pub modal: Option<Vec<Sprite>>,
+    pub animation_frames: Vec<Sprite>,
 }
 
 impl UiSprites {
@@ -25,6 +26,7 @@ impl UiSprites {
             ghost_block: None,
             blocks_queue: Vec::new(),
             modal: None,
+            animation_frames: Vec::new(),
         }
     }
 }
