@@ -92,16 +92,6 @@ impl<
         self.draw_many(self.sp.bg.clone());
     }
 
-    fn draw_all(&mut self) {
-        self.draw_many(self.sp.bg.clone());
-        self.draw(self.sp.hold_block.clone());
-        self.draw(self.sp.level.clone());
-        self.draw_many(self.sp.board.clone());
-        self.draw_falling_block();
-        self.draw_many(self.sp.blocks_queue.clone());
-        self.draw(self.sp.score.clone());
-    }
-
     fn position_is_valid(position: Vec2U) -> bool {
         (0..X).contains(&(position.x as usize))
             && (0..Y).contains(&(position.y as usize))
@@ -242,25 +232,26 @@ impl<
         self.remove_lines_animation(indices);
     }
 
-    fn play_pressed(&mut self) {}
-
-    fn pause_pressed(&mut self) {
-        let modal = self.renderer.render_modal(self.config.messages.paused);
-        self.draw_many(modal);
+    fn show_modal(&mut self, text: &'static str) {
+        let sprites = self.renderer.render_modal(text);
+        self.sp.modal = Some(sprites.clone());
+        self.draw_many(sprites);
     }
 
-    fn resume_pressed(&mut self) {
-        self.draw_all();
-    }
-
-    fn game_over(&mut self) {
-        let modal = self.renderer.render_modal(self.config.messages.game_over);
-        self.draw_many(modal);
+    fn hide_modal(&mut self) {
+        self.draw_many(self.sp.bg.clone());
+        self.draw(self.sp.hold_block.clone());
+        self.draw(self.sp.level.clone());
+        self.draw_many(self.sp.board.clone());
+        self.draw_falling_block();
+        self.draw_many(self.sp.blocks_queue.clone());
+        self.draw(self.sp.score.clone());
     }
 
     fn process(&mut self, _delta: Duration) {
         if self.changed {
             self.matrix.draw(&self.buffer);
+            self.changed = false;
         }
     }
 }

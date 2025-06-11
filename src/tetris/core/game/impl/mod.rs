@@ -97,7 +97,7 @@ impl<
         self.blocks.falling = falling_block;
         if !is_valid {
             self.state.status = GameStatus::Ended;
-            self.cp.ui.game_over();
+            self.cp.ui.show_modal(self.config.messages.game_over);
         }
     }
 
@@ -401,12 +401,12 @@ impl<
 
     fn pause(&mut self) {
         self.state.status = GameStatus::Paused;
-        self.cp.ui.pause_pressed();
+        self.cp.ui.show_modal(self.config.messages.paused);
     }
 
     fn resume(&mut self) {
         self.state.status = GameStatus::Active;
-        self.cp.ui.resume_pressed();
+        self.cp.ui.hide_modal();
     }
 
     fn process(&mut self, delta: Duration) {
@@ -427,7 +427,10 @@ mod tests {
 
     use super::*;
     use crate::core::game::components::board::BoardImpl;
-    use crate::core::game::{BlockPoints, BlockShape, GameConfig, GameOptions};
+    use crate::core::game::{
+        BlockShape, GameBlockPointsConfig, GameConfig, GameOptions,
+        GameStateMessagesConfig,
+    };
     use crate::points;
     use crate::test::mocks::{
         BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,
@@ -435,11 +438,15 @@ mod tests {
 
     fn create_game() -> GameImpl<'static, 2, 1, 2, 3, 4> {
         const CONFIG: GameConfig<2, 1> = GameConfig {
-            initial_block_position: Vec2I::new(1, 1),
-            block_points: BlockPoints::new(&[BlockShape::new(
+            block_points: GameBlockPointsConfig::new(&[BlockShape::new(
                 points![(0, 0), (1, 0)],
                 None,
             )]),
+            messages: GameStateMessagesConfig {
+                paused: "",
+                game_over: "",
+            },
+            initial_block_position: Vec2I::new(1, 1),
             board_offset: 0,
         };
 

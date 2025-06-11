@@ -1,6 +1,6 @@
 mod block;
 pub mod color;
-pub mod config;
+mod config;
 mod r#impl;
 pub mod matrix;
 pub mod renderer;
@@ -9,6 +9,7 @@ mod sprites;
 use std::time::Duration;
 
 pub use block::*;
+pub use config::*;
 pub use r#impl::*;
 pub use sprites::*;
 
@@ -39,10 +40,8 @@ pub trait Ui<
     );
     fn score_changed(&mut self, score: u32, points: &[Points]);
     fn level_changed(&mut self, level: u32);
-    fn play_pressed(&mut self);
-    fn pause_pressed(&mut self);
-    fn resume_pressed(&mut self);
+    fn show_modal(&mut self, text: &'static str);
+    fn hide_modal(&mut self);
     fn lines_removed(&mut self, indices: &[usize]);
-    fn game_over(&mut self);
     fn process(&mut self, delta: Duration);
 }

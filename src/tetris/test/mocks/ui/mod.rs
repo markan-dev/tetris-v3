@@ -54,13 +54,9 @@ impl<
 
     fn lines_removed(&mut self, _indices: &[usize]) {}
 
-    fn play_pressed(&mut self) {}
+    fn show_modal(&mut self, _text: &'static str) {}
 
-    fn pause_pressed(&mut self) {}
-
-    fn resume_pressed(&mut self) {}
-
-    fn game_over(&mut self) {}
+    fn hide_modal(&mut self) {}
 
     fn process(&mut self, _delta: Duration) {}
 }

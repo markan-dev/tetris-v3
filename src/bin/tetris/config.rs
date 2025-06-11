@@ -5,6 +5,7 @@ use std::time::Duration;
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use lazy_static::lazy_static;
+use tetris::core::game::GameStateMessagesConfig;
 use tetris::prelude::*;
 
 pub const MATRIX_SIZE: usize = 64;
@@ -60,7 +61,7 @@ pub const BLOCK_IDS: [BlockId; 7] = [
 ];
 
 pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
-    block_points: BlockPoints::new(&[
+    block_points: GameBlockPointsConfig::new(&[
         BlockShape::new(
             points![(-1, 0), (0, 0), (1, 0), (2, 0)],
             Some(Vec2I::new(1, 0)),
@@ -75,15 +76,15 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
         BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
         BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
     ]),
+    messages: GameStateMessagesConfig {
+        paused: "PAUSED",
+        game_over: "GAME OVER",
+    },
     initial_block_position: Vec2I::new(4, 2),
     board_offset: 1,
 };
 
 pub const UI_CONFIG: UiConfig = UiConfig {
-    messages: UiMessagesConfig {
-        paused: "PAUSED",
-        game_over: "GAME OVER",
-    },
     lines_animation_delay: Duration::from_millis(5),
 };
 

@@ -14,7 +14,7 @@ pub enum BlockPointsError {
     GetRange(BlockId),
 }
 
-pub struct BlockPoints<const S: usize, const N: usize> {
+pub struct GameBlockPointsConfig<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
     ranges: [BlockRange; N],
 }
@@ -33,7 +33,7 @@ const fn rotate<const N: usize>(
     rotated
 }
 
-impl<const S: usize, const N: usize> BlockPoints<S, N> {
+impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
     #[must_use]
     pub const fn new(block_shapes: &[BlockShape<S>; N]) -> Self {
         Self {
@@ -132,7 +132,7 @@ mod tests {
         rotation: usize,
         expected: &Result<[Vec2I; 1], BlockPointsError>,
     ) {
-        let blocks = BlockPoints::new(&[
+        let blocks = GameBlockPointsConfig::new(&[
             BlockShape::new(points![(1, 2)], None),
             BlockShape::new(points![(3, 4)], Some(Vec2I::new(1, 0))),
         ]);
@@ -165,7 +165,7 @@ mod tests {
         id: BlockId,
         expected: &Result<BlockRange, BlockPointsError>,
     ) {
-        let blocks = BlockPoints::new(&[
+        let blocks = GameBlockPointsConfig::new(&[
             BlockShape::new(points![(1, 2), (3, 0)], None),
             BlockShape::new(points![(6, 3), (6, 1)], Some(Vec2I::new(1, 0))),
         ]);
