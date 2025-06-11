@@ -109,7 +109,7 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
             Rectangle::new(Vec2I::new(1, 0), Vec2U::new(15, 1)),
             Rectangle::new(Vec2I::new(1, 11), Vec2U::new(15, 1)),
             Rectangle::new(Vec2I::new(1, 21), Vec2U::new(15, 1)),
-            Rectangle::new(Vec2I::new(1, 53), Vec2U::new(15, 1)),
+            Rectangle::new(Vec2I::new(1, 31), Vec2U::new(15, 1)),
             Rectangle::new(Vec2I::new(48, 0), Vec2U::new(15, 1)),
             Rectangle::new(Vec2I::new(48, 31), Vec2U::new(15, 1)),
             Rectangle::new(Vec2I::new(48, 41), Vec2U::new(15, 1)),
@@ -140,7 +140,7 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
                 wrap_at: 3,
             },
             value: SrTextConfig {
-                position: Vec2I::new(3, 56),
+                position: Vec2I::new(3, 24),
                 gap: Vec2U::new(1, 1),
             },
         },
