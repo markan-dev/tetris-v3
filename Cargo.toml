@@ -10,7 +10,7 @@ keywords = ["tetris", "game"]
 categories = ["game"]
 
 [dependencies]
-crossterm = "0.28"
+crossterm = "0.29"
 rand = "0.9"
 thiserror = "2.0"
 lazy_static = "1.5"
