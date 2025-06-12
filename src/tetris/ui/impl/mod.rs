@@ -7,7 +7,7 @@ use crate::core::game::components::score_computer::Points;
 use crate::core::tick_timer::TickTimer;
 use crate::core::utils::Translate;
 use crate::ui::components::matrix::MatrixDisplay;
-use crate::ui::components::renderer::SpriteRenderer;
+use crate::ui::components::renderer::{Sprite, SpriteRenderer};
 use crate::ui::config::UiConfig;
 use crate::ui::state::{UiBuffer, UiSprites};
 use crate::ui::{ColorId, UiBlock};
@@ -124,6 +124,22 @@ impl<
         self.buffer.draw_many(&self.sp.blocks_queue);
         self.buffer.draw(&self.sp.score);
     }
+
+    fn redraw(buff: &mut UiBuffer<X, Y>, stored: &mut Sprite, new: Sprite) {
+        buff.cover(stored);
+        *stored = new;
+        buff.draw(stored);
+    }
+
+    fn redraw_many(
+        buff: &mut UiBuffer<X, Y>,
+        stored: &mut Vec<Sprite>,
+        new: Vec<Sprite>,
+    ) {
+        buff.cover_many(stored);
+        *stored = new;
+        buff.draw_many(stored);
+    }
 }
 
 impl<
@@ -147,9 +163,11 @@ impl<
     >
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
-        self.buffer.cover(&self.sp.hold_block);
-        self.sp.hold_block = self.renderer.render_hold_block(block);
-        self.buffer.draw(&self.sp.hold_block);
+        Self::redraw(
+            &mut self.buffer,
+            &mut self.sp.hold_block,
+            self.renderer.render_hold_block(block),
+        );
     }
 
     fn board_changed(
@@ -183,21 +201,27 @@ impl<
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
-        self.buffer.cover_many(&self.sp.blocks_queue);
-        self.sp.blocks_queue = self.renderer.render_blocks_queue(blocks);
-        self.buffer.draw_many(&self.sp.blocks_queue);
+        Self::redraw_many(
+            &mut self.buffer,
+            &mut self.sp.blocks_queue,
+            self.renderer.render_blocks_queue(blocks),
+        );
     }
 
     fn score_changed(&mut self, score: u32, _points: &[Points]) {
-        self.buffer.cover(&self.sp.score);
-        self.sp.score = self.renderer.render_score(score);
-        self.buffer.draw(&self.sp.score);
+        Self::redraw(
+            &mut self.buffer,
+            &mut self.sp.score,
+            self.renderer.render_score(score),
+        );
     }
 
     fn level_changed(&mut self, level: u32) {
-        self.buffer.cover(&self.sp.level);
-        self.sp.level = self.renderer.render_level(level);
-        self.buffer.draw(&self.sp.level);
+        Self::redraw(
+            &mut self.buffer,
+            &mut self.sp.level,
+            self.renderer.render_level(level),
+        );
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {
