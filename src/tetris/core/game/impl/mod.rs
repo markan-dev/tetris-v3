@@ -64,7 +64,7 @@ impl<
             BLOCK_QUEUE_SIZE,
         >,
     ) -> Self {
-        let mut game = GameImpl {
+        let mut game = Self {
             config,
             cp,
             blocks: GameBlocks::new(),
@@ -116,11 +116,7 @@ impl<
         id: BlockId,
     ) -> (FallingBlock<BLOCK_SIZE>, bool) {
         let points = self.block_points(id, 0);
-        let range = self
-            .config
-            .block_points
-            .range(id)
-            .unwrap_or(&BlockRange::ZERO);
+        let range = self.config.block_points.range(id).unwrap();
         let (position, is_valid) =
             self.initial_position(points, range.min.y, range.max.y);
         (FallingBlock::new(id, points, position), is_valid)
@@ -135,15 +131,11 @@ impl<
             .block_points
             .points(id, rotation)
             .cloned()
-            .unwrap_or([Vec2I::ZERO; BLOCK_SIZE])
+            .unwrap()
     }
 
     fn block_range(&self, id: BlockId) -> BlockRange {
-        self.config
-            .block_points
-            .range(id)
-            .cloned()
-            .unwrap_or_default()
+        self.config.block_points.range(id).cloned().unwrap()
     }
 
     fn initial_position(
@@ -183,9 +175,10 @@ impl<
             .unwrap();
     }
 
+    #[allow(clippy::cast_possible_truncation)]
     fn collapse_lines(&mut self) {
         let line_indices = self.cp.board.collapse_lines();
-        let line_count = u32::try_from(line_indices.len()).unwrap();
+        let line_count = line_indices.len() as u32;
         self.add_points_for_line_clear(line_count);
         let level_delta = self.cp.level_computer.compute(line_count);
         if level_delta > 0 {
@@ -435,12 +428,11 @@ mod tests {
         BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,
     };
 
-    fn create_game() -> GameImpl<'static, 2, 1, 2, 3, 4> {
-        const CONFIG: GameConfig<2, 1> = GameConfig {
-            block_points: GameBlockPointsConfig::new(&[BlockShape::new(
-                points![(0, 0), (1, 0)],
-                None,
-            )]),
+    fn create_game() -> GameImpl<'static, 2, 7, 2, 3, 4> {
+        const SHAPE: BlockShape<2> =
+            BlockShape::new(points![(0, 0), (1, 0)], None);
+        const CONFIG: GameConfig<2, 7> = GameConfig {
+            block_points: GameBlockPointsConfig::new(&[SHAPE; 7]),
             messages: GameStateMessagesConfig {
                 paused: "",
                 game_over: "",

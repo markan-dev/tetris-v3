@@ -46,7 +46,7 @@ impl From<Vec2U> for Shape {
 #[allow(clippy::cast_possible_wrap, clippy::cast_possible_truncation)]
 impl<const N: usize> From<[&'static str; N]> for Shape {
     fn from(value: [&'static str; N]) -> Self {
-        let width = value.first().map(|r| r.len()).unwrap_or_default();
+        let width = value.first().map_or(0, |r| r.len());
         let size = Vec2U::new(width as u32, value.len() as u32);
         let pixels = value
             .iter()

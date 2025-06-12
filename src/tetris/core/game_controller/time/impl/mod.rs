@@ -1,13 +1,13 @@
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, SystemTime, SystemTimeError};
 
 use thiserror::Error;
 
 use super::Time;
 
-#[derive(Error, Debug, PartialEq, Eq)]
-pub enum TimeError {
-    #[error("Current Time ({0:?}) is earlier than previous time ({1:?})")]
-    BadTime(SystemTime, SystemTime),
+#[derive(Error, Debug)]
+enum TimeError {
+    #[error(transparent)]
+    BadTime(#[from] SystemTimeError),
 }
 
 pub struct TimeImpl {
@@ -30,7 +30,7 @@ impl Time for TimeImpl {
         let new_time = (self.time_getter)();
         let time_elapsed = new_time
             .duration_since(self.last_update_time)
-            .map_err(|_| TimeError::BadTime(new_time, self.last_update_time))
+            .map_err(TimeError::BadTime)
             .unwrap();
         self.last_update_time = new_time;
         time_elapsed

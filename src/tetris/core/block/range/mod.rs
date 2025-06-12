@@ -17,27 +17,25 @@ impl BlockRange {
         if points.is_empty() {
             return Self::ZERO;
         }
-        let mut range = Self {
-            min: points[0],
-            max: points[0],
-        };
-
+        let mut min = points[0];
+        let mut max = points[0];
         let mut i = 1;
+
         while i < points.len() {
             let point = points[i];
-            if point.x > range.max.x {
-                range.max.x = point.x;
-            } else if point.x < range.min.x {
-                range.min.x = point.x;
+            if point.x > max.x {
+                max.x = point.x;
+            } else if point.x < min.x {
+                min.x = point.x;
             }
-            if point.y > range.max.y {
-                range.max.y = point.y;
-            } else if point.y < range.min.y {
-                range.min.y = point.y;
+            if point.y > max.y {
+                max.y = point.y;
+            } else if point.y < min.y {
+                min.y = point.y;
             }
             i += 1;
         }
-        range
+        Self { min, max }
     }
 }
 

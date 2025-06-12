@@ -7,7 +7,7 @@ pub struct ScoreComputerMock;
 impl ScoreComputerMock {
     #[must_use]
     pub const fn new() -> Self {
-        Self {}
+        Self
     }
 }
 

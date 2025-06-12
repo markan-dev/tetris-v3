@@ -15,14 +15,16 @@ impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     #[must_use]
     pub fn new(block_ids: &'a [BlockId; N], rng: Box<dyn RngCore>) -> Self {
         let mut i = 0;
+        let indicies = [(); N].map(move |()| {
+            let elem = i;
+            i += 1;
+            elem
+        });
+
         Self {
             block_ids,
             rng,
-            indicies: [0; N].map(move |_| {
-                let elem = i;
-                i += 1;
-                elem
-            }),
+            indicies,
             index: 0,
         }
     }

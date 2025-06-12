@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 use std::iter;
 
+use thiserror::Error;
+
 use super::SpriteRenderer;
 use crate::core::block::{BlockId, BlockRange};
 use crate::core::utils::{Scale, Translate};
@@ -24,6 +26,12 @@ pub struct SpriteRendererImpl<
 > {
     config: &'a SpriteRendererConfig<BORDERS>,
     font: &'b HashMap<char, Shape>,
+}
+
+#[derive(Error, Debug, PartialEq, Eq)]
+enum SpriteRendererError {
+    #[error("The '{0}' character shape not found")]
+    CharShapeNotFound(char),
 }
 
 impl<
@@ -79,12 +87,20 @@ impl<
             .lines()
             .map(|l| {
                 l.chars()
-                    .map(|c| self.font.get(&c).cloned().unwrap_or_default())
+                    .map(|c| self.char_shape(c))
                     .h_concat_shape(config.gap.x)
             })
             .v_concat_shape(config.gap.y)
             .translated(config.position);
         Sprite::new(shape, color_id)
+    }
+
+    fn char_shape(&self, c: char) -> Shape {
+        self.font
+            .get(&c)
+            .cloned()
+            .ok_or(SpriteRendererError::CharShapeNotFound(c))
+            .unwrap()
     }
 }
 

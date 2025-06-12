@@ -9,9 +9,9 @@ pub const MAX_BLOCK_ROTATION: usize = 4;
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {
     #[error("Points with id {0:?} and rotation {1} do not exist")]
-    GetPoints(BlockId, usize),
+    PointsNotFound(BlockId, usize),
     #[error("BlockRange with id {0:?} does not exist")]
-    GetRange(BlockId),
+    RangeNotFound(BlockId),
 }
 
 pub struct GameBlockPointsConfig<const S: usize, const N: usize> {
@@ -48,7 +48,7 @@ impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
         rotation: usize,
     ) -> Result<&[Vec2I; S], BlockPointsError> {
         self.optional_points(id.0, rotation)
-            .ok_or(BlockPointsError::GetPoints(id, rotation))
+            .ok_or(BlockPointsError::PointsNotFound(id, rotation))
     }
 
     fn optional_points(
@@ -60,7 +60,9 @@ impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
     }
 
     pub fn range(&self, id: BlockId) -> Result<&BlockRange, BlockPointsError> {
-        self.ranges.get(id.0).ok_or(BlockPointsError::GetRange(id))
+        self.ranges
+            .get(id.0)
+            .ok_or(BlockPointsError::RangeNotFound(id))
     }
 
     const fn create_ranges(
@@ -118,13 +120,13 @@ mod tests {
     #[test_case(
         BlockId(1),
         4,
-        &Err(BlockPointsError::GetPoints(BlockId(1), 4));
+        &Err(BlockPointsError::PointsNotFound(BlockId(1), 4));
         "id_1_rotation_4"
     )]
     #[test_case(
         BlockId(2),
         0,
-        &Err(BlockPointsError::GetPoints(BlockId(2), 0));
+        &Err(BlockPointsError::PointsNotFound(BlockId(2), 0));
         "id_2_rotation_0"
     )]
     fn test_points(
@@ -158,7 +160,7 @@ mod tests {
     )]
     #[test_case(
         BlockId(2),
-        &Err(BlockPointsError::GetRange(BlockId(2)));
+        &Err(BlockPointsError::RangeNotFound(BlockId(2)));
         "non existing"
     )]
     fn test_range(

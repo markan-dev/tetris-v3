@@ -1,4 +1,3 @@
-use std::mem;
 use std::time::Duration;
 
 use super::Ui;
@@ -36,7 +35,7 @@ pub struct UiImpl<
     >,
     buffer: UiBuffer<X, Y>,
     sp: UiSprites,
-    animation_tick_timer: TickTimer,
+    animation_timer: TickTimer,
 }
 
 impl<
@@ -75,25 +74,26 @@ impl<
         >,
         bg_color: ColorId,
     ) -> Self {
+        let animation_timer = TickTimer::new(config.animations.frame_duration);
         let bg = renderer.render_bg();
-        let mut ui = Self {
+        let sp = UiSprites::new(bg);
+        let mut buffer = UiBuffer::new(bg_color);
+        buffer.draw_many(&sp.bg);
+
+        Self {
             config,
             matrix,
             renderer,
-            buffer: UiBuffer::new(bg_color),
-            sp: UiSprites::new(bg),
-            animation_tick_timer: TickTimer::new(
-                config.animations.frame_duration,
-            ),
-        };
-        ui.buffer.draw_many(ui.sp.bg.clone());
-        ui
+            buffer,
+            sp,
+            animation_timer,
+        }
     }
 
     fn cover_falling_block(&mut self) {
         if !self.lines_animation() {
-            self.buffer.cover(mem::take(&mut self.sp.falling_block));
-            if let Some(sprite) = mem::take(&mut self.sp.ghost_block) {
+            self.buffer.cover(&self.sp.falling_block);
+            if let Some(sprite) = &self.sp.ghost_block {
                 self.buffer.cover(sprite);
             }
         }
@@ -101,8 +101,8 @@ impl<
 
     fn draw_falling_block(&mut self) {
         if !self.lines_animation() {
-            self.buffer.draw(self.sp.falling_block.clone());
-            if let Some(sprite) = self.sp.ghost_block.clone() {
+            self.buffer.draw(&self.sp.falling_block);
+            if let Some(sprite) = &self.sp.ghost_block {
                 self.buffer.draw(sprite);
             }
         }
@@ -110,19 +110,19 @@ impl<
 
     fn draw_board(&mut self) {
         if !self.lines_animation() {
-            self.buffer.draw_many(self.sp.board.clone());
+            self.buffer.draw_many(&self.sp.board);
         }
     }
 
     fn draw_all(&mut self) {
         self.buffer.clear();
-        self.buffer.draw_many(self.sp.bg.clone());
-        self.buffer.draw(self.sp.hold_block.clone());
-        self.buffer.draw(self.sp.level.clone());
+        self.buffer.draw_many(&self.sp.bg);
+        self.buffer.draw(&self.sp.hold_block);
+        self.buffer.draw(&self.sp.level);
         self.draw_board();
         self.draw_falling_block();
-        self.buffer.draw_many(self.sp.blocks_queue.clone());
-        self.buffer.draw(self.sp.score.clone());
+        self.buffer.draw_many(&self.sp.blocks_queue);
+        self.buffer.draw(&self.sp.score);
     }
 }
 
@@ -147,10 +147,9 @@ impl<
     >
 {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
-        let previous = mem::take(&mut self.sp.hold_block);
-        self.buffer.cover(previous);
+        self.buffer.cover(&self.sp.hold_block);
         self.sp.hold_block = self.renderer.render_hold_block(block);
-        self.buffer.draw(self.sp.hold_block.clone());
+        self.buffer.draw(&self.sp.hold_block);
     }
 
     fn board_changed(
@@ -184,21 +183,21 @@ impl<
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) {
-        self.buffer.cover_many(mem::take(&mut self.sp.blocks_queue));
+        self.buffer.cover_many(&self.sp.blocks_queue);
         self.sp.blocks_queue = self.renderer.render_blocks_queue(blocks);
-        self.buffer.draw_many(self.sp.blocks_queue.clone());
+        self.buffer.draw_many(&self.sp.blocks_queue);
     }
 
     fn score_changed(&mut self, score: u32, _points: &[Points]) {
-        self.buffer.cover(mem::take(&mut self.sp.score));
+        self.buffer.cover(&self.sp.score);
         self.sp.score = self.renderer.render_score(score);
-        self.buffer.draw(self.sp.score.clone());
+        self.buffer.draw(&self.sp.score);
     }
 
     fn level_changed(&mut self, level: u32) {
-        self.buffer.cover(mem::take(&mut self.sp.level));
+        self.buffer.cover(&self.sp.level);
         self.sp.level = self.renderer.render_level(level);
-        self.buffer.draw(self.sp.level.clone());
+        self.buffer.draw(&self.sp.level);
     }
 
     fn lines_removed(&mut self, indices: &[usize]) {
@@ -224,9 +223,9 @@ impl<
 
     fn animation_frame(&mut self, delta: Duration) {
         let animation_played = self.lines_animation();
-        for _ in 0..self.animation_tick_timer.tick_count(delta) {
+        for _ in 0..self.animation_timer.tick_count(delta) {
             if let Some(frame) = self.sp.lines_animation_frames.pop() {
-                self.buffer.draw(frame);
+                self.buffer.draw(&frame);
             }
         }
         if animation_played && !self.lines_animation() {
