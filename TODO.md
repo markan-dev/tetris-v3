@@ -1,12 +1,10 @@
 # int sizes
 
+# rewrite SpriteRenderer
+
 # no_std
 
-# UI
-
-- rewrite
-- ArrayVec, phd
-- Animations
+# Animations
 
 # SRS
 
