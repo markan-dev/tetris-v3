@@ -1,8 +1,12 @@
-# Rewrite UI
+# int sizes
 
-# ArrayVec, phd
+# no_std
 
-# Animations
+# UI
+
+- rewrite
+- ArrayVec, phd
+- Animations
 
 # SRS
 
