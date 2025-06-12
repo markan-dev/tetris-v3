@@ -55,7 +55,7 @@ fn outline_pixels(pixels: &[Vec2I]) -> Vec<Vec2I> {
 fn pixel_is_surrounded(pixel: Vec2I, pixels: &[Vec2I]) -> bool {
     rectangle_pixels(Vec2U::from(3))
         .translated(pixel - Vec2I::from(1))
-        .iter()
-        .filter(|p| **p != pixel)
-        .all(|p| pixels.contains(p))
+        .into_iter()
+        .filter(|p| *p != pixel)
+        .all(|p| pixels.contains(&p))
 }
