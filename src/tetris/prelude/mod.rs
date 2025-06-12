@@ -25,5 +25,5 @@ pub use super::ui::components::renderer::config::{
 pub use super::ui::components::renderer::{
     Rectangle, Shape, SpriteRendererImpl,
 };
-pub use super::ui::config::{UiAnimationsConfig, UiConfig};
+pub use super::ui::options::UiOptions;
 pub use super::ui::{ColorId, UiImpl};

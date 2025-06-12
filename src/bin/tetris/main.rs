@@ -2,22 +2,41 @@
 
 mod config;
 
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use config::*;
 use rand::rng;
 use tetris::prelude::*;
+use tetris::ui::components::UiComponents;
+use tetris::ui::options::UiAnimation;
 
 fn main() {
-    let ui = {
-        let matrix_display =
+    let ui_components = {
+        let display =
             ConsoleMatrixDisplayImpl::<MATRIX_SIZE, MATRIX_SIZE>::new(&COLORS);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
 
+        UiComponents {
+            display: Box::new(display),
+            renderer: Box::new(renderer),
+        }
+    };
+
+    let ui = {
+        let options = UiOptions {
+            lines_animation: UiAnimation {
+                enabled: true,
+                frame_duration: Duration::from_millis(10),
+            },
+            points_animation: UiAnimation {
+                enabled: false,
+                frame_duration: Duration::from_millis(10),
+            },
+        };
+
         UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
-            &UI_CONFIG,
-            Box::new(matrix_display),
-            Box::new(renderer),
+            &options,
+            ui_components,
             SPRITE_RENDERER_CONFIG.colors.bg,
         )
     };

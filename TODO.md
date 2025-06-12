@@ -2,6 +2,8 @@
 
 - points animation
 
+# Vec<T> vs [T; N]
+
 # SRS
 
 # T-Spin

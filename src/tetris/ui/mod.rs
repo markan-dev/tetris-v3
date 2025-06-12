@@ -1,9 +1,11 @@
+pub mod animation;
 mod block;
 mod color;
 pub mod components;
-pub mod config;
+pub mod options;
 pub mod state;
 
+pub use animation::*;
 pub use block::*;
 pub use color::*;
 

@@ -47,16 +47,10 @@ impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
         id: BlockId,
         rotation: usize,
     ) -> Result<&[Vec2I; S], BlockPointsError> {
-        self.optional_points(id.0, rotation)
+        self.points
+            .get(id.0)
+            .and_then(|r| r.get(rotation))
             .ok_or(BlockPointsError::PointsNotFound(id, rotation))
-    }
-
-    fn optional_points(
-        &self,
-        index: usize,
-        rotation: usize,
-    ) -> Option<&[Vec2I; S]> {
-        self.points.get(index)?.get(rotation)
     }
 
     pub fn range(&self, id: BlockId) -> Result<&BlockRange, BlockPointsError> {

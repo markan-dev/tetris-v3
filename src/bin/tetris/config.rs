@@ -83,13 +83,6 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
     board_offset: 1,
 };
 
-pub const UI_CONFIG: UiConfig = UiConfig {
-    animations: UiAnimationsConfig {
-        enabled: true,
-        frame_duration: Duration::from_millis(10),
-    },
-};
-
 pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
     SpriteRendererConfig {
         colors: SrColorsConfig {

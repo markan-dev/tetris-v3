@@ -9,8 +9,6 @@ pub struct UiSprites {
     pub falling_block: Sprite,
     pub ghost_block: Option<Sprite>,
     pub blocks_queue: Vec<Sprite>,
-    pub animation_frames: Vec<Sprite>,
-    pub lines_animation_frames: Vec<Sprite>,
 }
 
 impl UiSprites {
@@ -25,8 +23,6 @@ impl UiSprites {
             falling_block: Sprite::default(),
             ghost_block: None,
             blocks_queue: Vec::new(),
-            animation_frames: Vec::new(),
-            lines_animation_frames: Vec::new(),
         }
     }
 }

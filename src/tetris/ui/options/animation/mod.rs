@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-pub struct UiAnimationsConfig {
+pub struct UiAnimation {
     pub enabled: bool,
     pub frame_duration: Duration,
 }

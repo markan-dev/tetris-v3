@@ -5,6 +5,7 @@ use thiserror::Error;
 
 use super::SpriteRenderer;
 use crate::core::block::{BlockId, BlockRange};
+use crate::core::game::components::score_computer::Points;
 use crate::core::utils::{Scale, Translate};
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::UiBlock;
@@ -275,11 +276,11 @@ impl<
             .collect()
     }
 
-    fn board_cube_position(&self, position: Vec2I) -> Vec2I {
-        self.board_cube_position(position)
+    fn render_points_animation_frames(&self, points: &[Points]) -> Vec<Sprite> {
+        Vec::new()
     }
 
-    fn bg_color(&self) -> ColorId {
-        self.config.colors.bg
+    fn board_cube_position(&self, position: Vec2I) -> Vec2I {
+        self.board_cube_position(position)
     }
 }

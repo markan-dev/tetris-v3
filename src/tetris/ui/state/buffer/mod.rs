@@ -51,11 +51,6 @@ impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
         }
     }
 
-    pub const fn clear(&mut self) {
-        self.buffer = [[self.bg_color; X]; Y];
-        self.changed = true;
-    }
-
     fn position_is_valid(position: Vec2U) -> bool {
         (0..X).contains(&(position.x as usize))
             && (0..Y).contains(&(position.y as usize))
