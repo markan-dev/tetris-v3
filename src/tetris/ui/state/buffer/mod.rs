@@ -1,4 +1,5 @@
 use std::borrow::Cow;
+use std::mem;
 
 use crate::core::Vec2U;
 use crate::ui::ColorId;
@@ -9,7 +10,7 @@ pub struct UiBuffer<const X: usize, const Y: usize> {
     buffer: [[ColorId; X]; Y],
     changed: bool,
     bg_color: ColorId,
-    modal: Option<Vec<Sprite>>,
+    modal: Vec<Sprite>,
 }
 
 impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
@@ -19,21 +20,21 @@ impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
             buffer: [[bg_color; X]; Y],
             changed: false,
             bg_color,
-            modal: None,
+            modal: Vec::new(),
         }
     }
 
     pub fn buffer(&mut self) -> Option<Cow<[[ColorId; X]; Y]>> {
         self.changed.then_some({
             self.changed = false;
-            if let Some(modal_sprites) = self.modal.clone() {
+            if self.modal.is_empty() {
+                Cow::Borrowed(&self.buffer)
+            } else {
                 let mut buffer = self.buffer;
-                for sprite in modal_sprites {
+                for sprite in mem::take(&mut self.modal) {
                     Self::draw_on_buffer(&mut buffer, sprite);
                 }
                 Cow::Owned(buffer)
-            } else {
-                Cow::Borrowed(&self.buffer)
             }
         })
     }
@@ -81,12 +82,12 @@ impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
     }
 
     pub fn draw_modal(&mut self, modal: Vec<Sprite>) {
-        self.modal = Some(modal);
+        self.modal.extend(modal);
         self.changed = true;
     }
 
     pub fn cover_modal(&mut self) {
-        self.modal = None;
+        self.modal.clear();
         self.changed = true;
     }
 }
