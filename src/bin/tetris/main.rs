@@ -2,13 +2,11 @@
 
 mod config;
 
-use std::time::{Duration, SystemTime};
+use std::time::SystemTime;
 
 use config::*;
 use rand::rng;
 use tetris::prelude::*;
-use tetris::ui::components::UiComponents;
-use tetris::ui::options::UiAnimation;
 
 fn main() {
     let ui_components = {
@@ -22,26 +20,13 @@ fn main() {
         }
     };
 
-    let ui = {
-        let options = UiOptions {
-            lines_animation: UiAnimation {
-                enabled: true,
-                frame_duration: Duration::from_millis(10),
-            },
-            points_animation: UiAnimation {
-                enabled: false,
-                frame_duration: Duration::from_millis(10),
-            },
-        };
+    let ui = UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
+        &UI_OPTIONS,
+        ui_components,
+        SPRITE_RENDERER_CONFIG.colors.bg,
+    );
 
-        UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
-            &options,
-            ui_components,
-            SPRITE_RENDERER_CONFIG.colors.bg,
-        )
-    };
-
-    let components = {
+    let game_components = {
         let board = BoardImpl::<BOARD_WIDTH, BOARD_HEIGHT>::new();
         let bag = BlocksBagImpl::new(&BLOCK_IDS, Box::new(rng()));
         let level_computer = FixedLevelComputerImpl::new(10);
@@ -57,14 +42,7 @@ fn main() {
         }
     };
 
-    let game = {
-        let options = GameOptions {
-            initial_level: 1,
-            ghost_enabled: true,
-        };
-
-        GameImpl::new(&GAME_CONFIG, &options, components)
-    };
+    let game = GameImpl::new(&GAME_CONFIG, &GAME_OPTIONS, game_components);
 
     let mut controller = {
         let time = TimeImpl::new(Box::new(SystemTime::now));

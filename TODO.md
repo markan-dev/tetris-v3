@@ -1,6 +1,6 @@
 # Matrix UI
 
-- points animation
+- animations
 
 # Vec<T> vs [T; N]
 

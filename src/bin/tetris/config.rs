@@ -12,6 +12,22 @@ pub const BOARD_WIDTH: usize = 10;
 pub const BOARD_HEIGHT: usize = 21;
 pub const BLOCK_QUEUE_SIZE: usize = 3;
 
+pub const GAME_OPTIONS: GameOptions = GameOptions {
+    initial_level: 1,
+    ghost_enabled: true,
+};
+
+pub const UI_OPTIONS: UiOptions = UiOptions {
+    lines_animation: UiAnimation {
+        enabled: true,
+        frame_duration: Duration::from_millis(10),
+    },
+    points_animation: UiAnimation {
+        enabled: true,
+        frame_duration: Duration::from_millis(10),
+    },
+};
+
 lazy_static! {
     pub static ref COLORS: HashMap<ColorId, Color> = HashMap::from([
         (ColorId(0), Color::Black),

@@ -17,6 +17,7 @@ pub use super::core::{Vec2I, Vec2U};
 pub use super::input::InputAction;
 pub use super::input::keyboard::r#impl::ConsoleKeyboardImpl;
 pub use super::points;
+pub use super::ui::components::UiComponents;
 pub use super::ui::components::matrix::r#impl::ConsoleMatrixDisplayImpl;
 pub use super::ui::components::renderer::config::{
     SpriteRendererConfig, SrColorsConfig, SrLabeledValueConfig, SrModalConfig,
@@ -25,5 +26,5 @@ pub use super::ui::components::renderer::config::{
 pub use super::ui::components::renderer::{
     Rectangle, Shape, SpriteRendererImpl,
 };
-pub use super::ui::options::UiOptions;
+pub use super::ui::options::{UiAnimation, UiOptions};
 pub use super::ui::{ColorId, UiImpl};
