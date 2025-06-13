@@ -10,8 +10,7 @@ use tetris::prelude::*;
 
 fn main() {
     let ui_components = {
-        let display =
-            ConsoleMatrixDisplayImpl::<MATRIX_SIZE, MATRIX_SIZE>::new(&COLORS);
+        let display = ConsoleMatrixDisplayImpl::new(&COLORS);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
 
         UiComponents {
@@ -20,14 +19,14 @@ fn main() {
         }
     };
 
-    let ui = UiImpl::<_, _, _, _, _, _, BLOCK_QUEUE_SIZE>::new(
+    let ui = UiImpl::new(
         &UI_OPTIONS,
         ui_components,
         SPRITE_RENDERER_CONFIG.colors.bg,
     );
 
     let game_components = {
-        let board = BoardImpl::<BOARD_WIDTH, BOARD_HEIGHT>::new();
+        let board = BoardImpl::new();
         let bag = BlocksBagImpl::new(&BLOCK_IDS, Box::new(rng()));
         let score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
 

@@ -1,6 +1,10 @@
 use std::time::Duration;
 
 use super::Ui;
+use crate::constants::{
+    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH, MATRIX_HEIGHT,
+    MATRIX_WIDTH,
+};
 use crate::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
@@ -11,59 +15,16 @@ use crate::ui::options::UiOptions;
 use crate::ui::state::{UiBuffer, UiState};
 use crate::ui::{ColorId, UiBlock};
 
-pub struct UiImpl<
-    const X: usize,
-    const Y: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-> {
-    cp: UiComponents<
-        X,
-        Y,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_SIZE,
-        BORDERS,
-        BLOCK_QUEUE_SIZE,
-    >,
-    state: UiState<X, Y>,
+pub struct UiImpl {
+    cp: UiComponents,
+    state: UiState,
 }
 
-impl<
-    'a,
-    const X: usize,
-    const Y: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-    const BLOCK_QUEUE_SIZE: usize,
->
-    UiImpl<
-        X,
-        Y,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_SIZE,
-        BORDERS,
-        BLOCK_QUEUE_SIZE,
-    >
-{
+impl UiImpl {
     #[must_use]
     pub fn new(
-        options: &'a UiOptions,
-        cp: UiComponents<
-            X,
-            Y,
-            BOARD_WIDTH,
-            BOARD_HEIGHT,
-            BLOCK_SIZE,
-            BORDERS,
-            BLOCK_QUEUE_SIZE,
-        >,
+        options: &UiOptions,
+        cp: UiComponents,
         bg_color: ColorId,
     ) -> Self {
         let bg_sprites = cp.renderer.render_bg();
@@ -97,14 +58,18 @@ impl<
         }
     }
 
-    fn redraw(buff: &mut UiBuffer<X, Y>, stored: &mut Sprite, new: Sprite) {
+    fn redraw(
+        buff: &mut UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
+        stored: &mut Sprite,
+        new: Sprite,
+    ) {
         buff.cover(stored);
         *stored = new;
         buff.draw(stored);
     }
 
     fn redraw_many(
-        buff: &mut UiBuffer<X, Y>,
+        buff: &mut UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
         stored: &mut Vec<Sprite>,
         new: Vec<Sprite>,
     ) {
@@ -114,25 +79,7 @@ impl<
     }
 }
 
-impl<
-    const X: usize,
-    const Y: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>
-    for UiImpl<
-        X,
-        Y,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_SIZE,
-        BORDERS,
-        BLOCK_QUEUE_SIZE,
-    >
-{
+impl Ui for UiImpl {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
         Self::redraw(
             &mut self.state.buffer,

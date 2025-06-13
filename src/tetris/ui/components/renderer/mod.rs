@@ -10,18 +10,14 @@ pub use rectangle::*;
 pub use shape::*;
 pub use sprite::*;
 
+use crate::constants::{
+    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH,
+};
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::ui::UiBlock;
 
-pub trait SpriteRenderer<
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-    const BLOCK_QUEUE_SIZE: usize,
->
-{
+pub trait SpriteRenderer {
     fn render_bg(&self) -> Vec<Sprite>;
     fn render_board(
         &self,

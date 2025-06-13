@@ -15,9 +15,9 @@ pub use value_format::*;
 use crate::core::{Vec2I, Vec2U};
 use crate::ui::components::renderer::Rectangle;
 
-pub struct SpriteRendererConfig<const BORDERS: usize> {
+pub struct SpriteRendererConfig<const BORDERS_COUNT: usize> {
     pub colors: SrColorsConfig,
-    pub border: [Rectangle; BORDERS],
+    pub border: [Rectangle; BORDERS_COUNT],
     pub score: SrLabeledValueConfig,
     pub level: SrLabeledValueConfig,
     pub modal: SrModalConfig,

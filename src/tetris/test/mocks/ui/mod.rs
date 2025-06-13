@@ -1,5 +1,8 @@
 use std::time::Duration;
 
+use crate::constants::{
+    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH,
+};
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::ui::{Ui, UiBlock};
@@ -19,13 +22,7 @@ impl Default for UiMock {
     }
 }
 
-impl<
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE> for UiMock
-{
+impl Ui for UiMock {
     fn hold_block_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {}
 
     fn board_changed(

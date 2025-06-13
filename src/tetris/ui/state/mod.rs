@@ -6,17 +6,18 @@ pub use animations::*;
 pub use buffer::*;
 pub use sprites::*;
 
+use crate::constants::{MATRIX_HEIGHT, MATRIX_WIDTH};
 use crate::ui::ColorId;
 use crate::ui::components::renderer::Sprite;
 use crate::ui::options::UiOptions;
 
-pub struct UiState<const X: usize, const Y: usize> {
-    pub buffer: UiBuffer<X, Y>,
+pub struct UiState {
+    pub buffer: UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
     pub sprites: UiSprites,
     pub animations: UiAnimations,
 }
 
-impl<const X: usize, const Y: usize> UiState<X, Y> {
+impl UiState {
     #[must_use]
     pub fn new(
         options: &UiOptions,

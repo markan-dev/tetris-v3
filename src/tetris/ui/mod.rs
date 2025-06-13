@@ -8,23 +8,19 @@ pub mod state;
 pub use animation::*;
 pub use block::*;
 pub use color::*;
-
 mod r#impl;
 
 use std::time::Duration;
 
 pub use r#impl::*;
 
+use crate::constants::{
+    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH,
+};
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 
-pub trait Ui<
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
->
-{
+pub trait Ui {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>);
     fn board_changed(
         &mut self,

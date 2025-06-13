@@ -4,23 +4,17 @@ use super::Game;
 use super::components::GameComponents;
 use super::components::score_computer::ScoredAction;
 use super::state::GameState;
+use crate::constants::{BLOCK_QUEUE_SIZE, BLOCK_SIZE, MAX_BLOCK_ROTATION};
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockRange, FallingBlock};
 use crate::core::game::state::{GameBlocks, GameStatus};
-use crate::core::game::{GameConfig, GameOptions, MAX_BLOCK_ROTATION};
+use crate::core::game::{GameConfig, GameOptions};
 use crate::core::utils::Translate;
 use crate::ui::UiBlock;
 
-pub struct GameImpl<
-    'a,
-    const BLOCK_SIZE: usize,
-    const BLOCK_COUNT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-> {
-    config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
-    cp: GameComponents<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>,
+pub struct GameImpl<'a> {
+    config: &'a GameConfig,
+    cp: GameComponents,
     blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     state: GameState,
 }
@@ -36,33 +30,12 @@ const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
         % MAX_BLOCK_ROTATION
 }
 
-impl<
-    'a,
-    const BLOCK_SIZE: usize,
-    const BLOCK_COUNT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
->
-    GameImpl<
-        'a,
-        BLOCK_SIZE,
-        BLOCK_COUNT,
-        BLOCK_QUEUE_SIZE,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-    >
-{
+impl<'a> GameImpl<'a> {
     #[must_use]
     pub fn new(
-        config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
+        config: &'a GameConfig,
         options: &GameOptions,
-        cp: GameComponents<
-            BOARD_WIDTH,
-            BOARD_HEIGHT,
-            BLOCK_SIZE,
-            BLOCK_QUEUE_SIZE,
-        >,
+        cp: GameComponents,
     ) -> Self {
         let mut game = Self {
             config,
@@ -304,22 +277,7 @@ impl<
     }
 }
 
-impl<
-    const BLOCK_SIZE: usize,
-    const BLOCK_COUNT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-> Game
-    for GameImpl<
-        '_,
-        BLOCK_SIZE,
-        BLOCK_COUNT,
-        BLOCK_QUEUE_SIZE,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-    >
-{
+impl Game for GameImpl<'_> {
     fn state(&self) -> &GameState {
         &self.state
     }
@@ -420,6 +378,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
+    use crate::constants::BLOCKS_COUNT;
     use crate::core::game::components::board::BoardImpl;
     use crate::core::game::{
         BlockShape, GameBlockPointsConfig, GameConfig, GameOptions,
@@ -429,11 +388,12 @@ mod tests {
     use crate::points;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
 
-    fn create_game() -> GameImpl<'static, 2, 7, 2, 3, 4> {
-        const SHAPE: BlockShape<2> =
-            BlockShape::new(points![(0, 0), (1, 0)], None);
-        const CONFIG: GameConfig<2, 7> = GameConfig {
-            block_points: GameBlockPointsConfig::new(&[SHAPE; 7]),
+    const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
+    const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);
+
+    fn create_game() -> GameImpl<'static> {
+        const CONFIG: GameConfig = GameConfig {
+            block_points: GameBlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
             messages: GameStateMessagesConfig {
                 paused: "",
                 game_over: "",
@@ -454,7 +414,7 @@ mod tests {
         let tick_duration_computer = |l| Duration::from_millis(l);
         let ui = UiMock::new();
 
-        let components = GameComponents::<3, 4, 2, 2> {
+        let components = GameComponents {
             board: Box::new(board),
             blocks_bag: Box::new(bag),
             level_computer: Box::new(level_computer),
@@ -478,11 +438,8 @@ mod tests {
             tick_timer: TickTimer::new(Duration::from_millis(1)),
             ghost_enabled: false,
         };
-        let expected_falling_block = FallingBlock::new(
-            BlockId(0),
-            points![(0, 0), (1, 0)],
-            Vec2I::new(1, 1),
-        );
+        let expected_falling_block =
+            FallingBlock::new(BlockId(0), POINTS, Vec2I::new(1, 1));
 
         assert_eq!(game.blocks.falling, expected_falling_block);
         assert_eq!(game.blocks.hold.can_store(), true);
@@ -541,12 +498,12 @@ mod tests {
         for _ in 0..2 {
             game.rotate(1);
             assert_eq!(game.blocks.falling.rotation, 1);
-            assert_eq!(game.blocks.falling.points, points![(0, 0), (0, 1)]);
+            assert_eq!(game.blocks.falling.points, POINTS);
         }
         for _ in 0..2 {
             game.rotate(-1);
             assert_eq!(game.blocks.falling.rotation, 0);
-            assert_eq!(game.blocks.falling.points, points![(0, 0), (1, 0)]);
+            assert_eq!(game.blocks.falling.points, POINTS);
         }
     }
 

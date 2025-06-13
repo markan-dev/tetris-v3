@@ -9,7 +9,9 @@
     clippy::pedantic
 )]
 #![allow(clippy::missing_panics_doc, clippy::missing_errors_doc)]
+#![feature(associated_type_defaults)]
 
+pub mod constants;
 pub mod core;
 pub mod input;
 pub mod prelude;

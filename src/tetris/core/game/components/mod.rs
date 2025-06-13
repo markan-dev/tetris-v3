@@ -8,19 +8,14 @@ use blocks_bag::BlocksBag;
 use board::Board;
 use score_computer::ScoreComputer;
 
+use crate::constants::{BOARD_HEIGHT, BOARD_WIDTH};
 use crate::ui::Ui;
 
-pub struct GameComponents<
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-> {
+pub struct GameComponents {
     pub board: Box<dyn Board<BOARD_WIDTH, BOARD_HEIGHT>>,
     pub blocks_bag: Box<dyn BlocksBag>,
     pub level_computer: Box<dyn Fn(u64, u64) -> u64>,
     pub score_computer: Box<dyn ScoreComputer>,
     pub tick_duration_coputer: Box<dyn Fn(u64) -> Duration>,
-    pub ui:
-        Box<dyn Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_SIZE, BLOCK_QUEUE_SIZE>>,
+    pub ui: Box<dyn Ui>,
 }

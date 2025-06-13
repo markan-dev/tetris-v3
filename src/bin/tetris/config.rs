@@ -7,11 +7,6 @@ use lazy_static::lazy_static;
 use tetris::prelude::*;
 use tetris::ui::components::renderer::config::SrBarConfig;
 
-pub const MATRIX_SIZE: usize = 64;
-pub const BOARD_WIDTH: usize = 10;
-pub const BOARD_HEIGHT: usize = 21;
-pub const BLOCK_QUEUE_SIZE: usize = 3;
-
 pub const GAME_OPTIONS: GameOptions = GameOptions {
     initial_level: 1,
     ghost_enabled: true,
@@ -77,7 +72,7 @@ pub const BLOCK_IDS: [BlockId; 7] = [
     BlockId(6),
 ];
 
-pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
+pub const GAME_CONFIG: GameConfig = GameConfig {
     block_points: GameBlockPointsConfig::new(&[
         BlockShape::new(
             points![(-1, 0), (0, 0), (1, 0), (2, 0)],

@@ -4,6 +4,9 @@ use std::iter;
 use thiserror::Error;
 
 use super::SpriteRenderer;
+use crate::constants::{
+    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH, UI_BORDERS_COUNT,
+};
 use crate::core::block::{BlockId, BlockRange};
 use crate::core::game::components::score_computer::Points;
 use crate::core::utils::{Scale, Translate};
@@ -18,14 +21,8 @@ use crate::ui::components::renderer::{
     ConcatShape, ConcatShapeH, ConcatShapeV, Shape, Sprite,
 };
 
-pub struct SpriteRendererImpl<
-    'a,
-    'b,
-    const BOARD_WIDTH: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-> {
-    config: &'a SpriteRendererConfig<BORDERS>,
+pub struct SpriteRendererImpl<'a, 'b> {
+    config: &'a SpriteRendererConfig<UI_BORDERS_COUNT>,
     font: &'b HashMap<char, Shape>,
 }
 
@@ -35,17 +32,10 @@ enum SpriteRendererError {
     CharShapeNotFound(char),
 }
 
-impl<
-    'a,
-    'b,
-    const BOARD_WIDTH: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-> SpriteRendererImpl<'a, 'b, BOARD_WIDTH, BLOCK_SIZE, BORDERS>
-{
+impl<'a, 'b> SpriteRendererImpl<'a, 'b> {
     #[must_use]
     pub const fn new(
-        config: &'a SpriteRendererConfig<BORDERS>,
+        config: &'a SpriteRendererConfig<UI_BORDERS_COUNT>,
         font: &'b HashMap<char, Shape>,
     ) -> Self {
         Self { config, font }
@@ -126,21 +116,7 @@ fn format_value(value: u64, config: &SrValueFormatConfig) -> String {
         .join("\n")
 }
 
-impl<
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_SIZE: usize,
-    const BORDERS: usize,
-    const BLOCK_QUEUE_SIZE: usize,
->
-    SpriteRenderer<
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_SIZE,
-        BORDERS,
-        BLOCK_QUEUE_SIZE,
-    > for SpriteRendererImpl<'_, '_, BOARD_WIDTH, BLOCK_SIZE, BORDERS>
-{
+impl SpriteRenderer for SpriteRendererImpl<'_, '_> {
     fn render_bg(&self) -> Vec<Sprite> {
         let score_label = self.str_sprite(
             self.config.score.label_text,
