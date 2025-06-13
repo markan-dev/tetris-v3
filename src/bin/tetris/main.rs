@@ -9,21 +9,17 @@ use rand::rng;
 use tetris::prelude::*;
 
 fn main() {
-    let ui_components = {
+    let ui = {
         let display = ConsoleMatrixDisplayImpl::new(&COLORS);
         let renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
 
-        UiComponents {
-            display: Box::new(display),
-            renderer: Box::new(renderer),
-        }
+        UiImpl::new(
+            &UI_OPTIONS,
+            Box::new(display),
+            Box::new(renderer),
+            SPRITE_RENDERER_CONFIG.colors.bg,
+        )
     };
-
-    let ui = UiImpl::new(
-        &UI_OPTIONS,
-        ui_components,
-        SPRITE_RENDERER_CONFIG.colors.bg,
-    );
 
     let game_components = {
         let board = BoardImpl::new();
