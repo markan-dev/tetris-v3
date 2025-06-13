@@ -1,9 +1,11 @@
+mod bar;
 mod colors;
 mod labeled_value;
 mod modal;
 mod text;
 mod value_format;
 
+pub use bar::*;
 pub use colors::*;
 pub use labeled_value::*;
 pub use modal::*;
@@ -19,6 +21,7 @@ pub struct SpriteRendererConfig<const BORDERS: usize> {
     pub score: SrLabeledValueConfig,
     pub level: SrLabeledValueConfig,
     pub modal: SrModalConfig,
+    pub lines_bar: SrBarConfig,
     pub board: Rectangle,
     pub block_centered_display: Vec2U,
     pub blocks_queue_position: Vec2I,

@@ -52,7 +52,7 @@ impl<
 
     fn level_changed(&mut self, _level: u64) {}
 
-    fn lines_removed(&mut self, _indices: &[usize]) {}
+    fn lines_changed(&mut self, _indices: &[usize], _lines: u64) {}
 
     fn show_modal(&mut self, _text: &'static str) {}
 

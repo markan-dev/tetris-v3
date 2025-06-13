@@ -7,6 +7,7 @@ pub struct SrColorsConfig {
     pub score_value: ColorId,
     pub level_label: ColorId,
     pub level_value: ColorId,
+    pub lines_bar: ColorId,
     pub modal_bg: ColorId,
     pub modal_border: ColorId,
     pub modal_text: ColorId,

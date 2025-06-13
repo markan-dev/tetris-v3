@@ -189,7 +189,7 @@ impl<
             self.cp.ui.level_changed(self.state.level);
         }
         if !line_indices.is_empty() {
-            self.cp.ui.lines_removed(&line_indices);
+            self.cp.ui.lines_changed(&line_indices, self.state.lines);
         }
         self.cp.ui.board_changed(self.cp.board.points());
     }
@@ -385,6 +385,7 @@ impl<
     fn play(&mut self) {
         self.state.status = GameStatus::Active;
         self.cp.ui.board_changed(self.cp.board.points());
+        self.cp.ui.lines_changed(&[], self.state.lines);
         self.blocks_queue_changed();
         self.falling_block_changed(false);
     }

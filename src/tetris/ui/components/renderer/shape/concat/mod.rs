@@ -15,28 +15,28 @@ where
     }
 }
 
-pub trait HConcatShape {
-    fn h_concat_shape(self, gap: u8) -> Shape;
+pub trait ConcatShapeH {
+    fn concat_shape_h(self, gap: u8) -> Shape;
 }
 
-impl<T> HConcatShape for T
+impl<T> ConcatShapeH for T
 where
     T: Iterator<Item = Shape>,
 {
-    fn h_concat_shape(self, gap: u8) -> Shape {
+    fn concat_shape_h(self, gap: u8) -> Shape {
         concat(self, gap, h_offset_and_size)
     }
 }
 
-pub trait VConcatShape {
-    fn v_concat_shape(self, gap: u8) -> Shape;
+pub trait ConcatShapeV {
+    fn concat_shape_v(self, gap: u8) -> Shape;
 }
 
-impl<T> VConcatShape for T
+impl<T> ConcatShapeV for T
 where
     T: Iterator<Item = Shape>,
 {
-    fn v_concat_shape(self, gap: u8) -> Shape {
+    fn concat_shape_v(self, gap: u8) -> Shape {
         concat(self, gap, v_offset_and_size)
     }
 }

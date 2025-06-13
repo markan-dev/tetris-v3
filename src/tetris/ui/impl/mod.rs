@@ -201,11 +201,18 @@ impl<
         );
     }
 
-    fn lines_removed(&mut self, indices: &[usize]) {
-        if let Some(animation) = &mut self.state.animations.lines {
-            animation.frames.extend(
-                self.cp.renderer.render_lines_animation_frames(indices),
-            );
+    fn lines_changed(&mut self, indices: &[usize], lines: u64) {
+        Self::redraw(
+            &mut self.state.buffer,
+            &mut self.state.sprites.lines,
+            self.cp.renderer.render_lines(lines),
+        );
+        if !indices.is_empty() {
+            if let Some(animation) = &mut self.state.animations.lines {
+                animation.frames.extend(
+                    self.cp.renderer.render_lines_animation_frames(indices),
+                );
+            }
         }
     }
 

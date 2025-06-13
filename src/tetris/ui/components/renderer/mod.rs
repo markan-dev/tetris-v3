@@ -10,7 +10,6 @@ pub use rectangle::*;
 pub use shape::*;
 pub use sprite::*;
 
-use crate::core::Vec2I;
 use crate::core::block::BlockId;
 use crate::core::game::components::score_computer::Points;
 use crate::ui::UiBlock;
@@ -38,7 +37,7 @@ pub trait SpriteRenderer<
     fn render_level(&self, level: u64) -> Sprite;
     fn render_modal(&self, text: &str) -> Vec<Sprite>;
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
+    fn render_lines(&self, lines: u64) -> Sprite;
     fn render_lines_animation_frames(&self, indices: &[usize]) -> Vec<Sprite>;
     fn render_points_animation_frames(&self, points: &[Points]) -> Vec<Sprite>;
-    fn board_cube_position(&self, position: Vec2I) -> Vec2I;
 }

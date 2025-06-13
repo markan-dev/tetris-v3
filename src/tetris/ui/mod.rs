@@ -44,7 +44,7 @@ pub trait Ui<
     fn level_changed(&mut self, level: u64);
     fn show_modal(&mut self, text: &'static str);
     fn hide_modal(&mut self);
-    fn lines_removed(&mut self, indices: &[usize]);
+    fn lines_changed(&mut self, indices: &[usize], lines: u64);
     fn process(&mut self, delta: Duration);
     fn animation_frame(&mut self, delta: Duration);
     fn lines_animation(&self) -> bool;

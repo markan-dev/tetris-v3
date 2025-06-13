@@ -15,7 +15,7 @@ use crate::ui::components::renderer::config::{
 };
 use crate::ui::components::renderer::utils::rectangle_pixels;
 use crate::ui::components::renderer::{
-    ConcatShape, HConcatShape, Shape, Sprite, VConcatShape,
+    ConcatShape, ConcatShapeH, ConcatShapeV, Shape, Sprite,
 };
 
 pub struct SpriteRendererImpl<
@@ -89,9 +89,9 @@ impl<
             .map(|l| {
                 l.chars()
                     .map(|c| self.char_shape(c))
-                    .h_concat_shape(config.gap.x)
+                    .concat_shape_h(config.gap.x)
             })
-            .v_concat_shape(config.gap.y)
+            .concat_shape_v(config.gap.y)
             .translated(config.position);
         Sprite::new(shape, color_id)
     }
@@ -277,11 +277,15 @@ impl<
             .collect()
     }
 
-    fn render_points_animation_frames(&self, points: &[Points]) -> Vec<Sprite> {
-        Vec::new()
+    fn render_lines(&self, lines: u64) -> Sprite {
+        let shape = (0..lines % u64::from(self.config.lines_bar.length))
+            .map(|_| Shape::from(self.config.lines_bar.segment_size))
+            .concat_shape_v(0)
+            .translated(self.config.lines_bar.position);
+        Sprite::new(shape, self.config.colors.lines_bar)
     }
 
-    fn board_cube_position(&self, position: Vec2I) -> Vec2I {
-        self.board_cube_position(position)
+    fn render_points_animation_frames(&self, points: &[Points]) -> Vec<Sprite> {
+        Vec::new()
     }
 }
