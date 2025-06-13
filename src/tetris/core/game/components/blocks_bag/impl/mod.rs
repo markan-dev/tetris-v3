@@ -4,16 +4,16 @@ use rand::seq::SliceRandom;
 use super::BlocksBag;
 use crate::core::block::BlockId;
 
-pub struct BlocksBagImpl<'a, const N: usize> {
+pub struct BlocksBagImpl<'a, 'b, const N: usize> {
     block_ids: &'a [BlockId; N],
-    rng: &'a mut dyn RngCore,
+    rng: &'b mut dyn RngCore,
     indicies: [usize; N],
     index: usize,
 }
 
-impl<'a, const N: usize> BlocksBagImpl<'a, N> {
+impl<'a, 'b, const N: usize> BlocksBagImpl<'a, 'b, N> {
     #[must_use]
-    pub fn new(block_ids: &'a [BlockId; N], rng: &'a mut dyn RngCore) -> Self {
+    pub fn new(block_ids: &'a [BlockId; N], rng: &'b mut dyn RngCore) -> Self {
         let mut i = 0;
         let indicies = [(); N].map(move |()| {
             let elem = i;
@@ -30,7 +30,7 @@ impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     }
 }
 
-impl<const N: usize> BlocksBag for BlocksBagImpl<'_, N> {
+impl<const N: usize> BlocksBag for BlocksBagImpl<'_, '_, N> {
     fn next(&mut self) -> BlockId {
         if self.index == 0 {
             self.indicies.shuffle(&mut self.rng);

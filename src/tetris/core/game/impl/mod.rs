@@ -28,9 +28,9 @@ use crate::core::game::{
 use crate::core::utils::Translate;
 use crate::ui::UiBlock;
 
-pub struct GameImpl<'a> {
+pub struct GameImpl<'a, 'b> {
     config: &'a GameConfig,
-    cp: GameComponents<'a>,
+    cp: GameComponents<'b>,
     blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     state: GameState,
 }
@@ -46,12 +46,12 @@ const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
         % MAX_BLOCK_ROTATION
 }
 
-impl<'a> GameImpl<'a> {
+impl<'a, 'b> GameImpl<'a, 'b> {
     #[must_use]
     pub fn new(
         config: &'a GameConfig,
         options: &GameOptions,
-        cp: GameComponents<'a>,
+        cp: GameComponents<'b>,
     ) -> Self {
         let mut game = Self {
             config,
@@ -291,7 +291,7 @@ impl<'a> GameImpl<'a> {
     }
 }
 
-impl Game for GameImpl<'_> {
+impl Game for GameImpl<'_, '_> {
     fn state(&self) -> &GameState {
         &self.state
     }
