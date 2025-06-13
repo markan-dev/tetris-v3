@@ -8,9 +8,9 @@ pub const MAX_BLOCK_ROTATION: usize = 4;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {
-    #[error("Points with id {0:?} and rotation {1} do not exist")]
+    #[error("Points with id {0:?} and rotation {1} not found")]
     PointsNotFound(BlockId, usize),
-    #[error("BlockRange with id {0:?} does not exist")]
+    #[error("BlockRange with id {0:?} not found")]
     RangeNotFound(BlockId),
 }
 
