@@ -38,31 +38,24 @@ impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
         })
     }
 
+    #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
     fn draw_on_buffer(
         buffer: &mut [[ColorId; X]; Y],
         pixels: &[Vec2I],
         color_id: ColorId,
     ) {
-        for pixel in pixels {
-            let pos = Vec2U::from(*pixel);
-            if Self::position_is_valid(pos) {
+        for pos in pixels {
+            if Vec2U::new(X as u8, Y as u8).position_is_valid(*pos) {
                 buffer[pos.y as usize][pos.x as usize] = color_id;
             }
         }
     }
 
-    fn position_is_valid(position: Vec2U) -> bool {
-        (0..X).contains(&(position.x as usize))
-            && (0..Y).contains(&(position.y as usize))
-    }
-
-    #[allow(clippy::cast_sign_loss)]
     pub fn draw(&mut self, sprite: &Sprite) {
         Self::draw_on_buffer(&mut self.buffer, &sprite.pixels, sprite.color_id);
         self.changed = true;
     }
 
-    #[allow(clippy::cast_sign_loss)]
     pub fn cover(&mut self, sprite: &Sprite) {
         Self::draw_on_buffer(&mut self.buffer, &sprite.pixels, self.bg_color);
         self.changed = true;

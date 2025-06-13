@@ -106,7 +106,6 @@ impl Ui for UiImpl {
         self.draw_board();
     }
 
-    #[allow(clippy::cast_possible_wrap)]
     fn falling_block_changed(
         &mut self,
         block: UiBlock<BLOCK_SIZE>,

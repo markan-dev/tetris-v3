@@ -15,6 +15,13 @@ impl Vec2U {
     pub const fn new(x: u8, y: u8) -> Self {
         Self { x, y }
     }
+
+    #[must_use]
+    #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+    pub fn position_is_valid(&self, position: Vec2I) -> bool {
+        (0..self.x).contains(&(position.x as u8))
+            && (0..self.y).contains(&(position.y as u8))
+    }
 }
 
 impl From<u8> for Vec2U {

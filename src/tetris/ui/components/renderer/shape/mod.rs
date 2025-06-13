@@ -19,7 +19,6 @@ impl Shape {
     }
 
     #[must_use]
-    #[allow(clippy::cast_possible_wrap)]
     pub fn border(sprite_size: Vec2U, size: Vec2U) -> Self {
         let full_size = sprite_size + size.scaled(2);
         let h_pixels = rectangle_pixels(Vec2U::new(full_size.x, size.y));

@@ -1,7 +1,3 @@
-# prelude
-
-# remove unused allows
-
 # no_std
 
 # Animations

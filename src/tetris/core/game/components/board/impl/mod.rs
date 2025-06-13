@@ -1,10 +1,20 @@
-use super::{Board, BoardError};
-use crate::core::Vec2I;
+use std::ops::{Index, IndexMut};
+
+use thiserror::Error;
+
+use super::Board;
 use crate::core::block::BlockId;
+use crate::core::{Vec2I, Vec2U};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BoardImpl<const X: usize, const Y: usize> {
     points: [[Option<BlockId>; X]; Y],
+}
+
+#[derive(Error, Debug)]
+enum BoardImplError {
+    #[error("Index out of range: {0:?}")]
+    IndexOutOfRange(Vec2I),
 }
 
 impl<const X: usize, const Y: usize> Default for BoardImpl<X, Y> {
@@ -21,52 +31,8 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
         }
     }
 
-    fn insert(
-        &mut self,
-        position: Vec2I,
-        block_id: BlockId,
-    ) -> Result<(), BoardError> {
-        if let Some(cell) = self.at_mut(position) {
-            *cell = Some(block_id);
-            return Ok(());
-        }
-        Err(BoardError::OutOfBounds(position))
-    }
-
-    #[allow(clippy::cast_sign_loss)]
-    fn at(&self, position: Vec2I) -> Option<&Option<BlockId>> {
-        self.points
-            .get(position.y as usize)?
-            .get(position.x as usize)
-    }
-
-    #[allow(clippy::cast_sign_loss)]
-    fn at_mut(&mut self, position: Vec2I) -> Option<&mut Option<BlockId>> {
-        self.points
-            .get_mut(position.y as usize)?
-            .get_mut(position.x as usize)
-    }
-
-    fn line_indices(&self) -> Vec<usize> {
-        self.points
-            .iter()
-            .enumerate()
-            .filter_map(|(i, line)| {
-                line.iter().all(Option::is_some).then_some(i)
-            })
-            .collect()
-    }
-
-    fn remove_lines(&mut self, indices: &[usize]) {
-        indices.iter().for_each(|p| self.remove_line(*p));
-    }
-
-    fn remove_line(&mut self, position: usize) {
-        self.points[position].fill(None);
-    }
-
     fn collapse(&mut self, line_indices: &[usize]) {
-        if line_indices.is_empty() {
+        if line_indices.is_empty() || Y == 0 {
             return;
         }
 
@@ -81,10 +47,10 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
                 }
             }
             self.points[destination_i] = self.points[src_i];
-            self.remove_line(src_i);
+            self.points[src_i].fill(None);
             destination_i -= 1;
         }
-        self.remove_line(0);
+        self.points[0].fill(None);
     }
 }
 
@@ -94,28 +60,57 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     }
 
     fn is_empty(&self) -> bool {
-        self.points.iter().all(|r| r.iter().all(Option::is_none))
+        self.points().iter().all(|r| r.iter().all(Option::is_none))
     }
 
+    #[allow(clippy::cast_possible_truncation)]
     fn points_valid(&self, points: &[Vec2I]) -> bool {
-        points
-            .iter()
-            .all(|pos| self.at(*pos).is_some_and(Option::is_none))
+        points.iter().all(|&p| {
+            Vec2U::new(X as u8, Y as u8).position_is_valid(p)
+                && self[p].is_none()
+        })
     }
 
-    fn insert_block(
-        &mut self,
-        points: &[Vec2I],
-        block_id: BlockId,
-    ) -> Result<(), BoardError> {
-        points.iter().try_for_each(|p| self.insert(*p, block_id))
+    fn insert_block(&mut self, points: &[Vec2I], block_id: BlockId) {
+        points.iter().for_each(|p| self[*p] = Some(block_id));
     }
 
     fn collapse_lines(&mut self) -> Vec<usize> {
-        let line_indices = self.line_indices();
-        self.remove_lines(&line_indices);
+        let line_indices = self
+            .points
+            .iter()
+            .enumerate()
+            .filter_map(|(i, line)| {
+                line.iter().all(Option::is_some).then_some(i)
+            })
+            .collect::<Vec<_>>();
+        line_indices.iter().for_each(|p| self.points[*p].fill(None));
         self.collapse(&line_indices);
         line_indices
+    }
+}
+
+impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
+    type Output = Option<BlockId>;
+
+    #[allow(clippy::cast_sign_loss)]
+    fn index(&self, pos: Vec2I) -> &Self::Output {
+        self.points
+            .get(pos.y as usize)
+            .and_then(|r| r.get(pos.x as usize))
+            .ok_or(BoardImplError::IndexOutOfRange(pos))
+            .unwrap()
+    }
+}
+
+impl<const X: usize, const Y: usize> IndexMut<Vec2I> for BoardImpl<X, Y> {
+    #[allow(clippy::cast_sign_loss)]
+    fn index_mut(&mut self, pos: Vec2I) -> &mut Self::Output {
+        self.points
+            .get_mut(pos.y as usize)
+            .and_then(|r| r.get_mut(pos.x as usize))
+            .ok_or(BoardImplError::IndexOutOfRange(pos))
+            .unwrap()
     }
 }
 
@@ -155,7 +150,7 @@ mod tests {
     fn test_is_empty() {
         let mut board = BoardImpl::<2, 4>::new();
         assert_eq!(board.is_empty(), true);
-        board.insert_block(&points![(0, 0)], BlockId(0)).unwrap();
+        board.insert_block(&points![(0, 0)], BlockId(0));
         assert_eq!(board.is_empty(), false);
     }
 
@@ -187,14 +182,6 @@ mod tests {
     }
 
     #[test_case(
-        board_points![[_]],
-        points![(1, 0)],
-        BlockId(1),
-        &Err(BoardError::OutOfBounds(Vec2I::new(1, 0))),
-        board_points![[_]];
-        "out of bounds"
-    )]
-    #[test_case(
         board_points![
             [_ _ 3]
             [_ _ _]
@@ -204,7 +191,6 @@ mod tests {
         ],
         points![(1, 2), (1, 3), (1, 4)],
         BlockId(0),
-        &Ok(()),
         board_points![
             [_ _ 3]
             [_ _ _]
@@ -218,13 +204,11 @@ mod tests {
         points: [[Option<BlockId>; X]; Y],
         block_points: [Vec2I; N],
         block_id: BlockId,
-        expected_result: &Result<(), BoardError>,
         expected_points: [[Option<BlockId>; X]; Y],
     ) {
         let mut board = BoardImpl { points };
-        let result = board.insert_block(&block_points, block_id);
+        board.insert_block(&block_points, block_id);
 
-        assert_eq!(result, *expected_result);
         assert_eq!(board.points, expected_points);
     }
 

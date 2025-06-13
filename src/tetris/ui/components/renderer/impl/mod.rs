@@ -41,7 +41,6 @@ impl<'a, 'b> SpriteRendererImpl<'a, 'b> {
         Self { config, font }
     }
 
-    #[allow(clippy::missing_const_for_fn)]
     fn board_cube_position(&self, position: Vec2I) -> Vec2I {
         self.config.board.position + position.scaled(self.config.cube_size)
     }
@@ -66,7 +65,6 @@ impl<'a, 'b> SpriteRendererImpl<'a, 'b> {
         Sprite::new(shape, block_color(block.id))
     }
 
-    #[allow(clippy::cast_possible_wrap)]
     pub fn str_sprite(
         &self,
         text: impl AsRef<str>,
@@ -95,7 +93,6 @@ impl<'a, 'b> SpriteRendererImpl<'a, 'b> {
     }
 }
 
-#[allow(clippy::cast_possible_truncation)]
 const fn block_color(BlockId(id): BlockId) -> ColorId {
     ColorId(id + 1)
 }
@@ -170,7 +167,6 @@ impl SpriteRenderer for SpriteRendererImpl<'_, '_> {
             .outline()
     }
 
-    #[allow(clippy::cast_possible_wrap)]
     fn render_blocks_queue(
         &self,
         points: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],

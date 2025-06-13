@@ -129,7 +129,6 @@ impl<'a> GameImpl<'a> {
         (pos, valid)
     }
 
-    #[allow(clippy::cast_possible_wrap)]
     const fn should_be_moved_up(&self, min_y: i16, max_y: i16) -> bool {
         min_y > 0 && max_y > self.config.board_offset as i16
     }
@@ -142,8 +141,7 @@ impl<'a> GameImpl<'a> {
             .translated(self.blocks.falling.position);
         self.cp
             .board
-            .insert_block(&falling_block, self.blocks.falling.id)
-            .unwrap();
+            .insert_block(&falling_block, self.blocks.falling.id);
     }
 
     #[allow(clippy::cast_possible_truncation)]
@@ -299,7 +297,6 @@ impl Game for GameImpl<'_> {
         }
     }
 
-    #[allow(clippy::cast_possible_wrap)]
     fn hard_drop(&mut self, lock: bool) {
         let distance = self.hard_drop_distance();
         if distance == 0 {
@@ -530,7 +527,6 @@ mod tests {
     fn test_non_locking_hard_drop() {
         let mut game = create_game();
 
-        #[allow(clippy::cast_sign_loss)]
         for i in 0..=1u8 {
             game.hard_drop(false);
             assert_eq!(game.blocks.falling.id, BlockId(i));
@@ -555,7 +551,6 @@ mod tests {
     fn test_soft_drop() {
         let mut game = create_game();
 
-        #[allow(clippy::cast_sign_loss)]
         for i in 0..=1 {
             game.soft_drop();
             assert_eq!(game.blocks.falling.id, BlockId(i));

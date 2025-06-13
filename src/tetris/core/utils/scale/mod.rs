@@ -6,7 +6,6 @@ pub trait Scale {
 }
 
 impl Scale for Vec2I {
-    #[allow(clippy::cast_possible_wrap)]
     fn scaled(self, scale: u8) -> Self {
         Self {
             x: self.x * i16::from(scale),

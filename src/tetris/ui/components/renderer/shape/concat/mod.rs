@@ -54,7 +54,6 @@ fn concat(
     })
 }
 
-#[allow(clippy::cast_possible_wrap)]
 fn v_offset_and_size(gap: u8, acc: &Shape, s: &Shape) -> (Vec2I, Vec2U) {
     (
         Vec2I::new(0, i16::from(acc.size.y + gap)),
@@ -62,7 +61,6 @@ fn v_offset_and_size(gap: u8, acc: &Shape, s: &Shape) -> (Vec2I, Vec2U) {
     )
 }
 
-#[allow(clippy::cast_possible_wrap)]
 fn h_offset_and_size(gap: u8, acc: &Shape, s: &Shape) -> (Vec2I, Vec2U) {
     (
         Vec2I::new(i16::from(acc.size.x + gap), 0),

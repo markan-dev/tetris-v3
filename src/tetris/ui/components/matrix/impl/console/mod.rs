@@ -25,7 +25,6 @@ enum ConsoleMatrixDisplayError {
 impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
     const PIXEL: &'static str = "● ";
 
-    #[allow(clippy::cast_possible_truncation)]
     #[must_use]
     pub fn new(colors: &'a HashMap<ColorId, Color>) -> Self {
         io::stdout()
@@ -55,7 +54,6 @@ impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
 impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
     for ConsoleMatrixDisplayImpl<'_, X, Y>
 {
-    #[allow(clippy::cast_sign_loss)]
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         io::stdout()
             .execute(MoveTo(0, 0))
