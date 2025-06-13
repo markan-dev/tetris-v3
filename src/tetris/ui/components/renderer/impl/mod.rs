@@ -277,11 +277,22 @@ impl<
             .collect()
     }
 
+    #[allow(clippy::cast_possible_truncation)]
     fn render_lines(&self, lines: u64) -> Sprite {
-        let shape = (0..lines % u64::from(self.config.lines_bar.length))
-            .map(|_| Shape::from(self.config.lines_bar.segment_size))
-            .concat_shape_v(0)
-            .translated(self.config.lines_bar.position);
+        let max_progress = u64::from(
+            self.config.lines_bar.length / self.config.lines_bar.segment_size.y,
+        );
+        let progress = (lines % max_progress) as u8;
+        let height = if lines > 0 && progress == 0 {
+            self.config.lines_bar.length
+        } else {
+            (progress * self.config.lines_bar.segment_size.y)
+                .min(self.config.lines_bar.length)
+        };
+        let size = Vec2U::new(self.config.lines_bar.segment_size.x, height);
+        let pos = self.config.lines_bar.position
+            - Vec2I::new(0, i16::from(size.y) - 1);
+        let shape = Shape::from(size).translated(pos);
         Sprite::new(shape, self.config.colors.lines_bar)
     }
 

@@ -101,7 +101,7 @@ pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
     board_offset: 1,
 };
 
-pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<13> =
+pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
     SpriteRendererConfig {
         colors: SrColorsConfig {
             bg: ColorId::BLACK,
@@ -117,7 +117,6 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<13> =
         },
         border: [
             Rectangle::new(Vec2I::new(0, 0), Vec2U::new(1, 64)),
-            Rectangle::new(Vec2I::new(13, 32), Vec2U::new(1, 31)),
             Rectangle::new(Vec2I::new(16, 0), Vec2U::new(1, 64)),
             Rectangle::new(Vec2I::new(47, 0), Vec2U::new(1, 64)),
             Rectangle::new(Vec2I::new(63, 0), Vec2U::new(1, 64)),
@@ -170,9 +169,9 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<13> =
             border: Vec2U::new(1, 1),
         },
         lines_bar: SrBarConfig {
-            position: Vec2I::new(14, 32),
+            position: Vec2I::new(13, 62),
             segment_size: Vec2U::new(2, 3),
-            length: 10,
+            length: 30,
         },
         board: Rectangle::new(Vec2I::new(17, 0), Vec2U::new(30, 63)),
         blocks_queue_position: Vec2I::new(48, 1),
