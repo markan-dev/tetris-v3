@@ -1,5 +1,3 @@
-# level computer
-
 # rewrite SpriteRenderer
 
 # no_std
