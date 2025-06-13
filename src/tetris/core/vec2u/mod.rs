@@ -1,4 +1,9 @@
-use std::ops::{Add, AddAssign, Sub, SubAssign};
+use std::ops::{
+    Add,
+    AddAssign,
+    Sub,
+    SubAssign,
+};
 
 use super::Vec2I;
 
@@ -17,7 +22,6 @@ impl Vec2U {
     }
 
     #[must_use]
-    #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
     pub fn position_is_valid(&self, position: Vec2I) -> bool {
         (0..self.x).contains(&(position.x as u8))
             && (0..self.y).contains(&(position.y as u8))
@@ -30,9 +34,7 @@ impl From<u8> for Vec2U {
     }
 }
 
-#[allow(clippy::cast_sign_loss)]
 impl From<Vec2I> for Vec2U {
-    #[allow(clippy::cast_possible_truncation)]
     fn from(value: Vec2I) -> Self {
         Self {
             x: value.x as u8,

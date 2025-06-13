@@ -3,9 +3,17 @@ use std::io;
 use std::time::Duration;
 
 use crossterm::ExecutableCommand;
-use crossterm::event::{Event, KeyCode, poll, read};
+use crossterm::event::{
+    Event,
+    KeyCode,
+    poll,
+    read,
+};
 use crossterm::terminal::{
-    Clear, ClearType, disable_raw_mode, enable_raw_mode,
+    Clear,
+    ClearType,
+    disable_raw_mode,
+    enable_raw_mode,
 };
 use thiserror::Error;
 

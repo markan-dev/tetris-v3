@@ -1,9 +1,12 @@
 use thiserror::Error;
 
 use super::BlockShape;
-use crate::constants::MAX_BLOCK_ROTATION;
 use crate::core::Vec2I;
-use crate::core::block::{BlockId, BlockRange};
+use crate::core::block::{
+    BlockId,
+    BlockRange,
+};
+use crate::core::constants::MAX_BLOCK_ROTATION;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {

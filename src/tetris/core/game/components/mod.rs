@@ -8,7 +8,11 @@ use blocks_bag::BlocksBag;
 use board::Board;
 use score_computer::ScoreComputer;
 
-use crate::constants::{BOARD_HEIGHT, BOARD_WIDTH, MAX_SCORED_ACTIONS};
+use crate::core::constants::{
+    BOARD_HEIGHT,
+    BOARD_WIDTH,
+    MAX_SCORED_ACTIONS,
+};
 use crate::ui::Ui;
 
 pub struct GameComponents<'a> {

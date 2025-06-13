@@ -1,4 +1,7 @@
-use crate::core::{Vec2I, Vec2U};
+use crate::core::{
+    Vec2I,
+    Vec2U,
+};
 
 pub trait Scale {
     #[must_use]

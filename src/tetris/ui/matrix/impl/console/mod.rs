@@ -1,14 +1,28 @@
 use std::collections::HashMap;
-use std::io;
+use std::{
+    io,
+    print,
+    println,
+};
 
 use crossterm::ExecutableCommand;
-use crossterm::cursor::{Hide, MoveTo};
-use crossterm::style::{Color, StyledContent, Stylize};
-use crossterm::terminal::{Clear, ClearType};
+use crossterm::cursor::{
+    Hide,
+    MoveTo,
+};
+use crossterm::style::{
+    Color,
+    StyledContent,
+    Stylize,
+};
+use crossterm::terminal::{
+    Clear,
+    ClearType,
+};
 use thiserror::Error;
 
 use crate::ui::color::ColorId;
-use crate::ui::components::matrix::MatrixDisplay;
+use crate::ui::matrix::MatrixDisplay;
 
 pub struct ConsoleMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
     colors: &'a HashMap<ColorId, Color>,

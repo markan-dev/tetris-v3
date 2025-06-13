@@ -1,23 +1,29 @@
-pub mod animation;
+mod bitmap;
 mod block;
+mod buffer;
+mod cache;
 mod color;
-pub mod components;
+pub mod constants;
+pub mod matrix;
 pub mod options;
-pub mod state;
 
-pub use animation::*;
+pub use bitmap::*;
 pub use block::*;
+pub use buffer::*;
+pub use cache::*;
 pub use color::*;
 mod r#impl;
-
 use std::time::Duration;
 
 pub use r#impl::*;
 
-use crate::constants::{
-    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH,
-};
 use crate::core::block::BlockId;
+use crate::core::constants::{
+    BLOCK_QUEUE_SIZE,
+    BLOCK_SIZE,
+    BOARD_HEIGHT,
+    BOARD_WIDTH,
+};
 use crate::core::game::components::score_computer::Points;
 
 pub trait Ui {

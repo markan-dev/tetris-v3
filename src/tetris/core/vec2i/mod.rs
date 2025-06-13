@@ -1,4 +1,10 @@
-use std::ops::{Add, AddAssign, Neg, Sub, SubAssign};
+use std::ops::{
+    Add,
+    AddAssign,
+    Neg,
+    Sub,
+    SubAssign,
+};
 
 use super::Vec2U;
 

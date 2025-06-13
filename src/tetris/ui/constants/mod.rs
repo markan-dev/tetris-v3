@@ -1,0 +1,25 @@
+use crate::core::constants::BLOCK_SIZE;
+
+pub const UI_BORDER_COUNT: usize = 12;
+pub const UI_CUBE_SIZE: usize = 3;
+
+pub const UI_BLOCK_WIDTH: usize = UI_CUBE_SIZE * BLOCK_SIZE;
+pub const UI_BLOCK_HEIGHT: usize = UI_BLOCK_WIDTH;
+pub const UI_THIN_BLOCK_HEIGHT: usize = 2 * UI_CUBE_SIZE;
+
+pub const UI_WIDE_CHAR_WIDTH: usize = 5;
+pub const UI_CHAR_WIDTH: usize = 3;
+pub const UI_CHAR_HEIGHT: usize = 5;
+pub const UI_CHAR_GAP: usize = 1;
+
+pub const UI_SCORE_LINE_LENGTH: usize = 3;
+pub const UI_SCORE_LINE_COUNT: usize = 3;
+
+pub const UI_LEVEL_LINE_LENGTH: usize = 3;
+pub const UI_LEVEL_LINE_COUNT: usize = 3;
+
+pub const UI_MODAL_WIDTH: usize = 64;
+pub const UI_MODAL_HEIGHT: usize = 11;
+
+pub const UI_LINES_BAR_WIDTH: usize = 2;
+pub const UI_LINES_BAR_HEIGHT: usize = 31;

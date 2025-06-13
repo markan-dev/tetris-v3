@@ -1,1 +1,1 @@
-allowed-duplicate-crates = ["wasi"]
+allowed-duplicate-crates = ["wasi", "rand_core", "rand"]

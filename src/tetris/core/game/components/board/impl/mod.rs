@@ -1,11 +1,17 @@
-use std::ops::{Index, IndexMut};
+use std::ops::{
+    Index,
+    IndexMut,
+};
 
 use arrayvec::ArrayVec;
 use thiserror::Error;
 
 use super::Board;
 use crate::core::block::BlockId;
-use crate::core::{Vec2I, Vec2U};
+use crate::core::{
+    Vec2I,
+    Vec2U,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BoardImpl<const X: usize, const Y: usize> {
@@ -64,7 +70,6 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
         self.points().iter().all(|r| r.iter().all(Option::is_none))
     }
 
-    #[allow(clippy::cast_possible_truncation)]
     fn points_valid(&self, points: &[Vec2I]) -> bool {
         points.iter().all(|&p| {
             Vec2U::new(X as u8, Y as u8).position_is_valid(p)
@@ -94,7 +99,6 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
 impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
     type Output = Option<BlockId>;
 
-    #[allow(clippy::cast_sign_loss)]
     fn index(&self, pos: Vec2I) -> &Self::Output {
         self.points
             .get(pos.y as usize)
@@ -105,7 +109,6 @@ impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> IndexMut<Vec2I> for BoardImpl<X, Y> {
-    #[allow(clippy::cast_sign_loss)]
     fn index_mut(&mut self, pos: Vec2I) -> &mut Self::Output {
         self.points
             .get_mut(pos.y as usize)

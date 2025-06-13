@@ -4,6 +4,7 @@ mod config;
 
 use config::*;
 use tetris::prelude::*;
+use tetris::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
 
 fn main() {
     let mut time = TimeImpl::new(std::time::SystemTime::now);
@@ -13,13 +14,7 @@ fn main() {
     let mut bag = BlocksBagImpl::new(&BLOCK_IDS, &mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let mut display = ConsoleMatrixDisplayImpl::new(&COLORS);
-    let mut renderer = SpriteRendererImpl::new(&SPRITE_RENDERER_CONFIG, &FONT);
-    let mut ui = UiImpl::new(
-        &UI_OPTIONS,
-        &mut display,
-        &mut renderer,
-        SPRITE_RENDERER_CONFIG.colors.bg,
-    );
+    let mut ui = UiImpl::new(&UI_OPTIONS, &mut display);
     let components = GameComponents {
         board: &mut board,
         blocks_bag: &mut bag,

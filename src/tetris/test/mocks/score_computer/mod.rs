@@ -1,7 +1,9 @@
 use arrayvec::ArrayVec;
 
 use crate::core::game::components::score_computer::{
-    Points, ScoreComputer, ScoredAction,
+    Points,
+    ScoreComputer,
+    ScoredAction,
 };
 
 pub struct ScoreComputerMock;

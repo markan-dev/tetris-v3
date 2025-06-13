@@ -1,4 +1,8 @@
-use crate::core::block::{BlockId, FallingBlock, HoldBlock};
+use crate::core::block::{
+    BlockId,
+    FallingBlock,
+    HoldBlock,
+};
 
 pub struct GameBlocks<const BLOCK_QUEUE_SIZE: usize, const BLOCK_SIZE: usize> {
     pub queue: [BlockId; BLOCK_QUEUE_SIZE],

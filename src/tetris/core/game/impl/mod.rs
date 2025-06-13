@@ -6,11 +6,25 @@ use super::Game;
 use super::components::GameComponents;
 use super::components::score_computer::ScoredAction;
 use super::state::GameState;
-use crate::constants::{BLOCK_QUEUE_SIZE, BLOCK_SIZE, MAX_BLOCK_ROTATION};
 use crate::core::Vec2I;
-use crate::core::block::{BlockId, BlockRange, FallingBlock};
-use crate::core::game::state::{GameBlocks, GameStatus};
-use crate::core::game::{GameConfig, GameOptions};
+use crate::core::block::{
+    BlockId,
+    BlockRange,
+    FallingBlock,
+};
+use crate::core::constants::{
+    BLOCK_QUEUE_SIZE,
+    BLOCK_SIZE,
+    MAX_BLOCK_ROTATION,
+};
+use crate::core::game::state::{
+    GameBlocks,
+    GameStatus,
+};
+use crate::core::game::{
+    GameConfig,
+    GameOptions,
+};
 use crate::core::utils::Translate;
 use crate::ui::UiBlock;
 
@@ -377,15 +391,22 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::*;
-    use crate::constants::BLOCKS_COUNT;
+    use crate::core::constants::BLOCKS_COUNT;
     use crate::core::game::components::board::BoardImpl;
     use crate::core::game::{
-        BlockShape, GameBlockPointsConfig, GameConfig, GameOptions,
+        BlockShape,
+        GameBlockPointsConfig,
+        GameConfig,
+        GameOptions,
         GameStateMessagesConfig,
     };
     use crate::core::tick_timer::TickTimer;
     use crate::points;
-    use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
+    use crate::test::mocks::{
+        BlocksBagMock,
+        ScoreComputerMock,
+        UiMock,
+    };
 
     const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
     const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);
