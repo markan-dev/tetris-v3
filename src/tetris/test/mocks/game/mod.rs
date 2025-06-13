@@ -9,15 +9,15 @@ pub type MethodName = Cow<'static, str>;
 
 pub struct GameMock {
     called_methods: Rc<RefCell<Vec<MethodName>>>,
-    end_after: Option<u32>,
-    counter: u32,
+    end_after: Option<u8>,
+    counter: u8,
     state: GameState,
 }
 
 impl GameMock {
     pub const fn new(
         called_methods: Rc<RefCell<Vec<MethodName>>>,
-        end_after: Option<u32>,
+        end_after: Option<u8>,
     ) -> Self {
         Self {
             called_methods,
@@ -44,11 +44,11 @@ impl Game for GameMock {
         &self.state
     }
 
-    fn move_by(&mut self, by: i32) {
+    fn move_by(&mut self, by: i16) {
         self.add_method_name(format!("move_by({by:?})").into());
     }
 
-    fn rotate(&mut self, by: i32) {
+    fn rotate(&mut self, by: i16) {
         self.add_method_name(format!("rotate({by:?})").into());
     }
 

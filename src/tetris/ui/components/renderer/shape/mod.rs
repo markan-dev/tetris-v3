@@ -24,12 +24,14 @@ impl Shape {
         let full_size = sprite_size + size.scaled(2);
         let h_pixels = rectangle_pixels(Vec2U::new(full_size.x, size.y));
         let v_pixels = rectangle_pixels(Vec2U::new(size.x, sprite_size.y))
-            .translated(Vec2I::new(0, size.y as i32));
+            .translated(Vec2I::new(0, i16::from(size.y)));
         let pixels = [
             h_pixels.clone(),
-            h_pixels.translated(Vec2I::new(0, (size.y + sprite_size.y) as i32)),
+            h_pixels
+                .translated(Vec2I::new(0, i16::from(size.y + sprite_size.y))),
             v_pixels.clone(),
-            v_pixels.translated(Vec2I::new((size.x + sprite_size.x) as i32, 0)),
+            v_pixels
+                .translated(Vec2I::new(i16::from(size.x + sprite_size.x), 0)),
         ]
         .concat();
         Self::new(full_size, pixels)
@@ -47,13 +49,13 @@ impl From<Vec2U> for Shape {
 impl<const N: usize> From<[&'static str; N]> for Shape {
     fn from(value: [&'static str; N]) -> Self {
         let width = value.first().map_or(0, |r| r.len());
-        let size = Vec2U::new(width as u32, value.len() as u32);
+        let size = Vec2U::new(width as u8, value.len() as u8);
         let pixels = value
             .iter()
             .enumerate()
             .flat_map(|(y, l)| {
                 l.chars().enumerate().filter_map(move |(x, c)| {
-                    (c != ' ').then_some(Vec2I::new(x as i32, y as i32))
+                    (c != ' ').then_some(Vec2I::new(x as i16, y as i16))
                 })
             })
             .collect();

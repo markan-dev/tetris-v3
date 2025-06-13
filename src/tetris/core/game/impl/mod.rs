@@ -31,8 +31,8 @@ pub struct GameImpl<
     clippy::cast_possible_wrap,
     clippy::cast_possible_truncation
 )]
-const fn next_rotation(initial_rotation: usize, by: i32) -> usize {
-    ((initial_rotation + MAX_BLOCK_ROTATION) as i32 + by) as usize
+const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
+    ((initial_rotation + MAX_BLOCK_ROTATION) as i16 + by) as usize
         % MAX_BLOCK_ROTATION
 }
 
@@ -141,8 +141,8 @@ impl<
     fn initial_position(
         &self,
         points: [Vec2I; BLOCK_SIZE],
-        min_y: i32,
-        max_y: i32,
+        min_y: i16,
+        max_y: i16,
     ) -> (Vec2I, bool) {
         let mut pos = self.config.initial_block_position;
         let valid = loop {
@@ -157,32 +157,34 @@ impl<
     }
 
     #[allow(clippy::cast_possible_wrap)]
-    const fn should_be_moved_up(&self, min_y: i32, max_y: i32) -> bool {
-        min_y > 0 && max_y > self.config.board_offset as i32
+    const fn should_be_moved_up(&self, min_y: i16, max_y: i16) -> bool {
+        min_y > 0 && max_y > self.config.board_offset as i16
     }
 
     fn insert_block(&mut self) {
+        let falling_block = self
+            .blocks
+            .falling
+            .points
+            .translated(self.blocks.falling.position);
         self.cp
             .board
-            .insert_block(
-                &self
-                    .blocks
-                    .falling
-                    .points
-                    .translated(self.blocks.falling.position),
-                self.blocks.falling.id,
-            )
+            .insert_block(&falling_block, self.blocks.falling.id)
             .unwrap();
     }
 
     #[allow(clippy::cast_possible_truncation)]
     fn collapse_lines(&mut self) {
         let line_indices = self.cp.board.collapse_lines();
-        let line_count = line_indices.len() as u32;
+        let line_count = line_indices.len() as u8;
         self.add_points_for_line_clear(line_count);
-        let level_delta = self.cp.level_computer.compute(line_count);
-        if level_delta > 0 {
-            self.state.level += level_delta;
+        self.state.lines += u64::from(line_count);
+        let level = (self.cp.level_computer)(
+            self.state.initial_level,
+            self.state.lines,
+        );
+        if level != self.state.level {
+            self.state.level = level;
             self.update_tick_duration();
             self.cp.ui.level_changed(self.state.level);
         }
@@ -192,7 +194,7 @@ impl<
         self.cp.ui.board_changed(self.cp.board.points());
     }
 
-    fn add_points_for_line_clear(&mut self, lines: u32) {
+    fn add_points_for_line_clear(&mut self, lines: u8) {
         let mut actions = Vec::new();
         if let Some(action) = self.line_clear_scored_action(lines) {
             actions.push(action);
@@ -205,7 +207,7 @@ impl<
 
     const fn line_clear_scored_action(
         &self,
-        lines: u32,
+        lines: u8,
     ) -> Option<ScoredAction> {
         if self.is_t_spin() {
             Some(ScoredAction::TSpin)
@@ -238,8 +240,8 @@ impl<
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
-    #[allow(clippy::cast_sign_loss)]
-    fn hard_drop_distance(&self) -> u32 {
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
         while self.cp.board.points_valid(
             &self.blocks.falling.points.translated(
@@ -248,13 +250,13 @@ impl<
         ) {
             distance += 1;
         }
-        distance as u32
+        distance as u8
     }
 
-    fn add_points(&mut self, actions: &[ScoredAction], lines: Option<u32>) {
+    fn add_points(&mut self, actions: &[ScoredAction], lines: Option<u8>) {
         let level = self.state.level;
         let points = self.cp.score_computer.compute(actions, level, lines);
-        self.state.score += points.iter().map(|p| p.value).sum::<u32>();
+        self.state.score += points.iter().map(|p| p.value).sum::<u64>();
         self.cp.ui.score_changed(self.state.score, &points);
     }
 
@@ -322,7 +324,7 @@ impl<
         &self.state
     }
 
-    fn move_by(&mut self, by: i32) {
+    fn move_by(&mut self, by: i16) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
             self.blocks.falling.position += shift_vec;
@@ -330,7 +332,7 @@ impl<
         }
     }
 
-    fn rotate(&mut self, by: i32) {
+    fn rotate(&mut self, by: i16) {
         let new_rotation = next_rotation(self.blocks.falling.rotation, by);
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
             self.blocks.falling.rotation = new_rotation;
@@ -345,7 +347,7 @@ impl<
         if distance == 0 {
             self.place_falling_block();
         } else {
-            self.blocks.falling.position.y += distance as i32;
+            self.blocks.falling.position.y += i16::from(distance);
             self.falling_block_changed(true);
             self.add_points(&[ScoredAction::HardDrop(distance)], None);
             if lock {
@@ -424,9 +426,7 @@ mod tests {
     };
     use crate::core::tick_timer::TickTimer;
     use crate::points;
-    use crate::test::mocks::{
-        BlocksBagMock, LevelComputerMock, ScoreComputerMock, UiMock,
-    };
+    use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
 
     fn create_game() -> GameImpl<'static, 2, 7, 2, 3, 4> {
         const SHAPE: BlockShape<2> =
@@ -448,9 +448,9 @@ mod tests {
 
         let board = BoardImpl::new();
         let bag = BlocksBagMock::new();
-        let level_computer = LevelComputerMock::new();
+        let level_computer = |_, _| 0;
         let score_computer = ScoreComputerMock::new();
-        let tick_duration_computer = |l| Duration::from_millis(u64::from(l));
+        let tick_duration_computer = |l| Duration::from_millis(l);
         let ui = UiMock::new();
 
         let components = GameComponents::<3, 4, 2, 2> {
@@ -471,7 +471,9 @@ mod tests {
         let expected_state = &GameState {
             status: GameStatus::Initialized,
             level: 1,
+            initial_level: 1,
             score: 0,
+            lines: 0,
             tick_timer: TickTimer::new(Duration::from_millis(1)),
             ghost_enabled: false,
         };
@@ -571,12 +573,15 @@ mod tests {
         let mut game = create_game();
 
         #[allow(clippy::cast_sign_loss)]
-        for i in 0..=1 {
+        for i in 0..=1u8 {
             game.hard_drop(false);
-            assert_eq!(game.blocks.falling.id, BlockId(i as usize));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 3 - i));
+            assert_eq!(game.blocks.falling.id, BlockId(i));
+            assert_eq!(
+                game.blocks.falling.position,
+                Vec2I::new(1, 3 - i16::from(i))
+            );
             game.hard_drop(false);
-            assert_eq!(game.blocks.falling.id, BlockId(i as usize + 1));
+            assert_eq!(game.blocks.falling.id, BlockId(i + 1));
             assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
         }
         game.hard_drop(false);
@@ -595,10 +600,16 @@ mod tests {
         #[allow(clippy::cast_sign_loss)]
         for i in 0..=1 {
             game.soft_drop();
-            assert_eq!(game.blocks.falling.id, BlockId(i as usize));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 2 - i));
+            assert_eq!(game.blocks.falling.id, BlockId(i));
+            assert_eq!(
+                game.blocks.falling.position,
+                Vec2I::new(1, 2 - i16::from(i))
+            );
             game.soft_drop();
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 3 - i));
+            assert_eq!(
+                game.blocks.falling.position,
+                Vec2I::new(1, 3 - i16::from(i))
+            );
         }
         game.soft_drop();
         assert_eq!(game.blocks.falling.id, BlockId(2));

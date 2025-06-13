@@ -23,5 +23,5 @@ pub struct SpriteRendererConfig<const BORDERS: usize> {
     pub block_centered_display: Vec2U,
     pub blocks_queue_position: Vec2I,
     pub hold_block_position: Vec2I,
-    pub cube_size: u32,
+    pub cube_size: u8,
 }

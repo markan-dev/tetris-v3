@@ -12,7 +12,7 @@ pub trait ScoreComputer {
     fn compute(
         &mut self,
         scored_actions: &[ScoredAction],
-        level: u32,
-        lines: Option<u32>,
+        level: u64,
+        lines: Option<u8>,
     ) -> Vec<Points>;
 }

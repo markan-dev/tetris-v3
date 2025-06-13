@@ -15,7 +15,7 @@ impl TickTimer {
         }
     }
 
-    pub fn tick_count(&mut self, delta: Duration) -> u32 {
+    pub fn tick_count(&mut self, delta: Duration) -> u8 {
         if self.duration == Duration::ZERO {
             return 1;
         }
@@ -54,7 +54,7 @@ mod tests {
     #[test_case(Duration::from_millis(1), 0; "0")]
     #[test_case(Duration::from_millis(2), 1; "1")]
     #[test_case(Duration::from_millis(5), 2; "2")]
-    fn test_tick_count(delta: Duration, tick_count: u32) {
+    fn test_tick_count(delta: Duration, tick_count: u8) {
         let mut timer = TickTimer::new(Duration::from_millis(2));
 
         assert_eq!(timer.tick_count(delta), tick_count);

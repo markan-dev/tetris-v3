@@ -25,8 +25,8 @@ impl Sprite {
     #[allow(clippy::cast_possible_wrap)]
     pub fn centered(self, container_size: Vec2U) -> Self {
         let position = Vec2I::new(
-            (container_size.x as i32 - self.size.x as i32) / 2,
-            (container_size.y as i32 - self.size.y as i32 + 1) / 2,
+            (i16::from(container_size.x) - i16::from(self.size.x)) / 2,
+            (i16::from(container_size.y) - i16::from(self.size.y) + 1) / 2,
         );
         let size = container_size;
         Self { size, ..self }.translated(position)
