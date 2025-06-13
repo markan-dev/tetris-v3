@@ -15,6 +15,7 @@ crossterm = "0.29"
 rand = "0.9"
 thiserror = "2.0"
 lazy_static = "1.5"
+format_no_std = "1.2"
 
 [dev-dependencies]
 pretty_assertions = "1.4"

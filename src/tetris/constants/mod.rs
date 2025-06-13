@@ -12,3 +12,5 @@ pub const BLOCKS_COUNT: usize = 7;
 
 pub const MAX_BLOCK_ROTATION: usize = 4;
 pub const MAX_SCORED_ACTIONS: usize = 4;
+
+pub const MAX_UI_VALUE_LENGTH: usize = 16;

@@ -3,7 +3,7 @@ use std::io;
 
 use crossterm::ExecutableCommand;
 use crossterm::cursor::{Hide, MoveTo};
-use crossterm::style::{Color, Stylize};
+use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 use thiserror::Error;
 
@@ -23,7 +23,7 @@ enum ConsoleMatrixDisplayError {
 }
 
 impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
-    const PIXEL: &'static str = "● ";
+    const PIXEL: &'static str = "●";
 
     #[must_use]
     pub fn new(colors: &'a HashMap<ColorId, Color>) -> Self {
@@ -34,20 +34,13 @@ impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
         Self { colors }
     }
 
-    fn pixel(&self, id: ColorId) -> String {
+    fn pixel(&self, id: ColorId) -> StyledContent<&str> {
         self.colors
             .get(&id)
             .copied()
-            .map(|c| Self::PIXEL.with(c).to_string())
+            .map(|c| Self::PIXEL.with(c))
             .ok_or(ConsoleMatrixDisplayError::ColorNotFound(id))
             .unwrap()
-    }
-
-    fn print_pixels(&self, pixels: &[[ColorId; X]; Y]) {
-        let buffer = pixels
-            .map(|r| r.map(|c| self.pixel(c)).concat())
-            .join("\r\n");
-        println!("{buffer}");
     }
 }
 
@@ -59,7 +52,13 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
             .execute(MoveTo(0, 0))
             .map_err(ConsoleMatrixDisplayError::Io)
             .unwrap();
-        self.print_pixels(pixels);
+        for row in pixels {
+            for c in row {
+                print!("{} ", self.pixel(*c));
+            }
+            print!("\r\n");
+        }
+        println!();
     }
 }
 

@@ -1,11 +1,13 @@
 use std::collections::HashMap;
 use std::iter;
 
+use arrayvec::ArrayString;
 use thiserror::Error;
 
 use super::SpriteRenderer;
 use crate::constants::{
-    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH, UI_BORDERS_COUNT,
+    BLOCK_QUEUE_SIZE, BLOCK_SIZE, BOARD_HEIGHT, BOARD_WIDTH,
+    MAX_UI_VALUE_LENGTH, UI_BORDERS_COUNT,
 };
 use crate::core::block::{BlockId, BlockRange};
 use crate::core::game::components::score_computer::Points;
@@ -97,20 +99,32 @@ const fn block_color(BlockId(id): BlockId) -> ColorId {
     ColorId(id + 1)
 }
 
-fn format_value(value: u64, config: &SrValueFormatConfig) -> String {
-    let text = value.to_string();
-    let fixed_width_text = if text.len() > config.max_length {
-        str::repeat("9", config.max_length)
+#[allow(clippy::cast_possible_truncation)]
+fn format_value(
+    value: u64,
+    config: &SrValueFormatConfig,
+) -> ArrayString<MAX_UI_VALUE_LENGTH> {
+    let mut buf = [0u8; MAX_UI_VALUE_LENGTH];
+    let text = if value / 10u64.pow(config.max_length as u32) > 0 {
+        format_no_std::show(
+            &mut buf,
+            format_args!("{:9>0$}", config.max_length),
+        )
     } else {
-        format!("{text: >0$}", config.max_length)
-    };
-    fixed_width_text
-        .chars()
-        .collect::<Vec<_>>()
-        .chunks(config.wrap_at)
-        .map(|c| c.iter().collect::<String>())
-        .collect::<Vec<_>>()
-        .join("\n")
+        format_no_std::show(
+            &mut buf,
+            format_args!("{value: >0$}", config.max_length),
+        )
+    }
+    .unwrap();
+    let mut formatted = ArrayString::new();
+    for (i, c) in text.chars().enumerate() {
+        formatted.push(c);
+        if (i + 1) % config.wrap_at == 0 {
+            formatted.push('\n');
+        }
+    }
+    formatted
 }
 
 impl SpriteRenderer for SpriteRendererImpl<'_, '_> {
