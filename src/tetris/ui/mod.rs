@@ -33,15 +33,15 @@ pub trait Ui<
     fn falling_block_changed(
         &mut self,
         block: UiBlock<BLOCK_SIZE>,
-        ghost_y_offset: Option<u32>,
+        ghost_y_offset: Option<u8>,
         cover_previous: bool,
     );
     fn blocks_queue_changed(
         &mut self,
         blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     );
-    fn score_changed(&mut self, score: u32, points: &[Points]);
-    fn level_changed(&mut self, level: u32);
+    fn score_changed(&mut self, score: u64, points: &[Points]);
+    fn level_changed(&mut self, level: u64);
     fn show_modal(&mut self, text: &'static str);
     fn hide_modal(&mut self);
     fn lines_removed(&mut self, indices: &[usize]);

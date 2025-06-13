@@ -2,7 +2,6 @@ pub use super::core::block::BlockId;
 pub use super::core::game::components::GameComponents;
 pub use super::core::game::components::blocks_bag::BlocksBagImpl;
 pub use super::core::game::components::board::BoardImpl;
-pub use super::core::game::components::level_computer::FixedLevelComputerImpl;
 pub use super::core::game::components::score_computer::{
     BackToBack, LevelMultiplier, ScoreComputerConfig, ScoreComputerImpl,
     ScoredActionConfig,

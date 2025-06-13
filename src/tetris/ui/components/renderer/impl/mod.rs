@@ -105,11 +105,12 @@ impl<
     }
 }
 
+#[allow(clippy::cast_possible_truncation)]
 const fn block_color(BlockId(id): BlockId) -> ColorId {
     ColorId(id + 1)
 }
 
-fn format_value(value: u32, config: &SrValueFormatConfig) -> String {
+fn format_value(value: u64, config: &SrValueFormatConfig) -> String {
     let text = value.to_string();
     let fixed_width_text = if text.len() > config.max_length {
         str::repeat("9", config.max_length)
@@ -172,7 +173,7 @@ impl<
             .enumerate()
             .flat_map(|(y, e)| {
                 e.iter().enumerate().map(move |(x, c)| {
-                    let coords = Vec2I::new(x as i32, y as i32);
+                    let coords = Vec2I::new(x as i16, y as i16);
                     let position = self.board_cube_position(coords);
                     let shape = cube_shape.clone().translated(position);
                     let color_id = c.map_or(self.config.colors.bg, block_color);
@@ -205,13 +206,13 @@ impl<
                     .block_sprite(&b)
                     .centered(self.config.block_centered_display)
                     .translated(position);
-                position.y += self.config.block_centered_display.y as i32;
+                position.y += i16::from(self.config.block_centered_display.y);
                 sprite
             })
             .to_vec()
     }
 
-    fn render_score(&self, score: u32) -> Sprite {
+    fn render_score(&self, score: u64) -> Sprite {
         self.str_sprite(
             format_value(score, &self.config.score.value_format),
             self.config.colors.score_value,
@@ -219,7 +220,7 @@ impl<
         )
     }
 
-    fn render_level(&self, level: u32) -> Sprite {
+    fn render_level(&self, level: u64) -> Sprite {
         self.str_sprite(
             format_value(level, &self.config.level.value_format),
             self.config.colors.level_value,
@@ -262,11 +263,11 @@ impl<
         let lines_mask = indices
             .iter()
             .map(|i| {
-                let pos = self.board_cube_position(Vec2I::new(0, *i as i32));
+                let pos = self.board_cube_position(Vec2I::new(0, *i as i16));
                 cube_shape.clone().translated(pos)
             })
             .concat_shape();
-        (0..BOARD_WIDTH as i32 * self.config.cube_size as i32)
+        (0..BOARD_WIDTH as i16 * i16::from(self.config.cube_size))
             .map(|x| {
                 let shape = lines_mask.clone().translated(Vec2I::new(x, 0));
                 Sprite::new(shape, self.config.colors.bg)

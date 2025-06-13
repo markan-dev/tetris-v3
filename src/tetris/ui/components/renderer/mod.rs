@@ -34,8 +34,8 @@ pub trait SpriteRenderer<
         &self,
         points: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
     ) -> Vec<Sprite>;
-    fn render_score(&self, score: u32) -> Sprite;
-    fn render_level(&self, level: u32) -> Sprite;
+    fn render_score(&self, score: u64) -> Sprite;
+    fn render_level(&self, level: u64) -> Sprite;
     fn render_modal(&self, text: &str) -> Vec<Sprite>;
     fn render_hold_block(&self, block: UiBlock<BLOCK_SIZE>) -> Sprite;
     fn render_lines_animation_frames(&self, indices: &[usize]) -> Vec<Sprite>;

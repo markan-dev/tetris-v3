@@ -1,7 +1,7 @@
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum InputAction {
-    Move(i32),
-    Rotate(i32),
+    Move(i16),
+    Rotate(i16),
     HardDrop(bool),
     SoftDrop,
     Hold,

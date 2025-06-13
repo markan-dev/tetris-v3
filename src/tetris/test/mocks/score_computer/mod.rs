@@ -21,8 +21,8 @@ impl ScoreComputer for ScoreComputerMock {
     fn compute(
         &mut self,
         _actions: &[ScoredAction],
-        _level: u32,
-        _lines: Option<u32>,
+        _level: u64,
+        _lines: Option<u8>,
     ) -> Vec<Points> {
         Vec::new()
     }

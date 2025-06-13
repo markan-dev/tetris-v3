@@ -19,8 +19,9 @@ impl Default for BlocksBagMock {
 }
 
 impl BlocksBag for BlocksBagMock {
+    #[allow(clippy::cast_possible_truncation)]
     fn next(&mut self) -> BlockId {
-        let id = BlockId(self.index);
+        let id = BlockId(self.index as u8);
         self.index += 1;
         id
     }

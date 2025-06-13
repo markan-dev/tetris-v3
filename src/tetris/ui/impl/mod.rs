@@ -153,7 +153,7 @@ impl<
     fn falling_block_changed(
         &mut self,
         block: UiBlock<BLOCK_SIZE>,
-        ghost_y_offset: Option<u32>,
+        ghost_y_offset: Option<u8>,
         cover_previous: bool,
     ) {
         if cover_previous {
@@ -161,7 +161,7 @@ impl<
         }
         self.state.sprites.ghost_block = ghost_y_offset.map(|o| {
             self.cp.renderer.render_ghost_block(
-                block.clone().translated(Vec2I::new(0, o as i32)),
+                block.clone().translated(Vec2I::new(0, i16::from(o))),
             )
         });
         self.state.sprites.falling_block =
@@ -180,7 +180,7 @@ impl<
         );
     }
 
-    fn score_changed(&mut self, score: u32, points: &[Points]) {
+    fn score_changed(&mut self, score: u64, points: &[Points]) {
         Self::redraw(
             &mut self.state.buffer,
             &mut self.state.sprites.score,
@@ -193,7 +193,7 @@ impl<
         }
     }
 
-    fn level_changed(&mut self, level: u32) {
+    fn level_changed(&mut self, level: u64) {
         Self::redraw(
             &mut self.state.buffer,
             &mut self.state.sprites.level,

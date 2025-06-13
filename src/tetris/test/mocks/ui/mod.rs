@@ -37,7 +37,7 @@ impl<
     fn falling_block_changed(
         &mut self,
         _block: UiBlock<BLOCK_SIZE>,
-        _ghost_y_offset: Option<u32>,
+        _ghost_y_offset: Option<u8>,
         _cover_previous: bool,
     ) {
     }
@@ -48,9 +48,9 @@ impl<
     ) {
     }
 
-    fn score_changed(&mut self, _score: u32, _points: &[Points]) {}
+    fn score_changed(&mut self, _score: u64, _points: &[Points]) {}
 
-    fn level_changed(&mut self, _level: u32) {}
+    fn level_changed(&mut self, _level: u64) {}
 
     fn lines_removed(&mut self, _indices: &[usize]) {}
 

@@ -10,5 +10,5 @@ pub struct GameConfig<const S: usize, const N: usize> {
     pub block_points: GameBlockPointsConfig<S, N>,
     pub messages: GameStateMessagesConfig,
     pub initial_block_position: Vec2I,
-    pub board_offset: u32,
+    pub board_offset: u8,
 }

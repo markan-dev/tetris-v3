@@ -12,8 +12,8 @@ pub use options::*;
 
 pub trait Game {
     fn state(&self) -> &state::GameState;
-    fn move_by(&mut self, by: i32);
-    fn rotate(&mut self, by: i32);
+    fn move_by(&mut self, by: i16);
+    fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);
     fn soft_drop(&mut self);
     fn hold(&mut self);

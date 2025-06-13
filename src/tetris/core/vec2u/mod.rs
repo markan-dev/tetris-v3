@@ -4,31 +4,32 @@ use super::Vec2I;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
 pub struct Vec2U {
-    pub x: u32,
-    pub y: u32,
+    pub x: u8,
+    pub y: u8,
 }
 
 impl Vec2U {
     pub const ZERO: Self = Self::new(0, 0);
 
     #[must_use]
-    pub const fn new(x: u32, y: u32) -> Self {
+    pub const fn new(x: u8, y: u8) -> Self {
         Self { x, y }
     }
 }
 
-impl From<u32> for Vec2U {
-    fn from(value: u32) -> Self {
+impl From<u8> for Vec2U {
+    fn from(value: u8) -> Self {
         Self { x: value, y: value }
     }
 }
 
 #[allow(clippy::cast_sign_loss)]
 impl From<Vec2I> for Vec2U {
+    #[allow(clippy::cast_possible_truncation)]
     fn from(value: Vec2I) -> Self {
         Self {
-            x: value.x as u32,
-            y: value.y as u32,
+            x: value.x as u8,
+            y: value.y as u8,
         }
     }
 }
@@ -81,7 +82,7 @@ mod tests {
     }
 
     #[test]
-    fn test_from_u32() {
+    fn test_from_u8() {
         let vector = Vec2U::from(5);
 
         assert_eq!(vector, Vec2U { x: 5, y: 5 });

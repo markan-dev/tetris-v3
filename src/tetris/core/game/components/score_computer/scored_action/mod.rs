@@ -3,6 +3,6 @@ pub enum ScoredAction {
     MiniTSpin,
     TSpin,
     SoftDrop,
-    HardDrop(u32),
+    HardDrop(u8),
     PerfectClear,
 }

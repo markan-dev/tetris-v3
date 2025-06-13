@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::ops::Mul;
 use std::time::Duration;
 
 use crossterm::event::KeyCode;
@@ -55,9 +54,7 @@ lazy_static! {
     ]);
 }
 
-pub const B2B_APPLIER: fn(u32) -> u32 = |p| p + p / 2;
-
-pub const TICK_DURATION_COMPUTER: fn(u32) -> Duration = |level| {
+pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
     Duration::from_millis(
         ((level as f64 - 1.0)
             .mul_add(-0.007, 0.8)
@@ -65,6 +62,9 @@ pub const TICK_DURATION_COMPUTER: fn(u32) -> Duration = |level| {
             * 1000.0) as u64,
     )
 };
+
+pub const LEVEL_COMPUTER: fn(u64, u64) -> u64 =
+    |initial, lines| lines / 10 + initial;
 
 pub const BLOCK_IDS: [BlockId; 7] = [
     BlockId(0),
@@ -173,72 +173,75 @@ pub const SPRITE_RENDERER_CONFIG: SpriteRendererConfig<12> =
         cube_size: 3,
     };
 
+const B2B_APPLIER: fn(u64) -> u64 = |points| points + points / 2;
+const LEVEL_APPLIER: fn(u64, u64) -> u64 = |points, level| points * level;
+
 pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     single: ScoredActionConfig::new(
         100,
         "SINGLE",
         BackToBack::Break,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     double: ScoredActionConfig::new(
         200,
         "DOUBLE",
         BackToBack::Break,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     triple: ScoredActionConfig::new(
         500,
         "TRIPLE",
         BackToBack::Break,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     tetris: ScoredActionConfig::new(
         800,
         "TETRIS",
         BackToBack::Apply(B2B_APPLIER),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     mini_t_spin: ScoredActionConfig::new(
         100,
         "MINI_T_SPIN",
         BackToBack::Ignore,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin: ScoredActionConfig::new(
         400,
         "T_SPIN",
         BackToBack::Ignore,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     mini_t_spin_single: ScoredActionConfig::new(
         200,
         "MINI_T_SPIN_SINGLE",
         BackToBack::Apply(B2B_APPLIER),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin_single: ScoredActionConfig::new(
         800,
         "T_SPIN_SINGLE",
         BackToBack::Apply(B2B_APPLIER),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     mini_t_spin_double: ScoredActionConfig::new(
         400,
         "MINI_T_SPIN_DOUBLE",
         BackToBack::Apply(B2B_APPLIER),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin_double: ScoredActionConfig::new(
         1200,
         "T_SPIN_DOUBLE",
         BackToBack::Apply(B2B_APPLIER),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin_triple: ScoredActionConfig::new(
         1600,
         "T_SPIN_TRIPLE",
         BackToBack::Apply(B2B_APPLIER),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     soft_drop: ScoredActionConfig::new(
         1,
@@ -256,31 +259,31 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         900,
         "PERFECT_CLEAR_SINGLE",
         BackToBack::Ignore,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     perfect_clear_double: ScoredActionConfig::new(
         1500,
         "PERFECT_CLEAR_DOUBLE",
         BackToBack::Ignore,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     perfect_clear_triple: ScoredActionConfig::new(
         2300,
         "PERFECT_CLEAR_TRIPLE",
         BackToBack::Ignore,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     perfect_clear_tetris: ScoredActionConfig::new(
         2800,
         "PERFECT_CLEAR_TETRIS",
         BackToBack::Apply(|_| 4000),
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     combo: ScoredActionConfig::new(
         50,
         "COMBO",
         BackToBack::Ignore,
-        LevelMultiplier::Apply(u32::mul),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     back_to_back: ScoredActionConfig::new(
         0,

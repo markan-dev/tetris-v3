@@ -4,8 +4,8 @@ use super::Vec2U;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
 pub struct Vec2I {
-    pub x: i32,
-    pub y: i32,
+    pub x: i16,
+    pub y: i16,
 }
 
 impl Vec2I {
@@ -15,7 +15,7 @@ impl Vec2I {
     pub const ZERO: Self = Self::new(0, 0);
 
     #[must_use]
-    pub const fn new(x: i32, y: i32) -> Self {
+    pub const fn new(x: i16, y: i16) -> Self {
         Self { x, y }
     }
 
@@ -28,8 +28,8 @@ impl Vec2I {
     }
 }
 
-impl From<i32> for Vec2I {
-    fn from(value: i32) -> Self {
+impl From<i16> for Vec2I {
+    fn from(value: i16) -> Self {
         Self { x: value, y: value }
     }
 }
@@ -38,8 +38,8 @@ impl From<i32> for Vec2I {
 impl From<Vec2U> for Vec2I {
     fn from(value: Vec2U) -> Self {
         Self {
-            x: value.x as i32,
-            y: value.y as i32,
+            x: i16::from(value.x),
+            y: i16::from(value.y),
         }
     }
 }
@@ -112,7 +112,7 @@ mod tests {
     }
 
     #[test]
-    fn test_from_i32() {
+    fn test_from_i16() {
         let vector = Vec2I::from(5);
 
         assert_eq!(vector, Vec2I { x: 5, y: 5 });

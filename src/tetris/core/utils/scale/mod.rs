@@ -2,20 +2,20 @@ use crate::core::{Vec2I, Vec2U};
 
 pub trait Scale {
     #[must_use]
-    fn scaled(self, scale: u32) -> Self;
+    fn scaled(self, scale: u8) -> Self;
 }
 
 impl Scale for Vec2I {
     #[allow(clippy::cast_possible_wrap)]
-    fn scaled(self, scale: u32) -> Self {
+    fn scaled(self, scale: u8) -> Self {
         Self {
-            x: self.x * scale as i32,
-            y: self.y * scale as i32,
+            x: self.x * i16::from(scale),
+            y: self.y * i16::from(scale),
         }
     }
 }
 impl Scale for Vec2U {
-    fn scaled(self, scale: u32) -> Self {
+    fn scaled(self, scale: u8) -> Self {
         Self {
             x: self.x * scale,
             y: self.y * scale,
