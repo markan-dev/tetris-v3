@@ -16,7 +16,7 @@ use crate::ui::UiBlock;
 
 pub struct GameImpl<'a> {
     config: &'a GameConfig,
-    cp: GameComponents,
+    cp: GameComponents<'a>,
     blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
     state: GameState,
 }
@@ -37,7 +37,7 @@ impl<'a> GameImpl<'a> {
     pub fn new(
         config: &'a GameConfig,
         options: &GameOptions,
-        cp: GameComponents,
+        cp: GameComponents<'a>,
     ) -> Self {
         let mut game = Self {
             config,
@@ -390,7 +390,7 @@ mod tests {
     const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
     const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);
 
-    fn create_game() -> GameImpl<'static> {
+    fn with_game(context: impl FnOnce(&mut GameImpl)) {
         const CONFIG: GameConfig = GameConfig {
             block_points: GameBlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
             messages: GameStateMessagesConfig {
@@ -406,28 +406,29 @@ mod tests {
             ghost_enabled: false,
         };
 
-        let board = BoardImpl::new();
-        let bag = BlocksBagMock::new();
-        let level_computer = |_, _| 0;
-        let score_computer = ScoreComputerMock::new();
-        let tick_duration_computer = |l| Duration::from_millis(l);
-        let ui = UiMock::new();
+        let mut board = BoardImpl::new();
+        let mut bag = BlocksBagMock::new();
+        let mut level_computer = |_, _| 0;
+        let mut score_computer = ScoreComputerMock::new();
+        let mut tick_duration_computer = |l| Duration::from_millis(l);
+        let mut ui = UiMock::new();
 
         let components = GameComponents {
-            board: Box::new(board),
-            blocks_bag: Box::new(bag),
-            level_computer: Box::new(level_computer),
-            score_computer: Box::new(score_computer),
-            tick_duration_coputer: Box::new(tick_duration_computer),
-            ui: Box::new(ui),
+            board: &mut board,
+            blocks_bag: &mut bag,
+            level_computer: &mut level_computer,
+            score_computer: &mut score_computer,
+            tick_duration_coputer: &mut tick_duration_computer,
+            ui: &mut ui,
         };
 
-        GameImpl::new(&CONFIG, &options, components)
+        let mut game = GameImpl::new(&CONFIG, &options, components);
+
+        context(&mut game);
     }
 
     #[test]
     fn test_new() {
-        let game = create_game();
         let expected_state = &GameState {
             status: GameStatus::Initialized,
             level: 1,
@@ -440,157 +441,165 @@ mod tests {
         let expected_falling_block =
             FallingBlock::new(BlockId(0), POINTS, Vec2I::new(1, 1));
 
-        assert_eq!(game.blocks.falling, expected_falling_block);
-        assert_eq!(game.blocks.hold.can_store(), true);
-        assert_eq!(game.cp.board.is_empty(), true);
-        assert_eq!(game.state(), expected_state);
+        with_game(|game| {
+            assert_eq!(game.blocks.falling, expected_falling_block);
+            assert_eq!(game.blocks.hold.can_store(), true);
+            assert_eq!(game.cp.board.is_empty(), true);
+            assert_eq!(game.state(), expected_state);
+        });
     }
 
     #[test]
     fn test_state() {
-        let game = create_game();
-        assert_eq!(game.state(), &game.state);
+        with_game(|game| {
+            assert_eq!(game.state(), &game.state);
+        });
     }
 
     #[test]
     fn test_play() {
-        let mut game = create_game();
-        game.play();
+        with_game(|game| {
+            game.play();
 
-        assert_eq!(game.state.status, GameStatus::Active);
+            assert_eq!(game.state.status, GameStatus::Active);
+        });
     }
 
     #[test]
     fn test_pause() {
-        let mut game = create_game();
-        game.pause();
+        with_game(|game| {
+            game.pause();
 
-        assert_eq!(game.state.status, GameStatus::Paused);
+            assert_eq!(game.state.status, GameStatus::Paused);
+        });
     }
 
     #[test]
     fn test_resume() {
-        let mut game = create_game();
-        game.resume();
+        with_game(|game| {
+            game.resume();
 
-        assert_eq!(game.state.status, GameStatus::Active);
+            assert_eq!(game.state.status, GameStatus::Active);
+        });
     }
 
     #[test]
     fn test_move_by() {
-        let mut game = create_game();
-        game.blocks.falling.position = Vec2I::new(1, 0);
-        for _ in 0..2 {
-            game.move_by(-1);
-            assert_eq!(game.blocks.falling.position, Vec2I::new(0, 0));
-        }
-        for _ in 0..2 {
-            game.move_by(1);
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        }
+        with_game(|game| {
+            game.blocks.falling.position = Vec2I::new(1, 0);
+            for _ in 0..2 {
+                game.move_by(-1);
+                assert_eq!(game.blocks.falling.position, Vec2I::new(0, 0));
+            }
+            for _ in 0..2 {
+                game.move_by(1);
+                assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
+            }
+        });
     }
 
     #[test]
     fn test_rotate() {
-        let mut game = create_game();
-        game.blocks.falling.position = Vec2I::ZERO;
-        for _ in 0..2 {
-            game.rotate(1);
-            assert_eq!(game.blocks.falling.rotation, 1);
-            assert_eq!(game.blocks.falling.points, POINTS);
-        }
-        for _ in 0..2 {
-            game.rotate(-1);
-            assert_eq!(game.blocks.falling.rotation, 0);
-            assert_eq!(game.blocks.falling.points, POINTS);
-        }
+        with_game(|game| {
+            game.blocks.falling.position = Vec2I::ZERO;
+            for _ in 0..2 {
+                game.rotate(1);
+                assert_eq!(game.blocks.falling.rotation, 1);
+                assert_eq!(game.blocks.falling.points, POINTS);
+            }
+            for _ in 0..2 {
+                game.rotate(-1);
+                assert_eq!(game.blocks.falling.rotation, 0);
+                assert_eq!(game.blocks.falling.points, POINTS);
+            }
+        });
     }
 
     #[test]
     fn test_locking_hard_drop() {
-        let mut game = create_game();
+        with_game(|game| {
+            for i in 1..=2 {
+                game.hard_drop(true);
+                assert_eq!(game.blocks.falling.id, BlockId(i));
+                assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
+            }
 
-        for i in 1..=2 {
             game.hard_drop(true);
-            assert_eq!(game.blocks.falling.id, BlockId(i));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
-        }
+            assert_eq!(game.blocks.falling.id, BlockId(3));
+            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
+            assert_eq!(game.state.status, GameStatus::Initialized);
 
-        game.hard_drop(true);
-        assert_eq!(game.blocks.falling.id, BlockId(3));
-        assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        assert_eq!(game.state.status, GameStatus::Initialized);
-
-        game.hard_drop(true);
-        assert_eq!(game.state.status, GameStatus::Ended);
+            game.hard_drop(true);
+            assert_eq!(game.state.status, GameStatus::Ended);
+        });
     }
 
     #[test]
     fn test_non_locking_hard_drop() {
-        let mut game = create_game();
-
-        for i in 0..=1u8 {
+        with_game(|game| {
+            for i in 0..=1u8 {
+                game.hard_drop(false);
+                assert_eq!(game.blocks.falling.id, BlockId(i));
+                assert_eq!(
+                    game.blocks.falling.position,
+                    Vec2I::new(1, 3 - i16::from(i))
+                );
+                game.hard_drop(false);
+                assert_eq!(game.blocks.falling.id, BlockId(i + 1));
+                assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
+            }
             game.hard_drop(false);
-            assert_eq!(game.blocks.falling.id, BlockId(i));
-            assert_eq!(
-                game.blocks.falling.position,
-                Vec2I::new(1, 3 - i16::from(i))
-            );
-            game.hard_drop(false);
-            assert_eq!(game.blocks.falling.id, BlockId(i + 1));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
-        }
-        game.hard_drop(false);
-        assert_eq!(game.blocks.falling.id, BlockId(3));
-        assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        assert_eq!(game.state.status, GameStatus::Initialized);
+            assert_eq!(game.blocks.falling.id, BlockId(3));
+            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
+            assert_eq!(game.state.status, GameStatus::Initialized);
 
-        game.hard_drop(false);
-        assert_eq!(game.state.status, GameStatus::Ended);
+            game.hard_drop(false);
+            assert_eq!(game.state.status, GameStatus::Ended);
+        });
     }
 
     #[test]
     fn test_soft_drop() {
-        let mut game = create_game();
-
-        for i in 0..=1 {
+        with_game(|game| {
+            for i in 0..=1 {
+                game.soft_drop();
+                assert_eq!(game.blocks.falling.id, BlockId(i));
+                assert_eq!(
+                    game.blocks.falling.position,
+                    Vec2I::new(1, 2 - i16::from(i))
+                );
+                game.soft_drop();
+                assert_eq!(
+                    game.blocks.falling.position,
+                    Vec2I::new(1, 3 - i16::from(i))
+                );
+            }
             game.soft_drop();
-            assert_eq!(game.blocks.falling.id, BlockId(i));
-            assert_eq!(
-                game.blocks.falling.position,
-                Vec2I::new(1, 2 - i16::from(i))
-            );
+            assert_eq!(game.blocks.falling.id, BlockId(2));
+            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
+
             game.soft_drop();
-            assert_eq!(
-                game.blocks.falling.position,
-                Vec2I::new(1, 3 - i16::from(i))
-            );
-        }
-        game.soft_drop();
-        assert_eq!(game.blocks.falling.id, BlockId(2));
-        assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
+            assert_eq!(game.blocks.falling.id, BlockId(3));
+            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
+            assert_eq!(game.state.status, GameStatus::Initialized);
 
-        game.soft_drop();
-        assert_eq!(game.blocks.falling.id, BlockId(3));
-        assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-        assert_eq!(game.state.status, GameStatus::Initialized);
-
-        game.soft_drop();
-        assert_eq!(game.state.status, GameStatus::Ended);
+            game.soft_drop();
+            assert_eq!(game.state.status, GameStatus::Ended);
+        });
     }
 
     #[test]
     fn test_hold() {
-        let mut game = create_game();
+        with_game(|game| {
+            game.hold();
+            assert_eq!(game.blocks.falling.id, BlockId(1));
+            game.hold();
+            assert_eq!(game.blocks.falling.id, BlockId(1));
 
-        game.hold();
-        assert_eq!(game.blocks.falling.id, BlockId(1));
-        game.hold();
-        assert_eq!(game.blocks.falling.id, BlockId(1));
-
-        game.hard_drop(true);
-        assert_eq!(game.blocks.falling.id, BlockId(2));
-        game.hold();
-        assert_eq!(game.blocks.falling.id, BlockId(0));
+            game.hard_drop(true);
+            assert_eq!(game.blocks.falling.id, BlockId(2));
+            game.hold();
+            assert_eq!(game.blocks.falling.id, BlockId(0));
+        });
     }
 }

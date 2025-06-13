@@ -6,14 +6,14 @@ use crate::core::block::BlockId;
 
 pub struct BlocksBagImpl<'a, const N: usize> {
     block_ids: &'a [BlockId; N],
-    rng: Box<dyn RngCore>,
+    rng: &'a mut dyn RngCore,
     indicies: [usize; N],
     index: usize,
 }
 
 impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     #[must_use]
-    pub fn new(block_ids: &'a [BlockId; N], rng: Box<dyn RngCore>) -> Self {
+    pub fn new(block_ids: &'a [BlockId; N], rng: &'a mut dyn RngCore) -> Self {
         let mut i = 0;
         let indicies = [(); N].map(move |()| {
             let elem = i;
@@ -70,8 +70,8 @@ mod tests {
             BlockId(5),
         ];
 
-        let rng = Box::new(StepRng::new(0, 0));
-        let mut bag = BlocksBagImpl::new(&block_ids, rng);
+        let mut rng = StepRng::new(0, 0);
+        let mut bag = BlocksBagImpl::new(&block_ids, &mut rng);
 
         let actual = [(); 7].map(|()| bag.next());
 

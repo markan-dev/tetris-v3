@@ -15,20 +15,20 @@ use crate::ui::options::UiOptions;
 use crate::ui::state::{UiAnimations, UiBuffer, UiSprites};
 use crate::ui::{ColorId, UiBlock};
 
-pub struct UiImpl {
-    display: Box<dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>>,
-    renderer: Box<dyn SpriteRenderer>,
+pub struct UiImpl<'a> {
+    display: &'a mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
+    renderer: &'a mut dyn SpriteRenderer,
     buffer: UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
     sprites: UiSprites,
     animations: UiAnimations,
 }
 
-impl UiImpl {
+impl<'a> UiImpl<'a> {
     #[must_use]
     pub fn new(
         options: &UiOptions,
-        display: Box<dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>>,
-        renderer: Box<dyn SpriteRenderer>,
+        display: &'a mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
+        renderer: &'a mut dyn SpriteRenderer,
         bg_color: ColorId,
     ) -> Self {
         let bg_sprites = renderer.render_bg();
@@ -89,7 +89,7 @@ impl UiImpl {
     }
 }
 
-impl Ui for UiImpl {
+impl Ui for UiImpl<'_> {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>) {
         Self::redraw(
             &mut self.buffer,

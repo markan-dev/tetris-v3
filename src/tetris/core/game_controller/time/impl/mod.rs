@@ -12,12 +12,12 @@ enum TimeError {
 
 pub struct TimeImpl {
     last_update_time: SystemTime,
-    time_getter: Box<dyn FnMut() -> SystemTime>,
+    time_getter: fn() -> SystemTime,
 }
 
 impl TimeImpl {
     #[must_use]
-    pub fn new(time_getter: Box<dyn FnMut() -> SystemTime>) -> Self {
+    pub fn new(time_getter: fn() -> SystemTime) -> Self {
         Self {
             last_update_time: SystemTime::UNIX_EPOCH,
             time_getter,
@@ -45,15 +45,11 @@ mod tests {
 
     #[test]
     fn test_time_elapsed() {
-        let mut time = SystemTime::UNIX_EPOCH;
-        let time_getter = move || {
-            time += Duration::from_millis(1);
-            time
-        };
-        let mut time = TimeImpl::new(Box::new(time_getter));
+        let mut time =
+            TimeImpl::new(|| SystemTime::UNIX_EPOCH + Duration::from_millis(1));
 
-        let actual = [(); 10].map(|()| time.elapsed_time());
-        let expected = [Duration::from_millis(1); 10];
+        let actual = time.elapsed_time();
+        let expected = Duration::from_millis(1);
 
         assert_eq!(actual, expected);
     }

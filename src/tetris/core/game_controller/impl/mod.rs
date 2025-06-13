@@ -5,18 +5,18 @@ use crate::core::game_controller::time::Time;
 use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
 
-pub struct GameControllerImpl {
-    time: Box<dyn Time>,
-    keyboard: Box<dyn Keyboard<Action = InputAction>>,
-    game: Box<dyn Game>,
+pub struct GameControllerImpl<'a> {
+    time: &'a mut dyn Time,
+    keyboard: &'a mut dyn Keyboard<Action = InputAction>,
+    game: &'a mut dyn Game,
 }
 
-impl GameControllerImpl {
+impl<'a> GameControllerImpl<'a> {
     #[must_use]
     pub fn new(
-        time: Box<dyn Time>,
-        keyboard: Box<dyn Keyboard<Action = InputAction>>,
-        game: Box<dyn Game>,
+        time: &'a mut dyn Time,
+        keyboard: &'a mut dyn Keyboard<Action = InputAction>,
+        game: &'a mut dyn Game,
     ) -> Self {
         Self {
             time,
@@ -49,7 +49,7 @@ impl GameControllerImpl {
     }
 }
 
-impl GameController for GameControllerImpl {
+impl GameController for GameControllerImpl<'_> {
     type Action = InputAction;
 
     fn play(&mut self) -> GameStats {
@@ -77,8 +77,6 @@ impl GameController for GameControllerImpl {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
-    use std::rc::Rc;
     use std::time::Duration;
 
     use pretty_assertions::assert_eq;
@@ -275,15 +273,15 @@ mod tests {
         expected_status: GameStatus,
         expected_called_methods: &[&str],
     ) {
-        let called_methods = Rc::new(RefCell::new(Vec::new()));
-        let mut controller = GameControllerImpl::new(
-            Box::new(TimeMock::new(Duration::from_millis(5))),
-            Box::new(KeyboardMock::new(input_actions, InputAction::Quit)),
-            Box::new(GameMock::new(called_methods.clone(), end_after)),
-        );
+        let mut time = TimeMock::new(Duration::from_millis(5));
+        let mut keyboard = KeyboardMock::new(input_actions, InputAction::Quit);
+        let mut game = GameMock::new(end_after);
+
+        let mut controller =
+            GameControllerImpl::new(&mut time, &mut keyboard, &mut game);
         controller.play();
 
-        assert_eq!(*called_methods.borrow(), expected_called_methods);
         assert_eq!(controller.game.state().status, expected_status);
+        assert_eq!(&game.called_methods, expected_called_methods);
     }
 }
