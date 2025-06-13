@@ -1,8 +1,4 @@
-# rewrite SpriteRenderer
-
 # no_std
-
-# Ui Lines Counter
 
 # Animations
 
