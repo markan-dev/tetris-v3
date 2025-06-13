@@ -1,5 +1,7 @@
 use std::time::Duration;
 
+use arrayvec::ArrayVec;
+
 use super::Game;
 use super::components::GameComponents;
 use super::components::score_computer::ScoredAction;
@@ -166,7 +168,7 @@ impl<'a> GameImpl<'a> {
     }
 
     fn add_points_for_line_clear(&mut self, lines: u8) {
-        let mut actions = Vec::new();
+        let mut actions = ArrayVec::<_, 2>::new();
         if let Some(action) = self.line_clear_scored_action(lines) {
             actions.push(action);
         }

@@ -1,5 +1,6 @@
 use std::ops::{Index, IndexMut};
 
+use arrayvec::ArrayVec;
 use thiserror::Error;
 
 use super::Board;
@@ -75,7 +76,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
         points.iter().for_each(|p| self[*p] = Some(block_id));
     }
 
-    fn collapse_lines(&mut self) -> Vec<usize> {
+    fn collapse_lines(&mut self) -> ArrayVec<usize, Y> {
         let line_indices = self
             .points
             .iter()
@@ -83,7 +84,7 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
             .filter_map(|(i, line)| {
                 line.iter().all(Option::is_some).then_some(i)
             })
-            .collect::<Vec<_>>();
+            .collect::<ArrayVec<_, Y>>();
         line_indices.iter().for_each(|p| self.points[*p].fill(None));
         self.collapse(&line_indices);
         line_indices
@@ -256,7 +257,7 @@ mod tests {
         let mut board = BoardImpl { points };
         let line_indices = board.collapse_lines();
 
-        assert_eq!(line_indices, expected_line_indices);
+        assert_eq!(&line_indices, expected_line_indices);
         assert_eq!(board.points, expected_points);
     }
 }

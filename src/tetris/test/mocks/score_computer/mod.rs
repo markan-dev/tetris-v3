@@ -1,3 +1,5 @@
+use arrayvec::ArrayVec;
+
 use crate::core::game::components::score_computer::{
     Points, ScoreComputer, ScoredAction,
 };
@@ -17,13 +19,15 @@ impl Default for ScoreComputerMock {
     }
 }
 
-impl ScoreComputer for ScoreComputerMock {
+impl<const MAX_SCORED_ACTIONS: usize> ScoreComputer<MAX_SCORED_ACTIONS>
+    for ScoreComputerMock
+{
     fn compute(
         &mut self,
         _actions: &[ScoredAction],
         _level: u64,
         _lines: Option<u8>,
-    ) -> Vec<Points> {
-        Vec::new()
+    ) -> ArrayVec<Points, MAX_SCORED_ACTIONS> {
+        ArrayVec::new()
     }
 }

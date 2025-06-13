@@ -10,6 +10,7 @@ keywords = ["tetris", "game"]
 categories = ["game"]
 
 [dependencies]
+arrayvec = "0.7"
 crossterm = "0.29"
 rand = "0.9"
 thiserror = "2.0"
