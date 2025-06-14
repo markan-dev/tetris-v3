@@ -9,7 +9,7 @@ use crate::core::{Vec2I, Vec2U};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BoardImpl<const X: usize, const Y: usize> {
-    points: [[Option<BlockId>; X]; Y],
+    buf: [[Option<BlockId>; X]; Y],
 }
 
 #[derive(Error, Debug)]
@@ -28,7 +28,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            points: [[None; X]; Y],
+            buf: [[None; X]; Y],
         }
     }
 
@@ -47,17 +47,17 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
                     continue;
                 }
             }
-            self.points[destination_i] = self.points[src_i];
-            self.points[src_i].fill(None);
+            self.buf[destination_i] = self.buf[src_i];
+            self.buf[src_i].fill(None);
             destination_i -= 1;
         }
-        self.points[0].fill(None);
+        self.buf[0].fill(None);
     }
 }
 
 impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     fn points(&self) -> &[[Option<BlockId>; X]; Y] {
-        &self.points
+        &self.buf
     }
 
     fn is_empty(&self) -> bool {
@@ -77,14 +77,14 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
 
     fn collapse_lines(&mut self) -> ArrayVec<usize, Y> {
         let line_indices = self
-            .points
+            .buf
             .iter()
             .enumerate()
             .filter_map(|(i, line)| {
                 line.iter().all(Option::is_some).then_some(i)
             })
             .collect::<ArrayVec<_, Y>>();
-        line_indices.iter().for_each(|p| self.points[*p].fill(None));
+        line_indices.iter().for_each(|p| self.buf[*p].fill(None));
         self.collapse(&line_indices);
         line_indices
     }
@@ -94,7 +94,7 @@ impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
     type Output = Option<BlockId>;
 
     fn index(&self, pos: Vec2I) -> &Self::Output {
-        self.points
+        self.buf
             .get(pos.y as usize)
             .and_then(|r| r.get(pos.x as usize))
             .ok_or(BoardError::IndexOutOfRange(pos))
@@ -104,7 +104,7 @@ impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
 
 impl<const X: usize, const Y: usize> IndexMut<Vec2I> for BoardImpl<X, Y> {
     fn index_mut(&mut self, pos: Vec2I) -> &mut Self::Output {
-        self.points
+        self.buf
             .get_mut(pos.y as usize)
             .and_then(|r| r.get_mut(pos.x as usize))
             .ok_or(BoardError::IndexOutOfRange(pos))
@@ -121,13 +121,15 @@ mod tests {
     use crate::core::block::BlockId;
     use crate::points;
 
-    macro_rules! board_points {
+    macro_rules! board {
         ( $( [$( $id:tt )+] )* ) => {
-            [$(
-                [$(
-                    board_points!($id)
-                ),+]
-            ),*]
+            BoardImpl {
+                buf: [$(
+                    [$(
+                        board!($id)
+                    ),+]
+                ),*]
+            }
         };
         ($id:expr) => {
             Some(BlockId($id))
@@ -139,7 +141,12 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let board = BoardImpl::<2, 4>::new();
+        let board = board!(
+            [. .]
+            [. .]
+            [. .]
+            [. .]
+        );
         let expected_points = [[None, None]; 4];
 
         assert_eq!(board.points(), &expected_points);
@@ -169,19 +176,17 @@ mod tests {
         "valid"
     )]
     fn test_points_valid<const N: usize>(points: [Vec2I; N], expected: bool) {
-        let board = BoardImpl {
-            points: board_points!(
-                [0 . 0]
-                [. 0 .]
-                [. . 0]
-            ),
-        };
+        let board = board!(
+            [0 . 0]
+            [. 0 .]
+            [. . 0]
+        );
 
         assert_eq!(board.points_valid(&points), expected);
     }
 
     #[test_case(
-        board_points!(
+        board!(
             [. . 3]
             [. . .]
             [2 . 4]
@@ -190,7 +195,7 @@ mod tests {
         ),
         points![(1, 2), (1, 3), (1, 4)],
         BlockId(0),
-        board_points!(
+        &board!(
             [. . 3]
             [. . .]
             [2 0 4]
@@ -200,26 +205,25 @@ mod tests {
         "in bounds"
     )]
     fn test_insert_block<const X: usize, const Y: usize, const N: usize>(
-        points: [[Option<BlockId>; X]; Y],
+        mut board: BoardImpl<X, Y>,
         block_points: [Vec2I; N],
         block_id: BlockId,
-        expected_points: [[Option<BlockId>; X]; Y],
+        expected: &BoardImpl<X, Y>,
     ) {
-        let mut board = BoardImpl { points };
         board.insert_block(&block_points, block_id);
 
-        assert_eq!(board.points, expected_points);
+        assert_eq!(&board, expected);
     }
 
     #[test_case(
-        board_points!(
+        board!(
             [. . 1]
             [1 0 .]
             [4 . 5]
             [. 5 3]
             [6 4 .]
         ),
-        board_points!(
+        &board!(
             [. . 1]
             [1 0 .]
             [4 . 5]
@@ -230,14 +234,14 @@ mod tests {
         "without lines"
     )]
     #[test_case(
-        board_points!(
+        board!(
             [. . 1]
             [1 0 0]
             [4 . 2]
             [5 2 3]
             [6 4 0]
         ),
-        board_points!(
+        &board!(
             [. . .]
             [. . .]
             [. . .]
@@ -248,14 +252,13 @@ mod tests {
         "with lines"
     )]
     fn test_collapse_lines<const X: usize, const Y: usize>(
-        points: [[Option<BlockId>; X]; Y],
-        expected_points: [[Option<BlockId>; X]; Y],
+        mut board: BoardImpl<X, Y>,
+        expected: &BoardImpl<X, Y>,
         expected_line_indices: &[usize],
     ) {
-        let mut board = BoardImpl { points };
         let line_indices = board.collapse_lines();
 
         assert_eq!(&line_indices, expected_line_indices);
-        assert_eq!(board.points, expected_points);
+        assert_eq!(&board, expected);
     }
 }
