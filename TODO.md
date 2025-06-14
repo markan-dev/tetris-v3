@@ -1,3 +1,5 @@
+# Errors
+
 # Game tests
 
 # HashMaps
