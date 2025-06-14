@@ -15,7 +15,8 @@
     clippy::cast_possible_wrap,
     clippy::cast_possible_truncation
 )]
-// #![no_std]
+#![no_std]
+
 extern crate std;
 
 pub mod core;

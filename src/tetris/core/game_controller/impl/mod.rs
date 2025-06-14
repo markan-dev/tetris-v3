@@ -282,13 +282,13 @@ mod tests {
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
         let mut keyboard = KeyboardMock::new(input_actions, InputAction::Quit);
-        let mut game = GameMock::new(end_after);
+        let mut game = GameMock::<32>::new(end_after);
 
         let mut controller =
             GameControllerImpl::new(&mut time, &mut keyboard, &mut game);
         controller.play();
 
         assert_eq!(controller.game.state().status, expected_status);
-        assert_eq!(&game.called_methods, expected_called_methods);
+        assert_eq!(game.called_methods.as_slice(), expected_called_methods);
     }
 }

@@ -2,6 +2,8 @@ use std::borrow::Cow;
 use std::format;
 use std::time::Duration;
 
+use arrayvec::ArrayVec;
+
 use crate::core::game::state::{
     GameState,
     GameStatus,
@@ -12,18 +14,18 @@ use crate::core::game::{
 };
 pub type MethodName = Cow<'static, str>;
 
-pub struct GameMock {
-    pub called_methods: Vec<MethodName>,
+pub struct GameMock<const METHOD_NAME_COUNT: usize> {
+    pub called_methods: ArrayVec<MethodName, METHOD_NAME_COUNT>,
     end_after: Option<u8>,
     counter: u8,
     state: GameState,
 }
 
-impl GameMock {
+impl<const METHOD_NAME_COUNT: usize> GameMock<METHOD_NAME_COUNT> {
     #[must_use]
     pub const fn new(end_after: Option<u8>) -> Self {
         Self {
-            called_methods: Vec::new(),
+            called_methods: ArrayVec::new_const(),
             end_after,
             counter: 0,
             state: GameState::new(&GameOptions {
@@ -42,7 +44,7 @@ impl GameMock {
     }
 }
 
-impl Game for GameMock {
+impl<const METHOD_NAME_COUNT: usize> Game for GameMock<METHOD_NAME_COUNT> {
     fn state(&self) -> &GameState {
         &self.state
     }
