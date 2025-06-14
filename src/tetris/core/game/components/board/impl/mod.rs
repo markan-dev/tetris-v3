@@ -19,7 +19,7 @@ pub struct BoardImpl<const X: usize, const Y: usize> {
 }
 
 #[derive(Error, Debug)]
-enum BoardImplError {
+enum BoardError {
     #[error("Index out of range: {0:?}")]
     IndexOutOfRange(Vec2I),
 }
@@ -103,7 +103,7 @@ impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
         self.points
             .get(pos.y as usize)
             .and_then(|r| r.get(pos.x as usize))
-            .ok_or(BoardImplError::IndexOutOfRange(pos))
+            .ok_or(BoardError::IndexOutOfRange(pos))
             .unwrap()
     }
 }
@@ -113,7 +113,7 @@ impl<const X: usize, const Y: usize> IndexMut<Vec2I> for BoardImpl<X, Y> {
         self.points
             .get_mut(pos.y as usize)
             .and_then(|r| r.get_mut(pos.x as usize))
-            .ok_or(BoardImplError::IndexOutOfRange(pos))
+            .ok_or(BoardError::IndexOutOfRange(pos))
             .unwrap()
     }
 }
