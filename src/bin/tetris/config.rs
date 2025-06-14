@@ -212,11 +212,11 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
 
 pub const FONT: Map<char, CharBitmap> = phf_map! {
     'A' => bitmap!(
-        [. . .]
-        [. . .]
-        [. . .]
-        [. . .]
-        [. . .]
+        [3 3 3]
+        [3 . 3]
+        [3 3 3]
+        [3 . 3]
+        [3 . 3]
     ),
 };
 //     ([
