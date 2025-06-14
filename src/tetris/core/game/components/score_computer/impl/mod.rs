@@ -384,7 +384,7 @@ mod tests {
     )]
     fn test_single_action(lines: Option<u8>, expected: &[Points]) {
         let level = 2;
-        let mut score_computer = ScoreComputerImpl::<3>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<6>::new(&CONFIG);
         assert_eq!(
             &score_computer.compute(&ALL_ACTIONS, level, lines),
             expected
@@ -393,7 +393,7 @@ mod tests {
 
     #[test]
     fn test_combo() {
-        let mut score_computer = ScoreComputerImpl::<3>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<1>::new(&CONFIG);
         let level = 1;
         assert_eq!(score_computer.compute(&[], level, Some(3)).as_slice(), &[]);
         assert_eq!(score_computer.compute(&[], level, None).as_slice(), &[]);
@@ -411,7 +411,7 @@ mod tests {
 
     #[test]
     fn test_back_to_back() {
-        let mut score_computer = ScoreComputerImpl::<3>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<1>::new(&CONFIG);
         let level = 1;
         assert_eq!(
             score_computer
