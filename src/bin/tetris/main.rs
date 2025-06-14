@@ -4,7 +4,6 @@ mod config;
 
 use config::*;
 use tetris::prelude::*;
-use tetris::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
 
 fn main() {
     let mut time = TimeImpl::new(std::time::SystemTime::now);

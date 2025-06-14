@@ -29,6 +29,7 @@ pub use super::core::{
 pub use super::input::InputAction;
 pub use super::input::keyboard::r#impl::ConsoleKeyboardImpl;
 pub use super::points;
+pub use super::ui::matrix::r#impl::ConsoleMatrixDisplayImpl;
 pub use super::ui::options::UiOptions;
 pub use super::ui::{
     ColorId,
