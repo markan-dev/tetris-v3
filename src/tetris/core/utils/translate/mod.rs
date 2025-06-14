@@ -71,9 +71,9 @@ mod tests {
     }
 
     #[test]
-    fn test_translated_sprite() {
-        let sprite = Bitmap::new([[]], Vec2I::ZERO);
-        let translated = sprite.translated(Vec2I::new(1, 2));
+    fn test_translated_bitmap() {
+        let bitmap = Bitmap::new([[]], Vec2I::ZERO);
+        let translated = bitmap.translated(Vec2I::new(1, 2));
 
         assert_eq!(translated.position, Vec2I::new(1, 2));
     }
