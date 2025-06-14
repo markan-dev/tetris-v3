@@ -1,6 +1,4 @@
-# tests
-
-# no_std
+# Game tests
 
 # HashMaps
 
