@@ -4,43 +4,54 @@ use crate::ui::color::ColorId;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize> {
     pub buf: [[Option<ColorId>; X]; Y],
-    pub position: Vec2I,
+}
+
+#[macro_export]
+macro_rules! bitmap {
+    ( $( [$( $id:tt )+] )* ) => {
+        Bitmap::new(
+            [$(
+                [$(
+                    bitmap!($id)
+                ),+]
+            ),*]
+        )
+    };
+    ($id:expr) => {
+        Some(ColorId($id))
+    };
+    (.) => {
+        None
+    }
 }
 
 impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
     fn default() -> Self {
         Self {
             buf: [[None; X]; Y],
-            position: Vec2I::ZERO,
         }
     }
 }
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
-    pub const fn new(buf: [[Option<ColorId>; X]; Y], position: Vec2I) -> Self {
-        Self { buf, position }
+    pub const fn new(buf: [[Option<ColorId>; X]; Y]) -> Self {
+        Self { buf }
     }
 
     #[must_use]
-    pub const fn rect(color_id: ColorId, position: Vec2I) -> Self {
-        Self {
-            buf: [[Some(color_id); X]; Y],
-            position,
-        }
+    pub const fn rect(color_id: ColorId) -> Self {
+        Self::new([[Some(color_id); X]; Y])
     }
 
     #[must_use]
     pub const fn centered(self) -> Self {
-        self
+        todo!()
     }
 
     #[must_use]
     pub fn colored(self, color_id: ColorId) -> Self {
-        Self {
-            buf: self.buf.map(|r| r.map(|f| f.map(|_| color_id))),
-            ..self
-        }
+        Self::new(self.buf.map(|r| r.map(|f| f.map(|_| color_id))))
     }
 
     #[must_use]
@@ -58,7 +69,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        Self { buf, ..self }
+        Self::new(buf)
     }
 }
 

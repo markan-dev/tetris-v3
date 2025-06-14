@@ -1,6 +1,6 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockRange;
-use crate::ui::{Bitmap, UiBlock};
+use crate::ui::UiBlock;
 
 pub trait Translate {
     #[must_use]
@@ -26,12 +26,6 @@ impl Translate for BlockRange {
             min: self.min + position,
             max: self.max + position,
         }
-    }
-}
-
-impl<const X: usize, const Y: usize> Translate for Bitmap<X, Y> {
-    fn translated(self, position: Vec2I) -> Self {
-        Self { position, ..self }
     }
 }
 
@@ -68,13 +62,5 @@ mod tests {
         let translated = y_range.translated(Vec2I::new(3, 2));
 
         assert_eq!(translated, BlockRange::new(&points![(4, 4), (6, 6)]));
-    }
-
-    #[test]
-    fn test_translated_bitmap() {
-        let bitmap = Bitmap::new([[]], Vec2I::ZERO);
-        let translated = bitmap.translated(Vec2I::new(1, 2));
-
-        assert_eq!(translated.position, Vec2I::new(1, 2));
     }
 }

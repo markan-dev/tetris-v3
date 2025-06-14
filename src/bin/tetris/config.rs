@@ -4,12 +4,8 @@ use std::time::Duration;
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use lazy_static::lazy_static;
-use phf::{
-    Map,
-    phf_map,
-};
+use phf::{Map, phf_map};
 use tetris::prelude::*;
-use tetris::ui::CharBitmap;
 
 pub const GAME_OPTIONS: GameOptions = GameOptions {
     initial_level: 1,
@@ -215,7 +211,13 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
 };
 
 pub const FONT: Map<char, CharBitmap> = phf_map! {
-    'A' => CharBitmap::new(buf, position)
+    'A' => bitmap!(
+        [. . .]
+        [. . .]
+        [. . .]
+        [. . .]
+        [. . .]
+    ),
 };
 //     ([
 //         ('A', Bitmap::from([

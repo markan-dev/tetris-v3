@@ -1,8 +1,10 @@
+#[macro_use]
 mod bitmap;
 mod block;
 mod buffer;
 mod cache;
 mod color;
+
 pub mod constants;
 pub mod matrix;
 pub mod options;
@@ -13,6 +15,7 @@ pub use buffer::*;
 pub use cache::*;
 pub use color::*;
 mod r#impl;
+
 use std::time::Duration;
 
 pub use r#impl::*;
