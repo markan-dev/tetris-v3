@@ -411,7 +411,7 @@ mod tests {
 
     #[test]
     fn test_back_to_back() {
-        let mut score_computer = ScoreComputerImpl::<1>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<4>::new(&CONFIG);
         let level = 1;
         assert_eq!(
             score_computer
