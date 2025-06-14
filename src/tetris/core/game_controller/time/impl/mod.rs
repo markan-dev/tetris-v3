@@ -1,8 +1,4 @@
-use std::time::{
-    Duration,
-    SystemTime,
-    SystemTimeError,
-};
+use std::time::{Duration, SystemTime, SystemTimeError};
 
 use thiserror::Error;
 

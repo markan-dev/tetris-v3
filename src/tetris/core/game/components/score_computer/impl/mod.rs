@@ -1,11 +1,7 @@
 use arrayvec::ArrayVec;
 use nostd_cow::RefCow;
 
-use super::{
-    Points,
-    ScoreComputer,
-    ScoredAction,
-};
+use super::{Points, ScoreComputer, ScoredAction};
 use crate::core::game::components::score_computer::{
     BackToBack,
     ScoreComputerConfig,

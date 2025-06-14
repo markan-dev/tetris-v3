@@ -1,9 +1,4 @@
-use std::ops::{
-    Add,
-    AddAssign,
-    Sub,
-    SubAssign,
-};
+use std::ops::{Add, AddAssign, Sub, SubAssign};
 
 use super::Vec2I;
 

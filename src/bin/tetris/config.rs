@@ -214,7 +214,9 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const FONT: Map<char, CharBitmap> = phf_map! {};
+pub const FONT: Map<char, CharBitmap> = phf_map! {
+    'A' => CharBitmap::new(buf, position)
+};
 //     ([
 //         ('A', Bitmap::from([
 //             "xxx",

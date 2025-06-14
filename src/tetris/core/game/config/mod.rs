@@ -5,10 +5,7 @@ pub use block::*;
 pub use state_messages::*;
 
 use crate::core::Vec2I;
-use crate::core::constants::{
-    BLOCK_SIZE,
-    BLOCKS_COUNT,
-};
+use crate::core::constants::{BLOCK_SIZE, BLOCKS_COUNT};
 
 pub struct GameConfig {
     pub block_points: GameBlockPointsConfig<BLOCK_SIZE, BLOCKS_COUNT>,

@@ -1,10 +1,6 @@
 use arrayvec::ArrayVec;
 
-use crate::core::constants::{
-    BLOCK_QUEUE_SIZE,
-    BOARD_HEIGHT,
-    BOARD_WIDTH,
-};
+use crate::core::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
 use crate::ui::Bitmap;
 use crate::ui::constants::{
     UI_BLOCK_HEIGHT,
@@ -36,7 +32,7 @@ pub type ScoreBitmaps =
 pub type LinesBitmap = Bitmap<UI_LINES_BAR_WIDTH, UI_LINES_BAR_HEIGHT>;
 
 #[derive(Default)]
-pub struct UiBitmaps {
+pub struct UiCache {
     pub hold_block: ThinBlockBitmap,
     pub level: LevelBitmaps,
     pub score: ScoreBitmaps,

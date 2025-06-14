@@ -7,24 +7,14 @@ use super::components::GameComponents;
 use super::components::score_computer::ScoredAction;
 use super::state::GameState;
 use crate::core::Vec2I;
-use crate::core::block::{
-    BlockId,
-    BlockRange,
-    FallingBlock,
-};
+use crate::core::block::{BlockId, BlockRange, FallingBlock};
 use crate::core::constants::{
     BLOCK_QUEUE_SIZE,
     BLOCK_SIZE,
     MAX_BLOCK_ROTATION,
 };
-use crate::core::game::state::{
-    GameBlocks,
-    GameStatus,
-};
-use crate::core::game::{
-    GameConfig,
-    GameOptions,
-};
+use crate::core::game::state::{GameBlocks, GameStatus};
+use crate::core::game::{GameConfig, GameOptions};
 use crate::core::utils::Translate;
 use crate::ui::UiBlock;
 
@@ -402,11 +392,7 @@ mod tests {
     };
     use crate::core::tick_timer::TickTimer;
     use crate::points;
-    use crate::test::mocks::{
-        BlocksBagMock,
-        ScoreComputerMock,
-        UiMock,
-    };
+    use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
 
     const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
     const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);

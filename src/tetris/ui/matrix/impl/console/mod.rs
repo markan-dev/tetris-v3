@@ -1,24 +1,10 @@
 use std::collections::HashMap;
-use std::{
-    io,
-    print,
-    println,
-};
+use std::{io, print, println};
 
 use crossterm::ExecutableCommand;
-use crossterm::cursor::{
-    Hide,
-    MoveTo,
-};
-use crossterm::style::{
-    Color,
-    StyledContent,
-    Stylize,
-};
-use crossterm::terminal::{
-    Clear,
-    ClearType,
-};
+use crossterm::cursor::{Hide, MoveTo};
+use crossterm::style::{Color, StyledContent, Stylize};
+use crossterm::terminal::{Clear, ClearType};
 use thiserror::Error;
 
 use crate::ui::color::ColorId;

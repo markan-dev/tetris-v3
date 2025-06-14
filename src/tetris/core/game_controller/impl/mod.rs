@@ -1,9 +1,6 @@
 use super::GameController;
 use crate::core::game::Game;
-use crate::core::game::state::{
-    GameStats,
-    GameStatus,
-};
+use crate::core::game::state::{GameStats, GameStatus};
 use crate::core::game_controller::time::Time;
 use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
@@ -86,11 +83,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::test::mocks::{
-        GameMock,
-        KeyboardMock,
-        TimeMock,
-    };
+    use crate::test::mocks::{GameMock, KeyboardMock, TimeMock};
 
     #[test_case(
         [

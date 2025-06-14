@@ -12,17 +12,12 @@ use crate::core::game::components::score_computer::Points;
 use crate::prelude::BlockId;
 use crate::ui::matrix::MatrixDisplay;
 use crate::ui::options::UiOptions;
-use crate::ui::{
-    Ui,
-    UiBitmaps,
-    UiBlock,
-    UiBuffer,
-};
+use crate::ui::{Ui, UiBlock, UiBuffer, UiCache};
 
 pub struct UiImpl<'a> {
     display: &'a mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
     buffer: UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
-    sprites: UiBitmaps,
+    cache: UiCache,
 }
 
 impl<'a> UiImpl<'a> {
@@ -34,7 +29,7 @@ impl<'a> UiImpl<'a> {
         Self {
             display,
             buffer: UiBuffer::default(),
-            sprites: UiBitmaps::default(),
+            cache: UiCache::default(),
         }
     }
 }

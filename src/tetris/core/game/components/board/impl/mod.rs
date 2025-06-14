@@ -1,17 +1,11 @@
-use std::ops::{
-    Index,
-    IndexMut,
-};
+use std::ops::{Index, IndexMut};
 
 use arrayvec::ArrayVec;
 use thiserror::Error;
 
 use super::Board;
 use crate::core::block::BlockId;
-use crate::core::{
-    Vec2I,
-    Vec2U,
-};
+use crate::core::{Vec2I, Vec2U};
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct BoardImpl<const X: usize, const Y: usize> {

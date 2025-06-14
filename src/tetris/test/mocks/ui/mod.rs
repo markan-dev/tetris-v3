@@ -8,10 +8,7 @@ use crate::core::constants::{
     BOARD_WIDTH,
 };
 use crate::core::game::components::score_computer::Points;
-use crate::ui::{
-    Ui,
-    UiBlock,
-};
+use crate::ui::{Ui, UiBlock};
 
 pub struct UiMock {}
 

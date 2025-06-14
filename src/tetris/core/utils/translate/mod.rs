@@ -1,9 +1,6 @@
 use crate::core::Vec2I;
 use crate::core::block::BlockRange;
-use crate::ui::{
-    Bitmap,
-    UiBlock,
-};
+use crate::ui::{Bitmap, UiBlock};
 
 pub trait Translate {
     #[must_use]
