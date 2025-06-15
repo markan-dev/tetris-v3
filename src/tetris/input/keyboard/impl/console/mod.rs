@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::io;
 use std::time::Duration;
 
@@ -15,8 +14,8 @@ use thiserror::Error;
 use crate::input::InputAction;
 use crate::input::keyboard::Keyboard;
 
-pub struct ConsoleKeyboardImpl<'a> {
-    controls: &'a HashMap<KeyCode, InputAction>,
+pub struct ConsoleKeyboardImpl<'a, const N: usize> {
+    controls: &'a [(KeyCode, InputAction); N],
 }
 
 #[derive(Error, Debug)]
@@ -25,9 +24,9 @@ enum ConsoleKeyboardError {
     Io(#[from] io::Error),
 }
 
-impl<'a> ConsoleKeyboardImpl<'a> {
+impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
     #[must_use]
-    pub fn new(controls: &'a HashMap<KeyCode, InputAction>) -> Self {
+    pub fn new(controls: &'a [(KeyCode, InputAction); N]) -> Self {
         enable_raw_mode().map_err(ConsoleKeyboardError::Io).unwrap();
         Self { controls }
     }
@@ -47,7 +46,7 @@ impl<'a> ConsoleKeyboardImpl<'a> {
     }
 }
 
-impl Drop for ConsoleKeyboardImpl<'_> {
+impl<const N: usize> Drop for ConsoleKeyboardImpl<'_, N> {
     fn drop(&mut self) {
         disable_raw_mode()
             .map_err(ConsoleKeyboardError::Io)
@@ -55,7 +54,7 @@ impl Drop for ConsoleKeyboardImpl<'_> {
     }
 }
 
-impl Keyboard for ConsoleKeyboardImpl<'_> {
+impl<const N: usize> Keyboard for ConsoleKeyboardImpl<'_, N> {
     type Action = InputAction;
 
     fn action(&mut self) -> Option<Self::Action> {
@@ -63,6 +62,8 @@ impl Keyboard for ConsoleKeyboardImpl<'_> {
             .map_err(ConsoleKeyboardError::Io)
             .unwrap()
             .then(Self::read_key)?
-            .and_then(|key| self.controls.get(&key).copied())
+            .and_then(|key| {
+                self.controls.iter().find(|c| c.0 == key).map(|(_, a)| *a)
+            })
     }
 }

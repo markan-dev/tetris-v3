@@ -1,5 +1,3 @@
-# HashMaps
-
 # Game tests
 
 # Ui

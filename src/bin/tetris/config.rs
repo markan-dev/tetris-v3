@@ -1,9 +1,7 @@
-use std::collections::HashMap;
 use std::time::Duration;
 
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
-use lazy_static::lazy_static;
 use phf::{Map, phf_map};
 use tetris::prelude::*;
 
@@ -29,21 +27,19 @@ pub const COLORS: [Color; 9] = [
     Color::White,
 ];
 
-lazy_static! {
-    pub static ref CONTROLS: HashMap<KeyCode, InputAction> = HashMap::from([
-        (KeyCode::Left, InputAction::Move(-1)),
-        (KeyCode::Down, InputAction::SoftDrop),
-        (KeyCode::Right, InputAction::Move(1)),
-        (KeyCode::Up, InputAction::Rotate(1)),
-        (KeyCode::Char('z'), InputAction::Rotate(-1)),
-        (KeyCode::Char('x'), InputAction::HardDrop(false)),
-        (KeyCode::Char(' '), InputAction::HardDrop(true)),
-        (KeyCode::Char('c'), InputAction::Hold),
-        (KeyCode::Enter, InputAction::Play),
-        (KeyCode::Char('p'), InputAction::Pause),
-        (KeyCode::Esc, InputAction::Quit),
-    ]);
-}
+pub const CONTROLS: [(KeyCode, InputAction); 11] = [
+    (KeyCode::Left, InputAction::Move(-1)),
+    (KeyCode::Down, InputAction::SoftDrop),
+    (KeyCode::Right, InputAction::Move(1)),
+    (KeyCode::Up, InputAction::Rotate(1)),
+    (KeyCode::Char('z'), InputAction::Rotate(-1)),
+    (KeyCode::Char('x'), InputAction::HardDrop(false)),
+    (KeyCode::Char(' '), InputAction::HardDrop(true)),
+    (KeyCode::Char('c'), InputAction::Hold),
+    (KeyCode::Enter, InputAction::Play),
+    (KeyCode::Char('p'), InputAction::Pause),
+    (KeyCode::Esc, InputAction::Quit),
+];
 
 pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
     Duration::from_millis(
