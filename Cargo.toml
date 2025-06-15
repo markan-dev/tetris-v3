@@ -9,20 +9,19 @@ license = "MIT"
 keywords = ["tetris", "game"]
 categories = ["game"]
 
-[dependencies]
-crossterm = "0.29"
-rand = "0.9"
-thiserror = "2.0"
-lazy_static = "1.5"
-arrayvec = "0.7"
-format_no_std = "1.2"
-nostd_cow = "0.1"
-phf = { version = "0.11", features = ["macros"], default-features = false }
-
-[dev-dependencies]
-pretty_assertions = "1.4"
-test-case = "3.3"
-
 [lib]
 name = "tetris"
 path = "src/tetris/lib.rs"
+
+[dependencies]
+crossterm = { version = "0.29" }
+rand = { version = "0.9" }
+thiserror = { version = "2.0" }
+arrayvec = { version = "0.7" }
+format_no_std = { version = "1.2" }
+nostd_cow = { version = "0.1" }
+phf = { version = "0.11", features = ["macros"] }
+
+[dev-dependencies]
+pretty_assertions = { version = "1.4", default-features = false }
+test-case = { version = "3.3" }
