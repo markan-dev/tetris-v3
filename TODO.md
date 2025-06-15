@@ -1,8 +1,6 @@
-# Errors
+# HashMaps
 
 # Game tests
-
-# HashMaps
 
 # Ui
 
