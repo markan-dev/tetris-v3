@@ -10,8 +10,10 @@ pub use config::*;
 pub use r#impl::*;
 pub use options::*;
 
+use crate::core::game::state::GameState;
+
 pub trait Game {
-    fn state(&self) -> &state::GameState;
+    fn state(&self) -> &GameState;
     fn move_by(&mut self, by: i16);
     fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);

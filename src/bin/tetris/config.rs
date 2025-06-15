@@ -17,18 +17,19 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
     points_animation: true,
 };
 
+pub const COLORS: [Color; 9] = [
+    Color::Black,
+    Color::Cyan,
+    Color::Yellow,
+    Color::Red,
+    Color::Green,
+    Color::Magenta,
+    Color::DarkBlue,
+    Color::DarkYellow,
+    Color::White,
+];
+
 lazy_static! {
-    pub static ref COLORS: HashMap<ColorId, Color> = HashMap::from([
-        (ColorId(0), Color::Black),
-        (ColorId(1), Color::Cyan),
-        (ColorId(2), Color::Yellow),
-        (ColorId(3), Color::Red),
-        (ColorId(4), Color::Green),
-        (ColorId(5), Color::Magenta),
-        (ColorId(6), Color::DarkBlue),
-        (ColorId(7), Color::DarkYellow),
-        (ColorId(8), Color::White),
-    ]);
     pub static ref CONTROLS: HashMap<KeyCode, InputAction> = HashMap::from([
         (KeyCode::Left, InputAction::Move(-1)),
         (KeyCode::Down, InputAction::SoftDrop),
