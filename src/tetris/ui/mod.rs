@@ -1,4 +1,3 @@
-#[macro_use]
 mod bitmap;
 mod block;
 mod buffer;
@@ -6,19 +5,17 @@ mod cache;
 mod color;
 
 pub mod constants;
+pub mod r#impl;
 pub mod matrix;
 pub mod options;
+
+use std::time::Duration;
 
 pub use bitmap::*;
 pub use block::*;
 pub use buffer::*;
 pub use cache::*;
 pub use color::*;
-mod r#impl;
-
-use std::time::Duration;
-
-pub use r#impl::*;
 
 use crate::core::block::BlockId;
 use crate::core::constants::{

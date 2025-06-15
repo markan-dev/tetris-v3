@@ -12,8 +12,8 @@ fn main() {
     let mut rng = rand::rng();
     let mut bag = BlocksBagImpl::new(&BLOCK_IDS, &mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
-    let mut display = ConsoleMatrixDisplayImpl::new(&COLORS);
-    let mut ui = UiImpl::new(&UI_OPTIONS, &mut display);
+    let mut matrix_display = ConsoleMatrixDisplayImpl::new(&COLORS);
+    let mut ui = MatrixUiImpl::new(&UI_OPTIONS, &mut matrix_display);
     let components = GameComponents {
         board: &mut board,
         blocks_bag: &mut bag,
