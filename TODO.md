@@ -1,3 +1,5 @@
+# Sprite enums
+
 # Game tests
 
 # Ui
