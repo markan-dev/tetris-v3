@@ -1,5 +1,6 @@
 use std::time::Duration;
 
+use crate::core::Points;
 use crate::core::block::BlockId;
 use crate::core::constants::{
     BLOCK_QUEUE_SIZE,
@@ -7,7 +8,6 @@ use crate::core::constants::{
     BOARD_HEIGHT,
     BOARD_WIDTH,
 };
-use crate::core::game::components::score_computer::Points;
 use crate::ui::{Ui, UiBlock};
 
 pub struct UiMock {}

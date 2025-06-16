@@ -1,14 +1,7 @@
-pub mod blocks_bag;
-pub mod board;
-pub mod score_computer;
-
 use core::time::Duration;
 
-use blocks_bag::BlocksBag;
-use board::Board;
-use score_computer::ScoreComputer;
-
 use crate::core::constants::{BOARD_HEIGHT, BOARD_WIDTH, MAX_SCORED_ACTIONS};
+use crate::core::{BlocksBag, Board, ScoreComputer};
 use crate::ui::Ui;
 
 pub struct GameComponents<'a> {

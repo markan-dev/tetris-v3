@@ -1,7 +1,7 @@
 use rand::RngCore;
 use rand::seq::SliceRandom;
 
-use super::BlocksBag;
+use crate::core::BlocksBag;
 use crate::core::block::BlockId;
 
 pub struct BlocksBagImpl<'a, 'b, const N: usize> {

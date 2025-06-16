@@ -2,20 +2,16 @@ use core::time::Duration;
 
 use arrayvec::ArrayVec;
 
-use super::Game;
-use super::components::GameComponents;
-use super::components::score_computer::ScoredAction;
-use super::state::GameState;
-use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockRange, FallingBlock};
 use crate::core::constants::{
     BLOCK_QUEUE_SIZE,
     BLOCK_SIZE,
     MAX_BLOCK_ROTATION,
 };
-use crate::core::game::state::{GameBlocks, GameStatus};
-use crate::core::game::{GameConfig, GameOptions};
+use crate::core::game::state::{GameBlocks, GameState, GameStatus};
+use crate::core::game::{Game, GameComponents, GameConfig, GameOptions};
 use crate::core::utils::Translate;
+use crate::core::{ScoredAction, Vec2I};
 use crate::ui::UiBlock;
 
 pub struct GameImpl<'a, 'b> {
@@ -382,7 +378,6 @@ mod tests {
 
     use super::*;
     use crate::core::constants::BLOCKS_COUNT;
-    use crate::core::game::components::board::BoardImpl;
     use crate::core::game::{
         BlockShape,
         GameBlockPointsConfig,
@@ -390,6 +385,7 @@ mod tests {
         GameOptions,
         GameStateMessagesConfig,
     };
+    use crate::core::r#impl::default::board::BoardImpl;
     use crate::core::tick_timer::TickTimer;
     use crate::points;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};

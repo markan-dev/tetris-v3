@@ -1,7 +1,4 @@
-mod r#impl;
-
 use arrayvec::ArrayVec;
-pub use r#impl::*;
 
 use crate::core::Vec2I;
 use crate::core::block::BlockId;

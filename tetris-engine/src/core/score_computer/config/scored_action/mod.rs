@@ -4,7 +4,7 @@ mod level_multiplier;
 pub use back_to_back::*;
 pub use level_multiplier::*;
 
-use crate::core::game::components::score_computer::Points;
+use crate::core::Points;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct ScoredActionConfig {

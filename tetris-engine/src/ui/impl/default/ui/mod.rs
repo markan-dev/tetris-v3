@@ -1,5 +1,7 @@
 use core::time::Duration;
 
+use crate::core::Points;
+use crate::core::block::BlockId;
 use crate::core::constants::{
     BLOCK_QUEUE_SIZE,
     BLOCK_SIZE,
@@ -8,8 +10,6 @@ use crate::core::constants::{
     MATRIX_HEIGHT,
     MATRIX_WIDTH,
 };
-use crate::core::game::components::score_computer::Points;
-use crate::prelude::BlockId;
 use crate::ui::matrix_display::MatrixDisplay;
 use crate::ui::options::UiOptions;
 use crate::ui::{Ui, UiBlock, UiBuffer, UiCache};

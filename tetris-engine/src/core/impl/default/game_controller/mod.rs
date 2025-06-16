@@ -1,4 +1,4 @@
-use super::GameController;
+use crate::core::GameController;
 use crate::core::game::Game;
 use crate::core::game::state::{GameStats, GameStatus};
 use crate::ui::{InputAction, Keyboard, Time};

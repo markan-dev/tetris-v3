@@ -1,13 +1,12 @@
-pub mod components;
+mod components;
 mod config;
-mod r#impl;
-pub mod options;
+mod options;
 pub mod state;
 
 use core::time::Duration;
 
+pub use components::*;
 pub use config::*;
-pub use r#impl::*;
 pub use options::*;
 
 use crate::core::game::state::GameState;

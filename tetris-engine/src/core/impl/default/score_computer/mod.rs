@@ -1,12 +1,12 @@
 use arrayvec::ArrayVec;
 use nostd_cow::RefCow;
 
-use super::{Points, ScoreComputer, ScoredAction};
-use crate::core::game::components::score_computer::{
+use crate::core::score_computer::{
     BackToBack,
     ScoreComputerConfig,
     ScoredActionConfig,
 };
+use crate::core::{Points, ScoreComputer, ScoredAction};
 
 pub struct ScoreComputerImpl<'a, const MAX_SCORED_ACTIONS: usize> {
     config: &'a ScoreComputerConfig,
@@ -184,7 +184,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::core::game::components::score_computer::LevelMultiplier;
+    use crate::core::{LevelMultiplier, Points};
 
     const ALL_ACTIONS: [ScoredAction; 6] = [
         ScoredAction::LineClear,

@@ -9,11 +9,6 @@ mod matrix_display;
 mod options;
 mod time;
 
-pub mod constants;
-pub mod r#impl;
-
-use core::time::Duration;
-
 pub use bitmap::*;
 pub use block::*;
 pub use buffer::*;
@@ -25,6 +20,12 @@ pub use matrix_display::*;
 pub use options::*;
 pub use time::*;
 
+pub mod constants;
+pub mod r#impl;
+
+use core::time::Duration;
+
+use crate::core::Points;
 use crate::core::block::BlockId;
 use crate::core::constants::{
     BLOCK_QUEUE_SIZE,
@@ -32,7 +33,6 @@ use crate::core::constants::{
     BOARD_HEIGHT,
     BOARD_WIDTH,
 };
-use crate::core::game::components::score_computer::Points;
 
 pub trait Ui {
     fn hold_block_changed(&mut self, block: UiBlock<BLOCK_SIZE>);
