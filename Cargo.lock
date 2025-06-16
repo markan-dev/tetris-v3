@@ -445,7 +445,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris"
+name = "tetris-console-bin"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "phf",
+ "rand 0.9.1",
+ "tetris-engine",
+]
+
+[[package]]
+name = "tetris-engine"
 version = "0.1.0"
 dependencies = [
  "arrayvec",
@@ -457,6 +467,14 @@ dependencies = [
  "rand 0.9.1",
  "test-case",
  "thiserror",
+]
+
+[[package]]
+name = "tetris-esp32-bin"
+version = "0.1.0"
+dependencies = [
+ "phf",
+ "tetris-engine",
 ]
 
 [[package]]

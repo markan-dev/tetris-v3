@@ -1,0 +1,31 @@
+[package]
+name = "tetris-engine"
+description = "Tetris Game Engine"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+crossterm = { workspace = true, optional = true }
+rand.workspace = true
+thiserror.workspace = true
+arrayvec.workspace = true
+format_no_std.workspace = true
+nostd_cow.workspace = true
+phf.workspace = true
+
+[features]
+console = ["dep:crossterm"]
+esp32 = []
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+test-case.workspace = true
+
+[lints]
+workspace = true

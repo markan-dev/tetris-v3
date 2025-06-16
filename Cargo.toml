@@ -1,27 +1,46 @@
-[package]
-name = "tetris"
-version = "0.1.0"
-edition = "2021"
-description = "Tetris Game Engine"
-repository = "https://codeberg.org/supersas/tetris_v3"
+[workspace]
+members = ["tetris-*"]
+default-members = ["tetris-engine"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+authors = ["Marek Kandulski"]
 readme = "README.md"
 license = "MIT"
 keywords = ["tetris", "game"]
 categories = ["game"]
+repository = "https://codeberg.org/supersas/tetris_v3"
 
-[lib]
-name = "tetris"
-path = "src/tetris/lib.rs"
-
-[dependencies]
-crossterm = { version = "0.29" }
-rand = { version = "0.9" }
-thiserror = { version = "2.0" }
-arrayvec = { version = "0.7" }
-format_no_std = { version = "1.2" }
-nostd_cow = { version = "0.1" }
+[workspace.dependencies]
+crossterm = "0.29"
+rand = { version = "0.9", default-features = false }
+thiserror = { version = "2.0", default-features = false }
+arrayvec = "0.7"
+format_no_std = "1.2"
+nostd_cow = "0.1"
 phf = { version = "0.11", features = ["macros"] }
+pretty_assertions = { version = "1.4" }
+test-case = "3.3"
 
-[dev-dependencies]
-pretty_assertions = { version = "1.4", default-features = false }
-test-case = { version = "3.3" }
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+
+suspicious = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+complexity = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+missing_panics_doc = "allow"
+missing_errors_doc = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+cast_possible_wrap = "allow"
+cast_possible_truncation = "allow"
