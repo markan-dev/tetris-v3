@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::core::game_controller::time::Time;
+use crate::ui::Time;
 
 pub struct TimeMock {
     elapsed_time: Duration,

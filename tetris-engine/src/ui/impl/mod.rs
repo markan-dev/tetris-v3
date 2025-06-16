@@ -1,3 +1,7 @@
-mod matrix;
+#[cfg(feature = "console")]
+pub mod console;
 
-pub use matrix::*;
+#[cfg(feature = "esp32")]
+pub mod esp32;
+
+pub mod default;

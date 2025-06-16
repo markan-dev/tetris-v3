@@ -3,7 +3,7 @@ use std::time::{SystemTime, SystemTimeError};
 
 use thiserror::Error;
 
-use crate::core::game_controller::time::Time;
+use crate::ui::Time;
 
 #[derive(Error, Debug)]
 enum TimeError {
@@ -11,12 +11,12 @@ enum TimeError {
     BadTime(#[from] SystemTimeError),
 }
 
-pub struct TimeImpl {
+pub struct ConsoleTimeImpl {
     last_update_time: SystemTime,
     time_getter: fn() -> SystemTime,
 }
 
-impl TimeImpl {
+impl ConsoleTimeImpl {
     #[must_use]
     pub fn new(time_getter: fn() -> SystemTime) -> Self {
         Self {
@@ -26,7 +26,7 @@ impl TimeImpl {
     }
 }
 
-impl Time for TimeImpl {
+impl Time for ConsoleTimeImpl {
     fn elapsed_time(&mut self) -> Duration {
         let new_time = (self.time_getter)();
         let time_elapsed = new_time
@@ -46,8 +46,9 @@ mod tests {
 
     #[test]
     fn test_time_elapsed() {
-        let mut time =
-            TimeImpl::new(|| SystemTime::UNIX_EPOCH + Duration::from_millis(1));
+        let mut time = ConsoleTimeImpl::new(|| {
+            SystemTime::UNIX_EPOCH + Duration::from_millis(1)
+        });
 
         let actual = time.elapsed_time();
         let expected = Duration::from_millis(1);

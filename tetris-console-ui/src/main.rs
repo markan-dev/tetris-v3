@@ -14,14 +14,16 @@ use config::{
 use tetris_engine::prelude::*;
 
 fn main() {
-    let mut time = TimeImpl::new(std::time::SystemTime::now);
     let mut keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
-    let mut board = BoardImpl::new();
+    let mut matrix_display = ConsoleMatrixDisplayImpl::new(&COLORS);
+    let mut time = ConsoleTimeImpl::new(std::time::SystemTime::now);
     let mut rng = rand::rng();
+
+    let mut board = BoardImpl::new();
     let mut bag = BlocksBagImpl::new(&BLOCK_IDS, &mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
-    let mut matrix_display = ConsoleMatrixDisplayImpl::new(&COLORS);
     let mut ui = MatrixUiImpl::new(&UI_OPTIONS, &mut matrix_display);
+
     let components = GameComponents {
         board: &mut board,
         blocks_bag: &mut bag,
@@ -30,6 +32,7 @@ fn main() {
         tick_duration_coputer: &TICK_DURATION_COMPUTER,
         ui: &mut ui,
     };
+
     let mut game = GameImpl::new(&GAME_CONFIG, &GAME_OPTIONS, components);
     let mut controller =
         GameControllerImpl::new(&mut time, &mut keyboard, &mut game);

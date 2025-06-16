@@ -1,5 +1,4 @@
 pub mod core;
-pub mod input;
 pub mod prelude;
 pub mod ui;
 

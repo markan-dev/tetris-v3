@@ -10,7 +10,7 @@ use crate::core::constants::{
 };
 use crate::core::game::components::score_computer::Points;
 use crate::prelude::BlockId;
-use crate::ui::matrix::MatrixDisplay;
+use crate::ui::matrix_display::MatrixDisplay;
 use crate::ui::options::UiOptions;
 use crate::ui::{Ui, UiBlock, UiBuffer, UiCache};
 

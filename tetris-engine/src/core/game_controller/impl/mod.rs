@@ -1,9 +1,7 @@
 use super::GameController;
 use crate::core::game::Game;
 use crate::core::game::state::{GameStats, GameStatus};
-use crate::core::game_controller::time::Time;
-use crate::input::InputAction;
-use crate::input::keyboard::Keyboard;
+use crate::ui::{InputAction, Keyboard, Time};
 
 pub struct GameControllerImpl<'a> {
     time: &'a mut dyn Time,

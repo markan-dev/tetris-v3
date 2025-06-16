@@ -11,8 +11,7 @@ use crossterm::terminal::{
 };
 use thiserror::Error;
 
-use crate::input::InputAction;
-use crate::input::keyboard::Keyboard;
+use crate::ui::{InputAction, Keyboard};
 
 pub struct ConsoleKeyboardImpl<'a, const N: usize> {
     controls: &'a [(KeyCode, InputAction); N],

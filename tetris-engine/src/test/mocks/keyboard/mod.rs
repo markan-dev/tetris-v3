@@ -1,4 +1,4 @@
-use crate::input::keyboard::Keyboard;
+use crate::ui::Keyboard;
 
 pub struct KeyboardMock<const N: usize, InputAction> {
     input_actions: [InputAction; N],

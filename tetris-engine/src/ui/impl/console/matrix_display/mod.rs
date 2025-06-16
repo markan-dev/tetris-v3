@@ -6,8 +6,7 @@ use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{Clear, ClearType};
 use thiserror::Error;
 
-use crate::ui::color::ColorId;
-use crate::ui::matrix::MatrixDisplay;
+use crate::ui::{ColorId, MatrixDisplay};
 
 pub struct ConsoleMatrixDisplayImpl<
     'a,

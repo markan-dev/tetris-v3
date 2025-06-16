@@ -1,5 +1,5 @@
 use crate::core::Vec2I;
-use crate::ui::color::ColorId;
+use crate::ui::ColorId;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize> {
