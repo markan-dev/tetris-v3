@@ -1,6 +1,6 @@
 [package]
 name = "tetris-engine"
-description = "Tetris Game Engine"
+description = "Tetris engine"
 version = "0.1.0"
 edition.workspace = true
 authors.workspace = true

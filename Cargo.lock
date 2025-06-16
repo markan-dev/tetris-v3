@@ -445,7 +445,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris-console-bin"
+name = "tetris-console-ui"
 version = "0.1.0"
 dependencies = [
  "crossterm",
@@ -470,7 +470,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris-esp32-bin"
+name = "tetris-esp32-ui"
 version = "0.1.0"
 dependencies = [
  "phf",

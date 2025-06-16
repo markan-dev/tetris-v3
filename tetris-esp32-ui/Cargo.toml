@@ -1,6 +1,6 @@
 [package]
-name = "tetris-esp32-bin"
-description = "Tetris Game with esp32 UI"
+name = "tetris-esp32-ui"
+description = "Tetris game with esp32 UI"
 version = "0.1.0"
 edition.workspace = true
 authors.workspace = true

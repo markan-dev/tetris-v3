@@ -1,6 +1,6 @@
 [package]
-name = "tetris-console-bin"
-description = "Tetris Game with console UI"
+name = "tetris-console-ui"
+description = "Tetris game with console UI"
 version = "0.1.0"
 edition.workspace = true
 authors.workspace = true
