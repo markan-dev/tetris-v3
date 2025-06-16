@@ -23,7 +23,14 @@ pub use super::core::{
     Vec2I,
 };
 pub use super::ui::r#impl::default::MatrixUiImpl;
-pub use super::ui::{Bitmap, CharBitmap, ColorId, InputAction, UiOptions};
+pub use super::ui::{
+    Bitmap,
+    CharBitmap,
+    ColorId,
+    InputAction,
+    UiOptions,
+    WideCharBitmap,
+};
 pub use super::{bitmap, points};
 
 #[rustfmt::skip]
