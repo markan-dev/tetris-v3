@@ -7,6 +7,7 @@ mod input_action;
 mod keyboard;
 mod matrix_display;
 mod options;
+mod rectangle;
 mod time;
 
 pub use bitmap::*;
@@ -18,6 +19,7 @@ pub use input_action::*;
 pub use keyboard::*;
 pub use matrix_display::*;
 pub use options::*;
+pub use rectangle::*;
 pub use time::*;
 
 pub mod constants;
