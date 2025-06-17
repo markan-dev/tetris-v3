@@ -26,6 +26,19 @@ impl Vec2I {
             y: self.x + offset.y,
         }
     }
+
+    #[must_use]
+    pub const fn positioned(self, position: Self) -> Self {
+        Self {
+            x: self.x + position.x,
+            y: self.y + position.y,
+        }
+    }
+
+    #[must_use]
+    pub const fn as_vec2u(self) -> Vec2U {
+        Vec2U::new(self.x as usize, self.y as usize)
+    }
 }
 
 impl From<i16> for Vec2I {
@@ -37,8 +50,8 @@ impl From<i16> for Vec2I {
 impl From<Vec2U> for Vec2I {
     fn from(value: Vec2U) -> Self {
         Self {
-            x: i16::from(value.x),
-            y: i16::from(value.y),
+            x: value.x as i16,
+            y: value.y as i16,
         }
     }
 }

@@ -4,27 +4,29 @@ use super::Vec2I;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
 pub struct Vec2U {
-    pub x: u8,
-    pub y: u8,
+    pub x: usize,
+    pub y: usize,
 }
 
 impl Vec2U {
     pub const ZERO: Self = Self::new(0, 0);
 
     #[must_use]
-    pub const fn new(x: u8, y: u8) -> Self {
+    pub const fn new(x: usize, y: usize) -> Self {
         Self { x, y }
     }
 
     #[must_use]
-    pub fn position_is_valid(&self, position: Vec2I) -> bool {
-        (0..self.x).contains(&(position.x as u8))
-            && (0..self.y).contains(&(position.y as u8))
+    pub const fn valid_position(&self, position: Vec2I) -> bool {
+        position.x >= 0
+            && position.x < self.x as i16
+            && position.y >= 0
+            && position.y < self.y as i16
     }
 }
 
-impl From<u8> for Vec2U {
-    fn from(value: u8) -> Self {
+impl From<usize> for Vec2U {
+    fn from(value: usize) -> Self {
         Self { x: value, y: value }
     }
 }
@@ -32,8 +34,8 @@ impl From<u8> for Vec2U {
 impl From<Vec2I> for Vec2U {
     fn from(value: Vec2I) -> Self {
         Self {
-            x: value.x as u8,
-            y: value.y as u8,
+            x: value.x as usize,
+            y: value.y as usize,
         }
     }
 }
@@ -86,7 +88,7 @@ mod tests {
     }
 
     #[test]
-    fn test_from_u8() {
+    fn test_from_usize() {
         let vector = Vec2U::from(5);
 
         assert_eq!(vector, Vec2U { x: 5, y: 5 });

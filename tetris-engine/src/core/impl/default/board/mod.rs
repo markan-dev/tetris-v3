@@ -64,10 +64,9 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     }
 
     fn points_valid(&self, points: &[Vec2I]) -> bool {
-        points.iter().all(|&p| {
-            Vec2U::new(X as u8, Y as u8).position_is_valid(p)
-                && self[p].is_none()
-        })
+        points
+            .iter()
+            .all(|&p| Vec2U::new(X, Y).valid_position(p) && self[p].is_none())
     }
 
     fn insert_block(&mut self, points: &[Vec2I], block_id: BlockId) {
