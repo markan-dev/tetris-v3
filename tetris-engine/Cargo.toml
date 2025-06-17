@@ -15,7 +15,6 @@ crossterm = { workspace = true, optional = true }
 rand.workspace = true
 thiserror.workspace = true
 arrayvec.workspace = true
-format_no_std.workspace = true
 nostd_cow.workspace = true
 phf.workspace = true
 
