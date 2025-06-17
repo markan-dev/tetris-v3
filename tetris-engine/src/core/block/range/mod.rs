@@ -1,4 +1,5 @@
 use crate::core::Vec2I;
+use crate::core::utils::{RangeUsize, max_i16, min_i16};
 
 #[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct BlockRange {
@@ -18,22 +19,14 @@ impl BlockRange {
             return Self::ZERO;
         }
         let mut min = points[0];
-        let mut max = points[0];
-        let mut i = 1;
+        let mut max = min;
 
-        while i < points.len() {
-            let point = points[i];
-            if point.x > max.x {
-                max.x = point.x;
-            } else if point.x < min.x {
-                min.x = point.x;
-            }
-            if point.y > max.y {
-                max.y = point.y;
-            } else if point.y < min.y {
-                min.y = point.y;
-            }
-            i += 1;
+        let mut range = RangeUsize(0, points.len());
+        while let Some(i) = range.next() {
+            min.x = min_i16(min.x, points[i].x);
+            max.x = max_i16(max.x, points[i].x);
+            min.y = min_i16(min.y, points[i].y);
+            max.y = max_i16(max.y, points[i].y);
         }
         Self { min, max }
     }

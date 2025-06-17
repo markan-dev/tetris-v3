@@ -4,6 +4,7 @@ use super::BlockShape;
 use crate::core::Vec2I;
 use crate::core::block::{BlockId, BlockRange};
 use crate::core::constants::MAX_BLOCK_ROTATION;
+use crate::core::utils::RangeUsize;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {
@@ -24,10 +25,9 @@ const fn rotate<const N: usize>(
     offset: Vec2I,
 ) -> [Vec2I; N] {
     let mut rotated = [Vec2I::ZERO; N];
-    let mut i = 0;
-    while i < N {
+    let mut range = RangeUsize(0, N);
+    while let Some(i) = range.next() {
         rotated[i] = points[i].rotated(offset);
-        i += 1;
     }
     rotated
 }
@@ -62,10 +62,9 @@ impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
         block_shapes: &[BlockShape<S>; N],
     ) -> [BlockRange; N] {
         let mut ranges = [BlockRange::ZERO; N];
-        let mut i = 0;
-        while i < N {
+        let mut range = RangeUsize(0, N);
+        while let Some(i) = range.next() {
             ranges[i] = BlockRange::new(&block_shapes[i].points);
-            i += 1;
         }
         ranges
     }
@@ -74,10 +73,9 @@ impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
         block_shapes: &[BlockShape<S>; N],
     ) -> [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N] {
         let mut points = [[[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
-        let mut i = 0;
-        while i < N {
+        let mut range = RangeUsize(0, N);
+        while let Some(i) = range.next() {
             points[i] = Self::create_all_rotations(&block_shapes[i]);
-            i += 1;
         }
         points
     }
@@ -87,11 +85,10 @@ impl<const S: usize, const N: usize> GameBlockPointsConfig<S, N> {
     ) -> [[Vec2I; S]; MAX_BLOCK_ROTATION] {
         let mut all_rotations = [[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION];
         let mut points = shape.points;
-        let mut i = 0;
-        while i < MAX_BLOCK_ROTATION {
+        let mut range = RangeUsize(0, MAX_BLOCK_ROTATION);
+        while let Some(i) = range.next() {
             all_rotations[i] = points;
             points = rotate(&points, shape.rotation_offset);
-            i += 1;
         }
         all_rotations
     }
