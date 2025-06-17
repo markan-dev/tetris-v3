@@ -131,8 +131,8 @@ impl<'a, 'b> GameImpl<'a, 'b> {
         (pos, valid)
     }
 
-    const fn should_be_moved_up(&self, min_y: i16, max_y: i16) -> bool {
-        min_y > 0 && max_y > self.config.board_offset as i16
+    fn should_be_moved_up(&self, min_y: i16, max_y: i16) -> bool {
+        min_y > 0 && max_y > i16::from(self.config.board_offset)
     }
 
     fn insert_block(&mut self) {
@@ -375,6 +375,7 @@ impl Game for GameImpl<'_, '_> {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
     use super::*;
     use crate::core::constants::BLOCKS_COUNT;
@@ -392,25 +393,24 @@ mod tests {
 
     const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
     const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);
+    const CONFIG: GameConfig = GameConfig {
+        block_points: GameBlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
+        messages: GameStateMessagesConfig {
+            paused: "",
+            game_over: "",
+        },
+        initial_block_position: Vec2I::new(1, 1),
+        board_offset: 0,
+    };
 
-    fn with_game(context: impl FnOnce(&mut GameImpl)) {
-        const CONFIG: GameConfig = GameConfig {
-            block_points: GameBlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
-            messages: GameStateMessagesConfig {
-                paused: "",
-                game_over: "",
-            },
-            initial_block_position: Vec2I::new(1, 1),
-            board_offset: 0,
-        };
-
+    fn with_game(action: impl FnOnce(&mut GameImpl)) {
         let options = GameOptions {
             initial_level: 1,
             ghost_enabled: false,
         };
 
         let mut board = BoardImpl::new();
-        let mut bag = BlocksBagMock::new();
+        let mut bag = BlocksBagMock::new(BLOCKS_COUNT);
         let mut level_computer = |_, _| 0;
         let mut score_computer = ScoreComputerMock::new();
         let mut tick_duration_computer = |l| Duration::from_millis(l);
@@ -427,7 +427,7 @@ mod tests {
 
         let mut game = GameImpl::new(&CONFIG, &options, components);
 
-        context(&mut game);
+        action(&mut game);
     }
 
     #[test]
@@ -441,8 +441,11 @@ mod tests {
             tick_timer: TickTimer::new(Duration::from_millis(1)),
             ghost_enabled: false,
         };
-        let expected_falling_block =
-            FallingBlock::new(BlockId(0), POINTS, Vec2I::new(1, 1));
+        let expected_falling_block = FallingBlock::new(
+            BlockId(0),
+            POINTS,
+            CONFIG.initial_block_position,
+        );
 
         with_game(|game| {
             assert_eq!(game.blocks.falling, expected_falling_block);
@@ -454,155 +457,234 @@ mod tests {
 
     #[test]
     fn test_state() {
+        with_game(|game| assert_eq!(game.state(), &game.state));
+    }
+
+    #[test_case(|_| {}, GameStatus::Initialized; "initial")]
+    #[test_case(|game| game.play(), GameStatus::Active; "play")]
+    #[test_case(|game| game.pause(), GameStatus::Paused; "pause")]
+    #[test_case(|game| game.resume(), GameStatus::Active; "resume")]
+    fn test_status(action: impl Fn(&mut GameImpl), expected: GameStatus) {
         with_game(|game| {
-            assert_eq!(game.state(), &game.state);
+            action(game);
+
+            assert_eq!(game.state.status, expected);
         });
     }
 
-    #[test]
-    fn test_play() {
+    #[test_case(Vec2I::ZERO, 0, Vec2I::ZERO; "zero")]
+    #[test_case(Vec2I::new(5, 0), -2, Vec2I::new(3, 0); "left_valid")]
+    #[test_case(Vec2I::new(0, 0), -2, Vec2I::new(0, 0); "left_invalid")]
+    #[test_case(Vec2I::new(5, 0), 2, Vec2I::new(7, 0); "right_valid")]
+    #[test_case(Vec2I::new(8, 0), 2, Vec2I::new(8, 0); "right_invalid")]
+    fn test_move_by(position: Vec2I, by: i16, expected_position: Vec2I) {
+        with_game(|game| {
+            game.blocks.falling.position = position;
+            game.move_by(by);
+
+            assert_eq!(game.blocks.falling.position, expected_position);
+        });
+    }
+
+    #[test_case(Vec2I::ZERO, 0, 0, 0; "zero")]
+    #[test_case(Vec2I::new(5, 10), 0, 1, 1; "right_1_valid")]
+    #[test_case(Vec2I::new(5, 10), 0, 2, 2; "right_2_valid")]
+    #[test_case(Vec2I::new(5, 10), 0, 3, 3; "right_3_valid")]
+    #[test_case(Vec2I::ZERO, 1, 1, 1; "right_1_invalid")]
+    #[test_case(Vec2I::ZERO, 0, 2, 0; "right_2_invalid")]
+    #[test_case(Vec2I::new(9, 0), 1, 3, 1; "right_3_invalid")]
+    #[test_case(Vec2I::ZERO, 0, 4, 0; "right_overflow")]
+    #[test_case(Vec2I::new(5, 10), 0, -1, 3; "left_1_valid")]
+    #[test_case(Vec2I::new(5, 10), 0, -2, 2; "left_2_valid")]
+    #[test_case(Vec2I::new(5, 10), 0, -3, 1; "left_3_valid")]
+    #[test_case(Vec2I::ZERO, 0, -1, 0; "left_1_invalid")]
+    #[test_case(Vec2I::ZERO, 0, -2, 0; "left_2_invalid")]
+    #[test_case(Vec2I::new(0, 20), 0, -3, 0; "left_3_invalid")]
+    #[test_case(Vec2I::ZERO, 0, -4, 0; "left_overflow")]
+    fn test_rotate(
+        position: Vec2I,
+        rotation: usize,
+        by: i16,
+        expected_rotation: usize,
+    ) {
+        with_game(|game| {
+            game.blocks.falling.position = position;
+            game.blocks.falling.rotation = rotation;
+            game.rotate(by);
+
+            assert_eq!(game.blocks.falling.rotation, expected_rotation);
+        });
+    }
+
+    #[test_case(
+        &[],
+        true,
+        BlockId(1),
+        Vec2I::new(1, 1),
+        GameStatus::Initialized;
+        "locked_empty"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 11)],
+        true,
+        BlockId(1),
+        Vec2I::new(1, 1),
+        GameStatus::Initialized;
+        "locked_center"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 2)],
+        true,
+        BlockId(1),
+        Vec2I::new(1, 0),
+        GameStatus::Initialized;
+        "locked_top"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 0), Vec2I::new(1, 2)],
+        true,
+        BlockId(1),
+        Vec2I::new(1, 0),
+        GameStatus::Ended;
+        "locked_game_end"
+    )]
+    #[test_case(
+        &[],
+        false,
+        BlockId(0),
+        Vec2I::new(1, 20),
+        GameStatus::Initialized;
+        "empty"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 11)],
+        false,
+        BlockId(0),
+        Vec2I::new(1, 10),
+        GameStatus::Initialized;
+        "center"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 2)],
+        false,
+        BlockId(1),
+        Vec2I::new(1, 0),
+        GameStatus::Initialized;
+        "new_block"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 0), Vec2I::new(1, 2)],
+        false,
+        BlockId(1),
+        Vec2I::new(1, 0),
+        GameStatus::Ended;
+        "game_end"
+    )]
+    fn test_hard_drop(
+        insert_block: &[Vec2I],
+        lock: bool,
+        expected_id: BlockId,
+        expected_position: Vec2I,
+        expected_status: GameStatus,
+    ) {
+        with_game(|game| {
+            game.cp.board.insert_block(insert_block, BlockId::default());
+            game.hard_drop(lock);
+
+            assert_eq!(game.blocks.falling.id, expected_id);
+            assert_eq!(game.blocks.falling.position, expected_position);
+            assert_eq!(game.state.status, expected_status);
+        });
+    }
+
+    #[test_case(
+        &[],
+        Vec2I::new(1, 2),
+        GameStatus::Initialized;
+        "empty"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 2)],
+        Vec2I::new(1, 0),
+        GameStatus::Initialized;
+        "new_block"
+    )]
+    #[test_case(
+        &[Vec2I::new(1, 0), Vec2I::new(1, 2)],
+        Vec2I::new(1, 0),
+        GameStatus::Ended;
+        "game_end"
+    )]
+    fn test_soft_drop(
+        insert_block: &[Vec2I],
+        expected_position: Vec2I,
+        expected_status: GameStatus,
+    ) {
+        with_game(|game| {
+            game.cp.board.insert_block(insert_block, BlockId::default());
+            game.soft_drop();
+
+            assert_eq!(game.blocks.falling.position, expected_position);
+            assert_eq!(game.state.status, expected_status);
+        });
+    }
+
+    #[test_case(None, BlockId(1), BlockId(0); "can_store")]
+    #[test_case(Some(BlockId(2)), BlockId(0), BlockId(2); "store_blocked")]
+    fn test_hold(
+        stored_id: Option<BlockId>,
+        expected_id: BlockId,
+        expected_stored_id: BlockId,
+    ) {
+        with_game(|game| {
+            if let Some(id) = stored_id {
+                _ = game.blocks.hold.store(id);
+            }
+            game.hold();
+
+            assert_eq!(game.blocks.falling.id, expected_id);
+            game.blocks.hold.reset();
+            assert_eq!(
+                game.blocks.hold.store(BlockId::default()).unwrap(),
+                Some(expected_stored_id)
+            );
+        });
+    }
+
+    #[test_case(
+        Duration::from_millis(5),
+        BlockId(0),
+        Vec2I::new(1, 6),
+        GameStatus::Active;
+        "delta_5ms"
+    )]
+    #[test_case(
+        Duration::from_millis(50),
+        BlockId(2),
+        Vec2I::new(1, 12),
+        GameStatus::Active;
+        "delta_50ms"
+    )]
+    #[test_case(
+        Duration::from_millis(500),
+        BlockId(2),
+        Vec2I::new(1, 0),
+        GameStatus::Ended;
+        "delta_500ms"
+    )]
+    fn test_process(
+        delta: Duration,
+        expected_id: BlockId,
+        expected_position: Vec2I,
+        expected_status: GameStatus,
+    ) {
         with_game(|game| {
             game.play();
+            game.process(delta);
 
-            assert_eq!(game.state.status, GameStatus::Active);
-        });
-    }
-
-    #[test]
-    fn test_pause() {
-        with_game(|game| {
-            game.pause();
-
-            assert_eq!(game.state.status, GameStatus::Paused);
-        });
-    }
-
-    #[test]
-    fn test_resume() {
-        with_game(|game| {
-            game.resume();
-
-            assert_eq!(game.state.status, GameStatus::Active);
-        });
-    }
-
-    #[test]
-    fn test_move_by() {
-        with_game(|game| {
-            game.blocks.falling.position = Vec2I::new(1, 0);
-            for _ in 0..2 {
-                game.move_by(-1);
-                assert_eq!(game.blocks.falling.position, Vec2I::new(0, 0));
-            }
-            for _ in 0..2 {
-                game.move_by(1);
-                assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-            }
-        });
-    }
-
-    #[test]
-    fn test_rotate() {
-        with_game(|game| {
-            game.blocks.falling.position = Vec2I::ZERO;
-            for _ in 0..2 {
-                game.rotate(1);
-                assert_eq!(game.blocks.falling.rotation, 1);
-                assert_eq!(game.blocks.falling.points, POINTS);
-            }
-            for _ in 0..2 {
-                game.rotate(-1);
-                assert_eq!(game.blocks.falling.rotation, 0);
-                assert_eq!(game.blocks.falling.points, POINTS);
-            }
-        });
-    }
-
-    #[test]
-    fn test_locking_hard_drop() {
-        with_game(|game| {
-            for i in 1..=2 {
-                game.hard_drop(true);
-                assert_eq!(game.blocks.falling.id, BlockId(i));
-                assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
-            }
-
-            game.hard_drop(true);
-            assert_eq!(game.blocks.falling.id, BlockId(3));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-            assert_eq!(game.state.status, GameStatus::Initialized);
-
-            game.hard_drop(true);
-            assert_eq!(game.state.status, GameStatus::Ended);
-        });
-    }
-
-    #[test]
-    fn test_non_locking_hard_drop() {
-        with_game(|game| {
-            for i in 0..=1u8 {
-                game.hard_drop(false);
-                assert_eq!(game.blocks.falling.id, BlockId(i));
-                assert_eq!(
-                    game.blocks.falling.position,
-                    Vec2I::new(1, 3 - i16::from(i))
-                );
-                game.hard_drop(false);
-                assert_eq!(game.blocks.falling.id, BlockId(i + 1));
-                assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
-            }
-            game.hard_drop(false);
-            assert_eq!(game.blocks.falling.id, BlockId(3));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-            assert_eq!(game.state.status, GameStatus::Initialized);
-
-            game.hard_drop(false);
-            assert_eq!(game.state.status, GameStatus::Ended);
-        });
-    }
-
-    #[test]
-    fn test_soft_drop() {
-        with_game(|game| {
-            for i in 0..=1 {
-                game.soft_drop();
-                assert_eq!(game.blocks.falling.id, BlockId(i));
-                assert_eq!(
-                    game.blocks.falling.position,
-                    Vec2I::new(1, 2 - i16::from(i))
-                );
-                game.soft_drop();
-                assert_eq!(
-                    game.blocks.falling.position,
-                    Vec2I::new(1, 3 - i16::from(i))
-                );
-            }
-            game.soft_drop();
-            assert_eq!(game.blocks.falling.id, BlockId(2));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 1));
-
-            game.soft_drop();
-            assert_eq!(game.blocks.falling.id, BlockId(3));
-            assert_eq!(game.blocks.falling.position, Vec2I::new(1, 0));
-            assert_eq!(game.state.status, GameStatus::Initialized);
-
-            game.soft_drop();
-            assert_eq!(game.state.status, GameStatus::Ended);
-        });
-    }
-
-    #[test]
-    fn test_hold() {
-        with_game(|game| {
-            game.hold();
-            assert_eq!(game.blocks.falling.id, BlockId(1));
-            game.hold();
-            assert_eq!(game.blocks.falling.id, BlockId(1));
-
-            game.hard_drop(true);
-            assert_eq!(game.blocks.falling.id, BlockId(2));
-            game.hold();
-            assert_eq!(game.blocks.falling.id, BlockId(0));
+            assert_eq!(game.blocks.falling.id, expected_id);
+            assert_eq!(game.blocks.falling.position, expected_position);
+            assert_eq!(game.state.status, expected_status);
         });
     }
 }

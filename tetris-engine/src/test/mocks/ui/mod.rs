@@ -10,18 +10,12 @@ use crate::core::constants::{
 };
 use crate::ui::{Ui, UiBlock};
 
-pub struct UiMock {}
+pub struct UiMock;
 
 impl UiMock {
     #[must_use]
     pub const fn new() -> Self {
-        Self {}
-    }
-}
-
-impl Default for UiMock {
-    fn default() -> Self {
-        Self::new()
+        Self
     }
 }
 

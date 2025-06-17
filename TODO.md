@@ -1,5 +1,3 @@
-# Game tests
-
 # Ui
 
 # SRS

@@ -24,11 +24,12 @@ pub struct GameState {
 
 impl GameState {
     #[must_use]
-    pub const fn new(options: &GameOptions) -> Self {
-        let &GameOptions {
+    pub const fn new(
+        &GameOptions {
             initial_level,
             ghost_enabled,
-        } = options;
+        }: &GameOptions,
+    ) -> Self {
         Self {
             status: GameStatus::Initialized,
             level: initial_level,
