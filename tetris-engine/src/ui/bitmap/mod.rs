@@ -5,7 +5,7 @@ use crate::core::{Vec2I, Vec2U};
 use crate::ui::{ColorId, Rectangle};
 
 #[derive(Clone, PartialEq, Eq)]
-pub struct Bitmap<const X: usize, const Y: usize> {
+pub struct Bitmap<const X: usize, const Y: usize = X> {
     pub buf: [[Option<ColorId>; X]; Y],
 }
 
@@ -42,7 +42,7 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
 #[macro_export]
 macro_rules! bitmap {
     ( $( [$( $id:tt )+] )* ) => {
-        Bitmap::new(
+        Bitmap::from_buf(
             [$(
                 [$(
                     bitmap!($id)
@@ -68,18 +68,18 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
-    pub const fn new(buf: [[Option<ColorId>; X]; Y]) -> Self {
+    pub const fn new() -> Self {
+        Self::from_buf([[None; X]; Y])
+    }
+
+    #[must_use]
+    pub const fn from_buf(buf: [[Option<ColorId>; X]; Y]) -> Self {
         Self { buf }
     }
 
     #[must_use]
-    pub const fn empty() -> Self {
-        Self::new([[None; X]; Y])
-    }
-
-    #[must_use]
     pub const fn filled(color_id: ColorId) -> Self {
-        Self::new([[Some(color_id); X]; Y])
+        Self::from_buf([[Some(color_id); X]; Y])
     }
 
     #[must_use]
@@ -94,6 +94,29 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             }
         }
         self
+    }
+
+    #[must_use]
+    pub const fn scale<const NEW_X: usize, const NEW_Y: usize>(
+        self,
+        scale: usize,
+    ) -> Bitmap<NEW_X, NEW_Y> {
+        let mut scaled = Bitmap::new();
+        let mut range = RangeUsize(0, Y);
+        while let Some(y) = range.next() {
+            let mut range = RangeUsize(0, X);
+            while let Some(x) = range.next() {
+                if let Some(color_id) = self.buf[y][x] {
+                    insert_pixel(
+                        &mut scaled.buf,
+                        Vec2U::new(x, y).scaled(scale),
+                        scale,
+                        color_id,
+                    );
+                }
+            }
+        }
+        scaled
     }
 
     #[must_use]
@@ -113,8 +136,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             while let Some(x) = range.next() {
                 let pos = Vec2I::new(x, y);
                 let lookup = pos.translated(content.position).as_vec2u();
-                let dest = pos.translated(centered_pos).as_vec2u();
-                self.buf[dest.y][dest.x] = lookup_buf[lookup.y][lookup.x];
+                let Vec2U { x, y } = pos.translated(centered_pos).as_vec2u();
+                self.buf[y][x] = lookup_buf[lookup.y][lookup.x];
             }
         }
         self
@@ -130,11 +153,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         while let Some(y) = range.next() {
             let mut range = RangeUsize(0, OTHER_X);
             while let Some(x) = range.next() {
-                let pos = Vec2U::new(x, y).as_vec2i().translated(position);
+                let pos = Vec2U::new(x, y).translated(position);
                 if Vec2U::new(X, Y).valid_position(pos)
                     && bitmap.buf[y][x].is_some()
                 {
-                    let pos = pos.as_vec2u();
                     self.buf[pos.y][pos.x] = bitmap.buf[y][x];
                 }
             }
@@ -222,5 +244,23 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             Vec2U::new(min_x, min_y).as_vec2i(),
             Vec2U::new(max_x - min_x + 1, max_y - min_y + 1),
         )
+    }
+}
+
+const fn insert_pixel<const NEW_X: usize, const NEW_Y: usize>(
+    buf: &mut [[Option<ColorId>; NEW_X]; NEW_Y],
+    pos: Vec2U,
+    size: usize,
+    color_id: ColorId,
+) {
+    let mut range = RangeUsize(0, size);
+    while let Some(y) = range.next() {
+        let mut range = RangeUsize(0, size);
+        while let Some(x) = range.next() {
+            let pos = Vec2U::new(x, y).translated(pos.as_vec2i());
+            if Vec2U::new(NEW_X, NEW_Y).valid_position(pos) {
+                buf[pos.y][pos.x] = Some(color_id);
+            }
+        }
     }
 }

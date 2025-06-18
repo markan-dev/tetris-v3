@@ -30,6 +30,11 @@ impl Vec2I {
     }
 
     #[must_use]
+    pub const fn scaled(self, scale: usize) -> Self {
+        self.as_vec2u().scaled(scale).as_vec2i()
+    }
+
+    #[must_use]
     pub const fn as_vec2u(self) -> Vec2U {
         assert!(
             (self.x >= 0 && self.y >= 0),
@@ -101,6 +106,14 @@ mod tests {
         let rotated = vector.rotated(offset);
 
         assert_eq!(rotated, Vec2I::new(-4, 3));
+    }
+
+    #[test]
+    fn test_scaled() {
+        let vector = Vec2I::new(4, 3);
+        let scaled = vector.scaled(2);
+
+        assert_eq!(scaled, Vec2I::new(8, 6));
     }
 
     #[test]

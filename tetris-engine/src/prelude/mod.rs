@@ -21,6 +21,7 @@ pub use super::core::{
     ScoreComputerConfig,
     ScoredActionConfig,
     Vec2I,
+    Vec2U,
 };
 pub use super::ui::r#impl::default::MatrixUiImpl;
 pub use super::ui::{

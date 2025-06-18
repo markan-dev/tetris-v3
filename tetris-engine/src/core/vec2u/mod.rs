@@ -17,22 +17,23 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn valid_position(&self, position: Vec2I) -> bool {
-        let self_as_vec2i = self.as_vec2i();
-        position.x >= 0
-            && position.x < self_as_vec2i.x
-            && position.y >= 0
-            && position.y < self_as_vec2i.y
+    pub const fn translated(self, position: Vec2I) -> Self {
+        self.as_vec2i().translated(position).as_vec2u()
+    }
+
+    #[must_use]
+    pub const fn scaled(self, scale: usize) -> Self {
+        Self::new(self.x * scale, self.y * scale)
+    }
+
+    #[must_use]
+    pub const fn valid_position(&self, position: Self) -> bool {
+        position.x < self.x && position.y < self.y
     }
 
     #[must_use]
     pub const fn as_vec2i(self) -> Vec2I {
         Vec2I::new(self.x as i16, self.y as i16)
-    }
-
-    #[must_use]
-    pub const fn translated(self, position: Vec2I) -> Self {
-        self.as_vec2i().translated(position).as_vec2u()
     }
 }
 
@@ -88,6 +89,14 @@ mod tests {
         let vector = Vec2U::from(5);
 
         assert_eq!(vector, Vec2U { x: 5, y: 5 });
+    }
+
+    #[test]
+    fn test_scaled() {
+        let vector = Vec2U::new(4, 3);
+        let scaled = vector.scaled(2);
+
+        assert_eq!(scaled, Vec2U::new(8, 6));
     }
 
     #[test]
