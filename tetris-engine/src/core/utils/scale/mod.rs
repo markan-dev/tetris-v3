@@ -7,10 +7,7 @@ pub trait Scale {
 
 impl Scale for Vec2I {
     fn scaled(self, scale: usize) -> Self {
-        Self {
-            x: self.x * scale as i16,
-            y: self.y * scale as i16,
-        }
+        self.as_vec2u().scaled(scale).as_vec2i()
     }
 }
 impl Scale for Vec2U {

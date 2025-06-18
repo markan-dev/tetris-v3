@@ -99,19 +99,21 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
     pub const fn center(mut self) -> Self {
         let content = Self::content(&self.buf);
-        let centered_pos = Vec2I::new(
-            (X - content.size.x) as i16 / 2,
-            (Y - content.size.y + 1) as i16 / 2,
-        );
+        let centered_pos = Vec2U::new(
+            (X - content.size.x) / 2,
+            (Y - content.size.y).div_ceil(2),
+        )
+        .as_vec2i();
         let lookup_buf = self.buf;
+        let size_as_vec2i = content.size.as_vec2i();
         self.buf = [[None; X]; Y];
-        let mut range = RangeI16(0, content.size.y as i16);
+        let mut range = RangeI16(0, size_as_vec2i.y);
         while let Some(y) = range.next() {
-            let mut range = RangeI16(0, content.size.x as i16);
+            let mut range = RangeI16(0, size_as_vec2i.x);
             while let Some(x) = range.next() {
                 let pos = Vec2I::new(x, y);
-                let lookup = pos.positioned(content.position).as_vec2u();
-                let dest = pos.positioned(centered_pos).as_vec2u();
+                let lookup = pos.translated(content.position).as_vec2u();
+                let dest = pos.translated(centered_pos).as_vec2u();
                 self.buf[dest.y][dest.x] = lookup_buf[lookup.y][lookup.x];
             }
         }
@@ -128,7 +130,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         while let Some(y) = range.next() {
             let mut range = RangeUsize(0, OTHER_X);
             while let Some(x) = range.next() {
-                let pos = Vec2I::new(x as i16, y as i16).positioned(position);
+                let pos = Vec2U::new(x, y).as_vec2i().translated(position);
                 if Vec2U::new(X, Y).valid_position(pos)
                     && bitmap.buf[y][x].is_some()
                 {
@@ -164,7 +166,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 if lookup_buf[y][x].is_some()
                     && Self::surrounded(y, x, &lookup_buf)
                 {
-                     self.buf[y][x] = None;
+                    self.buf[y][x] = None;
                 }
             }
         }
@@ -217,7 +219,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             return Rectangle::EMPTY;
         }
         Rectangle::new(
-            Vec2I::new(min_x as i16, min_y as i16),
+            Vec2U::new(min_x, min_y).as_vec2i(),
             Vec2U::new(max_x - min_x + 1, max_y - min_y + 1),
         )
     }

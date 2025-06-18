@@ -18,7 +18,7 @@ impl BlocksBagMock {
 
 impl BlocksBag for BlocksBagMock {
     fn next(&mut self) -> BlockId {
-        let id = BlockId(self.index as u8);
+        let id = BlockId(self.index);
         self.index = (self.index + 1) % self.blocks_count;
         id
     }

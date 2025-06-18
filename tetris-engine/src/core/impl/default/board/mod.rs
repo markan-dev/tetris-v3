@@ -14,7 +14,7 @@ pub struct BoardImpl<const X: usize, const Y: usize> {
 #[derive(Error, Debug)]
 enum BoardError {
     #[error("Index out of range: {0:?}")]
-    IndexOutOfRange(Vec2I),
+    IndexOutOfRange(Vec2U),
 }
 
 impl<const X: usize, const Y: usize> Default for BoardImpl<X, Y> {
@@ -64,13 +64,15 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     }
 
     fn points_valid(&self, points: &[Vec2I]) -> bool {
-        points
-            .iter()
-            .all(|&p| Vec2U::new(X, Y).valid_position(p) && self[p].is_none())
+        points.iter().all(|&p| {
+            Vec2U::new(X, Y).valid_position(p) && self[p.as_vec2u()].is_none()
+        })
     }
 
     fn insert_block(&mut self, points: &[Vec2I], block_id: BlockId) {
-        points.iter().for_each(|p| self[*p] = Some(block_id));
+        points
+            .iter()
+            .for_each(|p| self[p.as_vec2u()] = Some(block_id));
     }
 
     fn collapse_lines(&mut self) -> ArrayVec<usize, Y> {
@@ -88,23 +90,23 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> Index<Vec2I> for BoardImpl<X, Y> {
+impl<const X: usize, const Y: usize> Index<Vec2U> for BoardImpl<X, Y> {
     type Output = Option<BlockId>;
 
-    fn index(&self, pos: Vec2I) -> &Self::Output {
+    fn index(&self, pos: Vec2U) -> &Self::Output {
         self.buf
-            .get(pos.y as usize)
-            .and_then(|r| r.get(pos.x as usize))
+            .get(pos.y)
+            .and_then(|r| r.get(pos.x))
             .ok_or(BoardError::IndexOutOfRange(pos))
             .unwrap()
     }
 }
 
-impl<const X: usize, const Y: usize> IndexMut<Vec2I> for BoardImpl<X, Y> {
-    fn index_mut(&mut self, pos: Vec2I) -> &mut Self::Output {
+impl<const X: usize, const Y: usize> IndexMut<Vec2U> for BoardImpl<X, Y> {
+    fn index_mut(&mut self, pos: Vec2U) -> &mut Self::Output {
         self.buf
-            .get_mut(pos.y as usize)
-            .and_then(|r| r.get_mut(pos.x as usize))
+            .get_mut(pos.y)
+            .and_then(|r| r.get_mut(pos.x))
             .ok_or(BoardError::IndexOutOfRange(pos))
             .unwrap()
     }

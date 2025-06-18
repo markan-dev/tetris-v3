@@ -18,10 +18,21 @@ impl Vec2U {
 
     #[must_use]
     pub const fn valid_position(&self, position: Vec2I) -> bool {
+        let self_as_vec2i = self.as_vec2i();
         position.x >= 0
-            && position.x < self.x as i16
+            && position.x < self_as_vec2i.x
             && position.y >= 0
-            && position.y < self.y as i16
+            && position.y < self_as_vec2i.y
+    }
+
+    #[must_use]
+    pub const fn as_vec2i(self) -> Vec2I {
+        Vec2I::new(self.x as i16, self.y as i16)
+    }
+
+    #[must_use]
+    pub const fn translated(self, position: Vec2I) -> Self {
+        self.as_vec2i().translated(position).as_vec2u()
     }
 }
 
@@ -31,23 +42,11 @@ impl From<usize> for Vec2U {
     }
 }
 
-impl From<Vec2I> for Vec2U {
-    fn from(value: Vec2I) -> Self {
-        Self {
-            x: value.x as usize,
-            y: value.y as usize,
-        }
-    }
-}
-
 impl Add for Vec2U {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        Self {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-        }
+        Self::new(self.x + rhs.x, self.y + rhs.y)
     }
 }
 
@@ -61,10 +60,7 @@ impl Sub for Vec2U {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        Self {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-        }
+        Self::new(self.x - rhs.x, self.y - rhs.y)
     }
 }
 
@@ -95,10 +91,10 @@ mod tests {
     }
 
     #[test]
-    fn test_from_vec2i() {
-        let vector = Vec2U::from(Vec2I::new(2, 3));
+    fn test_as_vec2i() {
+        let vector = Vec2U::new(2, 3).as_vec2i();
 
-        assert_eq!(vector, Vec2U { x: 2, y: 3 });
+        assert_eq!(vector, Vec2I::new(2, 3));
     }
 
     #[test]

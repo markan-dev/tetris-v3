@@ -36,6 +36,3 @@ pub use super::{bitmap, points};
 #[rustfmt::skip]
 #[cfg(feature = "console")]
 pub use super::ui::r#impl::console::*;
-
-#[cfg(feature = "esp32")]
-pub use super::ui::r#impl::esp32::*;

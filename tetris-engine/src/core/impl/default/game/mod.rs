@@ -193,10 +193,12 @@ impl<'a, 'b> GameImpl<'a, 'b> {
         }
     }
 
+    #[allow(clippy::unused_self)]
     const fn is_t_spin(&self) -> bool {
         false
     }
 
+    #[allow(clippy::unused_self)]
     const fn is_mini_t_spin(&self) -> bool {
         false
     }

@@ -21,18 +21,12 @@ impl Vec2I {
 
     #[must_use]
     pub const fn rotated(self, offset: Self) -> Self {
-        Self {
-            x: -self.y + offset.x,
-            y: self.x + offset.y,
-        }
+        Self::new(-self.y + offset.x, self.x + offset.y)
     }
 
     #[must_use]
-    pub const fn positioned(self, position: Self) -> Self {
-        Self {
-            x: self.x + position.x,
-            y: self.y + position.y,
-        }
+    pub const fn translated(self, position: Self) -> Self {
+        Self::new(self.x + position.x, self.y + position.y)
     }
 
     #[must_use]
@@ -47,23 +41,11 @@ impl From<i16> for Vec2I {
     }
 }
 
-impl From<Vec2U> for Vec2I {
-    fn from(value: Vec2U) -> Self {
-        Self {
-            x: value.x as i16,
-            y: value.y as i16,
-        }
-    }
-}
-
 impl Neg for Vec2I {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
-        Self {
-            x: -self.x,
-            y: -self.y,
-        }
+        Self::new(-self.x, -self.y)
     }
 }
 
@@ -71,10 +53,7 @@ impl Add for Vec2I {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        Self {
-            x: self.x + rhs.x,
-            y: self.y + rhs.y,
-        }
+        Self::new(self.x + rhs.x, self.y + rhs.y)
     }
 }
 
@@ -88,10 +67,7 @@ impl Sub for Vec2I {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        Self {
-            x: self.x - rhs.x,
-            y: self.y - rhs.y,
-        }
+        Self::new(self.x - rhs.x, self.y - rhs.y)
     }
 }
 
@@ -131,10 +107,10 @@ mod tests {
     }
 
     #[test]
-    fn test_from_vec2u() {
-        let vector = Vec2I::from(Vec2U::new(2, 3));
+    fn test_as_vec2u() {
+        let vector = Vec2I::new(2, 3).as_vec2u();
 
-        assert_eq!(vector, Vec2I { x: 2, y: 3 });
+        assert_eq!(vector, Vec2U::new(2, 3));
     }
 
     #[test]
