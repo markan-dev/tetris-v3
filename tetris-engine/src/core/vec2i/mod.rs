@@ -32,7 +32,7 @@ impl Vec2I {
     #[must_use]
     pub const fn as_vec2u(self) -> Vec2U {
         assert!(
-            (self.x > 0 && self.y > 0),
+            (self.x >= 0 && self.y >= 0),
             "Coordinates must be non-negative"
         );
         Vec2U::new(self.x as usize, self.y as usize)
