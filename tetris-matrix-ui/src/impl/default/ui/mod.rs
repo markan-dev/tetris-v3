@@ -4,13 +4,12 @@ use tetris_engine::Points;
 use tetris_engine::block::BlockId;
 use tetris_engine::constants::{
     BLOCK_QUEUE_SIZE,
-    BLOCK_SIZE,
     BOARD_HEIGHT,
     BOARD_WIDTH,
     MATRIX_HEIGHT,
     MATRIX_WIDTH,
 };
-use tetris_engine::ui::{Ui, UiBlock};
+use tetris_engine::ui::Ui;
 
 use crate::matrix_display::MatrixDisplay;
 use crate::options::UiOptions;
@@ -37,7 +36,7 @@ impl<'a> MatrixUiImpl<'a> {
 }
 
 impl Ui for MatrixUiImpl<'_> {
-    fn hold_block_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {
+    fn hold_block_changed(&mut self, _block_id: BlockId) {
         todo!()
     }
 
@@ -50,17 +49,15 @@ impl Ui for MatrixUiImpl<'_> {
 
     fn falling_block_changed(
         &mut self,
-        _block: UiBlock<BLOCK_SIZE>,
+        _block_id: BlockId,
+        _rotation: usize,
         _ghost_y_offset: Option<u8>,
         _cover_previous: bool,
     ) {
         todo!()
     }
 
-    fn blocks_queue_changed(
-        &mut self,
-        _blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
-    ) {
+    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_SIZE]) {
         todo!()
     }
 

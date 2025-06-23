@@ -2,13 +2,8 @@ use std::time::Duration;
 
 use crate::Points;
 use crate::block::BlockId;
-use crate::constants::{
-    BLOCK_QUEUE_SIZE,
-    BLOCK_SIZE,
-    BOARD_HEIGHT,
-    BOARD_WIDTH,
-};
-use crate::ui::{Ui, UiBlock};
+use crate::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
+use crate::ui::Ui;
 
 pub struct UiMock;
 
@@ -20,7 +15,7 @@ impl UiMock {
 }
 
 impl Ui for UiMock {
-    fn hold_block_changed(&mut self, _block: UiBlock<BLOCK_SIZE>) {}
+    fn hold_block_changed(&mut self, _block_id: BlockId) {}
 
     fn board_changed(
         &mut self,
@@ -30,17 +25,14 @@ impl Ui for UiMock {
 
     fn falling_block_changed(
         &mut self,
-        _block: UiBlock<BLOCK_SIZE>,
+        _block_id: BlockId,
+        _rotation: usize,
         _ghost_y_offset: Option<u8>,
         _cover_previous: bool,
     ) {
     }
 
-    fn blocks_queue_changed(
-        &mut self,
-        _blocks: [UiBlock<BLOCK_SIZE>; BLOCK_QUEUE_SIZE],
-    ) {
-    }
+    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_SIZE]) {}
 
     fn score_changed(&mut self, _score: u64, _points: &[Points]) {}
 

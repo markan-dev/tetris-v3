@@ -2,11 +2,10 @@ use core::time::Duration;
 
 use arrayvec::ArrayVec;
 
-use crate::block::{BlockId, BlockRange, FallingBlock};
+use crate::block::{BlockId, FallingBlock};
 use crate::constants::{BLOCK_QUEUE_SIZE, BLOCK_SIZE, MAX_BLOCK_ROTATION};
 use crate::game::state::{GameBlocks, GameState, GameStatus};
 use crate::game::{Game, GameComponents, GameConfig, GameOptions};
-use crate::ui::UiBlock;
 use crate::utils::Translate;
 use crate::{ScoredAction, Vec2I};
 
@@ -103,10 +102,6 @@ impl<'a, 'b> GameImpl<'a, 'b> {
             .points(id, rotation)
             .cloned()
             .unwrap()
-    }
-
-    fn block_range(&self, id: BlockId) -> BlockRange {
-        self.config.block_points.range(id).cloned().unwrap()
     }
 
     fn initial_position(
@@ -249,29 +244,20 @@ impl<'a, 'b> GameImpl<'a, 'b> {
     }
 
     fn falling_block_changed(&mut self, cover_previous: bool) {
-        let ui_block = UiBlock::new(
-            self.blocks.falling.id,
-            self.blocks
-                .falling
-                .points
-                .translated(self.blocks.falling.position),
-            BlockRange::ZERO,
-        );
         let ghost_y_offset = self
             .state
             .ghost_enabled
             .then_some(self.hard_drop_distance());
         self.cp.ui.falling_block_changed(
-            ui_block,
+            self.blocks.falling.id,
+            self.blocks.falling.rotation,
             ghost_y_offset,
             cover_previous,
         );
     }
 
     fn blocks_queue_changed(&mut self) {
-        self.cp.ui.blocks_queue_changed(self.blocks.queue.map(|id| {
-            UiBlock::new(id, self.block_points(id, 0), self.block_range(id))
-        }));
+        self.cp.ui.blocks_queue_changed(self.blocks.queue);
     }
 }
 
@@ -321,12 +307,7 @@ impl Game for GameImpl<'_, '_> {
     fn hold(&mut self) {
         if self.blocks.hold.can_store() {
             let id = self.blocks.falling.id;
-            let ui_block = UiBlock::new(
-                id,
-                self.block_points(id, 0),
-                self.block_range(id),
-            );
-            self.cp.ui.hold_block_changed(ui_block);
+            self.cp.ui.hold_block_changed(id);
             if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
                 self.generate_block(held_block_id);
             } else {
