@@ -1,3 +1,5 @@
+#![no_std]
+
 mod bitmap;
 mod buffer;
 mod cache;
@@ -15,3 +17,6 @@ pub use rectangle::*;
 pub mod prelude;
 
 pub mod r#impl;
+
+#[cfg(any(feature = "console", test))]
+extern crate std;
