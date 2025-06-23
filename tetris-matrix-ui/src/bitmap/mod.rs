@@ -111,7 +111,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 if let Some(color_id) = self.buf[y][x] {
                     insert_pixel(
                         &mut scaled.buf,
-                        Vec2U::new(x, y).scaled(scale),
+                        Vec2U::new(x, y).scaled(scale).as_vec2i(),
                         scale,
                         color_id,
                     );
@@ -156,7 +156,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             let mut range = RangeUsize(0, OTHER_X);
             while let Some(x) = range.next() {
                 let pos = Vec2U::new(x, y).translated(position);
-                if Vec2U::new(X, Y).valid_position(pos)
+                if Vec2U::new(X, Y).valid_position(pos.as_vec2i())
                     && bitmap.buf[y][x].is_some()
                 {
                     self.buf[pos.y][pos.x] = bitmap.buf[y][x];
@@ -251,7 +251,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
 const fn insert_pixel<const NEW_X: usize, const NEW_Y: usize>(
     buf: &mut [[Option<ColorId>; NEW_X]; NEW_Y],
-    pos: Vec2U,
+    pos: Vec2I,
     size: usize,
     color_id: ColorId,
 ) {
@@ -259,8 +259,8 @@ const fn insert_pixel<const NEW_X: usize, const NEW_Y: usize>(
     while let Some(y) = range.next() {
         let mut range = RangeUsize(0, size);
         while let Some(x) = range.next() {
-            let pos = Vec2U::new(x, y).translated(pos.as_vec2i());
-            if Vec2U::new(NEW_X, NEW_Y).valid_position(pos) {
+            let pos = Vec2U::new(x, y).translated(pos);
+            if Vec2U::new(NEW_X, NEW_Y).valid_position(pos.as_vec2i()) {
                 buf[pos.y][pos.x] = Some(color_id);
             }
         }

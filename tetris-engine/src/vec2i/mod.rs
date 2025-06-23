@@ -30,8 +30,8 @@ impl Vec2I {
     }
 
     #[must_use]
-    pub const fn scaled(self, scale: usize) -> Self {
-        self.as_vec2u().scaled(scale).as_vec2i()
+    pub const fn scaled(self, scale: i16) -> Self {
+        Self::new(self.x * scale, self.y * scale)
     }
 
     #[must_use]
