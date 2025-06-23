@@ -11,16 +11,11 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-crossterm = { workspace = true, optional = true }
 rand.workspace = true
 thiserror.workspace = true
 arrayvec.workspace = true
 nostd_cow.workspace = true
 phf.workspace = true
-
-[features]
-console = ["dep:crossterm"]
-esp32 = []
 
 [dev-dependencies]
 pretty_assertions.workspace = true

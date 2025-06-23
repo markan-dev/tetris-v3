@@ -1,6 +1,6 @@
 use arrayvec::ArrayVec;
 
-use crate::core::{Points, ScoreComputer, ScoredAction};
+use crate::{Points, ScoreComputer, ScoredAction};
 
 pub struct ScoreComputerMock;
 

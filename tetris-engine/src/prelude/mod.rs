@@ -1,5 +1,5 @@
-pub use super::core::block::BlockId;
-pub use super::core::game::{
+pub use super::block::BlockId;
+pub use super::game::{
     BlockShape,
     GameBlockPointsConfig,
     GameComponents,
@@ -7,14 +7,15 @@ pub use super::core::game::{
     GameOptions,
     GameStateMessagesConfig,
 };
-pub use super::core::r#impl::default::{
+pub use super::r#impl::default::{
     BlocksBagImpl,
     BoardImpl,
     GameControllerImpl,
     GameImpl,
     ScoreComputerImpl,
 };
-pub use super::core::{
+pub use super::ui::{ColorId, InputAction};
+pub use super::{
     BackToBack,
     GameController,
     LevelMultiplier,
@@ -22,18 +23,5 @@ pub use super::core::{
     ScoredActionConfig,
     Vec2I,
     Vec2U,
+    points,
 };
-pub use super::ui::r#impl::default::MatrixUiImpl;
-pub use super::ui::{
-    Bitmap,
-    CharBitmap,
-    ColorId,
-    InputAction,
-    UiOptions,
-    WideCharBitmap,
-};
-pub use super::{bitmap, points};
-
-#[rustfmt::skip]
-#[cfg(feature = "console")]
-pub use super::ui::r#impl::console::*;

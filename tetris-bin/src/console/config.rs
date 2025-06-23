@@ -1,0 +1,481 @@
+use std::time::Duration;
+
+use crossterm::event::KeyCode;
+use crossterm::style::Color;
+use phf::{Map, phf_map};
+use tetris_engine::prelude::*;
+use tetris_matrix_ui::prelude::*;
+
+pub const COLORS: [Color; 9] = [
+    Color::Black,
+    Color::Cyan,
+    Color::Yellow,
+    Color::Red,
+    Color::Green,
+    Color::Magenta,
+    Color::DarkBlue,
+    Color::DarkYellow,
+    Color::White,
+];
+
+pub const CONTROLS: [(KeyCode, InputAction); 11] = [
+    (KeyCode::Left, InputAction::Move(-1)),
+    (KeyCode::Down, InputAction::SoftDrop),
+    (KeyCode::Right, InputAction::Move(1)),
+    (KeyCode::Up, InputAction::Rotate(1)),
+    (KeyCode::Char('z'), InputAction::Rotate(-1)),
+    (KeyCode::Char('x'), InputAction::HardDrop(false)),
+    (KeyCode::Char(' '), InputAction::HardDrop(true)),
+    (KeyCode::Char('c'), InputAction::Hold),
+    (KeyCode::Enter, InputAction::Play),
+    (KeyCode::Char('p'), InputAction::Pause),
+    (KeyCode::Esc, InputAction::Quit),
+];
+
+pub const GAME_OPTIONS: GameOptions = GameOptions {
+    initial_level: 1,
+    ghost_enabled: true,
+};
+
+pub const UI_OPTIONS: UiOptions = UiOptions {
+    lines_animation: true,
+    points_animation: true,
+};
+
+pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
+    Duration::from_millis(
+        ((level as f64 - 1.0)
+            .mul_add(-0.007, 0.8)
+            .powi(level as i32 - 1)
+            * 1000.0) as u64,
+    )
+};
+
+pub const LEVEL_COMPUTER: fn(u64, u64) -> u64 =
+    |initial, lines| lines / 10 + initial;
+
+pub const BLOCK_IDS: [BlockId; 7] = [
+    BlockId(0),
+    BlockId(1),
+    BlockId(2),
+    BlockId(3),
+    BlockId(4),
+    BlockId(5),
+    BlockId(6),
+];
+
+pub const GAME_CONFIG: GameConfig = GameConfig {
+    block_points: GameBlockPointsConfig::new(&[
+        BlockShape::new(
+            points![(-1, 0), (0, 0), (1, 0), (2, 0)],
+            Some(Vec2I::new(1, 0)),
+        ),
+        BlockShape::new(
+            points![(0, -1), (1, -1), (0, 0), (1, 0)],
+            Some(Vec2I::new(0, -1)),
+        ),
+        BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], None),
+        BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], None),
+        BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], None),
+        BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
+        BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
+    ]),
+    messages: GameStateMessagesConfig {
+        paused: "PAUSED",
+        game_over: "GAME OVER",
+    },
+    initial_block_position: Vec2I::new(4, 2),
+    board_offset: 1,
+};
+
+const B2B_APPLIER: fn(u64) -> u64 = |points| points + points / 2;
+const LEVEL_APPLIER: fn(u64, u64) -> u64 = |points, level| points * level;
+
+pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
+    single: ScoredActionConfig::new(
+        100,
+        "SINGLE",
+        BackToBack::Break,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    double: ScoredActionConfig::new(
+        200,
+        "DOUBLE",
+        BackToBack::Break,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    triple: ScoredActionConfig::new(
+        500,
+        "TRIPLE",
+        BackToBack::Break,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    tetris: ScoredActionConfig::new(
+        800,
+        "TETRIS",
+        BackToBack::Apply(B2B_APPLIER),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    mini_t_spin: ScoredActionConfig::new(
+        100,
+        "MINI_T_SPIN",
+        BackToBack::Ignore,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    t_spin: ScoredActionConfig::new(
+        400,
+        "T_SPIN",
+        BackToBack::Ignore,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    mini_t_spin_single: ScoredActionConfig::new(
+        200,
+        "MINI_T_SPIN_SINGLE",
+        BackToBack::Apply(B2B_APPLIER),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    t_spin_single: ScoredActionConfig::new(
+        800,
+        "T_SPIN_SINGLE",
+        BackToBack::Apply(B2B_APPLIER),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    mini_t_spin_double: ScoredActionConfig::new(
+        400,
+        "MINI_T_SPIN_DOUBLE",
+        BackToBack::Apply(B2B_APPLIER),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    t_spin_double: ScoredActionConfig::new(
+        1200,
+        "T_SPIN_DOUBLE",
+        BackToBack::Apply(B2B_APPLIER),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    t_spin_triple: ScoredActionConfig::new(
+        1600,
+        "T_SPIN_TRIPLE",
+        BackToBack::Apply(B2B_APPLIER),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    soft_drop: ScoredActionConfig::new(
+        1,
+        "SOFT_DROP",
+        BackToBack::Ignore,
+        LevelMultiplier::Ignore,
+    ),
+    hard_drop: ScoredActionConfig::new(
+        2,
+        "HARD_DROP",
+        BackToBack::Ignore,
+        LevelMultiplier::Ignore,
+    ),
+    perfect_clear_single: ScoredActionConfig::new(
+        900,
+        "PERFECT_CLEAR_SINGLE",
+        BackToBack::Ignore,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    perfect_clear_double: ScoredActionConfig::new(
+        1500,
+        "PERFECT_CLEAR_DOUBLE",
+        BackToBack::Ignore,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    perfect_clear_triple: ScoredActionConfig::new(
+        2300,
+        "PERFECT_CLEAR_TRIPLE",
+        BackToBack::Ignore,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    perfect_clear_tetris: ScoredActionConfig::new(
+        2800,
+        "PERFECT_CLEAR_TETRIS",
+        BackToBack::Apply(|_| 4000),
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    combo: ScoredActionConfig::new(
+        50,
+        "COMBO",
+        BackToBack::Ignore,
+        LevelMultiplier::Apply(LEVEL_APPLIER),
+    ),
+    back_to_back: ScoredActionConfig::new(
+        0,
+        "BACK_TO_BACK",
+        BackToBack::Ignore,
+        LevelMultiplier::Ignore,
+    ),
+};
+
+pub const FONT: Map<char, CharBitmap> = phf_map! {
+    'A' => bitmap!(
+        [0 0 0]
+        [0 . 0]
+        [0 0 0]
+        [0 . 0]
+        [0 . 0]
+    ),
+    'B' => bitmap!(
+        [0 0 .]
+        [0 . 0]
+        [0 0 .]
+        [0 . 0]
+        [0 0 .]
+    ),
+    'C' => bitmap!(
+        [0 0 0]
+        [0 . .]
+        [0 . .]
+        [0 . .]
+        [0 0 0]
+    ),
+    'D' => bitmap!(
+        [0 0 .]
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [0 0 .]
+    ),
+    'E' => bitmap!(
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+    ),
+    'F' => bitmap!(
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+        [0 . .]
+        [0 . .]
+    ),
+    'G' => bitmap!(
+        [. 0 0]
+        [0 . .]
+        [0 . 0]
+        [0 . 0]
+        [. 0 0]
+    ),
+    'H' => bitmap!(
+        [0 . 0]
+        [0 . 0]
+        [0 0 0]
+        [0 . 0]
+        [0 . 0]
+    ),
+    'I' => bitmap!(
+        [. 0 .]
+        [. 0 .]
+        [. 0 .]
+        [. 0 .]
+        [. 0 .]
+    ),
+    'J' => bitmap!(
+        [. . 0]
+        [. . 0]
+        [. . 0]
+        [0 . 0]
+        [. 0 .]
+    ),
+    'K' => bitmap!(
+        [0 . 0]
+        [0 . 0]
+        [0 0 .]
+        [0 . 0]
+        [0 . 0]
+    ),
+    'L' => bitmap!(
+        [0 . .]
+        [0 . .]
+        [0 . .]
+        [0 . .]
+        [0 0 0]
+    ),
+    'O' => bitmap!(
+        [0 0 0]
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [0 0 0]
+    ),
+    'P' => bitmap!(
+        [0 0 0]
+        [0 . 0]
+        [0 0 0]
+        [0 . .]
+        [0 . .]
+    ),
+    'R' => bitmap!(
+        [0 0 .]
+        [0 . 0]
+        [0 0 .]
+        [0 . 0]
+        [0 . 0]
+    ),
+    'S' => bitmap!(
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+        [. . 0]
+        [0 0 0]
+    ),
+    'T' => bitmap!(
+        [0 0 0]
+        [. 0 .]
+        [. 0 .]
+        [. 0 .]
+        [. 0 .]
+    ),
+    'U' => bitmap!(
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [0 0 0]
+    ),
+    'V' => bitmap!(
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [. 0 .]
+    ),
+    'x' => bitmap!(
+        [. . .]
+        [0 . 0]
+        [. 0 .]
+        [0 . 0]
+        [. . .]
+    ),
+    'Y' => bitmap!(
+        [0 . 0]
+        [0 . 0]
+        [. 0 .]
+        [. 0 .]
+        [. 0 .]
+    ),
+    'Z' => bitmap!(
+        [0 0 0]
+        [. . 0]
+        [. 0 .]
+        [0 . .]
+        [0 0 0]
+    ),
+    '0' => bitmap!(
+        [0 0 0]
+        [0 . 0]
+        [0 . 0]
+        [0 . 0]
+        [0 0 0]
+    ),
+    '1' => bitmap!(
+        [. . 0]
+        [. . 0]
+        [. . 0]
+        [. . 0]
+        [. . 0]
+    ),
+    '2' => bitmap!(
+        [0 0 0]
+        [. . 0]
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+    ),
+    '3' => bitmap!(
+        [0 0 0]
+        [. . 0]
+        [0 0 0]
+        [. . 0]
+        [0 0 0]
+    ),
+    '4' => bitmap!(
+        [0 . 0]
+        [0 . 0]
+        [0 0 0]
+        [. . 0]
+        [. . 0]
+    ),
+    '5' => bitmap!(
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+        [. . 0]
+        [0 0 0]
+    ),
+    '6' => bitmap!(
+        [0 0 0]
+        [0 . .]
+        [0 0 0]
+        [0 . 0]
+        [0 0 0]
+    ),
+    '7' => bitmap!(
+        [0 0 0]
+        [. . 0]
+        [. . 0]
+        [. . 0]
+        [. . 0]
+    ),
+    '8' => bitmap!(
+        [0 0 0]
+        [0 . 0]
+        [0 0 0]
+        [0 . 0]
+        [0 0 0]
+    ),
+    '9' => bitmap!(
+        [0 0 0]
+        [0 . 0]
+        [0 0 0]
+        [. . 0]
+        [0 0 0]
+    ),
+    ' ' => bitmap!(
+        [. . .]
+        [. . .]
+        [. . .]
+        [. . .]
+        [. . .]
+    ),
+};
+
+pub const WIDE_FONT: Map<char, WideCharBitmap> = phf_map! {
+    'M' => bitmap!(
+        [0 . . . 0]
+        [0 0 . 0 0]
+        [0 . 0 . 0]
+        [0 . . . 0]
+        [0 . . . 0]
+    ),
+    'N' => bitmap!(
+        [0 . . . 0]
+        [0 0 . . 0]
+        [0 . 0 . 0]
+        [0 . . 0 0]
+        [0 . . . 0]
+    ),
+    'Q' => bitmap!(
+        [0 0 0 0 .]
+        [0 . . 0 .]
+        [0 . . 0 .]
+        [0 . 0 . .]
+        [0 0 . 0 0]
+    ),
+    'W' => bitmap!(
+        [0 . . . 0]
+        [0 . . . 0]
+        [0 . 0 . 0]
+        [0 0 . 0 0]
+        [0 . . . 0]
+    ),
+    ' ' => bitmap!(
+        [. . . . .]
+        [. . . . .]
+        [. . . . .]
+        [. . . . .]
+        [. . . . .]
+    )
+};

@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use arrayvec::ArrayVec;
 
-use crate::core::game::state::{GameState, GameStatus};
-use crate::core::game::{Game, GameOptions};
+use crate::game::state::{GameState, GameStatus};
+use crate::game::{Game, GameOptions};
 pub type MethodName = Cow<'static, str>;
 
 pub struct GameMock<const METHOD_NAME_COUNT: usize> {

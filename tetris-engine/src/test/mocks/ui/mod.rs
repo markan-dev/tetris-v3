@@ -1,8 +1,8 @@
 use std::time::Duration;
 
-use crate::core::Points;
-use crate::core::block::BlockId;
-use crate::core::constants::{
+use crate::Points;
+use crate::block::BlockId;
+use crate::constants::{
     BLOCK_QUEUE_SIZE,
     BLOCK_SIZE,
     BOARD_HEIGHT,
