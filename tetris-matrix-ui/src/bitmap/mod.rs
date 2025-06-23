@@ -123,7 +123,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     #[must_use]
     pub const fn center(mut self) -> Self {
-        let content = Self::content(&self.buf);
+        let content = Self::content_area(&self.buf);
         let centered_pos = Vec2U::new(
             (X - content.size.x) / 2,
             (Y - content.size.y).div_ceil(2),
@@ -218,7 +218,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         true
     }
 
-    const fn content(buf: &[[Option<ColorId>; X]; Y]) -> Rectangle {
+    const fn content_area(buf: &[[Option<ColorId>; X]; Y]) -> Rectangle {
         if X == 0 || Y == 0 {
             return Rectangle::EMPTY;
         }
