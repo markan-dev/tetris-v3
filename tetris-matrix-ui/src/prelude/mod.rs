@@ -1,3 +1,4 @@
+#[cfg(feature = "console")]
 pub use crate::r#impl::console::{
     ConsoleKeyboardImpl,
     ConsoleMatrixDisplayImpl,
