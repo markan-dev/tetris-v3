@@ -7,9 +7,10 @@ name = "esp32"
 path = "src/esp32/main.rs"
 
 [package]
-name = "tetris-console-ui"
-description = "Tetris game with console UI"
+name = "tetris-bin"
+description = "Tetris game for 64x64 LED Matrix"
 version = "0.1.0"
+default-run = "esp32"
 edition.workspace = true
 authors.workspace = true
 repository.workspace = true

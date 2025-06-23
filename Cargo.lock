@@ -439,7 +439,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris-console-ui"
+name = "tetris-bin"
 version = "0.1.0"
 dependencies = [
  "crossterm",
