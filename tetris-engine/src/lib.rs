@@ -1,3 +1,5 @@
+#![no_std]
+
 mod blocks_bag;
 mod board;
 mod game_controller;
@@ -21,6 +23,9 @@ pub mod r#impl;
 pub mod prelude;
 pub mod ui;
 pub mod utils;
+
+#[cfg(test)]
+extern crate std;
 
 #[cfg(test)]
 mod test;

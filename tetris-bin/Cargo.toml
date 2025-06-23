@@ -2,6 +2,10 @@
 name = "console"
 path = "src/console/main.rs"
 
+[[bin]]
+name = "esp32"
+path = "src/esp32/main.rs"
+
 [package]
 name = "tetris-console-ui"
 description = "Tetris game with console UI"
