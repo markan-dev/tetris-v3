@@ -44,12 +44,6 @@ impl Vec2I {
     }
 }
 
-impl From<i16> for Vec2I {
-    fn from(value: i16) -> Self {
-        Self { x: value, y: value }
-    }
-}
-
 impl Neg for Vec2I {
     type Output = Self;
 
@@ -94,44 +88,52 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let vector = Vec2I::new(1, 2);
+        let vec = Vec2I::new(1, 2);
 
-        assert_eq!(vector, Vec2I { x: 1, y: 2 });
+        assert_eq!(vec, Vec2I { x: 1, y: 2 });
     }
 
     #[test]
     fn test_rotated() {
-        let vector = Vec2I::new(2, 4);
+        let vec = Vec2I::new(2, 4);
         let offset = Vec2I::new(0, 1);
-        let rotated = vector.rotated(offset);
+        let rotated = vec.rotated(offset);
 
         assert_eq!(rotated, Vec2I::new(-4, 3));
     }
 
     #[test]
+    fn test_translated() {
+        let vec = Vec2I::new(2, 4);
+        let translated = vec.translated(Vec2I::new(3, 4));
+
+        assert_eq!(translated, Vec2I::new(5, 8));
+    }
+
+    #[test]
     fn test_scaled() {
-        let vector = Vec2I::new(4, 3);
-        let scaled = vector.scaled(2);
+        let vec = Vec2I::new(4, 3);
+        let scaled = vec.scaled(2);
 
         assert_eq!(scaled, Vec2I::new(8, 6));
     }
 
     #[test]
-    fn test_from_i16() {
-        let vector = Vec2I::from(5);
-
-        assert_eq!(vector, Vec2I { x: 5, y: 5 });
-    }
-
-    #[test]
     fn test_as_vec2u() {
-        let vector = Vec2I::new(2, 3).as_vec2u();
+        let vec = Vec2I::new(2, 3).as_vec2u();
 
-        assert_eq!(vector, Vec2U::new(2, 3));
+        assert_eq!(vec, Vec2U::new(2, 3));
     }
 
     #[test]
-    fn test_add_vector() {
+    fn test_neg() {
+        let vec = Vec2I::new(1, -1);
+
+        assert_eq!(-vec, Vec2I::new(-1, 1));
+    }
+
+    #[test]
+    fn test_add() {
         let vec1 = Vec2I::new(1, 2);
         let vec2 = Vec2I::new(7, 5);
 
@@ -139,7 +141,7 @@ mod tests {
     }
 
     #[test]
-    fn test_add_assign_vector() {
+    fn test_add_assign() {
         let mut vec1 = Vec2I::new(1, 2);
         let vec2 = Vec2I::new(7, 5);
         vec1 += vec2;
@@ -148,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    fn test_sub_vector() {
+    fn test_sub() {
         let vec1 = Vec2I::new(5, 9);
         let vec2 = Vec2I::new(1, 3);
 
@@ -156,7 +158,7 @@ mod tests {
     }
 
     #[test]
-    fn test_sub_assign_vector() {
+    fn test_sub_assign() {
         let mut vec1 = Vec2I::new(5, 9);
         let vec2 = Vec2I::new(1, 3);
         vec1 -= vec2;

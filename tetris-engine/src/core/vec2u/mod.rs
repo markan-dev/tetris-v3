@@ -37,12 +37,6 @@ impl Vec2U {
     }
 }
 
-impl From<usize> for Vec2U {
-    fn from(value: usize) -> Self {
-        Self { x: value, y: value }
-    }
-}
-
 impl Add for Vec2U {
     type Output = Self;
 
@@ -74,40 +68,53 @@ impl SubAssign for Vec2U {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
     use super::*;
 
     #[test]
     fn test_new() {
-        let vector = Vec2U::new(1, 2);
+        let vec = Vec2U::new(1, 2);
 
-        assert_eq!(vector, Vec2U { x: 1, y: 2 });
+        assert_eq!(vec, Vec2U { x: 1, y: 2 });
     }
 
     #[test]
-    fn test_from_usize() {
-        let vector = Vec2U::from(5);
+    fn test_translated() {
+        let vec = Vec2U::new(5, 2);
+        let translated = vec.translated(Vec2I::new(2, 3));
 
-        assert_eq!(vector, Vec2U { x: 5, y: 5 });
+        assert_eq!(translated, Vec2U::new(7, 5));
     }
 
     #[test]
     fn test_scaled() {
-        let vector = Vec2U::new(4, 3);
-        let scaled = vector.scaled(2);
+        let vec = Vec2U::new(4, 3);
+        let scaled = vec.scaled(2);
 
         assert_eq!(scaled, Vec2U::new(8, 6));
     }
 
-    #[test]
-    fn test_as_vec2i() {
-        let vector = Vec2U::new(2, 3).as_vec2i();
+    #[test_case(Vec2U::new(4, 3), false)]
+    #[test_case(Vec2U::new(3, 6), false)]
+    #[test_case(Vec2U::new(10, 12), false)]
+    #[test_case(Vec2U::new(0, 0), true)]
+    #[test_case(Vec2U::new(3, 4), true)]
+    fn test_valid_position(position: Vec2U, valid: bool) {
+        let vec = Vec2U::new(4, 6);
 
-        assert_eq!(vector, Vec2I::new(2, 3));
+        assert_eq!(vec.valid_position(position), valid);
     }
 
     #[test]
-    fn test_add_vector() {
+    fn test_as_vec2i() {
+        let vec = Vec2U::new(2, 3).as_vec2i();
+
+        assert_eq!(vec, Vec2I::new(2, 3));
+    }
+
+    #[test]
+    fn test_add() {
         let vec1 = Vec2U::new(1, 2);
         let vec2 = Vec2U::new(7, 5);
 
@@ -115,7 +122,7 @@ mod tests {
     }
 
     #[test]
-    fn test_add_assign_vector() {
+    fn test_add_assign() {
         let mut vec1 = Vec2U::new(1, 2);
         let vec2 = Vec2U::new(7, 5);
         vec1 += vec2;
@@ -124,7 +131,7 @@ mod tests {
     }
 
     #[test]
-    fn test_sub_vector() {
+    fn test_sub() {
         let vec1 = Vec2U::new(5, 9);
         let vec2 = Vec2U::new(1, 3);
 
@@ -132,7 +139,7 @@ mod tests {
     }
 
     #[test]
-    fn test_sub_assign_vector() {
+    fn test_sub_assign() {
         let mut vec1 = Vec2U::new(5, 9);
         let vec2 = Vec2U::new(1, 3);
         vec1 -= vec2;
