@@ -1,5 +1,4 @@
-use crate::BlocksBag;
-use crate::block::BlockId;
+use crate::block::{BlockId, BlocksBag};
 
 pub struct BlocksBagMock {
     index: usize,

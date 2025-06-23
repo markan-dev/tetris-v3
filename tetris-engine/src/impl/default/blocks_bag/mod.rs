@@ -1,8 +1,7 @@
 use rand::RngCore;
 use rand::seq::SliceRandom;
 
-use crate::BlocksBag;
-use crate::block::BlockId;
+use crate::block::{BlockId, BlocksBag};
 
 pub struct BlocksBagImpl<'a, 'b, const N: usize> {
     block_ids: &'a [BlockId; N],

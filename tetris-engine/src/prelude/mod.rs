@@ -1,7 +1,5 @@
-pub use super::block::BlockId;
+pub use super::block::{BlockId, BlockPointsConfig, BlockShape};
 pub use super::game::{
-    BlockShape,
-    GameBlockPointsConfig,
     GameComponents,
     GameConfig,
     GameOptions,

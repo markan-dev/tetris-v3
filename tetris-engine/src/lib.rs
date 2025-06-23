@@ -1,6 +1,5 @@
 #![no_std]
 
-mod blocks_bag;
 mod board;
 mod game_controller;
 mod score_computer;
@@ -8,7 +7,6 @@ mod tick_timer;
 mod vec2i;
 mod vec2u;
 
-pub use blocks_bag::*;
 pub use board::*;
 pub use game_controller::*;
 pub use score_computer::*;

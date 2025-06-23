@@ -65,7 +65,7 @@ pub const BLOCK_IDS: [BlockId; 7] = [
 ];
 
 pub const GAME_CONFIG: GameConfig = GameConfig {
-    block_points: GameBlockPointsConfig::new(&[
+    block_points: BlockPointsConfig::new(&[
         BlockShape::new(
             points![(-1, 0), (0, 0), (1, 0), (2, 0)],
             Some(Vec2I::new(1, 0)),

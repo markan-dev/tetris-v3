@@ -376,14 +376,9 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
+    use crate::block::{BlockPointsConfig, BlockShape};
     use crate::constants::BLOCKS_COUNT;
-    use crate::game::{
-        BlockShape,
-        GameBlockPointsConfig,
-        GameConfig,
-        GameOptions,
-        GameStateMessagesConfig,
-    };
+    use crate::game::{GameConfig, GameOptions, GameStateMessagesConfig};
     use crate::r#impl::default::board::BoardImpl;
     use crate::points;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
@@ -392,7 +387,7 @@ mod tests {
     const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
     const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);
     const CONFIG: GameConfig = GameConfig {
-        block_points: GameBlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
+        block_points: BlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
         messages: GameStateMessagesConfig {
             paused: "",
             game_over: "",

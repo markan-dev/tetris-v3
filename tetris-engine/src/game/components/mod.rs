@@ -1,8 +1,9 @@
 use core::time::Duration;
 
+use crate::block::BlocksBag;
 use crate::constants::{BOARD_HEIGHT, BOARD_WIDTH, MAX_SCORED_ACTIONS};
 use crate::ui::Ui;
-use crate::{BlocksBag, Board, ScoreComputer};
+use crate::{Board, ScoreComputer};
 
 pub struct GameComponents<'a> {
     pub board: &'a mut dyn Board<BOARD_WIDTH, BOARD_HEIGHT>,
