@@ -45,8 +45,20 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
 pub const UI_CONFIG: UiConfig = UiConfig {
     blocks: UiBlocks {},
     centered_blocks: UiCenteredBlocks {},
-    modals: UiModals {},
-    positions: UiBitmapPositions {},
+    modals: UiModals {
+        paused: Bitmap::new(),
+        game_over: Bitmap::new(),
+    },
+    bg: Bitmap::new(),
+    positions: UiBitmapPositions {
+        hold_block: Vec2I::new(0, 0),
+        level: Vec2I::new(0, 0),
+        lines_bar: Vec2I::new(0, 0),
+        modal: Vec2I::new(0, 0),
+        board: Vec2I::new(0, 0),
+        block_queue: Vec2I::new(0, 0),
+        score: Vec2I::new(0, 0),
+    },
 };
 
 pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {

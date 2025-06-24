@@ -1,5 +1,7 @@
 use tetris_core::constants::BLOCK_SIZE;
 
+pub const UI_MATRIX_SIZE: usize = 64;
+
 pub const UI_CUBE_SIZE: usize = 3;
 
 pub const UI_BLOCK_WIDTH: usize = UI_CUBE_SIZE * BLOCK_SIZE;

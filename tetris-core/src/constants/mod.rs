@@ -1,6 +1,3 @@
-pub const MATRIX_WIDTH: usize = 64;
-pub const MATRIX_HEIGHT: usize = 64;
-
 pub const BOARD_WIDTH: usize = 10;
 pub const BOARD_HEIGHT: usize = 21;
 

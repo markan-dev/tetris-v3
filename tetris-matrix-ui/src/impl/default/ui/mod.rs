@@ -2,25 +2,20 @@ use core::time::Duration;
 
 use tetris_core::Points;
 use tetris_core::block::BlockId;
-use tetris_core::constants::{
-    BLOCK_QUEUE_SIZE,
-    BOARD_HEIGHT,
-    BOARD_WIDTH,
-    MATRIX_HEIGHT,
-    MATRIX_WIDTH,
-};
+use tetris_core::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
 use tetris_core::game::state::GameStatus;
 use tetris_core::ui::Ui;
 
 use crate::config::UiConfig;
+use crate::constants::UI_MATRIX_SIZE;
 use crate::matrix_display::MatrixDisplay;
 use crate::options::UiOptions;
 use crate::{UiBuffer, UiCache};
 
 pub struct MatrixUiImpl<'a, 'b> {
     config: &'a UiConfig,
-    matrix_display: &'b mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
-    buffer: UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
+    matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE, UI_MATRIX_SIZE>,
+    buffer: UiBuffer<UI_MATRIX_SIZE, UI_MATRIX_SIZE>,
     cache: UiCache,
 }
 
@@ -29,7 +24,7 @@ impl<'a, 'b> MatrixUiImpl<'a, 'b> {
     pub fn new(
         config: &'a UiConfig,
         _options: &UiOptions,
-        matrix_display: &'b mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
+        matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE, UI_MATRIX_SIZE>,
     ) -> Self {
         Self {
             config,
