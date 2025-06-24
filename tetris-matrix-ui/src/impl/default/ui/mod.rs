@@ -74,7 +74,7 @@ impl Ui for MatrixUiImpl<'_> {
         todo!()
     }
 
-    fn lines_changed(&mut self, _indices: &[usize], _lines: u64) {
+    fn lines_changed(&mut self, _lines: u64, _indices: &[usize]) {
         todo!()
     }
 

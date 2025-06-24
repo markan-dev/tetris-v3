@@ -135,7 +135,7 @@ impl<'a, 'b> GameImpl<'a, 'b> {
             self.cp.ui.level_changed(self.state.level);
         }
         if !line_indices.is_empty() {
-            self.cp.ui.lines_changed(&line_indices, self.state.lines);
+            self.cp.ui.lines_changed(self.state.lines, &line_indices);
         }
         self.cp.ui.board_changed(self.cp.board.points());
     }
@@ -303,7 +303,7 @@ impl Game for GameImpl<'_, '_> {
     fn play(&mut self) {
         self.state.status = GameStatus::Active;
         self.cp.ui.board_changed(self.cp.board.points());
-        self.cp.ui.lines_changed(&[], self.state.lines);
+        self.cp.ui.lines_changed(self.state.lines, &[]);
         self.blocks_queue_changed();
         self.falling_block_changed(false);
     }

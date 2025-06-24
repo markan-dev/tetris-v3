@@ -39,7 +39,7 @@ impl Ui for UiMock {
 
     fn level_changed(&mut self, _level: u64) {}
 
-    fn lines_changed(&mut self, _indices: &[usize], _lines: u64) {}
+    fn lines_changed(&mut self, _lines: u64, _indices: &[usize]) {}
 
     fn status_changed(&mut self, _status: GameStatus) {}
 

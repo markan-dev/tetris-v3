@@ -32,7 +32,7 @@ pub trait Ui {
     fn score_changed(&mut self, score: u64, points: &[Points]);
     fn level_changed(&mut self, level: u64);
     fn status_changed(&mut self, status: GameStatus);
-    fn lines_changed(&mut self, indices: &[usize], lines: u64);
+    fn lines_changed(&mut self, lines: u64, indices: &[usize]);
     fn process(&mut self, delta: Duration);
     fn animation_frame(&mut self, delta: Duration);
     fn lines_animation(&self) -> bool;
