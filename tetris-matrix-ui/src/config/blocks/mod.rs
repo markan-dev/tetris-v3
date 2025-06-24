@@ -1,1 +1,1 @@
-pub struct MatrixUiBlocks {}
+pub struct UiBlocks {}

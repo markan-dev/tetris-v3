@@ -42,10 +42,10 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
     points_animation: true,
 };
 
-pub const UI_CONFIG: MatrixUiConfig = MatrixUiConfig {
-    blocks: MatrixUiBlocks {},
-    centered_blocks: MatrixUiCenteredBlocks {},
-    modals: MatrixUiModals {},
+pub const UI_CONFIG: UiConfig = UiConfig {
+    blocks: UiBlocks {},
+    centered_blocks: UiCenteredBlocks {},
+    modals: UiModals {},
 };
 
 pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {

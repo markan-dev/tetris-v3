@@ -12,13 +12,13 @@ use tetris_engine::constants::{
 use tetris_engine::game::state::GameStatus;
 use tetris_engine::ui::Ui;
 
-use crate::config::MatrixUiConfig;
+use crate::config::UiConfig;
 use crate::matrix_display::MatrixDisplay;
 use crate::options::UiOptions;
 use crate::{UiBuffer, UiCache};
 
 pub struct MatrixUiImpl<'a, 'b> {
-    config: &'a MatrixUiConfig,
+    config: &'a UiConfig,
     matrix_display: &'b mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
     buffer: UiBuffer<MATRIX_WIDTH, MATRIX_HEIGHT>,
     cache: UiCache,
@@ -27,7 +27,7 @@ pub struct MatrixUiImpl<'a, 'b> {
 impl<'a, 'b> MatrixUiImpl<'a, 'b> {
     #[must_use]
     pub fn new(
-        config: &'a MatrixUiConfig,
+        config: &'a UiConfig,
         _options: &UiOptions,
         matrix_display: &'b mut dyn MatrixDisplay<MATRIX_WIDTH, MATRIX_HEIGHT>,
     ) -> Self {

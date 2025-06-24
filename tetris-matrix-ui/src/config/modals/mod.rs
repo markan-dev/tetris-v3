@@ -1,1 +1,1 @@
-pub struct MatrixUiModals {}
+pub struct UiModals {}

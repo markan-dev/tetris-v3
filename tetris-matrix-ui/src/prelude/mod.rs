@@ -1,9 +1,4 @@
-pub use crate::config::{
-    MatrixUiBlocks,
-    MatrixUiCenteredBlocks,
-    MatrixUiConfig,
-    MatrixUiModals,
-};
+pub use crate::config::{UiBlocks, UiCenteredBlocks, UiConfig, UiModals};
 #[cfg(feature = "console")]
 pub use crate::r#impl::console::{
     ConsoleKeyboardImpl,
