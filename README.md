@@ -2,29 +2,13 @@
 
 ## Overview
 
-**tetris_v3** is a modern version of `Tetris` game written in `Rust`.
+**tetris_v3** is a collection of `Rust` packages designed for creating a `Tetris` game.
 
 > **Warning** This project is currently under development.
-
-## Docs
-
-To generate and open docs run:
-
-```bash
-cargo doc --lib --no-deps --open
-```
 
 ## Prerequisites
 
 - [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
-
-## Running
-
-Run the project with:
-
-```bash
-cargo run --release
-```
 
 ## License
 
