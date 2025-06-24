@@ -1,4 +1,4 @@
-use tetris_engine::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
+use tetris_core::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
 
 use crate::bitmap::Bitmap;
 use crate::constants::{

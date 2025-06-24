@@ -4,7 +4,7 @@ use crossterm::ExecutableCommand;
 use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{Clear, ClearType};
-use tetris_engine::ui::ColorId;
+use tetris_core::ui::ColorId;
 use thiserror::Error;
 
 use crate::MatrixDisplay;

@@ -9,7 +9,7 @@ use crossterm::terminal::{
     disable_raw_mode,
     enable_raw_mode,
 };
-use tetris_engine::ui::{InputAction, Keyboard};
+use tetris_core::ui::{InputAction, Keyboard};
 use thiserror::Error;
 
 pub struct ConsoleKeyboardImpl<'a, const N: usize> {

@@ -1,4 +1,4 @@
-use tetris_engine::ui::ColorId;
+use tetris_core::ui::ColorId;
 
 #[derive(Clone)]
 pub struct UiBuffer<const X: usize, const Y: usize> {

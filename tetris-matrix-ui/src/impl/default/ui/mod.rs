@@ -1,16 +1,16 @@
 use core::time::Duration;
 
-use tetris_engine::Points;
-use tetris_engine::block::BlockId;
-use tetris_engine::constants::{
+use tetris_core::Points;
+use tetris_core::block::BlockId;
+use tetris_core::constants::{
     BLOCK_QUEUE_SIZE,
     BOARD_HEIGHT,
     BOARD_WIDTH,
     MATRIX_HEIGHT,
     MATRIX_WIDTH,
 };
-use tetris_engine::game::state::GameStatus;
-use tetris_engine::ui::Ui;
+use tetris_core::game::state::GameStatus;
+use tetris_core::ui::Ui;
 
 use crate::config::UiConfig;
 use crate::matrix_display::MatrixDisplay;

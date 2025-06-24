@@ -1,4 +1,4 @@
-use tetris_engine::{Vec2I, Vec2U};
+use tetris_core::{Vec2I, Vec2U};
 
 #[derive(Debug)]
 pub struct Rectangle {

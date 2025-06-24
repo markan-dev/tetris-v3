@@ -12,7 +12,7 @@ use config::{
     UI_CONFIG,
     UI_OPTIONS,
 };
-use tetris_engine::prelude::*;
+use tetris_core::prelude::*;
 use tetris_matrix_ui::prelude::*;
 
 fn main() {

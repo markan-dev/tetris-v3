@@ -1,4 +1,4 @@
-use tetris_engine::constants::BLOCK_SIZE;
+use tetris_core::constants::BLOCK_SIZE;
 
 pub const UI_CUBE_SIZE: usize = 3;
 

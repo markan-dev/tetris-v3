@@ -1,8 +1,8 @@
-# tetris-engine
+# tetris-core
 
 ## Overview
 
-**tetris-engine** is a `backend` implementation for the `Tetris` game.
+**tetris-core** is a `backend` implementation for the `Tetris` game.
 
 > **Warning** This project is currently under development.
 

@@ -21,7 +21,7 @@ categories.workspace = true
 
 [dependencies]
 rand = { workspace = true, default-features = true }
-tetris-engine.path = "../tetris-engine"
+tetris-core.path = "../tetris-core"
 tetris-matrix-ui = { path = "../tetris-matrix-ui", features = ["console"] }
 crossterm.workspace = true
 phf.workspace = true

@@ -3,7 +3,7 @@ use std::time::Duration;
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use phf::{Map, phf_map};
-use tetris_engine::prelude::*;
+use tetris_core::prelude::*;
 use tetris_matrix_ui::prelude::*;
 
 pub const COLORS: [Color; 9] = [

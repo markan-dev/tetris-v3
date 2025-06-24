@@ -1,6 +1,6 @@
 [workspace]
 members = ["tetris-*"]
-default-members = ["tetris-engine"]
+default-members = ["tetris-core"]
 resolver = "3"
 
 [workspace.package]

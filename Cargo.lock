@@ -447,12 +447,12 @@ dependencies = [
  "pretty_assertions",
  "rand 0.9.1",
  "test-case",
- "tetris-engine",
+ "tetris-core",
  "tetris-matrix-ui",
 ]
 
 [[package]]
-name = "tetris-engine"
+name = "tetris-core"
 version = "0.1.0"
 dependencies = [
  "arrayvec",
@@ -473,7 +473,7 @@ dependencies = [
  "phf",
  "pretty_assertions",
  "test-case",
- "tetris-engine",
+ "tetris-core",
  "thiserror",
 ]
 

@@ -11,7 +11,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-tetris-engine.path = "../tetris-engine"
+tetris-core.path = "../tetris-core"
 phf.workspace = true
 arrayvec.workspace = true
 thiserror.workspace = true

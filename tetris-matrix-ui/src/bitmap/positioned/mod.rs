@@ -1,4 +1,4 @@
-use tetris_engine::Vec2I;
+use tetris_core::Vec2I;
 
 use crate::bitmap::Bitmap;
 
