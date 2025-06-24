@@ -4,7 +4,7 @@ mod types;
 use std::fmt::{self, Debug};
 
 use tetris_core::ui::ColorId;
-use tetris_core::utils::{RangeI16, RangeUsize, max_usize, min_usize};
+use tetris_core::utils::{RangeUsize, max_usize, min_usize};
 use tetris_core::{Vec2I, Vec2U};
 pub use types::*;
 
@@ -113,6 +113,26 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
+    pub const fn border(mut self, size: usize, color_id: ColorId) -> Self {
+        let size = min_usize(X / 2, min_usize(Y / 2, size));
+        let borders = Self::border_rectangles(size);
+        let mut range = RangeUsize(0, borders.len());
+        while let Some(i) = range.next() {
+            let border = &borders[i];
+            let pos = border.position.as_vec2i();
+            let mut range = RangeUsize(0, border.size.y);
+            while let Some(y) = range.next() {
+                let mut range = RangeUsize(0, border.size.x);
+                while let Some(x) = range.next() {
+                    let Vec2U { x, y } = Vec2U::new(x, y).translated(pos);
+                    self.buf[y][x] = Some(color_id);
+                }
+            }
+        }
+        self
+    }
+
+    #[must_use]
     pub const fn center(mut self) -> Self {
         let content = Self::content_area(&self.buf);
         let centered_pos = Vec2U::new(
@@ -121,15 +141,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         )
         .as_vec2i();
         let lookup_buf = self.buf;
-        let size_as_vec2i = content.size.as_vec2i();
         self.buf = [[None; X]; Y];
-        let mut range = RangeI16(0, size_as_vec2i.y);
+        let mut range = RangeUsize(0, content.size.y);
         while let Some(y) = range.next() {
-            let mut range = RangeI16(0, size_as_vec2i.x);
+            let mut range = RangeUsize(0, content.size.x);
             while let Some(x) = range.next() {
-                let pos = Vec2I::new(x, y);
-                let lookup = pos.translated(content.position).as_vec2u();
-                let Vec2U { x, y } = pos.translated(centered_pos).as_vec2u();
+                let coords = Vec2U::new(x, y);
+                let lookup = coords.translated(content.position.as_vec2i());
+                let Vec2U { x, y } = coords.translated(centered_pos);
                 self.buf[y][x] = lookup_buf[lookup.y][lookup.x];
             }
         }
@@ -139,18 +158,19 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
     pub const fn insert<const OTHER_X: usize, const OTHER_Y: usize>(
         mut self,
-        bitmap: &Bitmap<OTHER_X, OTHER_Y>,
+        other: &Bitmap<OTHER_X, OTHER_Y>,
         position: Vec2I,
     ) -> Self {
         let mut range = RangeUsize(0, OTHER_Y);
         while let Some(y) = range.next() {
             let mut range = RangeUsize(0, OTHER_X);
             while let Some(x) = range.next() {
-                let pos = Vec2U::new(x, y).translated(position);
-                if Vec2U::new(X, Y).valid_position(pos.as_vec2i())
-                    && bitmap.buf[y][x].is_some()
+                let pos = Vec2U::new(x, y).as_vec2i().translated(position);
+                if Vec2U::new(X, Y).valid_position(pos)
+                    && other.buf[y][x].is_some()
                 {
-                    self.buf[pos.y][pos.x] = bitmap.buf[y][x];
+                    let pos = pos.as_vec2u();
+                    self.buf[pos.y][pos.x] = other.buf[y][x];
                 }
             }
         }
@@ -209,6 +229,18 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         true
     }
 
+    const fn border_rectangles(size: usize) -> [Rectangle; 4] {
+        let h_border = Rectangle::new(Vec2U::ZERO, Vec2U::new(X, size));
+        let v_border =
+            Rectangle::new(Vec2U::new(0, size), Vec2U::new(size, Y - 2 * size));
+        [
+            h_border,
+            h_border.translated(Vec2U::new(0, Y - size).as_vec2i()),
+            v_border,
+            v_border.translated(Vec2U::new(X - size, 0).as_vec2i()),
+        ]
+    }
+
     const fn content_area(buf: &[[Option<ColorId>; X]; Y]) -> Rectangle {
         if X == 0 || Y == 0 {
             return Rectangle::EMPTY;
@@ -234,14 +266,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             return Rectangle::EMPTY;
         }
         Rectangle::new(
-            Vec2U::new(min_x, min_y).as_vec2i(),
+            Vec2U::new(min_x, min_y),
             Vec2U::new(max_x - min_x + 1, max_y - min_y + 1),
         )
     }
 }
 
-const fn insert_pixel<const NEW_X: usize, const NEW_Y: usize>(
-    buf: &mut [[Option<ColorId>; NEW_X]; NEW_Y],
+const fn insert_pixel<const X: usize, const Y: usize>(
+    buf: &mut [[Option<ColorId>; X]; Y],
     pos: Vec2I,
     size: usize,
     color_id: ColorId,
@@ -251,7 +283,7 @@ const fn insert_pixel<const NEW_X: usize, const NEW_Y: usize>(
         let mut range = RangeUsize(0, size);
         while let Some(x) = range.next() {
             let pos = Vec2U::new(x, y).translated(pos);
-            if Vec2U::new(NEW_X, NEW_Y).valid_position(pos.as_vec2i()) {
+            if Vec2U::new(X, Y).valid_position(pos.as_vec2i()) {
                 buf[pos.y][pos.x] = Some(color_id);
             }
         }
