@@ -9,6 +9,7 @@ use config::{
     LEVEL_COMPUTER,
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
+    UI_CONFIG,
     UI_OPTIONS,
 };
 use tetris_engine::prelude::*;
@@ -23,7 +24,8 @@ fn main() {
     let mut board = BoardImpl::new();
     let mut bag = BlocksBagImpl::new(&BLOCK_IDS, &mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
-    let mut ui = MatrixUiImpl::new(&UI_OPTIONS, &mut matrix_display);
+    let mut ui =
+        MatrixUiImpl::new(&UI_CONFIG, &UI_OPTIONS, &mut matrix_display);
 
     let components = GameComponents {
         board: &mut board,
