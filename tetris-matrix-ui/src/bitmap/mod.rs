@@ -1,9 +1,12 @@
+mod types;
+
 #[cfg(feature = "console")]
 use std::fmt::{self, Debug};
 
 use tetris_engine::ui::ColorId;
 use tetris_engine::utils::{RangeI16, RangeUsize, max_usize, min_usize};
 use tetris_engine::{Vec2I, Vec2U};
+pub use types::*;
 
 use crate::rectangle::Rectangle;
 

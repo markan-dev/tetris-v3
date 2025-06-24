@@ -1,4 +1,4 @@
-use crate::{BlockBitmap, BoardBitmap};
+use crate::bitmap::{BlockBitmap, BoardBitmap};
 
 #[derive(Default)]
 pub struct UiCache {
