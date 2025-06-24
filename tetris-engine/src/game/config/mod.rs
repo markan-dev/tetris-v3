@@ -10,5 +10,4 @@ pub struct GameConfig {
     pub block_points: BlockPointsConfig<BLOCK_SIZE, BLOCKS_COUNT>,
     pub messages: GameStateMessagesConfig,
     pub initial_block_position: Vec2I,
-    pub board_offset: u8,
 }

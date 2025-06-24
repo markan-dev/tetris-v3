@@ -85,7 +85,6 @@ pub const GAME_CONFIG: GameConfig = GameConfig {
         game_over: "GAME OVER",
     },
     initial_block_position: Vec2I::new(4, 2),
-    board_offset: 1,
 };
 
 const B2B_APPLIER: fn(u64) -> u64 = |points| points + points / 2;

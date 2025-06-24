@@ -2,7 +2,7 @@ use thiserror::Error;
 
 use super::BlockShape;
 use crate::Vec2I;
-use crate::block::{BlockId, BlockRange};
+use crate::block::BlockId;
 use crate::constants::MAX_BLOCK_ROTATION;
 use crate::utils::RangeUsize;
 
@@ -16,7 +16,6 @@ pub enum BlockPointsError {
 
 pub struct BlockPointsConfig<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
-    ranges: [BlockRange; N],
 }
 
 #[must_use]
@@ -37,7 +36,6 @@ impl<const S: usize, const N: usize> BlockPointsConfig<S, N> {
     pub const fn new(block_shapes: &[BlockShape<S>; N]) -> Self {
         Self {
             points: Self::create_points(block_shapes),
-            ranges: Self::create_ranges(block_shapes),
         }
     }
 
@@ -50,23 +48,6 @@ impl<const S: usize, const N: usize> BlockPointsConfig<S, N> {
             .get(id.0)
             .and_then(|r| r.get(rotation))
             .ok_or(BlockPointsError::PointsNotFound(id, rotation))
-    }
-
-    pub fn range(&self, id: BlockId) -> Result<&BlockRange, BlockPointsError> {
-        self.ranges
-            .get(id.0)
-            .ok_or(BlockPointsError::RangeNotFound(id))
-    }
-
-    const fn create_ranges(
-        block_shapes: &[BlockShape<S>; N],
-    ) -> [BlockRange; N] {
-        let mut ranges = [BlockRange::ZERO; N];
-        let mut range = RangeUsize(0, N);
-        while let Some(i) = range.next() {
-            ranges[i] = BlockRange::new(&block_shapes[i].points);
-        }
-        ranges
     }
 
     const fn create_points(
@@ -130,39 +111,6 @@ mod tests {
         ]);
 
         assert_eq!(&blocks.points(id, rotation).cloned(), expected);
-    }
-
-    #[test_case(
-        BlockId(0),
-        &Ok(BlockRange {
-            min: Vec2I::new(1, 0),
-            max: Vec2I::new(3, 2),
-        });
-        "first"
-    )]
-    #[test_case(
-        BlockId(1),
-        &Ok(BlockRange {
-            min: Vec2I::new(6, 1),
-            max: Vec2I::new(6, 3),
-        });
-        "second"
-    )]
-    #[test_case(
-        BlockId(2),
-        &Err(BlockPointsError::RangeNotFound(BlockId(2)));
-        "non existing"
-    )]
-    fn test_range(
-        id: BlockId,
-        expected: &Result<BlockRange, BlockPointsError>,
-    ) {
-        let blocks = BlockPointsConfig::new(&[
-            BlockShape::new(points![(1, 2), (3, 0)], None),
-            BlockShape::new(points![(6, 3), (6, 1)], Some(Vec2I::new(1, 0))),
-        ]);
-
-        assert_eq!(blocks.range(id).cloned(), *expected);
     }
 
     #[test]

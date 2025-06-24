@@ -59,8 +59,9 @@ impl<'a, 'b> GameImpl<'a, 'b> {
     }
 
     fn generate_block(&mut self, id: BlockId) {
-        let (falling_block, is_valid) = self.create_falling_block(id);
-        self.blocks.falling = falling_block;
+        let points = self.block_points(id, 0);
+        let (position, is_valid) = self.initial_position(points);
+        self.blocks.falling = FallingBlock::new(id, points, position);
         if !is_valid {
             self.state.status = GameStatus::Ended;
             self.cp.ui.show_modal(self.config.messages.game_over);
@@ -81,17 +82,6 @@ impl<'a, 'b> GameImpl<'a, 'b> {
         self.generate_block(id);
     }
 
-    fn create_falling_block(
-        &self,
-        id: BlockId,
-    ) -> (FallingBlock<BLOCK_SIZE>, bool) {
-        let points = self.block_points(id, 0);
-        let range = self.config.block_points.range(id).unwrap();
-        let (position, is_valid) =
-            self.initial_position(points, range.min.y, range.max.y);
-        (FallingBlock::new(id, points, position), is_valid)
-    }
-
     fn block_points(
         &self,
         id: BlockId,
@@ -104,26 +94,18 @@ impl<'a, 'b> GameImpl<'a, 'b> {
             .unwrap()
     }
 
-    fn initial_position(
-        &self,
-        points: [Vec2I; BLOCK_SIZE],
-        min_y: i16,
-        max_y: i16,
-    ) -> (Vec2I, bool) {
+    fn initial_position(&self, points: [Vec2I; BLOCK_SIZE]) -> (Vec2I, bool) {
         let mut pos = self.config.initial_block_position;
+        let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
         let valid = loop {
             let valid = self.cp.board.points_valid(&points.translated(pos));
-            if !valid && self.should_be_moved_up(min_y + pos.y, max_y + pos.y) {
+            if !valid && min_y + pos.y > 0 {
                 pos.y -= 1;
             } else {
                 break valid;
             }
         };
         (pos, valid)
-    }
-
-    fn should_be_moved_up(&self, min_y: i16, max_y: i16) -> bool {
-        min_y > 0 && max_y > i16::from(self.config.board_offset)
     }
 
     fn insert_block(&mut self) {
@@ -374,7 +356,6 @@ mod tests {
             game_over: "",
         },
         initial_block_position: Vec2I::new(1, 1),
-        board_offset: 0,
     };
 
     fn with_game(action: impl FnOnce(&mut GameImpl)) {
