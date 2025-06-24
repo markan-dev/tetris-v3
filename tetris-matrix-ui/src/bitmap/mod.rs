@@ -87,20 +87,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn fill(mut self, color_id: ColorId) -> Self {
-        let mut range = RangeUsize(0, Y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, X);
-            while let Some(x) = range.next() {
-                if self.buf[y][x].is_none() {
-                    self.buf[y][x] = Some(color_id);
-                }
-            }
-        }
-        self
-    }
-
-    #[must_use]
     pub const fn scale<const NEW_X: usize, const NEW_Y: usize>(
         self,
         scale: usize,
