@@ -13,6 +13,7 @@ pub use time::*;
 use crate::Points;
 use crate::block::BlockId;
 use crate::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
+use crate::game::state::GameStatus;
 
 pub trait Ui {
     fn hold_block_changed(&mut self, block_id: BlockId);
@@ -30,8 +31,7 @@ pub trait Ui {
     fn blocks_queue_changed(&mut self, blocks: [BlockId; BLOCK_QUEUE_SIZE]);
     fn score_changed(&mut self, score: u64, points: &[Points]);
     fn level_changed(&mut self, level: u64);
-    fn show_modal(&mut self, text: &'static str);
-    fn hide_modal(&mut self);
+    fn status_changed(&mut self, status: GameStatus);
     fn lines_changed(&mut self, indices: &[usize], lines: u64);
     fn process(&mut self, delta: Duration);
     fn animation_frame(&mut self, delta: Duration);

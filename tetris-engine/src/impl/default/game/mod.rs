@@ -64,7 +64,7 @@ impl<'a, 'b> GameImpl<'a, 'b> {
         self.blocks.falling = FallingBlock::new(id, points, position);
         if !is_valid {
             self.state.status = GameStatus::Ended;
-            self.cp.ui.show_modal(self.config.messages.game_over);
+            self.cp.ui.status_changed(self.state.status);
         }
     }
 
@@ -310,12 +310,12 @@ impl Game for GameImpl<'_, '_> {
 
     fn pause(&mut self) {
         self.state.status = GameStatus::Paused;
-        self.cp.ui.show_modal(self.config.messages.paused);
+        self.cp.ui.status_changed(self.state.status);
     }
 
     fn resume(&mut self) {
         self.state.status = GameStatus::Active;
-        self.cp.ui.hide_modal();
+        self.cp.ui.status_changed(self.state.status);
     }
 
     fn process(&mut self, delta: Duration) {
@@ -339,9 +339,9 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::block::{BlockPointsConfig, BlockShape};
+    use crate::block::{BlockPoints, BlockShape};
     use crate::constants::BLOCKS_COUNT;
-    use crate::game::{GameConfig, GameOptions, GameStateMessagesConfig};
+    use crate::game::{GameConfig, GameOptions};
     use crate::r#impl::default::board::BoardImpl;
     use crate::points;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
@@ -350,11 +350,8 @@ mod tests {
     const POINTS: [Vec2I; 4] = points![(0, 0), (1, 0), (0, 0), (0, 0)];
     const SHAPE: BlockShape<4> = BlockShape::new(POINTS, None);
     const CONFIG: GameConfig = GameConfig {
-        block_points: BlockPointsConfig::new(&[SHAPE; BLOCKS_COUNT]),
-        messages: GameStateMessagesConfig {
-            paused: "",
-            game_over: "",
-        },
+        block_points: BlockPoints::new(&[SHAPE; BLOCKS_COUNT]),
+
         initial_block_position: Vec2I::new(1, 1),
     };
 

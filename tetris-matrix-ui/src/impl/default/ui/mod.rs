@@ -9,6 +9,7 @@ use tetris_engine::constants::{
     MATRIX_HEIGHT,
     MATRIX_WIDTH,
 };
+use tetris_engine::game::state::GameStatus;
 use tetris_engine::ui::Ui;
 
 use crate::matrix_display::MatrixDisplay;
@@ -69,11 +70,7 @@ impl Ui for MatrixUiImpl<'_> {
         todo!()
     }
 
-    fn show_modal(&mut self, _text: &'static str) {
-        todo!()
-    }
-
-    fn hide_modal(&mut self) {
+    fn status_changed(&mut self, _status: GameStatus) {
         todo!()
     }
 

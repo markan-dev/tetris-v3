@@ -3,6 +3,7 @@ use std::time::Duration;
 use crate::Points;
 use crate::block::BlockId;
 use crate::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
+use crate::game::state::GameStatus;
 use crate::ui::Ui;
 
 pub struct UiMock;
@@ -40,9 +41,7 @@ impl Ui for UiMock {
 
     fn lines_changed(&mut self, _indices: &[usize], _lines: u64) {}
 
-    fn show_modal(&mut self, _text: &'static str) {}
-
-    fn hide_modal(&mut self) {}
+    fn status_changed(&mut self, _status: GameStatus) {}
 
     fn process(&mut self, _delta: Duration) {}
 

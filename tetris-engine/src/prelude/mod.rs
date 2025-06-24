@@ -1,10 +1,5 @@
-pub use super::block::{BlockId, BlockPointsConfig, BlockShape};
-pub use super::game::{
-    GameComponents,
-    GameConfig,
-    GameOptions,
-    GameStateMessagesConfig,
-};
+pub use super::block::{BlockId, BlockPoints, BlockShape};
+pub use super::game::{GameComponents, GameConfig, GameOptions};
 pub use super::r#impl::default::{
     BlocksBagImpl,
     BoardImpl,
