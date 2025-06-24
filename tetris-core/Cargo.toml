@@ -15,7 +15,6 @@ rand.workspace = true
 thiserror.workspace = true
 arrayvec.workspace = true
 nostd_cow.workspace = true
-phf.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true

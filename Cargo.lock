@@ -457,7 +457,6 @@ version = "0.1.0"
 dependencies = [
  "arrayvec",
  "nostd_cow",
- "phf",
  "pretty_assertions",
  "rand 0.9.1",
  "test-case",
