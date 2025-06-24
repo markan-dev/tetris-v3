@@ -1,8 +1,10 @@
+mod positioned;
 mod types;
 
 #[cfg(feature = "console")]
 use std::fmt::{self, Debug};
 
+pub use positioned::*;
 use tetris_engine::ui::ColorId;
 use tetris_engine::utils::{RangeI16, RangeUsize, max_usize, min_usize};
 use tetris_engine::{Vec2I, Vec2U};
