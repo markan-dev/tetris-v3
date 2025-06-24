@@ -46,6 +46,7 @@ pub const UI_CONFIG: UiConfig = UiConfig {
     blocks: UiBlocks {},
     centered_blocks: UiCenteredBlocks {},
     modals: UiModals {},
+    positions: UiBitmapPositions {},
 };
 
 pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
