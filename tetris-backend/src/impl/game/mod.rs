@@ -392,15 +392,18 @@ mod tests {
     use crate::r#impl::BoardImpl;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
 
-    const POINTS: [Vec2I; 2] = points![(0, 0), (1, 0)];
-    const SHAPE: BlockShape<2> = BlockShape::new(POINTS, None);
-    const CONFIG: GameConfig<2, 1> = GameConfig {
-        block_points: BlockPoints::new(&[SHAPE; 1]),
+    const BLOCK_SIZE: usize = 2;
+    const BLOCK_COUNT: usize = 7;
+    type TestGame<'a, 'b> =
+        GameImpl<'a, 'b, BLOCK_SIZE, BLOCK_COUNT, 10, 21, 3>;
+
+    const POINTS: [Vec2I; BLOCK_SIZE] = points![(0, 0), (1, 0)];
+    const SHAPE: BlockShape<BLOCK_SIZE> = BlockShape::new(POINTS, None);
+    const CONFIG: GameConfig<BLOCK_SIZE, BLOCK_COUNT> = GameConfig {
+        block_points: BlockPoints::new(&[SHAPE; BLOCK_COUNT]),
 
         initial_block_position: Vec2I::new(1, 1),
     };
-
-    type TestGame<'a, 'b> = GameImpl<'a, 'b, 2, 1, 10, 21, 3>;
 
     fn with_game(action: impl FnOnce(&mut TestGame)) {
         let options = GameOptions {
@@ -409,7 +412,7 @@ mod tests {
         };
 
         let mut board = BoardImpl::new();
-        let mut bag = BlocksBagMock::new(1);
+        let mut bag = BlocksBagMock::new(BLOCK_COUNT);
         let mut level_computer = |_, _| 0;
         let mut score_computer = ScoreComputerMock::new();
         let mut tick_duration_computer = |l| Duration::from_millis(l);
@@ -442,7 +445,7 @@ mod tests {
             assert_eq!(game.blocks.hold.can_store(), true);
             assert_eq!(game.cp.board.is_empty(), true);
             assert_eq!(game.status(), GameStatus::Initialized);
-            assert_eq!(game.stats(), GameStats::new(0, 0));
+            assert_eq!(game.stats(), GameStats::new(1, 0));
         });
     }
 
