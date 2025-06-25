@@ -1,4 +1,7 @@
 mod config;
+mod keyboard;
+mod matrix_display;
+mod time;
 
 use config::{
     BLOCK_IDS,
@@ -21,12 +24,11 @@ use tetris_backend::r#impl::{
     GameImpl,
     ScoreComputerImpl,
 };
-use tetris_matrix_ui::r#impl::console::{
-    ConsoleKeyboardImpl,
-    ConsoleMatrixDisplayImpl,
-    ConsoleTimeImpl,
-};
-use tetris_matrix_ui::r#impl::default::MatrixUiImpl;
+use tetris_matrix_ui::MatrixUiImpl;
+
+use crate::keyboard::ConsoleKeyboardImpl;
+use crate::matrix_display::ConsoleMatrixDisplayImpl;
+use crate::time::ConsoleTimeImpl;
 
 fn main() {
     let mut keyboard = ConsoleKeyboardImpl::new(&CONTROLS);

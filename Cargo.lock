@@ -453,11 +453,13 @@ dependencies = [
 name = "tetris-bin"
 version = "0.1.0"
 dependencies = [
+ "crossterm",
  "pretty_assertions",
  "rand 0.9.1",
  "test-case",
  "tetris-backend",
  "tetris-matrix-ui",
+ "thiserror",
 ]
 
 [[package]]
@@ -474,12 +476,10 @@ dependencies = [
 name = "tetris-matrix-ui"
 version = "0.1.0"
 dependencies = [
- "crossterm",
  "phf",
  "pretty_assertions",
  "test-case",
  "tetris-core",
- "thiserror",
 ]
 
 [[package]]

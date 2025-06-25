@@ -1,6 +1,6 @@
 mod types;
 
-#[cfg(feature = "console")]
+#[cfg(test)]
 use std::fmt::{self, Debug};
 
 use tetris_core::ui::ColorId;
@@ -15,7 +15,7 @@ pub struct Bitmap<const X: usize, const Y: usize = X> {
     pub buf: [[Option<ColorId>; X]; Y],
 }
 
-#[cfg(feature = "console")]
+#[cfg(test)]
 impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if X == 0 || Y == 0 {

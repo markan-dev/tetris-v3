@@ -6,21 +6,19 @@ mod constants;
 mod matrix_display;
 mod options;
 mod rectangle;
+mod ui;
 
 pub use buffer::*;
 pub use cache::*;
 pub use matrix_display::*;
 pub use options::*;
 pub use rectangle::*;
+pub use ui::*;
 
 pub mod bitmap;
 pub mod config;
-pub mod r#impl;
-
-#[cfg(any(feature = "console", test))]
-extern crate std;
 
 pub extern crate phf;
 
-#[cfg(feature = "console")]
-pub extern crate crossterm;
+#[cfg(test)]
+extern crate std;

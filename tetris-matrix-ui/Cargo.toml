@@ -13,11 +13,6 @@ categories.workspace = true
 [dependencies]
 tetris-core.path = "../tetris-core"
 phf.workspace = true
-thiserror.workspace = true
-crossterm = { workspace = true, optional = true }
-
-[features]
-console = ["dep:crossterm"]
 
 [dev-dependencies]
 pretty_assertions.workspace = true

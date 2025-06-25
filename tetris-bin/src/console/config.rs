@@ -1,5 +1,7 @@
 use std::time::Duration;
 
+use crossterm::event::KeyCode;
+use crossterm::style::Color;
 use tetris_backend::core::block::{BlockId, BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
 use tetris_backend::core::{Vec2I, points};
@@ -18,8 +20,6 @@ use tetris_matrix_ui::config::{
     UiConfig,
     UiModals,
 };
-use tetris_matrix_ui::crossterm::event::KeyCode;
-use tetris_matrix_ui::crossterm::style::Color;
 use tetris_matrix_ui::phf::{Map, phf_map};
 use tetris_matrix_ui::{UiOptions, bitmap, phf};
 

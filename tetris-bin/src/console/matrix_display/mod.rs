@@ -4,10 +4,9 @@ use crossterm::ExecutableCommand;
 use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{Clear, ClearType};
-use tetris_core::ui::ColorId;
+use tetris_backend::core::ui::ColorId;
+use tetris_matrix_ui::MatrixDisplay;
 use thiserror::Error;
-
-use crate::MatrixDisplay;
 
 pub struct ConsoleMatrixDisplayImpl<
     'a,

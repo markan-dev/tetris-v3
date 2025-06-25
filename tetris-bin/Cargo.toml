@@ -20,9 +20,11 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-rand = { workspace = true, default-features = true }
 tetris-backend.path = "../tetris-backend"
-tetris-matrix-ui = { path = "../tetris-matrix-ui", features = ["console"] }
+tetris-matrix-ui.path = "../tetris-matrix-ui"
+rand = { workspace = true, default-features = true }
+crossterm.workspace = true
+thiserror.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true
