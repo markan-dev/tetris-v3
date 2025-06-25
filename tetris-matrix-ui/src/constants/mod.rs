@@ -1,10 +1,14 @@
-use tetris_core::constants::BLOCK_SIZE;
+pub const UI_BOARD_HEIGHT: usize = 21;
+pub const UI_BOARD_WIDTH: usize = 10;
+
+pub const UI_BLOCK_SIZE: usize = 4;
+pub const UI_BLOCK_QUEUE_SIZE: usize = 3;
 
 pub const UI_MATRIX_SIZE: usize = 64;
 
 pub const UI_CUBE_SIZE: usize = 3;
 
-pub const UI_BLOCK_WIDTH: usize = UI_CUBE_SIZE * BLOCK_SIZE;
+pub const UI_BLOCK_WIDTH: usize = UI_CUBE_SIZE * UI_BLOCK_SIZE;
 pub const UI_BLOCK_HEIGHT: usize = UI_BLOCK_WIDTH;
 
 pub const UI_WIDE_CHAR_WIDTH: usize = 5;

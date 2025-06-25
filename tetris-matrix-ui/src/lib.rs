@@ -16,7 +16,11 @@ pub use rectangle::*;
 pub mod bitmap;
 pub mod config;
 pub mod r#impl;
-pub mod prelude;
 
 #[cfg(any(feature = "console", test))]
 extern crate std;
+
+pub extern crate phf;
+
+#[cfg(feature = "console")]
+pub extern crate crossterm;

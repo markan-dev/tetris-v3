@@ -12,8 +12,21 @@ use config::{
     UI_CONFIG,
     UI_OPTIONS,
 };
-use tetris_core::prelude::*;
-use tetris_matrix_ui::prelude::*;
+use tetris_backend::core::game::GameController;
+use tetris_backend::game::GameComponents;
+use tetris_backend::r#impl::{
+    BlocksBagImpl,
+    BoardImpl,
+    GameControllerImpl,
+    GameImpl,
+    ScoreComputerImpl,
+};
+use tetris_matrix_ui::r#impl::console::{
+    ConsoleKeyboardImpl,
+    ConsoleMatrixDisplayImpl,
+    ConsoleTimeImpl,
+};
+use tetris_matrix_ui::r#impl::default::MatrixUiImpl;
 
 fn main() {
     let mut keyboard = ConsoleKeyboardImpl::new(&CONTROLS);

@@ -439,15 +439,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris-bin"
+name = "tetris-backend"
 version = "0.1.0"
 dependencies = [
- "crossterm",
- "phf",
+ "nostd_cow",
  "pretty_assertions",
  "rand 0.9.1",
  "test-case",
  "tetris-core",
+]
+
+[[package]]
+name = "tetris-bin"
+version = "0.1.0"
+dependencies = [
+ "pretty_assertions",
+ "rand 0.9.1",
+ "test-case",
+ "tetris-backend",
  "tetris-matrix-ui",
 ]
 
@@ -456,9 +465,7 @@ name = "tetris-core"
 version = "0.1.0"
 dependencies = [
  "arrayvec",
- "nostd_cow",
  "pretty_assertions",
- "rand 0.9.1",
  "test-case",
  "thiserror",
 ]
@@ -467,7 +474,6 @@ dependencies = [
 name = "tetris-matrix-ui"
 version = "0.1.0"
 dependencies = [
- "arrayvec",
  "crossterm",
  "phf",
  "pretty_assertions",

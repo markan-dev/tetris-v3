@@ -2,12 +2,16 @@ use core::time::Duration;
 
 use tetris_core::Points;
 use tetris_core::block::BlockId;
-use tetris_core::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
-use tetris_core::game::state::GameStatus;
+use tetris_core::game::GameStatus;
 use tetris_core::ui::Ui;
 
 use crate::config::UiConfig;
-use crate::constants::UI_MATRIX_SIZE;
+use crate::constants::{
+    UI_BLOCK_QUEUE_SIZE,
+    UI_BOARD_HEIGHT,
+    UI_BOARD_WIDTH,
+    UI_MATRIX_SIZE,
+};
 use crate::matrix_display::MatrixDisplay;
 use crate::options::UiOptions;
 use crate::{UiBuffer, UiCache};
@@ -35,14 +39,16 @@ impl<'a, 'b> MatrixUiImpl<'a, 'b> {
     }
 }
 
-impl Ui for MatrixUiImpl<'_, '_> {
+impl Ui<UI_BOARD_WIDTH, UI_BOARD_HEIGHT, UI_BLOCK_QUEUE_SIZE>
+    for MatrixUiImpl<'_, '_>
+{
     fn hold_block_changed(&mut self, _block_id: BlockId) {
         todo!()
     }
 
     fn board_changed(
         &mut self,
-        _points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        _points: &[[Option<BlockId>; UI_BOARD_WIDTH]; UI_BOARD_HEIGHT],
     ) {
         todo!()
     }
@@ -57,7 +63,10 @@ impl Ui for MatrixUiImpl<'_, '_> {
         todo!()
     }
 
-    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_SIZE]) {
+    fn blocks_queue_changed(
+        &mut self,
+        _blocks: [BlockId; UI_BLOCK_QUEUE_SIZE],
+    ) {
         todo!()
     }
 

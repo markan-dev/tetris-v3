@@ -12,10 +12,14 @@ pub use time::*;
 
 use crate::Points;
 use crate::block::BlockId;
-use crate::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
-use crate::game::state::GameStatus;
+use crate::game::GameStatus;
 
-pub trait Ui {
+pub trait Ui<
+    const BOARD_WIDTH: usize,
+    const BOARD_HEIGHT: usize,
+    const BLOCK_QUEUE_SIZE: usize,
+>
+{
     fn hold_block_changed(&mut self, block_id: BlockId);
     fn board_changed(
         &mut self,

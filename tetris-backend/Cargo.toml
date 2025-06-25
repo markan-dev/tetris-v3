@@ -1,0 +1,23 @@
+[package]
+name = "tetris-backend"
+description = "Tetris backend implementation"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+readme.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+tetris-core.path = "../tetris-core"
+rand.workspace = true
+nostd_cow.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+test-case.workspace = true
+
+[lints]
+workspace = true

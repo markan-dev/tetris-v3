@@ -1,7 +1,14 @@
 use arrayvec::ArrayVec;
+use thiserror::Error;
 
-use crate::Vec2I;
 use crate::block::BlockId;
+use crate::{Vec2I, Vec2U};
+
+#[derive(Error, Debug)]
+pub enum BoardError {
+    #[error("Index out of range: {0:?}")]
+    IndexOutOfRange(Vec2U),
+}
 
 pub trait Board<const X: usize, const Y: usize> {
     fn points(&self) -> &[[Option<BlockId>; X]; Y];

@@ -1,10 +1,27 @@
 use std::time::Duration;
 
-use crossterm::event::KeyCode;
-use crossterm::style::Color;
-use phf::{Map, phf_map};
-use tetris_core::prelude::*;
-use tetris_matrix_ui::prelude::*;
+use tetris_backend::core::block::{BlockId, BlockPoints, BlockShape};
+use tetris_backend::core::ui::{ColorId, InputAction};
+use tetris_backend::core::{Vec2I, points};
+use tetris_backend::game::{GameConfig, GameOptions};
+use tetris_backend::score_computer::{
+    BackToBack,
+    LevelMultiplier,
+    ScoreComputerConfig,
+    ScoredActionConfig,
+};
+use tetris_matrix_ui::bitmap::{Bitmap, CharBitmap, WideCharBitmap};
+use tetris_matrix_ui::config::{
+    UiBitmapPositions,
+    UiBlocks,
+    UiCenteredBlocks,
+    UiConfig,
+    UiModals,
+};
+use tetris_matrix_ui::crossterm::event::KeyCode;
+use tetris_matrix_ui::crossterm::style::Color;
+use tetris_matrix_ui::phf::{Map, phf_map};
+use tetris_matrix_ui::{UiOptions, bitmap, phf};
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -83,7 +100,7 @@ pub const BLOCK_IDS: [BlockId; 7] = [
     BlockId(6),
 ];
 
-pub const GAME_CONFIG: GameConfig = GameConfig {
+pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
     block_points: BlockPoints::new(&[
         BlockShape::new(
             points![(-1, 0), (0, 0), (1, 0), (2, 0)],

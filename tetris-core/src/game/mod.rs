@@ -1,18 +1,16 @@
-mod components;
-mod config;
-mod options;
-pub mod state;
+mod controller;
+mod stats;
+mod status;
 
 use core::time::Duration;
 
-pub use components::*;
-pub use config::*;
-pub use options::*;
-
-use crate::game::state::GameState;
+pub use controller::*;
+pub use stats::*;
+pub use status::*;
 
 pub trait Game {
-    fn state(&self) -> &GameState;
+    fn status(&self) -> GameStatus;
+    fn stats(&self) -> GameStats;
     fn move_by(&mut self, by: i16);
     fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);

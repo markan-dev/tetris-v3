@@ -1,9 +1,10 @@
-use tetris_core::constants::{BLOCK_QUEUE_SIZE, BOARD_HEIGHT, BOARD_WIDTH};
-
 use crate::bitmap::Bitmap;
 use crate::constants::{
     UI_BLOCK_HEIGHT,
+    UI_BLOCK_QUEUE_SIZE,
     UI_BLOCK_WIDTH,
+    UI_BOARD_HEIGHT,
+    UI_BOARD_WIDTH,
     UI_CENTERED_BLOCK_HEIGHT,
     UI_CENTERED_BLOCK_WIDTH,
     UI_CHAR_GAP,
@@ -28,10 +29,12 @@ pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type BlocksQueueBitmap = Bitmap<
     UI_CENTERED_BLOCK_WIDTH,
-    { UI_CENTERED_BLOCK_HEIGHT * BLOCK_QUEUE_SIZE },
+    { UI_CENTERED_BLOCK_HEIGHT * UI_BLOCK_QUEUE_SIZE },
 >;
-pub type BoardBitmap =
-    Bitmap<{ BOARD_WIDTH * UI_CUBE_SIZE }, { BOARD_HEIGHT * UI_CUBE_SIZE }>;
+pub type BoardBitmap = Bitmap<
+    { UI_BOARD_WIDTH * UI_CUBE_SIZE },
+    { UI_BOARD_HEIGHT * UI_CUBE_SIZE },
+>;
 pub type CharBitmap = Bitmap<UI_CHAR_WIDTH, UI_CHAR_HEIGHT>;
 pub type WideCharBitmap = Bitmap<UI_WIDE_CHAR_WIDTH, UI_CHAR_HEIGHT>;
 pub type LevelBitmap = Bitmap<

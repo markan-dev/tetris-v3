@@ -1,9 +1,7 @@
-mod config;
 mod points;
 mod scored_action;
 
 use arrayvec::ArrayVec;
-pub use config::*;
 pub use points::*;
 pub use scored_action::*;
 
