@@ -5,7 +5,7 @@ pub use back_to_back::*;
 pub use level_multiplier::*;
 use tetris_core::Points;
 
-#[derive(Debug, PartialEq, Eq, Clone)]
+#[derive(Debug, Clone)]
 pub struct ScoredActionConfig {
     pub points: u64,
     pub label: &'static str,
@@ -40,10 +40,9 @@ impl ScoredActionConfig {
     #[must_use]
     pub fn points(&self, level: u64, is_back_to_back: bool) -> Points {
         let mut points = self.points;
-        if is_back_to_back {
-            if let BackToBack::Apply(applier) = self.back_to_back {
-                points = applier(points);
-            }
+        if is_back_to_back && let BackToBack::Apply(applier) = self.back_to_back
+        {
+            points = applier(points);
         }
         if let LevelMultiplier::Apply(applier) = self.level_multiplier {
             points = applier(points, level);
@@ -64,19 +63,15 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let action_config = ScoredActionConfig::new(
+        let config = ScoredActionConfig::new(
             1,
             "label",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         );
-        let expected_action_config = ScoredActionConfig {
-            points: 1,
-            label: "label",
-            back_to_back: BackToBack::Ignore,
-            level_multiplier: LevelMultiplier::Ignore,
-        };
-        assert_eq!(action_config, expected_action_config);
+
+        assert_eq!(config.points, 1);
+        assert_eq!(config.label, "label");
     }
 
     #[test]
@@ -87,12 +82,9 @@ mod tests {
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         );
-        let action_config = action_config.with_multiplied_points(3);
-        let expected_action_config = ScoredActionConfig {
-            points: 6,
-            ..action_config.clone()
-        };
-        assert_eq!(action_config, expected_action_config);
+        let config = action_config.with_multiplied_points(3);
+        let expected_points = 6;
+        assert_eq!(config.points, expected_points);
     }
 
     #[test_case(

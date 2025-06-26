@@ -32,11 +32,11 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
         let mut destination_i = *indices.next().unwrap();
 
         for src_i in (0..destination_i).rev() {
-            if let Some(i) = indices.peek() {
-                if src_i == **i {
-                    indices.next();
-                    continue;
-                }
+            if let Some(i) = indices.peek()
+                && src_i == **i
+            {
+                indices.next();
+                continue;
             }
             self.buf[destination_i] = self.buf[src_i];
             self.buf[src_i].fill(None);
@@ -62,9 +62,9 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
     }
 
     fn insert_block(&mut self, points: &[Vec2I], block_id: BlockId) {
-        points
-            .iter()
-            .for_each(|p| self[p.as_vec2u()] = Some(block_id));
+        for p in points {
+            self[p.as_vec2u()] = Some(block_id);
+        }
     }
 
     fn collapse_lines(&mut self) -> ArrayVec<usize, Y> {
