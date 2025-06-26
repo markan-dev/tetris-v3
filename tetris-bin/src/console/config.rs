@@ -92,7 +92,9 @@ pub const LEVEL_COMPUTER: fn(u64, u64) -> u64 =
 
 pub const BLOCK_COUNT: usize = 7;
 
-const BLOCK_POINTS: BlockPoints<4, BLOCK_COUNT> = BlockPoints::new(&[
+const BLOCK_SIZE: usize = 4;
+
+const BLOCK_SHAPES: [BlockShape<BLOCK_SIZE>; BLOCK_COUNT] = [
     BlockShape::new(
         points![(-1, 0), (0, 0), (1, 0), (2, 0)],
         Some(Vec2I::new(1, 0)),
@@ -106,9 +108,12 @@ const BLOCK_POINTS: BlockPoints<4, BLOCK_COUNT> = BlockPoints::new(&[
     BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], None),
     BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
     BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
-]);
+];
 
-pub const GAME_CONFIG: GameConfig<4, BLOCK_COUNT> = GameConfig {
+const BLOCK_POINTS: BlockPoints<BLOCK_SIZE, BLOCK_COUNT> =
+    BlockPoints::new(&BLOCK_SHAPES);
+
+pub const GAME_CONFIG: GameConfig<BLOCK_SIZE, BLOCK_COUNT> = GameConfig {
     block_points: BLOCK_POINTS,
     initial_block_position: Vec2I::new(4, 2),
 };
