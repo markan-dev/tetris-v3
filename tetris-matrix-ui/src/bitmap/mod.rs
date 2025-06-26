@@ -1,8 +1,5 @@
 mod types;
 
-#[cfg(test)]
-use std::fmt::{self, Debug};
-
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
 use tetris_core::utils::{max_usize, min_usize};
@@ -14,34 +11,6 @@ use crate::rectangle::Rectangle;
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
     pub buf: [[Option<ColorId>; X]; Y],
-}
-
-#[cfg(test)]
-impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if X == 0 || Y == 0 {
-            write!(f, "empty")?;
-            return Ok(());
-        }
-        writeln!(f)?;
-        for y in 0..Y {
-            write!(f, "[")?;
-            if let Some(id) = self.buf[y][0] {
-                write!(f, "{}", id.0)?;
-            } else {
-                write!(f, ".")?;
-            }
-            for x in 1..X {
-                if let Some(id) = self.buf[y][x] {
-                    write!(f, " {}", id.0)?;
-                } else {
-                    write!(f, " .")?;
-                }
-            }
-            writeln!(f, "]")?;
-        }
-        Ok(())
-    }
 }
 
 #[macro_export]
