@@ -1,5 +1,4 @@
 use crate::Vec2I;
-use crate::block::BlockRange;
 
 pub trait Translate {
     #[must_use]
@@ -9,15 +8,6 @@ pub trait Translate {
 impl<const N: usize> Translate for [Vec2I; N] {
     fn translated(self, position: Vec2I) -> Self {
         self.map(|p| p + position)
-    }
-}
-
-impl Translate for BlockRange {
-    fn translated(self, position: Vec2I) -> Self {
-        Self {
-            min: self.min + position,
-            max: self.max + position,
-        }
     }
 }
 
@@ -34,13 +24,5 @@ mod tests {
         let expected = points![(4, 7), (6, 9), (8, 11)];
 
         assert_eq!(translated, expected);
-    }
-
-    #[test]
-    fn test_translated_block_range() {
-        let y_range = BlockRange::new(&points![(1, 2), (3, 4)]);
-        let translated = y_range.translated(Vec2I::new(3, 2));
-
-        assert_eq!(translated, BlockRange::new(&points![(4, 4), (6, 6)]));
     }
 }
