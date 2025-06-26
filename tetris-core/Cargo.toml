@@ -13,6 +13,7 @@ categories.workspace = true
 [dependencies]
 thiserror.workspace = true
 arrayvec.workspace = true
+const_for.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true

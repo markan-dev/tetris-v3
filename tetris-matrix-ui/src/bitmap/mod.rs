@@ -3,8 +3,9 @@ mod types;
 #[cfg(test)]
 use std::fmt::{self, Debug};
 
+use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
-use tetris_core::utils::{RangeUsize, max_usize, min_usize};
+use tetris_core::utils::{max_usize, min_usize};
 use tetris_core::{Vec2I, Vec2U};
 pub use types::*;
 
@@ -23,17 +24,14 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
             return Ok(());
         }
         writeln!(f)?;
-        let mut range = RangeUsize(0, Y);
-        while let Some(y) = range.next() {
+        for y in 0..Y {
             write!(f, "[")?;
-            let mut range = RangeUsize(0, X);
-            let first_index = range.next().unwrap();
-            if let Some(id) = self.buf[y][first_index] {
+            if let Some(id) = self.buf[y][0] {
                 write!(f, "{}", id.0)?;
             } else {
                 write!(f, ".")?;
             }
-            while let Some(x) = range.next() {
+            for x in 1..X {
                 if let Some(id) = self.buf[y][x] {
                     write!(f, " {}", id.0)?;
                 } else {
@@ -95,10 +93,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         scale: usize,
     ) -> Bitmap<NEW_X, NEW_Y> {
         let mut scaled = Bitmap::new();
-        let mut range = RangeUsize(0, Y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, X);
-            while let Some(x) = range.next() {
+        const_for!(y in 0..Y => {
+            const_for!(x in 0..X => {
                 if let Some(color_id) = self.buf[y][x] {
                     insert_pixel(
                         &mut scaled.buf,
@@ -107,8 +103,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                         color_id,
                     );
                 }
-            }
-        }
+            });
+        });
         scaled
     }
 
@@ -116,19 +112,16 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn border(mut self, size: usize, color_id: ColorId) -> Self {
         let size = min_usize(X / 2, min_usize(Y / 2, size));
         let borders = Self::border_rectangles(size);
-        let mut range = RangeUsize(0, borders.len());
-        while let Some(i) = range.next() {
+        const_for!(i in 0..borders.len() => {
             let border = &borders[i];
             let pos = border.position.as_vec2i();
-            let mut range = RangeUsize(0, border.size.y);
-            while let Some(y) = range.next() {
-                let mut range = RangeUsize(0, border.size.x);
-                while let Some(x) = range.next() {
+            const_for!(y in 0..border.size.y => {
+                const_for!(x in 0..border.size.x => {
                     let Vec2U { x, y } = Vec2U::new(x, y).translated(pos);
                     self.buf[y][x] = Some(color_id);
-                }
-            }
-        }
+                });
+            });
+        });
         self
     }
 
@@ -142,16 +135,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         .as_vec2i();
         let lookup_buf = self.buf;
         self.buf = [[None; X]; Y];
-        let mut range = RangeUsize(0, content.size.y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, content.size.x);
-            while let Some(x) = range.next() {
+        const_for!(y in 0..content.size.y => {
+            const_for!(x in 0..content.size.x => {
                 let coords = Vec2U::new(x, y);
                 let lookup = coords.translated(content.position.as_vec2i());
                 let Vec2U { x, y } = coords.translated(centered_pos);
                 self.buf[y][x] = lookup_buf[lookup.y][lookup.x];
-            }
-        }
+            });
+        });
         self
     }
 
@@ -161,10 +152,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         other: &Bitmap<OTHER_X, OTHER_Y>,
         position: Vec2I,
     ) -> Self {
-        let mut range = RangeUsize(0, OTHER_Y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, OTHER_X);
-            while let Some(x) = range.next() {
+        const_for!(y in 0..OTHER_Y => {
+            const_for!(x in 0..OTHER_X => {
                 let pos = Vec2U::new(x, y).as_vec2i().translated(position);
                 if Vec2U::new(X, Y).valid_position(pos)
                     && other.buf[y][x].is_some()
@@ -172,39 +161,35 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                     let pos = pos.as_vec2u();
                     self.buf[pos.y][pos.x] = other.buf[y][x];
                 }
-            }
-        }
+            });
+        });
         self
     }
 
     #[must_use]
     pub const fn colorize(mut self, color_id: ColorId) -> Self {
-        let mut range = RangeUsize(0, Y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, X);
-            while let Some(x) = range.next() {
+        const_for!(y in 0..Y => {
+            const_for!(x in 0..X => {
                 if self.buf[y][x].is_some() {
                     self.buf[y][x] = Some(color_id);
                 }
-            }
-        }
+            });
+        });
         self
     }
 
     #[must_use]
     pub const fn outline(mut self) -> Self {
         let lookup_buf = self.buf;
-        let mut range = RangeUsize(0, Y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, X);
-            while let Some(x) = range.next() {
+        const_for!(y in 0..Y => {
+            const_for!(x in 0..X => {
                 if lookup_buf[y][x].is_some()
                     && Self::surrounded(y, x, &lookup_buf)
                 {
                     self.buf[y][x] = None;
                 }
-            }
-        }
+            });
+        });
         self
     }
 
@@ -217,15 +202,13 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         {
             return false;
         }
-        let mut range = RangeUsize(pixel_y - 1, pixel_y + 2);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(pixel_x - 1, pixel_x + 2);
-            while let Some(x) = range.next() {
+        const_for!(y in pixel_y - 1..pixel_y + 2 => {
+            const_for!(x in pixel_x - 1..pixel_x + 2 => {
                 if !(x == pixel_x && y == pixel_y) && buf[y][x].is_none() {
                     return false;
                 }
-            }
-        }
+            });
+        });
         true
     }
 
@@ -250,18 +233,16 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut min_y = Y;
         let mut max_y = 0;
 
-        let mut range = RangeUsize(0, Y);
-        while let Some(y) = range.next() {
-            let mut range = RangeUsize(0, X);
-            while let Some(x) = range.next() {
+        const_for!(y in 0..Y => {
+            const_for!(x in 0..X => {
                 if buf[y][x].is_some() {
                     min_x = min_usize(min_x, x);
                     max_x = max_usize(max_x, x);
                     min_y = min_usize(min_y, y);
                     max_y = max_usize(max_y, y);
                 }
-            }
-        }
+            });
+        });
         if min_x == X {
             return Rectangle::EMPTY;
         }
@@ -278,14 +259,12 @@ const fn insert_pixel<const X: usize, const Y: usize>(
     size: usize,
     color_id: ColorId,
 ) {
-    let mut range = RangeUsize(0, size);
-    while let Some(y) = range.next() {
-        let mut range = RangeUsize(0, size);
-        while let Some(x) = range.next() {
+    const_for!(y in 0..size => {
+        const_for!(x in 0..size => {
             let pos = Vec2U::new(x, y).translated(pos);
             if Vec2U::new(X, Y).valid_position(pos.as_vec2i()) {
                 buf[pos.y][pos.x] = Some(color_id);
             }
-        }
-    }
+        });
+    });
 }

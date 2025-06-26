@@ -19,6 +19,7 @@ pub mod ui;
 pub mod utils;
 
 pub extern crate arrayvec;
+pub extern crate const_for;
 
 #[cfg(test)]
 extern crate std;

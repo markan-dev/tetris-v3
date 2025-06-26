@@ -1,29 +1,3 @@
-pub struct RangeUsize(pub usize, pub usize);
-
-impl RangeUsize {
-    pub const fn next(&mut self) -> Option<usize> {
-        if self.0 < self.1 {
-            let result = Some(self.0);
-            self.0 += 1;
-            return result;
-        }
-        None
-    }
-}
-
-pub struct RangeI16(pub i16, pub i16);
-
-impl RangeI16 {
-    pub const fn next(&mut self) -> Option<i16> {
-        if self.0 < self.1 {
-            let result = Some(self.0);
-            self.0 += 1;
-            return result;
-        }
-        None
-    }
-}
-
 #[must_use]
 pub const fn min_i16(a: i16, b: i16) -> i16 {
     if a < b { a } else { b }
@@ -50,24 +24,6 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-
-    #[test]
-    fn test_range_usize() {
-        let mut range = RangeUsize(2, 4);
-        let actual = [(); 4].map(|()| range.next());
-        let expected = [Some(2), Some(3), None, None];
-
-        assert_eq!(actual, expected);
-    }
-
-    #[test]
-    fn test_range_i16() {
-        let mut range = RangeI16(-2, 1);
-        let actual = [(); 5].map(|()| range.next());
-        let expected = [Some(-2), Some(-1), Some(0), None, None];
-
-        assert_eq!(actual, expected);
-    }
 
     #[test_case(1, 2, 1)]
     #[test_case(2, 1, 1)]

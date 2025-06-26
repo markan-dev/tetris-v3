@@ -1,10 +1,10 @@
+use const_for::const_for;
 use thiserror::Error;
 
 use super::BlockShape;
 use crate::Vec2I;
 use crate::block::BlockId;
 use crate::constants::MAX_BLOCK_ROTATION;
-use crate::utils::RangeUsize;
 
 #[derive(Error, Debug, PartialEq, Eq)]
 pub enum BlockPointsError {
@@ -24,10 +24,9 @@ const fn rotate<const N: usize>(
     offset: Vec2I,
 ) -> [Vec2I; N] {
     let mut rotated = [Vec2I::ZERO; N];
-    let mut range = RangeUsize(0, N);
-    while let Some(i) = range.next() {
+    const_for!(i in 0..N => {
         rotated[i] = points[i].rotated(offset);
-    }
+    });
     rotated
 }
 
@@ -54,10 +53,9 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         block_shapes: &[BlockShape<S>; N],
     ) -> [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N] {
         let mut points = [[[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
-        let mut range = RangeUsize(0, N);
-        while let Some(i) = range.next() {
+        const_for!(i in 0..N => {
             points[i] = Self::create_all_rotations(&block_shapes[i]);
-        }
+        });
         points
     }
 
@@ -66,11 +64,10 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
     ) -> [[Vec2I; S]; MAX_BLOCK_ROTATION] {
         let mut all_rotations = [[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION];
         let mut points = shape.points;
-        let mut range = RangeUsize(0, MAX_BLOCK_ROTATION);
-        while let Some(i) = range.next() {
+        const_for!(i in 0..MAX_BLOCK_ROTATION => {
             all_rotations[i] = points;
             points = rotate(&points, shape.rotation_offset);
-        }
+        });
         all_rotations
     }
 }
