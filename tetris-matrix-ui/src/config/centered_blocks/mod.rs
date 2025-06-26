@@ -19,7 +19,7 @@ impl<const N: usize> UiCenteredBlocks<N> {
     }
 
     const fn create_block(points: &[Vec2I]) -> CenteredBlockBitmap {
-        CenteredBlockBitmap::new()
+        CenteredBlockBitmap::EMPTY
     }
 
     #[must_use]

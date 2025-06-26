@@ -18,7 +18,7 @@ pub struct Bitmap<const X: usize, const Y: usize = X> {
 #[macro_export]
 macro_rules! bitmap {
     ( $( [$( $id:tt )+] )* ) => {
-        Bitmap::from_buf(
+        Bitmap::new(
             [$(
                 [$(
                     bitmap!($id)
@@ -41,21 +41,16 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
-    pub const EMPTY: Self = Self::new();
+    pub const EMPTY: Self = Self::new([[None; X]; Y]);
 
     #[must_use]
-    pub const fn new() -> Self {
-        Self::from_buf([[None; X]; Y])
-    }
-
-    #[must_use]
-    pub const fn from_buf(buf: [[Option<ColorId>; X]; Y]) -> Self {
+    pub const fn new(buf: [[Option<ColorId>; X]; Y]) -> Self {
         Self { buf }
     }
 
     #[must_use]
     pub const fn filled(color_id: ColorId) -> Self {
-        Self::from_buf([[Some(color_id); X]; Y])
+        Self::new([[Some(color_id); X]; Y])
     }
 
     #[must_use]
@@ -63,7 +58,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         self,
         scale: usize,
     ) -> Bitmap<NEW_X, NEW_Y> {
-        let mut scaled = Bitmap::new();
+        let mut scaled = Bitmap::EMPTY;
         const_for!(y in 0..Y => {
             const_for!(x in 0..X => {
                 if let Some(color_id) = self.buf[y][x] {

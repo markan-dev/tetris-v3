@@ -63,10 +63,10 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: UiBlocks::new(&BLOCK_POINTS),
     centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES),
     modals: UiModals {
-        paused: Bitmap::new(),
-        game_over: Bitmap::new(),
+        paused: Bitmap::EMPTY,
+        game_over: Bitmap::EMPTY,
     },
-    bg: Bitmap::new(),
+    bg: Bitmap::EMPTY,
     positions: UiBitmapPositions {
         hold_block: Vec2I::new(0, 0),
         level: Vec2I::new(0, 0),
