@@ -9,23 +9,21 @@ pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
 }
 
-#[must_use]
 const fn rotate<const N: usize>(
-    points: &[Vec2I; N],
+    mut points: [Vec2I; N],
     offset: Vec2I,
 ) -> [Vec2I; N] {
-    let mut rotated = [Vec2I::ZERO; N];
     const_for!(i in 0..N => {
-        rotated[i] = points[i].rotated(offset);
+        points[i] = points[i].rotated(offset);
     });
-    rotated
+    points
 }
 
 impl<const S: usize, const N: usize> BlockPoints<S, N> {
     #[must_use]
-    pub const fn new(block_shapes: &[BlockShape<S>; N]) -> Self {
+    pub const fn new(shapes: &[BlockShape<S>; N]) -> Self {
         Self {
-            points: Self::create_points(block_shapes),
+            points: Self::create_points(shapes),
         }
     }
 
@@ -35,25 +33,18 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
     }
 
     const fn create_points(
-        block_shapes: &[BlockShape<S>; N],
+        shapes: &[BlockShape<S>; N],
     ) -> [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N] {
         let mut points = [[[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
         const_for!(i in 0..N => {
-            points[i] = Self::create_all_rotations(&block_shapes[i]);
+            let mut shape_points = shapes[i].points;
+            points[i][0] = shape_points;
+            const_for!(rotation in 1..MAX_BLOCK_ROTATION => {
+                shape_points = rotate(shape_points, shapes[i].rotation_offset);
+                points[i][rotation] = shape_points;
+            });
         });
         points
-    }
-
-    const fn create_all_rotations(
-        shape: &BlockShape<S>,
-    ) -> [[Vec2I; S]; MAX_BLOCK_ROTATION] {
-        let mut all_rotations = [[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION];
-        let mut points = shape.points;
-        const_for!(i in 0..MAX_BLOCK_ROTATION => {
-            all_rotations[i] = points;
-            points = rotate(&points, shape.rotation_offset);
-        });
-        all_rotations
     }
 }
 
@@ -77,15 +68,5 @@ mod tests {
         ]);
 
         assert_eq!(blocks.points(id, rotation), &expected);
-    }
-
-    #[test]
-    fn test_rotate() {
-        let rotated_points =
-            rotate(&points![(1, 2), (3, 4), (5, 6)], Vec2I::new(0, 1));
-
-        let expected = points![(-2, 2), (-4, 4), (-6, 6)];
-
-        assert_eq!(rotated_points, expected);
     }
 }

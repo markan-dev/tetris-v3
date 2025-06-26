@@ -113,7 +113,7 @@ impl<
         let mut pos = self.config.initial_block_position;
         let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
         let valid = loop {
-            let valid = self.cp.board.points_valid(&points.translated(pos));
+            let valid = self.cp.board.points_valid(&points.translate(pos));
             if !valid && min_y + pos.y > 0 {
                 pos.y -= 1;
             } else {
@@ -128,7 +128,7 @@ impl<
             .blocks
             .falling
             .points
-            .translated(self.blocks.falling.position);
+            .translate(self.blocks.falling.position);
         self.cp
             .board
             .insert_block(&falling_block, self.blocks.falling.id);
@@ -193,25 +193,27 @@ impl<
 
     fn can_move_by(&self, by: Vec2I) -> bool {
         let position = self.blocks.falling.position + by;
-        let translated = self.blocks.falling.points.translated(position);
+        let translated = self.blocks.falling.points.translate(position);
         self.cp.board.points_valid(&translated)
     }
 
     fn can_rotate(&self, new_rotation: usize) -> Option<[Vec2I; BLOCK_SIZE]> {
         let id = self.blocks.falling.id;
         let rotated = *self.config.block_points.points(id, new_rotation);
-        let translated = rotated.translated(self.blocks.falling.position);
+        let translated = rotated.translate(self.blocks.falling.position);
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        while self.cp.board.points_valid(
-            &self.blocks.falling.points.translated(
+        while self
+            .cp
+            .board
+            .points_valid(&self.blocks.falling.points.translate(
                 self.blocks.falling.position + Vec2I::new(0, distance + 1),
-            ),
-        ) {
+            ))
+        {
             distance += 1;
         }
         distance as u8

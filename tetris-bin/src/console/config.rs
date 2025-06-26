@@ -61,7 +61,7 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: UiBlocks::new(&BLOCK_POINTS),
-    centered_blocks: UiCenteredBlocks {},
+    centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES),
     modals: UiModals {
         paused: Bitmap::new(),
         game_over: Bitmap::new(),

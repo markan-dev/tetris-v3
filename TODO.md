@@ -1,7 +1,3 @@
-# UiBlocks
-
-# UiCenteredBlocks
-
 # Bitmap Tests
 
 # Ui
