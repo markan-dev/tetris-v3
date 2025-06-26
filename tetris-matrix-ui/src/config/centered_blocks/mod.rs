@@ -11,7 +11,7 @@ pub struct UiCenteredBlocks<const N: usize> {
 impl<const N: usize> UiCenteredBlocks<N> {
     #[must_use]
     pub const fn new<const S: usize>(shapes: &[BlockShape<S>; N]) -> Self {
-        let mut blocks = [CenteredBlockBitmap::new(); N];
+        let mut blocks = [CenteredBlockBitmap::EMPTY; N];
         const_for!(i in 0..N => {
             blocks[i] = Self::create_block(&shapes[i].points);
         });

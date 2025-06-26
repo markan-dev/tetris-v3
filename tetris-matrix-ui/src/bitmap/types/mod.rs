@@ -1,4 +1,4 @@
-use crate::bitmap::Bitmap;
+use crate::bitmap::{Bitmap, PositionedBitmap};
 use crate::constants::{
     UI_BLOCK_HEIGHT,
     UI_BLOCK_QUEUE_SIZE,
@@ -24,7 +24,7 @@ use crate::constants::{
 };
 
 pub type BoardPixelBitmap = Bitmap<UI_CUBE_SIZE>;
-pub type BlockBitmap = Bitmap<UI_BLOCK_WIDTH, UI_BLOCK_HEIGHT>;
+pub type BlockBitmap = PositionedBitmap<UI_BLOCK_WIDTH, UI_BLOCK_HEIGHT>;
 pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type CenteredBlockBitmap =

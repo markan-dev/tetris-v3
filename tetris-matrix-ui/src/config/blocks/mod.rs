@@ -10,9 +10,12 @@ pub struct UiBlocks<const N: usize> {
 }
 
 impl<const N: usize> UiBlocks<N> {
+    const EMPTY_BLOCK: [BlockBitmap; MAX_BLOCK_ROTATION] =
+        [BlockBitmap::EMPTY; MAX_BLOCK_ROTATION];
+
     #[must_use]
     pub const fn new<const S: usize>(points: &BlockPoints<S, N>) -> Self {
-        let mut blocks = [[BlockBitmap::new(); MAX_BLOCK_ROTATION]; N];
+        let mut blocks = [Self::EMPTY_BLOCK; N];
         const_for!(i in 0..N => {
             const_for!(rotation in 0..MAX_BLOCK_ROTATION => {
                 let points = points.points(BlockId(i), rotation);
@@ -23,7 +26,7 @@ impl<const N: usize> UiBlocks<N> {
     }
 
     const fn create_block(points: &[Vec2I]) -> BlockBitmap {
-        BlockBitmap::new()
+        BlockBitmap::EMPTY
     }
 
     #[must_use]

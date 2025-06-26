@@ -22,19 +22,6 @@ const fn rotate<const N: usize>(
 impl<const S: usize, const N: usize> BlockPoints<S, N> {
     #[must_use]
     pub const fn new(shapes: &[BlockShape<S>; N]) -> Self {
-        Self {
-            points: Self::create_points(shapes),
-        }
-    }
-
-    #[must_use]
-    pub const fn points(&self, id: BlockId, rotation: usize) -> &[Vec2I; S] {
-        &self.points[id.0][rotation]
-    }
-
-    const fn create_points(
-        shapes: &[BlockShape<S>; N],
-    ) -> [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N] {
         let mut points = [[[Vec2I::ZERO; S]; MAX_BLOCK_ROTATION]; N];
         const_for!(i in 0..N => {
             let mut shape_points = shapes[i].points;
@@ -44,7 +31,12 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
                 points[i][rotation] = shape_points;
             });
         });
-        points
+        Self { points }
+    }
+
+    #[must_use]
+    pub const fn points(&self, id: BlockId, rotation: usize) -> &[Vec2I; S] {
+        &self.points[id.0][rotation]
     }
 }
 

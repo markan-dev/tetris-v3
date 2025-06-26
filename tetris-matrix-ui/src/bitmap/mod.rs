@@ -1,5 +1,7 @@
+mod positioned;
 mod types;
 
+pub use positioned::*;
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
 use tetris_core::utils::{max_usize, min_usize};
@@ -8,7 +10,7 @@ pub use types::*;
 
 use crate::rectangle::Rectangle;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
     pub buf: [[Option<ColorId>; X]; Y],
 }
@@ -34,13 +36,13 @@ macro_rules! bitmap {
 
 impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
     fn default() -> Self {
-        Self {
-            buf: [[None; X]; Y],
-        }
+        Self::EMPTY
     }
 }
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
+    pub const EMPTY: Self = Self::new();
+
     #[must_use]
     pub const fn new() -> Self {
         Self::from_buf([[None; X]; Y])
