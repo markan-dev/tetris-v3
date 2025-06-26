@@ -4,7 +4,7 @@ mod matrix_display;
 mod time;
 
 use config::{
-    BLOCK_IDS,
+    BLOCK_COUNT,
     COLORS,
     CONTROLS,
     GAME_CONFIG,
@@ -37,7 +37,7 @@ fn main() {
     let mut rng = rand::rng();
 
     let mut board = BoardImpl::new();
-    let mut bag = BlocksBagImpl::new(&BLOCK_IDS, &mut rng);
+    let mut bag = BlocksBagImpl::<BLOCK_COUNT>::new(&mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let mut ui =
         MatrixUiImpl::new(&UI_CONFIG, &UI_OPTIONS, &mut matrix_display);

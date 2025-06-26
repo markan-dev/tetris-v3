@@ -1,18 +1,9 @@
 use const_for::const_for;
-use thiserror::Error;
 
 use super::BlockShape;
 use crate::Vec2I;
 use crate::block::BlockId;
 use crate::constants::MAX_BLOCK_ROTATION;
-
-#[derive(Error, Debug, PartialEq, Eq)]
-pub enum BlockPointsError {
-    #[error("Points with id {0:?} and rotation {1} not found")]
-    PointsNotFound(BlockId, usize),
-    #[error("BlockRange with id {0:?} not found")]
-    RangeNotFound(BlockId),
-}
 
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; MAX_BLOCK_ROTATION]; N],
@@ -38,15 +29,9 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
         }
     }
 
-    pub fn points(
-        &self,
-        id: BlockId,
-        rotation: usize,
-    ) -> Result<&[Vec2I; S], BlockPointsError> {
-        self.points
-            .get(id.0)
-            .and_then(|r| r.get(rotation))
-            .ok_or(BlockPointsError::PointsNotFound(id, rotation))
+    #[must_use]
+    pub const fn points(&self, id: BlockId, rotation: usize) -> &[Vec2I; S] {
+        &self.points[id.0][rotation]
     }
 
     const fn create_points(
@@ -81,33 +66,17 @@ mod tests {
     use crate::block::BlockId;
     use crate::points;
 
-    #[test_case(BlockId(1), 0, &Ok(points![(3, 4)]); "id_1_rotation_0")]
-    #[test_case(BlockId(1), 1, &Ok(points![(-3, 3)]); "id_1_rotation_1")]
-    #[test_case(BlockId(1), 2, &Ok(points![(-2, -3)]); "id_1_rotation_2")]
-    #[test_case(BlockId(1), 3, &Ok(points![(4, -2)]); "id_1_rotation_3")]
-    #[test_case(
-        BlockId(1),
-        4,
-        &Err(BlockPointsError::PointsNotFound(BlockId(1), 4));
-        "id_1_rotation_4"
-    )]
-    #[test_case(
-        BlockId(2),
-        0,
-        &Err(BlockPointsError::PointsNotFound(BlockId(2), 0));
-        "id_2_rotation_0"
-    )]
-    fn test_points(
-        id: BlockId,
-        rotation: usize,
-        expected: &Result<[Vec2I; 1], BlockPointsError>,
-    ) {
+    #[test_case(BlockId(1), 0, points![(3, 4)]; "id_1_rotation_0")]
+    #[test_case(BlockId(1), 1, points![(-3, 3)]; "id_1_rotation_1")]
+    #[test_case(BlockId(1), 2, points![(-2, -3)]; "id_1_rotation_2")]
+    #[test_case(BlockId(1), 3, points![(4, -2)]; "id_1_rotation_3")]
+    fn test_points(id: BlockId, rotation: usize, expected: [Vec2I; 1]) {
         let blocks = BlockPoints::new(&[
             BlockShape::new(points![(1, 2)], None),
             BlockShape::new(points![(3, 4)], Some(Vec2I::new(1, 0))),
         ]);
 
-        assert_eq!(&blocks.points(id, rotation).cloned(), expected);
+        assert_eq!(blocks.points(id, rotation), &expected);
     }
 
     #[test]

@@ -10,8 +10,8 @@ pub use modals::*;
 
 use crate::bitmap::BackgroundBitmap;
 
-pub struct UiConfig {
-    pub blocks: UiBlocks,
+pub struct UiConfig<const BLOCK_COUNT: usize> {
+    pub blocks: UiBlocks<BLOCK_COUNT>,
     pub centered_blocks: UiCenteredBlocks,
     pub modals: UiModals,
     pub bg: BackgroundBitmap,

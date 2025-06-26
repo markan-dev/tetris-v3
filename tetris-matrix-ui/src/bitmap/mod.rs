@@ -8,7 +8,7 @@ pub use types::*;
 
 use crate::rectangle::Rectangle;
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
     pub buf: [[Option<ColorId>; X]; Y],
 }

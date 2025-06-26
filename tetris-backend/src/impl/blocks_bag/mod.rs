@@ -2,40 +2,34 @@ use rand::RngCore;
 use rand::prelude::SliceRandom;
 use tetris_core::block::{BlockId, BlocksBag};
 
-pub struct BlocksBagImpl<'a, 'b, const N: usize> {
-    block_ids: &'a [BlockId; N],
-    rng: &'b mut dyn RngCore,
-    indicies: [usize; N],
+pub struct BlocksBagImpl<'a, const N: usize> {
+    rng: &'a mut dyn RngCore,
+    ids: [usize; N],
     index: usize,
 }
 
-impl<'a, 'b, const N: usize> BlocksBagImpl<'a, 'b, N> {
+impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     #[must_use]
-    pub fn new(block_ids: &'a [BlockId; N], rng: &'b mut dyn RngCore) -> Self {
+    pub fn new(rng: &'a mut dyn RngCore) -> Self {
         let mut i = 0;
-        let indicies = [(); N].map(move |()| {
+        let ids = [(); N].map(move |()| {
             let elem = i;
             i += 1;
             elem
         });
 
-        Self {
-            block_ids,
-            rng,
-            indicies,
-            index: 0,
-        }
+        Self { rng, ids, index: 0 }
     }
 }
 
-impl<const N: usize> BlocksBag for BlocksBagImpl<'_, '_, N> {
+impl<const N: usize> BlocksBag for BlocksBagImpl<'_, N> {
     fn next(&mut self) -> BlockId {
         if self.index == 0 {
-            self.indicies.shuffle(&mut self.rng);
+            self.ids.shuffle(&mut self.rng);
         }
-        let item_index = self.indicies[self.index];
-        self.index = (self.index + 1) % self.block_ids.len();
-        self.block_ids[item_index]
+        let id = BlockId(self.ids[self.index]);
+        self.index = (self.index + 1) % N;
+        id
     }
 }
 
@@ -48,16 +42,6 @@ mod tests {
 
     #[test]
     fn test_next() {
-        let block_ids = [
-            BlockId(0),
-            BlockId(1),
-            BlockId(2),
-            BlockId(3),
-            BlockId(4),
-            BlockId(5),
-            BlockId(6),
-        ];
-
         let expected = [
             BlockId(6),
             BlockId(0),
@@ -69,7 +53,7 @@ mod tests {
         ];
 
         let mut rng = StepRng::new(0, 0);
-        let mut bag = BlocksBagImpl::new(&block_ids, &mut rng);
+        let mut bag = BlocksBagImpl::<7>::new(&mut rng);
 
         let actual = [(); 7].map(|()| bag.next());
 

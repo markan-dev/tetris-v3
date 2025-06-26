@@ -86,7 +86,7 @@ impl<
     }
 
     fn generate_block(&mut self, id: BlockId) {
-        let points = self.block_points(id, 0);
+        let points = *self.config.block_points.points(id, 0);
         let (position, is_valid) = self.initial_position(points);
         self.blocks.falling = FallingBlock::new(id, points, position);
         if !is_valid {
@@ -107,18 +107,6 @@ impl<
             next
         };
         self.generate_block(id);
-    }
-
-    fn block_points(
-        &self,
-        id: BlockId,
-        rotation: usize,
-    ) -> [Vec2I; BLOCK_SIZE] {
-        self.config
-            .block_points
-            .points(id, rotation)
-            .cloned()
-            .unwrap()
     }
 
     fn initial_position(&self, points: [Vec2I; BLOCK_SIZE]) -> (Vec2I, bool) {
@@ -210,7 +198,8 @@ impl<
     }
 
     fn can_rotate(&self, new_rotation: usize) -> Option<[Vec2I; BLOCK_SIZE]> {
-        let rotated = self.block_points(self.blocks.falling.id, new_rotation);
+        let id = self.blocks.falling.id;
+        let rotated = *self.config.block_points.points(id, new_rotation);
         let translated = rotated.translated(self.blocks.falling.position);
         self.cp.board.points_valid(&translated).then_some(rotated)
     }

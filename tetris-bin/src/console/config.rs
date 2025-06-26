@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
-use tetris_backend::core::block::{BlockId, BlockPoints, BlockShape};
+use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
 use tetris_backend::core::{Vec2I, points};
 use tetris_backend::game::{GameConfig, GameOptions};
@@ -59,8 +59,8 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
     points_animation: true,
 };
 
-pub const UI_CONFIG: UiConfig = UiConfig {
-    blocks: UiBlocks {},
+pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
+    blocks: UiBlocks::new(&BLOCK_POINTS),
     centered_blocks: UiCenteredBlocks {},
     modals: UiModals {
         paused: Bitmap::new(),
@@ -90,32 +90,26 @@ pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
 pub const LEVEL_COMPUTER: fn(u64, u64) -> u64 =
     |initial, lines| lines / 10 + initial;
 
-pub const BLOCK_IDS: [BlockId; 7] = [
-    BlockId(0),
-    BlockId(1),
-    BlockId(2),
-    BlockId(3),
-    BlockId(4),
-    BlockId(5),
-    BlockId(6),
-];
+pub const BLOCK_COUNT: usize = 7;
 
-pub const GAME_CONFIG: GameConfig<4, 7> = GameConfig {
-    block_points: BlockPoints::new(&[
-        BlockShape::new(
-            points![(-1, 0), (0, 0), (1, 0), (2, 0)],
-            Some(Vec2I::new(1, 0)),
-        ),
-        BlockShape::new(
-            points![(0, -1), (1, -1), (0, 0), (1, 0)],
-            Some(Vec2I::new(0, -1)),
-        ),
-        BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], None),
-        BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], None),
-        BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], None),
-        BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
-        BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
-    ]),
+const BLOCK_POINTS: BlockPoints<4, BLOCK_COUNT> = BlockPoints::new(&[
+    BlockShape::new(
+        points![(-1, 0), (0, 0), (1, 0), (2, 0)],
+        Some(Vec2I::new(1, 0)),
+    ),
+    BlockShape::new(
+        points![(0, -1), (1, -1), (0, 0), (1, 0)],
+        Some(Vec2I::new(0, -1)),
+    ),
+    BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], None),
+    BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], None),
+    BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], None),
+    BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
+    BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
+]);
+
+pub const GAME_CONFIG: GameConfig<4, BLOCK_COUNT> = GameConfig {
+    block_points: BLOCK_POINTS,
     initial_block_position: Vec2I::new(4, 2),
 };
 
