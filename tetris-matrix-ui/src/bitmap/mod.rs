@@ -18,6 +18,10 @@ pub struct Bitmap<const X: usize, const Y: usize = X> {
 
 impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if X == 0 || Y == 0 {
+            writeln!(f, "empty")?;
+            return Ok(());
+        }
         writeln!(f)?;
         for row in self.buf {
             write!(f, "[")?;
