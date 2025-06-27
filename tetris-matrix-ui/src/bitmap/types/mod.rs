@@ -20,7 +20,6 @@ use crate::constants::{
     UI_MODAL_WIDTH,
     UI_SCORE_LINE_COUNT,
     UI_SCORE_LINE_LENGTH,
-    UI_WIDE_CHAR_WIDTH,
 };
 
 pub type BoardPixelBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
@@ -38,7 +37,6 @@ pub type BoardBitmap = Bitmap<
     { UI_BOARD_HEIGHT * UI_BLOCK_CUBE_SIZE },
 >;
 pub type CharBitmap = Bitmap<UI_CHAR_WIDTH, UI_CHAR_HEIGHT>;
-pub type WideCharBitmap = Bitmap<UI_WIDE_CHAR_WIDTH, UI_CHAR_HEIGHT>;
 pub type LevelBitmap = Bitmap<
     { (UI_CHAR_WIDTH + UI_CHAR_GAP) * UI_LEVEL_LINE_LENGTH - UI_CHAR_GAP },
     { (UI_CHAR_HEIGHT + UI_CHAR_GAP) * UI_LEVEL_LINE_COUNT - UI_CHAR_GAP },

@@ -286,7 +286,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         }
         let mut min_x = X;
         let mut max_x = 0;
-        let mut min_y = Y;
+        let mut min_y = 0;
         let mut max_y = 0;
 
         const_for!(y in 0..Y => {

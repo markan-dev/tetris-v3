@@ -10,8 +10,7 @@ pub const UI_BLOCK_WIDTH: usize = UI_BLOCK_CUBE_SIZE * UI_BLOCK_CUBE_COUNT;
 pub const UI_BLOCK_HEIGHT: usize = UI_BLOCK_WIDTH;
 pub const UI_BLOCK_CUBE_SIZE: usize = 3;
 
-pub const UI_WIDE_CHAR_WIDTH: usize = 5;
-pub const UI_CHAR_WIDTH: usize = 3;
+pub const UI_CHAR_WIDTH: usize = 5;
 pub const UI_CHAR_HEIGHT: usize = 5;
 pub const UI_CHAR_GAP: usize = 1;
 
