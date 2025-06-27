@@ -1,18 +1,47 @@
-mod positioned;
 mod types;
 
-pub use positioned::*;
+use core::fmt::{self, Debug};
+
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
-use tetris_core::utils::{max_usize, min_usize};
+use tetris_core::utils::{max_usize, min_i16, min_usize};
 use tetris_core::{Vec2I, Vec2U};
 pub use types::*;
 
+use crate::constants::UI_BLOCK_CUBE_SIZE;
 use crate::rectangle::Rectangle;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
     pub buf: [[Option<ColorId>; X]; Y],
+}
+
+impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f)?;
+        for row in self.buf {
+            write!(f, "[")?;
+            debug_option_color_id(f, row[0])?;
+            for color_id in &row[1..] {
+                write!(f, " ")?;
+                debug_option_color_id(f, *color_id)?;
+            }
+            writeln!(f, "]")?;
+        }
+        Ok(())
+    }
+}
+
+fn debug_option_color_id(
+    f: &mut fmt::Formatter<'_>,
+    color_id: Option<ColorId>,
+) -> fmt::Result {
+    if let Some(id) = color_id {
+        write!(f, "{}", id.0)?;
+    } else {
+        write!(f, ".")?;
+    }
+    Ok(())
 }
 
 #[macro_export]
@@ -54,8 +83,41 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
+    pub const fn block(points: &[Vec2I], color_id: ColorId) -> (Self, Vec2I) {
+        let mut buffer = [[None; X]; Y];
+        let mut offset = Vec2I::ZERO;
+
+        const_for!(i in 0..points.len() => {
+            offset.x = min_i16(offset.x, points[i].x);
+            offset.y = min_i16(offset.y, points[i].y);
+        });
+
+        const_for!(i in 0..points.len() => {
+            let position = points[i].translated(offset.neg());
+            if Vec2U::new(X, Y).valid_position(position) {
+                let Vec2U{x, y} = position.as_vec2u();
+                buffer[y][x] = Some(color_id);
+            }
+        });
+
+        (Self::new(buffer).scale(UI_BLOCK_CUBE_SIZE), offset)
+    }
+
+    #[must_use]
+    pub const fn fill(mut self, color_id: ColorId) -> Self {
+        const_for!(y in 0..Y => {
+            const_for!(x in 0..X => {
+                if self.buf[y][x].is_none() {
+                    self.buf[y][x] = Some(color_id);
+                }
+            });
+        });
+        self
+    }
+
+    #[must_use]
     pub const fn scale<const NEW_X: usize, const NEW_Y: usize>(
-        self,
+        &self,
         scale: usize,
     ) -> Bitmap<NEW_X, NEW_Y> {
         let mut scaled = Bitmap::EMPTY;
@@ -92,24 +154,23 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn center(mut self) -> Self {
+    pub const fn center(&self) -> Self {
         let content = Self::content_area(&self.buf);
         let centered_pos = Vec2U::new(
             (X - content.size.x) / 2,
             (Y - content.size.y).div_ceil(2),
         )
         .as_vec2i();
-        let lookup_buf = self.buf;
-        self.buf = [[None; X]; Y];
+        let mut centered = Self::EMPTY;
         const_for!(y in 0..content.size.y => {
             const_for!(x in 0..content.size.x => {
                 let coords = Vec2U::new(x, y);
                 let lookup = coords.translated(content.position.as_vec2i());
                 let Vec2U { x, y } = coords.translated(centered_pos);
-                self.buf[y][x] = lookup_buf[lookup.y][lookup.x];
+                centered.buf[y][x] = self.buf[lookup.y][lookup.x];
             });
         });
-        self
+        centered
     }
 
     #[must_use]
@@ -133,7 +194,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn colorize(mut self, color_id: ColorId) -> Self {
+    pub const fn colored(mut self, color_id: ColorId) -> Self {
         const_for!(y in 0..Y => {
             const_for!(x in 0..X => {
                 if self.buf[y][x].is_some() {
@@ -145,18 +206,18 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn outline(mut self) -> Self {
-        let lookup_buf = self.buf;
+    pub const fn outline(&self) -> Self {
+        let mut outline_buf = self.buf;
         const_for!(y in 0..Y => {
             const_for!(x in 0..X => {
-                if lookup_buf[y][x].is_some()
-                    && Self::surrounded(y, x, &lookup_buf)
+                if self.buf[y][x].is_some()
+                    && Self::surrounded(y, x, &self.buf)
                 {
-                    self.buf[y][x] = None;
+                    outline_buf[y][x] = None;
                 }
             });
         });
-        self
+        Self::new(outline_buf)
     }
 
     const fn surrounded(

@@ -1,7 +1,8 @@
-use crate::bitmap::{Bitmap, PositionedBitmap};
+use crate::bitmap::Bitmap;
 use crate::constants::{
+    UI_BLOCK_CUBE_SIZE,
     UI_BLOCK_HEIGHT,
-    UI_BLOCK_QUEUE_SIZE,
+    UI_BLOCK_QUEUE_LENGTH,
     UI_BLOCK_WIDTH,
     UI_BOARD_HEIGHT,
     UI_BOARD_WIDTH,
@@ -10,7 +11,6 @@ use crate::constants::{
     UI_CHAR_GAP,
     UI_CHAR_HEIGHT,
     UI_CHAR_WIDTH,
-    UI_CUBE_SIZE,
     UI_LEVEL_LINE_COUNT,
     UI_LEVEL_LINE_LENGTH,
     UI_LINES_BAR_HEIGHT,
@@ -23,19 +23,19 @@ use crate::constants::{
     UI_WIDE_CHAR_WIDTH,
 };
 
-pub type BoardPixelBitmap = Bitmap<UI_CUBE_SIZE>;
-pub type BlockBitmap = PositionedBitmap<UI_BLOCK_WIDTH, UI_BLOCK_HEIGHT>;
+pub type BoardPixelBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
+pub type BlockBitmap = Bitmap<UI_BLOCK_WIDTH, UI_BLOCK_HEIGHT>;
 pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type CenteredBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type BlocksQueueBitmap = Bitmap<
     UI_CENTERED_BLOCK_WIDTH,
-    { UI_CENTERED_BLOCK_HEIGHT * UI_BLOCK_QUEUE_SIZE },
+    { UI_CENTERED_BLOCK_HEIGHT * UI_BLOCK_QUEUE_LENGTH },
 >;
 pub type BoardBitmap = Bitmap<
-    { UI_BOARD_WIDTH * UI_CUBE_SIZE },
-    { UI_BOARD_HEIGHT * UI_CUBE_SIZE },
+    { UI_BOARD_WIDTH * UI_BLOCK_CUBE_SIZE },
+    { UI_BOARD_HEIGHT * UI_BLOCK_CUBE_SIZE },
 >;
 pub type CharBitmap = Bitmap<UI_CHAR_WIDTH, UI_CHAR_HEIGHT>;
 pub type WideCharBitmap = Bitmap<UI_WIDE_CHAR_WIDTH, UI_CHAR_HEIGHT>;

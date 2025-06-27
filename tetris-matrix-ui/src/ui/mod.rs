@@ -7,7 +7,7 @@ use tetris_core::ui::Ui;
 
 use crate::config::UiConfig;
 use crate::constants::{
-    UI_BLOCK_QUEUE_SIZE,
+    UI_BLOCK_QUEUE_LENGTH,
     UI_BOARD_HEIGHT,
     UI_BOARD_WIDTH,
     UI_MATRIX_SIZE,
@@ -40,7 +40,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 }
 
 impl<const BLOCK_COUNT: usize>
-    Ui<UI_BOARD_WIDTH, UI_BOARD_HEIGHT, UI_BLOCK_QUEUE_SIZE>
+    Ui<UI_BOARD_WIDTH, UI_BOARD_HEIGHT, UI_BLOCK_QUEUE_LENGTH>
     for MatrixUiImpl<'_, '_, BLOCK_COUNT>
 {
     fn hold_block_changed(&mut self, _block_id: BlockId) {
@@ -66,7 +66,7 @@ impl<const BLOCK_COUNT: usize>
 
     fn blocks_queue_changed(
         &mut self,
-        _blocks: [BlockId; UI_BLOCK_QUEUE_SIZE],
+        _blocks: [BlockId; UI_BLOCK_QUEUE_LENGTH],
     ) {
         todo!()
     }

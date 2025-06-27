@@ -17,8 +17,8 @@ impl UiMock {
 impl<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
-> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE> for UiMock
+    const BLOCK_QUEUE_LENGTH: usize,
+> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH> for UiMock
 {
     fn hold_block_changed(&mut self, _block_id: BlockId) {}
 
@@ -37,7 +37,8 @@ impl<
     ) {
     }
 
-    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_SIZE]) {}
+    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_LENGTH]) {
+    }
 
     fn score_changed(&mut self, _score: u64, _points: &[Points]) {}
 

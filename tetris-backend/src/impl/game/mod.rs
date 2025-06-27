@@ -13,15 +13,15 @@ use crate::game::{GameComponents, GameConfig, GameOptions};
 pub struct GameImpl<
     'a,
     'b,
-    const BLOCK_SIZE: usize,
+    const BLOCK_CUBE_COUNT: usize,
     const BLOCK_COUNT: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
+    const BLOCK_QUEUE_LENGTH: usize,
 > {
-    config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
-    cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>,
-    blocks: GameBlocks<BLOCK_QUEUE_SIZE, BLOCK_SIZE>,
+    config: &'a GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT>,
+    cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH>,
+    blocks: GameBlocks<BLOCK_QUEUE_LENGTH, BLOCK_CUBE_COUNT>,
     state: GameState,
 }
 
@@ -39,27 +39,27 @@ const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
 impl<
     'a,
     'b,
-    const BLOCK_SIZE: usize,
+    const BLOCK_CUBE_COUNT: usize,
     const BLOCK_COUNT: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
+    const BLOCK_QUEUE_LENGTH: usize,
 >
     GameImpl<
         'a,
         'b,
-        BLOCK_SIZE,
+        BLOCK_CUBE_COUNT,
         BLOCK_COUNT,
         BOARD_WIDTH,
         BOARD_HEIGHT,
-        BLOCK_QUEUE_SIZE,
+        BLOCK_QUEUE_LENGTH,
     >
 {
     #[must_use]
     pub fn new(
-        config: &'a GameConfig<BLOCK_SIZE, BLOCK_COUNT>,
+        config: &'a GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT>,
         options: &GameOptions,
-        cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_SIZE>,
+        cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH>,
     ) -> Self {
         let mut game = Self {
             config,
@@ -97,7 +97,7 @@ impl<
 
     fn generate_new_block(&mut self) {
         let new_id = self.cp.blocks_bag.next();
-        let id = if BLOCK_QUEUE_SIZE == 0 {
+        let id = if BLOCK_QUEUE_LENGTH == 0 {
             new_id
         } else {
             let next = self.blocks.queue[0];
@@ -109,7 +109,10 @@ impl<
         self.generate_block(id);
     }
 
-    fn initial_position(&self, points: [Vec2I; BLOCK_SIZE]) -> (Vec2I, bool) {
+    fn initial_position(
+        &self,
+        points: [Vec2I; BLOCK_CUBE_COUNT],
+    ) -> (Vec2I, bool) {
         let mut pos = self.config.initial_block_position;
         let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
         let valid = loop {
@@ -197,7 +200,10 @@ impl<
         self.cp.board.points_valid(&translated)
     }
 
-    fn can_rotate(&self, new_rotation: usize) -> Option<[Vec2I; BLOCK_SIZE]> {
+    fn can_rotate(
+        &self,
+        new_rotation: usize,
+    ) -> Option<[Vec2I; BLOCK_CUBE_COUNT]> {
         let id = self.blocks.falling.id;
         let rotated = *self.config.block_points.points(id, new_rotation);
         let translated = rotated.translate(self.blocks.falling.position);
@@ -262,20 +268,20 @@ impl<
 }
 
 impl<
-    const BLOCK_SIZE: usize,
+    const BLOCK_CUBE_COUNT: usize,
     const BLOCK_COUNT: usize,
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
+    const BLOCK_QUEUE_LENGTH: usize,
 > Game
     for GameImpl<
         '_,
         '_,
-        BLOCK_SIZE,
+        BLOCK_CUBE_COUNT,
         BLOCK_COUNT,
         BOARD_WIDTH,
         BOARD_HEIGHT,
-        BLOCK_QUEUE_SIZE,
+        BLOCK_QUEUE_LENGTH,
     >
 {
     fn status(&self) -> GameStatus {
@@ -383,14 +389,14 @@ mod tests {
     use crate::r#impl::BoardImpl;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
 
-    const BLOCK_SIZE: usize = 2;
+    const BLOCK_CUBE_COUNT: usize = 2;
     const BLOCK_COUNT: usize = 7;
     type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, BLOCK_SIZE, BLOCK_COUNT, 10, 21, 3>;
+        GameImpl<'a, 'b, BLOCK_CUBE_COUNT, BLOCK_COUNT, 10, 21, 3>;
 
-    const POINTS: [Vec2I; BLOCK_SIZE] = points![(0, 0), (1, 0)];
-    const SHAPE: BlockShape<BLOCK_SIZE> = BlockShape::new(POINTS, None);
-    const CONFIG: GameConfig<BLOCK_SIZE, BLOCK_COUNT> = GameConfig {
+    const POINTS: [Vec2I; BLOCK_CUBE_COUNT] = points![(0, 0), (1, 0)];
+    const SHAPE: BlockShape<BLOCK_CUBE_COUNT> = BlockShape::new(POINTS, None);
+    const CONFIG: GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; BLOCK_COUNT]),
 
         initial_block_position: Vec2I::new(1, 1),

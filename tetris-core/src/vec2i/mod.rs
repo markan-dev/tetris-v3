@@ -35,6 +35,11 @@ impl Vec2I {
     }
 
     #[must_use]
+    pub const fn neg(self) -> Self {
+        Self::new(-self.x, -self.y)
+    }
+
+    #[must_use]
     pub const fn as_vec2u(self) -> Vec2U {
         assert!(
             (self.x >= 0 && self.y >= 0),
@@ -48,7 +53,7 @@ impl Neg for Vec2I {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
-        Self::new(-self.x, -self.y)
+        self.neg()
     }
 }
 

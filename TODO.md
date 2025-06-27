@@ -1,3 +1,5 @@
+# Bitmap.write_text()
+
 # Bitmap Tests
 
 # Ui

@@ -17,7 +17,7 @@ use crate::game::GameStatus;
 pub trait Ui<
     const BOARD_WIDTH: usize,
     const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_SIZE: usize,
+    const BLOCK_QUEUE_LENGTH: usize,
 >
 {
     fn hold_block_changed(&mut self, block_id: BlockId);
@@ -32,7 +32,7 @@ pub trait Ui<
         ghost_y_offset: Option<u8>,
         cover_previous: bool,
     );
-    fn blocks_queue_changed(&mut self, blocks: [BlockId; BLOCK_QUEUE_SIZE]);
+    fn blocks_queue_changed(&mut self, blocks: [BlockId; BLOCK_QUEUE_LENGTH]);
     fn score_changed(&mut self, score: u64, points: &[Points]);
     fn level_changed(&mut self, level: u64);
     fn status_changed(&mut self, status: GameStatus);

@@ -54,14 +54,25 @@ pub const GAME_OPTIONS: GameOptions = GameOptions {
     ghost_enabled: true,
 };
 
+pub const BLOCK_COLORS: [ColorId; BLOCK_COUNT] = [
+    ColorId(1),
+    ColorId(2),
+    ColorId(3),
+    ColorId(4),
+    ColorId(5),
+    ColorId(6),
+    ColorId(7),
+];
+
 pub const UI_OPTIONS: UiOptions = UiOptions {
     lines_animation: true,
     points_animation: true,
 };
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
-    blocks: UiBlocks::new(&BLOCK_POINTS),
-    centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES),
+    block_colors: BLOCK_COLORS,
+    blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
+    centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
     modals: UiModals {
         paused: Bitmap::EMPTY,
         game_over: Bitmap::EMPTY,
@@ -92,9 +103,9 @@ pub const LEVEL_COMPUTER: fn(u64, u64) -> u64 =
 
 pub const BLOCK_COUNT: usize = 7;
 
-const BLOCK_SIZE: usize = 4;
+const BLOCK_CUBE_COUNT: usize = 4;
 
-const BLOCK_SHAPES: [BlockShape<BLOCK_SIZE>; BLOCK_COUNT] = [
+const BLOCK_SHAPES: [BlockShape<BLOCK_CUBE_COUNT>; BLOCK_COUNT] = [
     BlockShape::new(
         points![(-1, 0), (0, 0), (1, 0), (2, 0)],
         Some(Vec2I::new(1, 0)),
@@ -110,10 +121,10 @@ const BLOCK_SHAPES: [BlockShape<BLOCK_SIZE>; BLOCK_COUNT] = [
     BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
 ];
 
-const BLOCK_POINTS: BlockPoints<BLOCK_SIZE, BLOCK_COUNT> =
+const BLOCK_POINTS: BlockPoints<BLOCK_CUBE_COUNT, BLOCK_COUNT> =
     BlockPoints::new(&BLOCK_SHAPES);
 
-pub const GAME_CONFIG: GameConfig<BLOCK_SIZE, BLOCK_COUNT> = GameConfig {
+pub const GAME_CONFIG: GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT> = GameConfig {
     block_points: BLOCK_POINTS,
     initial_block_position: Vec2I::new(4, 2),
 };
