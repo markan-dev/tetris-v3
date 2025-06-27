@@ -1,6 +1,6 @@
 use tetris_core::{Vec2I, Vec2U};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rectangle {
     pub position: Vec2U,
     pub size: Vec2U,
@@ -17,5 +17,10 @@ impl Rectangle {
     #[must_use]
     pub const fn translated(self, position: Vec2I) -> Self {
         Self::new(self.position.translated(position), self.size)
+    }
+
+    #[must_use]
+    pub const fn scaled(self, scale: usize) -> Self {
+        Self::new(self.position.scaled(scale), self.size.scaled(scale))
     }
 }
