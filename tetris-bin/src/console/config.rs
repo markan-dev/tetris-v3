@@ -81,10 +81,10 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
             Vec2I::new(13, 0),
         ),
         game_over: Bitmap::EMPTY.insert(
-            &Bitmap::<43, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
-                .insert_text("GAME OVER", &FONT, Vec2I::new(3, 3), ColorId(3))
+            &Bitmap::<51, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("GAME OVER", &FONT, Vec2I::new(7, 3), ColorId(3))
                 .border(1, ColorId(8)),
-            Vec2I::new(10, 0),
+            Vec2I::new(6, 0),
         ),
     },
     bg: Bitmap::EMPTY
