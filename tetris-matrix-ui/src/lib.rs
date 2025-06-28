@@ -14,6 +14,7 @@ pub use options::*;
 pub use rectangle::*;
 pub use ui::*;
 
+pub mod animation;
 pub mod bitmap;
 pub mod config;
 pub mod constants;

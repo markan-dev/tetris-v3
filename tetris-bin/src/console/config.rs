@@ -12,6 +12,8 @@ use tetris_backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
+use tetris_matrix_ui::animation::UiAnimationConfig;
+use tetris_matrix_ui::animation::linear::LinearAnimationConfig;
 use tetris_matrix_ui::bitmap::{Bitmap, CharBitmap};
 use tetris_matrix_ui::config::{
     UiBitmapPositions,
@@ -70,6 +72,18 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
 };
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
+    animation: UiAnimationConfig {
+        lines: LinearAnimationConfig {
+            frame_duration: Duration::from_millis(200),
+            step: 1,
+            max: 30,
+        },
+        lines_bar: LinearAnimationConfig {
+            frame_duration: Duration::from_millis(200),
+            step: -1,
+            max: 21,
+        },
+    },
     block_colors: BLOCK_COLORS,
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
     centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
@@ -105,7 +119,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     positions: UiBitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
-        lines_bar: Vec2I::new(14, 22),
+        lines_bar: Vec2I::new(14, 43),
         modal: Vec2I::new(0, 26),
         board: Vec2I::new(17, 0),
         block_queue: Vec2I::new(48, 1),

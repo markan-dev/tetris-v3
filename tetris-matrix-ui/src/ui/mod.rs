@@ -5,6 +5,7 @@ use tetris_core::game::GameStatus;
 use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
 
+use crate::animation::{Animation, UiAnimationState};
 use crate::bitmap::BlockCubeBitmap;
 use crate::config::UiConfig;
 use crate::constants::{
@@ -23,6 +24,7 @@ pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
     config: &'a UiConfig<BLOCK_COUNT>,
     matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
     buffer: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
+    animation_state: UiAnimationState<'a>,
     cache: UiCache<'a>,
     changed: bool,
 }
@@ -40,6 +42,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             config,
             matrix_display,
             buffer,
+            animation_state: UiAnimationState::new(&config.animation),
             cache: UiCache::default(),
             changed: true,
         }
@@ -136,9 +139,22 @@ impl<const BLOCK_COUNT: usize>
         self.changed = false;
     }
 
-    fn animation_frame(&mut self, _delta: Duration) {}
+    fn animation_frame(&mut self, delta: Duration) {
+        for frame_pos in self.animation_state.lines.frame_positions(delta) {
+            let offset = Vec2I::new(frame_pos as i16, 0);
+            let position = self.config.positions.board + offset;
+            let frame = &self.cache.animation_frames.lines;
+            self.buffer.draw(frame, position);
+        }
+        for frame_pos in self.animation_state.lines_bar.frame_positions(delta) {
+            let offset = Vec2I::new(0, frame_pos as i16);
+            let position = self.config.positions.lines_bar + offset;
+            let frame = &self.cache.animation_frames.lines_bar;
+            self.buffer.draw(frame, position);
+        }
+    }
 
     fn lines_animation(&self) -> bool {
-        false
+        self.animation_state.lines.active()
     }
 }
