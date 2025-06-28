@@ -4,7 +4,7 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{Vec2I, points};
+use tetris_backend::core::{ConstMap, Vec2I, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -20,8 +20,8 @@ use tetris_matrix_ui::config::{
     UiConfig,
     UiModals,
 };
-use tetris_matrix_ui::phf::{Map, phf_map};
-use tetris_matrix_ui::{UiOptions, bitmap, phf};
+use tetris_matrix_ui::constants::UI_MODAL_HEIGHT;
+use tetris_matrix_ui::{UiOptions, bitmap};
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -74,18 +74,42 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
     centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
     modals: UiModals {
-        paused: Bitmap::EMPTY,
-        game_over: Bitmap::EMPTY,
+        paused: Bitmap::EMPTY.insert(
+            &Bitmap::<37, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("PAUSED", &FONT, Vec2I::new(7, 3), ColorId(3))
+                .border(1, ColorId(8)),
+            Vec2I::new(13, 0),
+        ),
+        game_over: Bitmap::EMPTY.insert(
+            &Bitmap::<43, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("GAME OVER", &FONT, Vec2I::new(3, 3), ColorId(3))
+                .border(1, ColorId(8)),
+            Vec2I::new(10, 0),
+        ),
     },
-    bg: Bitmap::EMPTY,
+    bg: Bitmap::EMPTY
+        .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(0, 0))
+        .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(16, 0))
+        .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(47, 0))
+        .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(63, 0))
+        .insert(&Bitmap::<64, 1>::filled(ColorId(8)), Vec2I::new(0, 63))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(1, 0))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(1, 11))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(1, 21))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(1, 31))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(48, 0))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(48, 31))
+        .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(48, 41))
+        .insert_text("SCO", &FONT, Vec2I::new(50, 34), ColorId(3))
+        .insert_text("LVL", &FONT, Vec2I::new(3, 14), ColorId(3)),
     positions: UiBitmapPositions {
-        hold_block: Vec2I::new(0, 0),
-        level: Vec2I::new(0, 0),
-        lines_bar: Vec2I::new(0, 0),
-        modal: Vec2I::new(0, 0),
-        board: Vec2I::new(0, 0),
-        block_queue: Vec2I::new(0, 0),
-        score: Vec2I::new(0, 0),
+        hold_block: Vec2I::new(1, 1),
+        level: Vec2I::new(3, 24),
+        lines_bar: Vec2I::new(14, 22),
+        modal: Vec2I::new(0, 26),
+        board: Vec2I::new(17, 0),
+        block_queue: Vec2I::new(48, 1),
+        score: Vec2I::new(50, 44),
     },
 };
 
@@ -249,264 +273,375 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const FONT: Map<char, CharBitmap> = phf_map! {
-    'A' => bitmap!(
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
+pub const FONT: ConstMap<CharBitmap, 37> = ConstMap::new([
+    (
+        'A',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+        ),
     ),
-    'B' => bitmap!(
-        [0 0 . . .]
-        [0 . 0 . .]
-        [0 0 . . .]
-        [0 . 0 . .]
-        [0 0 . . .]
+    (
+        'B',
+        bitmap!(
+            [0 0 . . .]
+            [0 . 0 . .]
+            [0 0 . . .]
+            [0 . 0 . .]
+            [0 0 . . .]
+        ),
     ),
-    'C' => bitmap!(
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 . . . .]
-        [0 . . . .]
-        [0 0 0 . .]
+    (
+        'C',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 0 0 . .]
+        ),
     ),
-    'D' => bitmap!(
-        [0 0 . . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 . . .]
+    (
+        'D',
+        bitmap!(
+            [0 0 . . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 . . .]
+        ),
     ),
-    'E' => bitmap!(
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
+    (
+        'E',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+        ),
     ),
-    'F' => bitmap!(
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 . . . .]
+    (
+        'F',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 . . . .]
+        ),
     ),
-    'G' => bitmap!(
-        [. 0 0 . .]
-        [0 . . . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [. 0 0 . .]
+    (
+        'G',
+        bitmap!(
+            [. 0 0 . .]
+            [0 . . . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [. 0 0 . .]
+        ),
     ),
-    'H' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
+    (
+        'H',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+        ),
     ),
-    'I' => bitmap!(
-        [. 0 . . .]
-        [. 0 . . .]
-        [. 0 . . .]
-        [. 0 . . .]
-        [. 0 . . .]
+    (
+        'I',
+        bitmap!(
+            [. 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+        ),
     ),
-    'J' => bitmap!(
-        [. . 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
-        [0 . 0 . .]
-        [. 0 . . .]
+    (
+        'J',
+        bitmap!(
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [0 . 0 . .]
+            [. 0 . . .]
+        ),
     ),
-    'K' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 . . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
+    (
+        'K',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 . . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+        ),
     ),
-    'L' => bitmap!(
-        [0 . . . .]
-        [0 . . . .]
-        [0 . . . .]
-        [0 . . . .]
-        [0 0 0 . .]
+    (
+        'L',
+        bitmap!(
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 0 0 . .]
+        ),
     ),
-    'M' => bitmap!(
-        [0 . . . 0]
-        [0 0 . 0 0]
-        [0 . 0 . 0]
-        [0 . . . 0]
-        [0 . . . 0]
+    (
+        'M',
+        bitmap!(
+            [0 . . . 0]
+            [0 0 . 0 0]
+            [0 . 0 . 0]
+            [0 . . . 0]
+            [0 . . . 0]
+        ),
     ),
-    'N' => bitmap!(
-        [0 . . . 0]
-        [0 0 . . 0]
-        [0 . 0 . 0]
-        [0 . . 0 0]
-        [0 . . . 0]
+    (
+        'N',
+        bitmap!(
+            [0 . . . 0]
+            [0 0 . . 0]
+            [0 . 0 . 0]
+            [0 . . 0 0]
+            [0 . . . 0]
+        ),
     ),
-    'O' => bitmap!(
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
+    (
+        'O',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    'P' => bitmap!(
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 . . . .]
+    (
+        'P',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 . . . .]
+        ),
     ),
-    'R' => bitmap!(
-        [0 0 . . .]
-        [0 . 0 . .]
-        [0 0 . . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
+    (
+        'R',
+        bitmap!(
+            [0 0 . . .]
+            [0 . 0 . .]
+            [0 0 . . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+        ),
     ),
-    'S' => bitmap!(
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
-        [. . 0 . .]
-        [0 0 0 . .]
+    (
+        'S',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    'T' => bitmap!(
-        [0 0 0 . .]
-        [. 0 . . .]
-        [. 0 . . .]
-        [. 0 . . .]
-        [. 0 . . .]
+    (
+        'T',
+        bitmap!(
+            [0 0 0 . .]
+            [. 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+        ),
     ),
-    'U' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
+    (
+        'U',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    'V' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [. 0 . . .]
+    (
+        'V',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [. 0 . . .]
+        ),
     ),
-    'W' => bitmap!(
-        [0 . . . 0]
-        [0 . . . 0]
-        [0 . 0 . 0]
-        [0 0 . 0 0]
-        [0 . . . 0]
+    (
+        'W',
+        bitmap!(
+            [0 . . . 0]
+            [0 . . . 0]
+            [0 . 0 . 0]
+            [0 0 . 0 0]
+            [0 . . . 0]
+        ),
     ),
-    'x' => bitmap!(
-        [. . . . .]
-        [0 . 0 . .]
-        [. 0 . . .]
-        [0 . 0 . .]
-        [. . . . .]
+    (
+        'x',
+        bitmap!(
+            [. . . . .]
+            [0 . 0 . .]
+            [. 0 . . .]
+            [0 . 0 . .]
+            [. . . . .]
+        ),
     ),
-    'X' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [. 0 . . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
+    (
+        'X',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [. 0 . . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+        ),
     ),
-    'Y' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [. 0 . . .]
-        [. 0 . . .]
-        [. 0 . . .]
+    (
+        'Y',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [. 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+        ),
     ),
-    'Z' => bitmap!(
-        [0 0 0 . .]
-        [. . 0 . .]
-        [. 0 . . .]
-        [0 . . . .]
-        [0 0 0 . .]
+    (
+        'Z',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [. 0 . . .]
+            [0 . . . .]
+            [0 0 0 . .]
+        ),
     ),
-    '0' => bitmap!(
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
+    (
+        '0',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    '1' => bitmap!(
-        [. . 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
+    (
+        '1',
+        bitmap!(
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+        ),
     ),
-    '2' => bitmap!(
-        [0 0 0 . .]
-        [. . 0 . .]
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
+    (
+        '2',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+        ),
     ),
-    '3' => bitmap!(
-        [0 0 0 . .]
-        [. . 0 . .]
-        [0 0 0 . .]
-        [. . 0 . .]
-        [0 0 0 . .]
+    (
+        '3',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    '4' => bitmap!(
-        [0 . 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
+    (
+        '4',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+        ),
     ),
-    '5' => bitmap!(
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
-        [. . 0 . .]
-        [0 0 0 . .]
+    (
+        '5',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    '6' => bitmap!(
-        [0 0 0 . .]
-        [0 . . . .]
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
+    (
+        '6',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    '7' => bitmap!(
-        [0 0 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
-        [. . 0 . .]
+    (
+        '7',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+        ),
     ),
-    '8' => bitmap!(
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
+    (
+        '8',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    '9' => bitmap!(
-        [0 0 0 . .]
-        [0 . 0 . .]
-        [0 0 0 . .]
-        [. . 0 . .]
-        [0 0 0 . .]
+    (
+        '9',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+        ),
     ),
-    ' ' => bitmap!(
-        [. . . . .]
-        [. . . . .]
-        [. . . . .]
-        [. . . . .]
-        [. . . . .]
+    (
+        ' ',
+        bitmap!(
+            [. . . . .]
+            [. . . . .]
+            [. . . . .]
+            [. . . . .]
+            [. . . . .]
+        ),
     ),
-};
+]);

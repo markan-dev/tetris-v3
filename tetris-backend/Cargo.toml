@@ -13,7 +13,6 @@ categories.workspace = true
 [dependencies]
 tetris-core.path = "../tetris-core"
 rand.workspace = true
-nostd_cow.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true

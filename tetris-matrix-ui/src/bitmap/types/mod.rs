@@ -15,14 +15,15 @@ use crate::constants::{
     UI_LEVEL_LINE_LENGTH,
     UI_LINES_BAR_HEIGHT,
     UI_LINES_BAR_WIDTH,
-    UI_MATRIX_SIZE,
+    UI_MATRIX_HEIGHT,
+    UI_MATRIX_WIDTH,
     UI_MODAL_HEIGHT,
     UI_MODAL_WIDTH,
     UI_SCORE_LINE_COUNT,
     UI_SCORE_LINE_LENGTH,
 };
 
-pub type BoardPixelBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
+pub type BlockCubeBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
 pub type BlockBitmap = Bitmap<UI_BLOCK_WIDTH, UI_BLOCK_HEIGHT>;
 pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
@@ -47,4 +48,4 @@ pub type ScoreBitmap = Bitmap<
 >;
 pub type LinesBarBitmap = Bitmap<UI_LINES_BAR_WIDTH, UI_LINES_BAR_HEIGHT>;
 pub type ModalBitmap = Bitmap<UI_MODAL_WIDTH, UI_MODAL_HEIGHT>;
-pub type BackgroundBitmap = Bitmap<UI_MATRIX_SIZE>;
+pub type BackgroundBitmap = Bitmap<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>;

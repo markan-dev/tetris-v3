@@ -2,7 +2,6 @@
 
 mod buffer;
 mod cache;
-mod constants;
 mod matrix_display;
 mod options;
 mod rectangle;
@@ -17,8 +16,7 @@ pub use ui::*;
 
 pub mod bitmap;
 pub mod config;
-
-pub extern crate phf;
+pub mod constants;
 
 #[cfg(test)]
 extern crate std;

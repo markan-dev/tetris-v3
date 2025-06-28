@@ -11,7 +11,7 @@ pub use keyboard::*;
 pub use time::*;
 
 use crate::Points;
-use crate::block::BlockId;
+use crate::block::{BlockId, FallingBlock};
 use crate::game::GameStatus;
 
 pub trait Ui<
@@ -20,19 +20,13 @@ pub trait Ui<
     const BLOCK_QUEUE_LENGTH: usize,
 >
 {
-    fn hold_block_changed(&mut self, block_id: BlockId);
+    fn hold_block_changed(&mut self, id: BlockId);
     fn board_changed(
         &mut self,
         points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
-    fn falling_block_changed(
-        &mut self,
-        block_id: BlockId,
-        rotation: usize,
-        ghost_y_offset: Option<u8>,
-        cover_previous: bool,
-    );
-    fn blocks_queue_changed(&mut self, blocks: [BlockId; BLOCK_QUEUE_LENGTH]);
+    fn falling_block_changed(&mut self, block: FallingBlock);
+    fn blocks_queue_changed(&mut self, blocks: &[BlockId; BLOCK_QUEUE_LENGTH]);
     fn score_changed(&mut self, score: u64, points: &[Points]);
     fn level_changed(&mut self, level: u64);
     fn status_changed(&mut self, status: GameStatus);

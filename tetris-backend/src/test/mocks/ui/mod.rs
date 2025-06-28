@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use tetris_core::Points;
-use tetris_core::block::BlockId;
+use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::game::GameStatus;
 use tetris_core::ui::Ui;
 
@@ -20,7 +20,7 @@ impl<
     const BLOCK_QUEUE_LENGTH: usize,
 > Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH> for UiMock
 {
-    fn hold_block_changed(&mut self, _block_id: BlockId) {}
+    fn hold_block_changed(&mut self, _id: BlockId) {}
 
     fn board_changed(
         &mut self,
@@ -28,16 +28,12 @@ impl<
     ) {
     }
 
-    fn falling_block_changed(
-        &mut self,
-        _block_id: BlockId,
-        _rotation: usize,
-        _ghost_y_offset: Option<u8>,
-        _cover_previous: bool,
-    ) {
-    }
+    fn falling_block_changed(&mut self, _block: FallingBlock) {}
 
-    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_LENGTH]) {
+    fn blocks_queue_changed(
+        &mut self,
+        _blocks: &[BlockId; BLOCK_QUEUE_LENGTH],
+    ) {
     }
 
     fn score_changed(&mut self, _score: u64, _points: &[Points]) {}

@@ -1,16 +1,20 @@
 use core::time::Duration;
 
-use tetris_core::Points;
-use tetris_core::block::BlockId;
+use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::game::GameStatus;
-use tetris_core::ui::Ui;
+use tetris_core::nostd_cow::RefCow;
+use tetris_core::ui::{ColorId, Ui};
+use tetris_core::{Points, Vec2I, Vec2U};
 
+use crate::bitmap::BlockCubeBitmap;
 use crate::config::UiConfig;
 use crate::constants::{
+    UI_BLOCK_CUBE_SIZE,
     UI_BLOCK_QUEUE_LENGTH,
     UI_BOARD_HEIGHT,
     UI_BOARD_WIDTH,
-    UI_MATRIX_SIZE,
+    UI_MATRIX_HEIGHT,
+    UI_MATRIX_WIDTH,
 };
 use crate::matrix_display::MatrixDisplay;
 use crate::options::UiOptions;
@@ -18,9 +22,10 @@ use crate::{UiBuffer, UiCache};
 
 pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
     config: &'a UiConfig<BLOCK_COUNT>,
-    matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE, UI_MATRIX_SIZE>,
-    buffer: UiBuffer<UI_MATRIX_SIZE, UI_MATRIX_SIZE>,
-    cache: UiCache,
+    matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
+    buffer: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
+    cache: UiCache<'a>,
+    changed: bool,
 }
 
 impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
@@ -28,13 +33,16 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     pub fn new(
         config: &'a UiConfig<BLOCK_COUNT>,
         _options: &UiOptions,
-        matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE, UI_MATRIX_SIZE>,
+        matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
     ) -> Self {
+        let mut buffer = UiBuffer::default();
+        buffer.draw(&config.bg, Vec2I::ZERO);
         Self {
             config,
             matrix_display,
-            buffer: UiBuffer::default(),
+            buffer,
             cache: UiCache::default(),
+            changed: true,
         }
     }
 }
@@ -43,59 +51,80 @@ impl<const BLOCK_COUNT: usize>
     Ui<UI_BOARD_WIDTH, UI_BOARD_HEIGHT, UI_BLOCK_QUEUE_LENGTH>
     for MatrixUiImpl<'_, '_, BLOCK_COUNT>
 {
-    fn hold_block_changed(&mut self, _block_id: BlockId) {
-        todo!()
+    fn hold_block_changed(&mut self, id: BlockId) {
+        let bitmap = self.config.centered_blocks.block(id);
+        self.buffer.draw(bitmap, self.config.positions.hold_block);
+        self.changed = true;
     }
 
     fn board_changed(
         &mut self,
-        _points: &[[Option<BlockId>; UI_BOARD_WIDTH]; UI_BOARD_HEIGHT],
+        points: &[[Option<BlockId>; UI_BOARD_WIDTH]; UI_BOARD_HEIGHT],
     ) {
-        todo!()
+        for (y, row) in points.iter().enumerate() {
+            for (x, point) in row.iter().enumerate() {
+                let color_id = point.map_or(ColorId::BLACK, |BlockId(id)| {
+                    self.config.block_colors[id]
+                });
+                let bitmap = BlockCubeBitmap::filled(color_id);
+                let position = self.config.positions.board
+                    + Vec2U::new(x, y).scaled(UI_BLOCK_CUBE_SIZE).as_vec2i();
+                self.buffer.draw(&bitmap, position);
+            }
+        }
+        self.changed = true;
     }
 
-    fn falling_block_changed(
-        &mut self,
-        _block_id: BlockId,
-        _rotation: usize,
-        _ghost_y_offset: Option<u8>,
-        _cover_previous: bool,
-    ) {
-        todo!()
-    }
+    fn falling_block_changed(&mut self, _block: FallingBlock) {}
 
     fn blocks_queue_changed(
         &mut self,
-        _blocks: [BlockId; UI_BLOCK_QUEUE_LENGTH],
+        blocks: &[BlockId; UI_BLOCK_QUEUE_LENGTH],
     ) {
-        todo!()
+        for (i, &id) in blocks.iter().enumerate() {
+            let bitmap = self.config.centered_blocks.block(id);
+            let offset = Vec2U::new(0, i * bitmap.content.size.y).as_vec2i();
+            let position = self.config.positions.block_queue + offset;
+            self.buffer.draw(bitmap, position);
+        }
+        self.changed = true;
     }
 
     fn score_changed(&mut self, _score: u64, _points: &[Points]) {
-        todo!()
+        self.changed = true;
     }
 
     fn level_changed(&mut self, _level: u64) {
-        todo!()
+        self.changed = true;
     }
 
-    fn status_changed(&mut self, _status: GameStatus) {
-        todo!()
+    fn status_changed(&mut self, status: GameStatus) {
+        self.cache.modal = match status {
+            GameStatus::Paused => Some(&self.config.modals.paused),
+            GameStatus::Ended => Some(&self.config.modals.game_over),
+            _ => None,
+        };
+        self.changed = true;
     }
 
     fn lines_changed(&mut self, _lines: u64, _indices: &[usize]) {
-        todo!()
+        self.changed = true;
     }
 
     fn process(&mut self, _delta: Duration) {
-        todo!()
+        if self.changed {
+            let mut buffer = RefCow::Borrowed(&self.buffer);
+            if let Some(bitmap) = self.cache.modal {
+                buffer.to_mut().draw(bitmap, self.config.positions.modal);
+            }
+            self.matrix_display.draw(&buffer.buf);
+        }
+        self.changed = false;
     }
 
-    fn animation_frame(&mut self, _delta: Duration) {
-        todo!()
-    }
+    fn animation_frame(&mut self, _delta: Duration) {}
 
     fn lines_animation(&self) -> bool {
-        todo!()
+        false
     }
 }

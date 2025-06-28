@@ -1,17 +1,12 @@
 use tetris_core::block::{BlockId, FallingBlock, HoldBlock};
 
-pub struct GameBlocks<
-    const BLOCK_QUEUE_LENGTH: usize,
-    const BLOCK_CUBE_COUNT: usize,
-> {
+pub struct GameBlocks<const BLOCK_QUEUE_LENGTH: usize> {
     pub queue: [BlockId; BLOCK_QUEUE_LENGTH],
-    pub falling: FallingBlock<BLOCK_CUBE_COUNT>,
+    pub falling: FallingBlock,
     pub hold: HoldBlock,
 }
 
-impl<const BLOCK_QUEUE_LENGTH: usize, const BLOCK_CUBE_COUNT: usize>
-    GameBlocks<BLOCK_QUEUE_LENGTH, BLOCK_CUBE_COUNT>
-{
+impl<const BLOCK_QUEUE_LENGTH: usize> GameBlocks<BLOCK_QUEUE_LENGTH> {
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -22,8 +17,8 @@ impl<const BLOCK_QUEUE_LENGTH: usize, const BLOCK_CUBE_COUNT: usize>
     }
 }
 
-impl<const BLOCK_QUEUE_LENGTH: usize, const BLOCK_CUBE_COUNT: usize> Default
-    for GameBlocks<BLOCK_QUEUE_LENGTH, BLOCK_CUBE_COUNT>
+impl<const BLOCK_QUEUE_LENGTH: usize> Default
+    for GameBlocks<BLOCK_QUEUE_LENGTH>
 {
     fn default() -> Self {
         Self::new()

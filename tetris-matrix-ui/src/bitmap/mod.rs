@@ -1,14 +1,16 @@
+extern crate std;
+
 mod types;
 
 use core::fmt::{self, Debug};
 
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
-use tetris_core::utils::{max_usize, min_i16, min_usize};
-use tetris_core::{Vec2I, Vec2U};
+use tetris_core::utils::{max_i16, max_usize, min_i16, min_usize};
+use tetris_core::{ConstMap, Vec2I, Vec2U};
 pub use types::*;
 
-use crate::constants::UI_BLOCK_CUBE_SIZE;
+use crate::constants::{UI_BLOCK_CUBE_SIZE, UI_CHAR_GAP, UI_CHAR_MIN_WIDTH};
 use crate::rectangle::Rectangle;
 
 #[derive(Clone, PartialEq, Eq)]
@@ -103,7 +105,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     #[must_use]
     pub const fn filled(color_id: ColorId) -> Self {
-        Self::from_buf([[Some(color_id); X]; Y])
+        Self::new([[Some(color_id); X]; Y], Rectangle::full(Vec2U::new(X, Y)))
     }
 
     #[must_use]
@@ -136,7 +138,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        self.content = Rectangle::new(Vec2U::ZERO, Vec2U::new(X, Y));
+        self.content = Rectangle::full(Vec2U::new(X, Y));
         self
     }
 
@@ -175,7 +177,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 });
             });
         });
-        self.content = Rectangle::new(Vec2U::ZERO, Vec2U::new(X, Y));
+        self.content = Rectangle::full(Vec2U::new(X, Y));
         self
     }
 
@@ -205,11 +207,21 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         other: &Bitmap<OTHER_X, OTHER_Y>,
         position: Vec2I,
     ) -> Self {
+        self.insert_bitmap(other, position);
+        self.content = Self::content_area(&self.buf);
+        self
+    }
+
+    const fn insert_bitmap<const OTHER_X: usize, const OTHER_Y: usize>(
+        &mut self,
+        other: &Bitmap<OTHER_X, OTHER_Y>,
+        position: Vec2I,
+    ) {
         const_for!(y in 0..other.content.size.y => {
             const_for!(x in 0..other.content.size.x => {
                 let pos = Vec2U::new(x, y)
-                    .translated(other.content.position.as_vec2i())
                     .as_vec2i()
+                    .translated(other.content.position.as_vec2i())
                     .translated(position);
                 if Vec2U::new(X, Y).valid_position(pos)
                     && other.buf[y][x].is_some()
@@ -219,19 +231,43 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
+    }
+
+    #[must_use]
+    pub const fn insert_text<const N: usize>(
+        mut self,
+        text: &'static str,
+        font: &ConstMap<CharBitmap, N>,
+        position: Vec2I,
+        color_id: ColorId,
+    ) -> Self {
+        let mut offset = Vec2I::ZERO;
+        const_for!(i in 0..text.len() => {
+            let c = text.as_bytes()[i] as char;
+            if let Some(letter) = font.get(c) {
+                let char_width = letter.content.size.x;
+                let padding = UI_CHAR_MIN_WIDTH as i16 - char_width as i16;
+                offset.x += max_i16(padding, 0);
+                let colored = letter.colored(color_id);
+                self.insert_bitmap(&colored, offset.translated(position));
+                offset.x += (char_width + UI_CHAR_GAP) as i16;
+            }
+        });
+        self.content = Self::content_area(&self.buf);
         self
     }
 
     #[must_use]
-    pub const fn colored(mut self, color_id: ColorId) -> Self {
+    pub const fn colored(&self, color_id: ColorId) -> Self {
+        let mut colored_buf = self.buf;
         const_for!(y in 0..Y => {
             const_for!(x in 0..X => {
-                if self.buf[y][x].is_some() {
-                    self.buf[y][x] = Some(color_id);
+                if colored_buf[y][x].is_some() {
+                    colored_buf[y][x] = Some(color_id);
                 }
             });
         });
-        self
+        Self::new(colored_buf, self.content)
     }
 
     #[must_use]

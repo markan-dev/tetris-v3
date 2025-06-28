@@ -1,57 +1,27 @@
 use super::BlockId;
 use crate::Vec2I;
 
-#[derive(Debug, PartialEq, Eq, Clone)]
-pub struct FallingBlock<const N: usize> {
-    pub points: [Vec2I; N],
+#[derive(Debug, PartialEq, Eq, Clone, Default)]
+pub struct FallingBlock {
     pub id: BlockId,
     pub position: Vec2I,
     pub rotation: usize,
+    pub ghost_y_offset: Option<u8>,
 }
 
-impl<const N: usize> FallingBlock<N> {
+impl FallingBlock {
     #[must_use]
-    pub const fn new(id: BlockId, points: [Vec2I; N], position: Vec2I) -> Self {
+    pub const fn new(
+        id: BlockId,
+        position: Vec2I,
+        rotation: usize,
+        ghost_y_offset: Option<u8>,
+    ) -> Self {
         Self {
             id,
-            points,
             position,
-            rotation: 0,
+            rotation,
+            ghost_y_offset,
         }
-    }
-}
-
-impl<const N: usize> Default for FallingBlock<N> {
-    fn default() -> Self {
-        Self {
-            id: BlockId::default(),
-            points: [Vec2I::ZERO; N],
-            position: Vec2I::ZERO,
-            rotation: 0,
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use pretty_assertions::assert_eq;
-
-    use super::*;
-    use crate::points;
-
-    #[test]
-    fn test_new() {
-        let id = BlockId(2);
-        let points = points![(1, 2), (3, 4)];
-        let position = Vec2I::new(2, 7);
-        let falling_block = FallingBlock::new(id, points, position);
-
-        let expected_falling_block = FallingBlock {
-            points,
-            id,
-            position,
-            rotation: 0,
-        };
-        assert_eq!(falling_block, expected_falling_block);
     }
 }

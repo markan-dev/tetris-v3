@@ -2,7 +2,7 @@ use tetris_core::Vec2I;
 
 use crate::bitmap::BlockBitmap;
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct UiBlock {
     pub filled: BlockBitmap,
     pub outline: BlockBitmap,

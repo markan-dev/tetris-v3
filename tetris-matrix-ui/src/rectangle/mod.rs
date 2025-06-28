@@ -15,6 +15,11 @@ impl Rectangle {
     }
 
     #[must_use]
+    pub const fn full(size: Vec2U) -> Self {
+        Self::new(Vec2U::ZERO, size)
+    }
+
+    #[must_use]
     pub const fn translated(self, position: Vec2I) -> Self {
         Self::new(self.position.translated(position), self.size)
     }

@@ -8,7 +8,7 @@ use tetris_core::utils::Translate;
 use tetris_core::{ScoredAction, Vec2I};
 
 use crate::game::state::{GameBlocks, GameState};
-use crate::game::{GameComponents, GameConfig, GameOptions};
+use crate::game::{GameCache, GameComponents, GameConfig, GameOptions};
 
 pub struct GameImpl<
     'a,
@@ -21,16 +21,12 @@ pub struct GameImpl<
 > {
     config: &'a GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT>,
     cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH>,
-    blocks: GameBlocks<BLOCK_QUEUE_LENGTH, BLOCK_CUBE_COUNT>,
+    blocks: GameBlocks<BLOCK_QUEUE_LENGTH>,
     state: GameState,
+    cache: GameCache<BLOCK_CUBE_COUNT>,
 }
 
 #[must_use]
-#[allow(
-    clippy::cast_sign_loss,
-    clippy::cast_possible_wrap,
-    clippy::cast_possible_truncation
-)]
 const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
     ((initial_rotation + MAX_BLOCK_ROTATION) as i16 + by) as usize
         % MAX_BLOCK_ROTATION
@@ -66,6 +62,7 @@ impl<
             cp,
             blocks: GameBlocks::new(),
             state: GameState::new(options),
+            cache: GameCache::default(),
         };
         game.initialize();
         game
@@ -73,7 +70,7 @@ impl<
 
     fn initialize(&mut self) {
         let id = self.cp.blocks_bag.next();
-        self.generate_block(id);
+        self.generate_block(id, false);
         self.blocks.queue.fill_with(|| self.cp.blocks_bag.next());
         self.update_tick_duration();
         self.cp.ui.level_changed(self.state.level);
@@ -85,10 +82,14 @@ impl<
         self.state.tick_timer.duration = tick_duration;
     }
 
-    fn generate_block(&mut self, id: BlockId) {
-        let points = *self.config.block_points.points(id, 0);
-        let (position, is_valid) = self.initial_position(points);
-        self.blocks.falling = FallingBlock::new(id, points, position);
+    fn generate_block(&mut self, id: BlockId, update_ui: bool) {
+        self.cache.falling_block = *self.config.block_points.points(id, 0);
+        let (position, is_valid) = self.initial_position();
+        self.blocks.falling = FallingBlock::new(id, position, 0, None);
+        self.update_ghost();
+        if update_ui {
+            self.falling_block_changed();
+        }
         if !is_valid {
             self.state.status = GameStatus::Ended;
             self.cp.ui.status_changed(self.state.status);
@@ -103,20 +104,24 @@ impl<
             let next = self.blocks.queue[0];
             self.blocks.queue.rotate_left(1);
             *self.blocks.queue.last_mut().unwrap() = new_id;
-            self.blocks_queue_changed();
+            self.cp.ui.blocks_queue_changed(&self.blocks.queue);
             next
         };
-        self.generate_block(id);
+        self.generate_block(id, true);
     }
 
-    fn initial_position(
-        &self,
-        points: [Vec2I; BLOCK_CUBE_COUNT],
-    ) -> (Vec2I, bool) {
+    fn initial_position(&self) -> (Vec2I, bool) {
         let mut pos = self.config.initial_block_position;
-        let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
+        let min_y = self
+            .cache
+            .falling_block
+            .iter()
+            .map(|p| p.y)
+            .min()
+            .unwrap_or(0);
         let valid = loop {
-            let valid = self.cp.board.points_valid(&points.translate(pos));
+            let points = self.cache.falling_block.translate(pos);
+            let valid = self.cp.board.points_valid(&points);
             if !valid && min_y + pos.y > 0 {
                 pos.y -= 1;
             } else {
@@ -128,16 +133,14 @@ impl<
 
     fn insert_block(&mut self) {
         let falling_block = self
-            .blocks
-            .falling
-            .points
+            .cache
+            .falling_block
             .translate(self.blocks.falling.position);
         self.cp
             .board
             .insert_block(&falling_block, self.blocks.falling.id);
     }
 
-    #[allow(clippy::cast_possible_truncation)]
     fn collapse_lines(&mut self) {
         let line_indices = self.cp.board.collapse_lines();
         let line_count = line_indices.len() as u8;
@@ -196,7 +199,7 @@ impl<
 
     fn can_move_by(&self, by: Vec2I) -> bool {
         let position = self.blocks.falling.position + by;
-        let translated = self.blocks.falling.points.translate(position);
+        let translated = self.cache.falling_block.translate(position);
         self.cp.board.points_valid(&translated)
     }
 
@@ -210,16 +213,12 @@ impl<
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        while self
-            .cp
-            .board
-            .points_valid(&self.blocks.falling.points.translate(
-                self.blocks.falling.position + Vec2I::new(0, distance + 1),
-            ))
-        {
+        let points = self.cache.falling_block;
+        while self.cp.board.points_valid(&points.translate(
+            self.blocks.falling.position + Vec2I::new(0, distance + 1),
+        )) {
             distance += 1;
         }
         distance as u8
@@ -237,33 +236,27 @@ impl<
         self.collapse_lines();
         self.blocks.hold.reset();
         self.generate_new_block();
-        self.falling_block_changed(false);
     }
 
     fn perform_soft_drop(&mut self) {
         if self.can_move_by(Vec2I::DOWN) {
             self.blocks.falling.position.y += 1;
-            self.falling_block_changed(true);
+            self.falling_block_changed();
         } else {
             self.place_falling_block();
         }
     }
 
-    fn falling_block_changed(&mut self, cover_previous: bool) {
-        let ghost_y_offset = self
+    fn update_ghost(&mut self) {
+        self.blocks.falling.ghost_y_offset = self
             .state
             .ghost_enabled
             .then_some(self.hard_drop_distance());
-        self.cp.ui.falling_block_changed(
-            self.blocks.falling.id,
-            self.blocks.falling.rotation,
-            ghost_y_offset,
-            cover_previous,
-        );
     }
 
-    fn blocks_queue_changed(&mut self) {
-        self.cp.ui.blocks_queue_changed(self.blocks.queue);
+    fn falling_block_changed(&mut self) {
+        let block = self.blocks.falling.clone();
+        self.cp.ui.falling_block_changed(block);
     }
 }
 
@@ -296,7 +289,8 @@ impl<
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
             self.blocks.falling.position += shift_vec;
-            self.falling_block_changed(true);
+            self.update_ghost();
+            self.falling_block_changed();
         }
     }
 
@@ -304,8 +298,9 @@ impl<
         let new_rotation = next_rotation(self.blocks.falling.rotation, by);
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
             self.blocks.falling.rotation = new_rotation;
-            self.blocks.falling.points = rotated_points;
-            self.falling_block_changed(true);
+            self.cache.falling_block = rotated_points;
+            self.update_ghost();
+            self.falling_block_changed();
         }
     }
 
@@ -315,7 +310,7 @@ impl<
             self.place_falling_block();
         } else {
             self.blocks.falling.position.y += i16::from(distance);
-            self.falling_block_changed(true);
+            self.falling_block_changed();
             self.add_points(&[ScoredAction::HardDrop(distance)], None);
             if lock {
                 self.place_falling_block();
@@ -335,11 +330,10 @@ impl<
             let id = self.blocks.falling.id;
             self.cp.ui.hold_block_changed(id);
             if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
-                self.generate_block(held_block_id);
+                self.generate_block(held_block_id, true);
             } else {
                 self.generate_new_block();
             }
-            self.falling_block_changed(true);
             self.state.tick_timer.reset();
         }
     }
@@ -348,8 +342,8 @@ impl<
         self.state.status = GameStatus::Active;
         self.cp.ui.board_changed(self.cp.board.points());
         self.cp.ui.lines_changed(self.state.lines, &[]);
-        self.blocks_queue_changed();
-        self.falling_block_changed(false);
+        self.cp.ui.blocks_queue_changed(&self.blocks.queue);
+        self.falling_block_changed();
     }
 
     fn pause(&mut self) {
@@ -433,8 +427,9 @@ mod tests {
     fn test_new() {
         let expected_falling_block = FallingBlock::new(
             BlockId(0),
-            POINTS,
             CONFIG.initial_block_position,
+            0,
+            None,
         );
 
         with_game(|game| {
