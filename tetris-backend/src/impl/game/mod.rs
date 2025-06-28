@@ -1,3 +1,4 @@
+use core::mem;
 use core::time::Duration;
 
 use tetris_core::arrayvec::ArrayVec;
@@ -101,9 +102,8 @@ impl<
         let id = if BLOCK_QUEUE_LENGTH == 0 {
             new_id
         } else {
-            let next = self.blocks.queue[0];
+            let next = mem::replace(&mut self.blocks.queue[0], new_id);
             self.blocks.queue.rotate_left(1);
-            *self.blocks.queue.last_mut().unwrap() = new_id;
             self.cp.ui.blocks_queue_changed(&self.blocks.queue);
             next
         };
@@ -120,7 +120,7 @@ impl<
             .min()
             .unwrap_or(0);
         let valid = loop {
-            let points = self.cache.falling_block.translate(pos);
+            let points = self.cache.falling_block.translated(pos);
             let valid = self.cp.board.points_valid(&points);
             if !valid && min_y + pos.y > 0 {
                 pos.y -= 1;
@@ -132,13 +132,9 @@ impl<
     }
 
     fn insert_block(&mut self) {
-        let falling_block = self
-            .cache
-            .falling_block
-            .translate(self.blocks.falling.position);
-        self.cp
-            .board
-            .insert_block(&falling_block, self.blocks.falling.id);
+        let position = self.blocks.falling.position;
+        let block = self.cache.falling_block.translated(position);
+        self.cp.board.insert_block(&block, self.blocks.falling.id);
     }
 
     fn collapse_lines(&mut self) {
@@ -199,7 +195,7 @@ impl<
 
     fn can_move_by(&self, by: Vec2I) -> bool {
         let position = self.blocks.falling.position + by;
-        let translated = self.cache.falling_block.translate(position);
+        let translated = self.cache.falling_block.translated(position);
         self.cp.board.points_valid(&translated)
     }
 
@@ -209,17 +205,17 @@ impl<
     ) -> Option<[Vec2I; BLOCK_CUBE_COUNT]> {
         let id = self.blocks.falling.id;
         let rotated = *self.config.block_points.points(id, new_rotation);
-        let translated = rotated.translate(self.blocks.falling.position);
+        let translated = rotated.translated(self.blocks.falling.position);
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
 
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        let points = self.cache.falling_block;
-        while self.cp.board.points_valid(&points.translate(
-            self.blocks.falling.position + Vec2I::new(0, distance + 1),
-        )) {
+        let position = self.blocks.falling.position + Vec2I::new(0, 1);
+        let mut points = self.cache.falling_block.translated(position);
+        while self.cp.board.points_valid(&points) {
             distance += 1;
+            points = points.translated(Vec2I::new(0, 1));
         }
         distance as u8
     }
@@ -249,10 +245,9 @@ impl<
     }
 
     fn generate_ghost(&mut self) {
-        self.blocks.falling.ghost_y_offset = self
-            .state
-            .ghost_enabled
-            .then_some(self.hard_drop_distance());
+        let distance = self.hard_drop_distance();
+        let offset = self.state.ghost_enabled.then_some(distance);
+        self.blocks.falling.ghost_y_offset = offset;
     }
 
     const fn move_ghost_up(&mut self, distance: u8) {

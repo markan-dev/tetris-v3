@@ -2,11 +2,11 @@ use crate::Vec2I;
 
 pub trait Translate {
     #[must_use]
-    fn translate(self, position: Vec2I) -> Self;
+    fn translated(self, position: Vec2I) -> Self;
 }
 
 impl<const N: usize> Translate for [Vec2I; N] {
-    fn translate(self, position: Vec2I) -> Self {
+    fn translated(self, position: Vec2I) -> Self {
         self.map(|p| p + position)
     }
 }
@@ -18,9 +18,9 @@ mod tests {
     use super::*;
     use crate::points;
     #[test]
-    fn test_translate() {
+    fn test_translated() {
         let list = points![(1, 2), (3, 4), (5, 6)];
-        let translated = list.translate(Vec2I::new(3, 5));
+        let translated = list.translated(Vec2I::new(3, 5));
         let expected = points![(4, 7), (6, 9), (8, 11)];
 
         assert_eq!(translated, expected);
