@@ -86,7 +86,7 @@ impl<
         self.cache.falling_block = *self.config.block_points.points(id, 0);
         let (position, is_valid) = self.initial_position();
         self.blocks.falling = FallingBlock::new(id, position, 0, None);
-        self.update_ghost();
+        self.generate_ghost();
         if update_ui {
             self.falling_block_changed();
         }
@@ -241,17 +241,24 @@ impl<
     fn perform_soft_drop(&mut self) {
         if self.can_move_by(Vec2I::DOWN) {
             self.blocks.falling.position.y += 1;
+            self.move_ghost_up(1);
             self.falling_block_changed();
         } else {
             self.place_falling_block();
         }
     }
 
-    fn update_ghost(&mut self) {
+    fn generate_ghost(&mut self) {
         self.blocks.falling.ghost_y_offset = self
             .state
             .ghost_enabled
             .then_some(self.hard_drop_distance());
+    }
+
+    const fn move_ghost_up(&mut self, distance: u8) {
+        if let Some(offset) = &mut self.blocks.falling.ghost_y_offset {
+            *offset -= distance;
+        }
     }
 
     fn falling_block_changed(&mut self) {
@@ -289,7 +296,7 @@ impl<
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
             self.blocks.falling.position += shift_vec;
-            self.update_ghost();
+            self.generate_ghost();
             self.falling_block_changed();
         }
     }
@@ -299,7 +306,7 @@ impl<
         if let Some(rotated_points) = self.can_rotate(new_rotation) {
             self.blocks.falling.rotation = new_rotation;
             self.cache.falling_block = rotated_points;
-            self.update_ghost();
+            self.generate_ghost();
             self.falling_block_changed();
         }
     }
@@ -310,6 +317,7 @@ impl<
             self.place_falling_block();
         } else {
             self.blocks.falling.position.y += i16::from(distance);
+            self.move_ghost_up(distance);
             self.falling_block_changed();
             self.add_points(&[ScoredAction::HardDrop(distance)], None);
             if lock {

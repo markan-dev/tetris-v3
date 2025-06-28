@@ -1,10 +1,9 @@
 use tetris_core::block::FallingBlock;
 
-use crate::bitmap::{BoardBitmap, ModalBitmap};
+use crate::bitmap::ModalBitmap;
 
 #[derive(Default)]
 pub struct UiCache<'a> {
-    pub board: BoardBitmap,
-    pub falling_block: FallingBlock,
+    pub falling_block: Option<FallingBlock>,
     pub modal: Option<&'a ModalBitmap>,
 }

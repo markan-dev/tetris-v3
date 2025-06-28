@@ -2,7 +2,6 @@ use core::time::Duration;
 
 use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::game::GameStatus;
-use tetris_core::nostd_cow::RefCow;
 use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
 
@@ -75,7 +74,10 @@ impl<const BLOCK_COUNT: usize>
         self.changed = true;
     }
 
-    fn falling_block_changed(&mut self, _block: FallingBlock) {}
+    fn falling_block_changed(&mut self, block: FallingBlock) {
+        self.cache.falling_block = Some(block);
+        self.changed = true;
+    }
 
     fn blocks_queue_changed(
         &mut self,
@@ -113,9 +115,21 @@ impl<const BLOCK_COUNT: usize>
 
     fn process(&mut self, _delta: Duration) {
         if self.changed {
-            let mut buffer = RefCow::Borrowed(&self.buffer);
+            let mut buffer = self.buffer.clone();
+            if let Some(block) = self.cache.falling_block.clone() {
+                let bitmap = self.config.blocks.block(block.id, block.rotation);
+                let scale = UI_BLOCK_CUBE_SIZE as i16;
+                let position = self.config.positions.board
+                    + block.position.translated(bitmap.offset).scaled(scale);
+
+                buffer.draw(&bitmap.filled, position);
+                if let Some(offset) = block.ghost_y_offset {
+                    let offset = Vec2I::new(0, i16::from(offset)).scaled(scale);
+                    buffer.draw(&bitmap.outline, position + offset);
+                }
+            }
             if let Some(bitmap) = self.cache.modal {
-                buffer.to_mut().draw(bitmap, self.config.positions.modal);
+                buffer.draw(bitmap, self.config.positions.modal);
             }
             self.matrix_display.draw(&buffer.buf);
         }
