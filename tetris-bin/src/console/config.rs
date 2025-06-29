@@ -4,7 +4,7 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{ConstMap, Vec2I, points};
+use tetris_backend::core::{Axis, ConstMap, Vec2I, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -12,8 +12,8 @@ use tetris_backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
-use tetris_matrix_ui::animation::UiAnimationConfig;
 use tetris_matrix_ui::animation::linear::LinearAnimationConfig;
+use tetris_matrix_ui::animation::{AnimationFramesConfig, UiAnimationConfig};
 use tetris_matrix_ui::bitmap::{Bitmap, CharBitmap};
 use tetris_matrix_ui::config::{
     UiBitmapPositions,
@@ -73,17 +73,22 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     animation: UiAnimationConfig {
         lines: LinearAnimationConfig {
-            frame_duration: Duration::from_millis(15),
+            frame_duration: Duration::from_millis(10),
+            initial_position: Vec2I::new(17, 0),
+            axis: Axis::X,
             step: 1,
-            max: 30,
         },
-        lines_frame_segment: Bitmap::filled(ColorId::BLACK),
         lines_bar: LinearAnimationConfig {
             frame_duration: Duration::from_millis(50),
+            initial_position: Vec2I::new(13, 62),
+            axis: Axis::Y,
             step: -1,
-            max: 31,
         },
-        lines_bar_frame: Bitmap::filled(ColorId(4)),
+        frames: AnimationFramesConfig {
+            lines: Bitmap::filled(ColorId::BLACK),
+            lines_bar: Bitmap::filled(ColorId(4)),
+            lines_bar_mask: Bitmap::filled(ColorId::BLACK),
+        },
     },
     block_colors: BLOCK_COLORS,
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
@@ -120,11 +125,11 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     positions: UiBitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
-        lines_bar: Vec2I::new(13, 32),
         modal: Vec2I::new(0, 26),
         board: Vec2I::new(17, 0),
         block_queue: Vec2I::new(48, 1),
         score: Vec2I::new(50, 44),
+        lines_bar_mask: Vec2I::new(13, 32),
     },
 };
 

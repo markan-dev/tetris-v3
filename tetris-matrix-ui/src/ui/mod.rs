@@ -6,14 +6,16 @@ use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
 
 use crate::animation::Animation;
-use crate::bitmap::{Bitmap, BlockCubeBitmap};
+use crate::bitmap::BlockCubeBitmap;
 use crate::config::UiConfig;
 use crate::constants::{
     UI_BLOCK_CUBE_SIZE,
     UI_BLOCK_QUEUE_LENGTH,
     UI_BOARD_HEIGHT,
     UI_BOARD_WIDTH,
+    UI_LINES_ANIMATION_LENGTH,
     UI_LINES_BAR_LENGTH,
+    UI_LINES_BAR_SEGMENT_LENGTH,
     UI_MATRIX_HEIGHT,
     UI_MATRIX_WIDTH,
 };
@@ -25,7 +27,7 @@ use crate::{UiBuffer, UiCache};
 pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
     config: &'a UiConfig<BLOCK_COUNT>,
     matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
-    buffer: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
+    buf: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
     cache: UiCache<'a>,
     state: UiState<'a>,
 }
@@ -42,10 +44,15 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         Self {
             config,
             matrix_display,
-            buffer,
+            buf: buffer,
             cache: UiCache::default(),
             state: UiState::new(&config.animation, options),
         }
+    }
+
+    const fn board_position(&self, position: Vec2I) -> Vec2I {
+        let offset = position.scaled(UI_BLOCK_CUBE_SIZE as i16);
+        self.config.positions.board.translated(offset)
     }
 
     fn draw_top_layer(&self, buffer: &mut UiBuffer<64, 64>) {
@@ -53,14 +60,11 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             && !self.lines_animation()
         {
             let bitmap = self.config.blocks.block(block.id, block.rotation);
-            let scale = UI_BLOCK_CUBE_SIZE as i16;
-            let position = self.config.positions.board
-                + block.position.translated(bitmap.offset).scaled(scale);
-
-            buffer.draw(&bitmap.filled, position);
+            let falling_pos = block.position + bitmap.offset;
+            buffer.draw(&bitmap.filled, self.board_position(falling_pos));
             if let Some(offset) = block.ghost_y_offset {
-                let offset = Vec2I::new(0, i16::from(offset)).scaled(scale);
-                buffer.draw(&bitmap.outline, position + offset);
+                let ghost_pos = falling_pos + Vec2I::new(0, i16::from(offset));
+                buffer.draw(&bitmap.outline, self.board_position(ghost_pos));
             }
         }
         if let Some(bitmap) = self.cache.modal {
@@ -75,7 +79,7 @@ impl<const BLOCK_COUNT: usize>
 {
     fn hold_block_changed(&mut self, id: BlockId) {
         let bitmap = self.config.centered_blocks.block(id);
-        self.buffer.draw(bitmap, self.config.positions.hold_block);
+        self.buf.draw(bitmap, self.config.positions.hold_block);
         self.state.changed = true;
     }
 
@@ -95,7 +99,7 @@ impl<const BLOCK_COUNT: usize>
                 let bitmap = BlockCubeBitmap::filled(color_id);
                 let position = self.config.positions.board
                     + Vec2U::new(x, y).scaled(UI_BLOCK_CUBE_SIZE).as_vec2i();
-                self.buffer.draw(&bitmap, position);
+                self.buf.draw(&bitmap, position);
             }
         }
         self.state.changed = true;
@@ -114,7 +118,7 @@ impl<const BLOCK_COUNT: usize>
             let bitmap = self.config.centered_blocks.block(id);
             let offset = Vec2U::new(0, i * bitmap.content.size.y).as_vec2i();
             let position = self.config.positions.block_queue + offset;
-            self.buffer.draw(bitmap, position);
+            self.buf.draw(bitmap, position);
         }
         self.state.changed = true;
     }
@@ -138,28 +142,16 @@ impl<const BLOCK_COUNT: usize>
 
     fn lines_changed(&mut self, lines: u64, indices: &[usize]) {
         if self.state.animation_enabled {
-            let max = self.config.animation.lines_bar.max;
-            let segment_size = max / UI_LINES_BAR_LENGTH;
-            let start = max
-                - 1
-                - (self.cache.lines % UI_LINES_BAR_LENGTH as u64) as usize
-                    * segment_size;
-            let end = max
-                - (lines % UI_LINES_BAR_LENGTH as u64) as usize * segment_size;
-            self.state.animation.lines_bar.start(start, end);
+            let from = lines_bar_index(self.cache.lines);
+            let to = lines_bar_index(lines);
+            self.state.animation.lines_bar.start(from, to);
             if !indices.is_empty() {
-                self.cache.animation_frames.lines = Bitmap::EMPTY;
-                for i in indices {
-                    self.cache.animation_frames.lines =
-                        self.cache.animation_frames.lines.clone().insert(
-                            &self.config.animation.lines_frame_segment,
-                            Vec2U::new(0, i * UI_BLOCK_CUBE_SIZE).as_vec2i(),
-                        );
-                }
-                self.state
-                    .animation
-                    .lines
-                    .start(0, UI_BOARD_WIDTH * UI_BLOCK_CUBE_SIZE - 1);
+                self.cache.lines_animation_frame_offsets = indices
+                    .iter()
+                    .map(|i| Vec2U::new(0, i * UI_BLOCK_CUBE_SIZE).as_vec2i())
+                    .collect();
+                let to = UI_LINES_ANIMATION_LENGTH - 1;
+                self.state.animation.lines.start(0, to);
             }
         }
         self.cache.lines = lines;
@@ -172,7 +164,7 @@ impl<const BLOCK_COUNT: usize>
             self.board_changed(points);
         }
         if self.state.changed {
-            let mut buffer = self.buffer.clone();
+            let mut buffer = self.buf.clone();
             self.draw_top_layer(&mut buffer);
             self.matrix_display.draw(&buffer.buf);
         }
@@ -180,18 +172,21 @@ impl<const BLOCK_COUNT: usize>
     }
 
     fn animation_frame(&mut self, delta: Duration) {
-        for frame_pos in self.state.animation.lines.frame_positions(delta) {
-            let offset = Vec2I::new(frame_pos as i16, 0);
-            let position = self.config.positions.board + offset;
-            let frame = &self.cache.animation_frames.lines;
-            self.buffer.draw(frame, position);
+        for position in self.state.animation.lines.frame_positions(delta) {
+            for offset in &self.cache.lines_animation_frame_offsets {
+                let pos = position + *offset;
+                self.buf.draw(&self.config.animation.frames.lines, pos);
+            }
             self.state.changed = true;
         }
-        for frame_pos in self.state.animation.lines_bar.frame_positions(delta) {
-            let offset = Vec2I::new(0, frame_pos as i16);
-            let position = self.config.positions.lines_bar + offset;
-            let frame = &self.config.animation.lines_bar_frame;
-            self.buffer.draw(frame, position);
+        for pos in self.state.animation.lines_bar.frame_positions(delta) {
+            if pos == self.config.animation.lines_bar.initial_position {
+                self.buf.draw(
+                    &self.config.animation.frames.lines_bar_mask,
+                    self.config.positions.lines_bar_mask,
+                );
+            }
+            self.buf.draw(&self.config.animation.frames.lines_bar, pos);
             self.state.changed = true;
         }
     }
@@ -199,4 +194,9 @@ impl<const BLOCK_COUNT: usize>
     fn lines_animation(&self) -> bool {
         self.state.animation.lines.active()
     }
+}
+
+const fn lines_bar_index(lines: u64) -> usize {
+    let progress = lines as usize % UI_LINES_BAR_LENGTH;
+    progress * UI_LINES_BAR_SEGMENT_LENGTH
 }

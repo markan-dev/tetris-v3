@@ -1,7 +1,3 @@
-# clearing lines_bar
-
-# refactor
-
 # rendering score and level
 
 # Ui
