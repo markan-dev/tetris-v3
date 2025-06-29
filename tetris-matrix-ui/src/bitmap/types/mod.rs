@@ -1,8 +1,7 @@
 use crate::bitmap::Bitmap;
 use crate::constants::{
+    UI_BLOCK_CUBE_COUNT,
     UI_BLOCK_CUBE_SIZE,
-    UI_BLOCK_HEIGHT,
-    UI_BLOCK_WIDTH,
     UI_CENTERED_BLOCK_HEIGHT,
     UI_CENTERED_BLOCK_WIDTH,
     UI_CHAR_HEIGHT,
@@ -21,7 +20,7 @@ use crate::constants::{
 };
 
 pub type BlockCubeBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
-pub type BlockBitmap = Bitmap<UI_BLOCK_WIDTH, UI_BLOCK_HEIGHT>;
+pub type BlockBitmap = Bitmap<{ UI_BLOCK_CUBE_SIZE * UI_BLOCK_CUBE_COUNT }>;
 pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type CenteredBlockBitmap =

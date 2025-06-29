@@ -29,7 +29,9 @@ impl<'a, const N: usize> LinearAnimation<'a, N> {
     }
 
     pub const fn start(&mut self, from: usize, to: usize) {
-        self.cur = from;
+        if !self.active {
+            self.cur = from;
+        }
         self.end = to;
         self.active = true;
     }

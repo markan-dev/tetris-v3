@@ -13,19 +13,17 @@ use crate::constants::{
     UI_BLOCK_QUEUE_LENGTH,
     UI_BOARD_HEIGHT,
     UI_BOARD_WIDTH,
-    UI_CHAR_GAP,
+    UI_DIGIT_GAP,
     UI_DIGIT_HEIGHT,
     UI_DIGIT_WIDTH,
-    UI_LEVEL_LINE_LENGTH,
-    UI_LEVEL_VALUE_MAX_LENGTH,
+    UI_LEVEL_MAX_LENGTH,
     UI_LINES_ANIMATION_LENGTH,
     UI_LINES_BAR_ANIMATION_LENGTH,
     UI_LINES_BAR_LENGTH,
-    UI_LINES_BAR_SEGMENT_LENGTH,
     UI_MATRIX_HEIGHT,
     UI_MATRIX_WIDTH,
-    UI_SCORE_LINE_LENGTH,
-    UI_SCORE_VALUE_MAX_LENGTH,
+    UI_SCORE_MAX_LENGTH,
+    UI_VALUE_LINE_LENGTH,
 };
 use crate::matrix_display::MatrixDisplay;
 use crate::options::UiOptions;
@@ -78,6 +76,15 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         if let Some(bitmap) = self.cache.modal {
             buffer.draw(bitmap, self.config.positions.modal);
         }
+    }
+
+    fn draw_value<const N: usize>(&mut self, value: u64, position: Vec2I) {
+        for (i, bitmap) in self.config.digits.get::<N>(value) {
+            let offset = digit_offset(i, UI_VALUE_LINE_LENGTH);
+            let position = position + offset;
+            self.buf.draw(bitmap, position);
+        }
+        self.state.changed = true;
     }
 
     fn draw_lines_animation(&mut self, delta: Duration) {
@@ -194,25 +201,17 @@ impl<const BLOCK_COUNT: usize>
     }
 
     fn score_changed(&mut self, score: u64, _points: &[Points]) {
-        for (i, bitmap) in
-            self.config.digits.get::<UI_SCORE_VALUE_MAX_LENGTH>(score)
-        {
-            let offset = digit_offset(i, UI_SCORE_LINE_LENGTH);
-            let position = self.config.positions.score + offset;
-            self.buf.draw(bitmap, position);
-        }
-        self.state.changed = true;
+        self.draw_value::<UI_SCORE_MAX_LENGTH>(
+            score,
+            self.config.positions.score,
+        );
     }
 
     fn level_changed(&mut self, level: u64) {
-        for (i, bitmap) in
-            self.config.digits.get::<UI_LEVEL_VALUE_MAX_LENGTH>(level)
-        {
-            let offset = digit_offset(i, UI_LEVEL_LINE_LENGTH);
-            let position = self.config.positions.level + offset;
-            self.buf.draw(bitmap, position);
-        }
-        self.state.changed = true;
+        self.draw_value::<UI_LEVEL_MAX_LENGTH>(
+            level,
+            self.config.positions.level,
+        );
     }
 
     fn status_changed(&mut self, status: GameStatus) {
@@ -262,13 +261,13 @@ impl<const BLOCK_COUNT: usize>
 
 const fn lines_bar_index(lines: u64) -> usize {
     let progress = lines as usize % UI_LINES_BAR_LENGTH;
-    progress * UI_LINES_BAR_SEGMENT_LENGTH
+    progress * UI_LINES_BAR_ANIMATION_LENGTH / UI_LINES_BAR_LENGTH
 }
 
 const fn digit_offset(index: usize, line_length: usize) -> Vec2I {
     Vec2U::new(
-        index % line_length * (UI_DIGIT_WIDTH + UI_CHAR_GAP),
-        index / line_length * (UI_DIGIT_HEIGHT + UI_CHAR_GAP),
+        index % line_length * (UI_DIGIT_WIDTH + UI_DIGIT_GAP),
+        index / line_length * (UI_DIGIT_HEIGHT + UI_DIGIT_GAP),
     )
     .as_vec2i()
 }

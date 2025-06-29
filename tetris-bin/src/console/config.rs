@@ -67,7 +67,7 @@ pub const BLOCK_COLORS: [ColorId; BLOCK_COUNT] = [
 ];
 
 pub const UI_OPTIONS: UiOptions = UiOptions {
-    animations_enabled: false,
+    animations_enabled: true,
 };
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
