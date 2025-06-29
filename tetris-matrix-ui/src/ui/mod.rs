@@ -58,7 +58,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     const fn board_position(&self, position: Vec2I) -> Vec2I {
         let offset = position.scaled(UI_BLOCK_CUBE_SIZE as i16);
-        self.config.positions.board.translated(offset)
+        self.config.positions.board + offset
     }
 
     fn draw_top_layer(&self, buffer: &mut UiBuffer<64, 64>) {
@@ -174,8 +174,7 @@ impl<const BLOCK_COUNT: usize>
                     self.config.block_colors[id]
                 });
                 let bitmap = BlockCubeBitmap::filled(color_id);
-                let position = self.config.positions.board
-                    + Vec2U::new(x, y).scaled(UI_BLOCK_CUBE_SIZE).as_vec2i();
+                let position = self.board_position(Vec2U::new(x, y).as_vec2i());
                 self.buf.draw(&bitmap, position);
             }
         }
