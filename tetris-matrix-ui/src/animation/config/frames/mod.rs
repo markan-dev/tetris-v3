@@ -6,6 +6,7 @@ use crate::bitmap::{
 
 pub struct AnimationFramesConfig {
     pub lines: LinesAnimationFrameBitmap,
-    pub lines_bar: LinesBarAnimationFrameBitmap,
     pub lines_bar_mask: LinesBarAnimationMaskBitmap,
+    pub lines_bar_segment: LinesBarAnimationFrameBitmap,
+    pub lines_bar_segment_mask: LinesBarAnimationFrameBitmap,
 }

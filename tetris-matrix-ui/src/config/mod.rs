@@ -11,12 +11,14 @@ pub use centered_blocks::*;
 pub use modals::*;
 use tetris_core::ui::ColorId;
 
+use crate::Digits;
 use crate::animation::UiAnimationConfig;
 use crate::bitmap::BackgroundBitmap;
 
-pub struct UiConfig<const BLOCK_COUNT: usize> {
+pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
     pub animation: UiAnimationConfig,
-    pub block_colors: [ColorId; BLOCK_COUNT],
+    pub block_colors: &'a [ColorId; BLOCK_COUNT],
+    pub digits: &'a Digits,
     pub blocks: UiBlocks<BLOCK_COUNT>,
     pub centered_blocks: UiCenteredBlocks<BLOCK_COUNT>,
     pub modals: UiModals,

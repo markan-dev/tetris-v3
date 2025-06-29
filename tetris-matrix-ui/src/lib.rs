@@ -2,6 +2,7 @@
 
 mod buffer;
 mod cache;
+mod digits;
 mod matrix_display;
 mod options;
 mod rectangle;
@@ -9,6 +10,7 @@ mod ui;
 
 pub use buffer::*;
 pub use cache::*;
+pub use digits::*;
 pub use matrix_display::*;
 pub use options::*;
 pub use rectangle::*;

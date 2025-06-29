@@ -7,6 +7,8 @@ use crate::constants::{
     UI_CENTERED_BLOCK_WIDTH,
     UI_CHAR_HEIGHT,
     UI_CHAR_WIDTH,
+    UI_DIGIT_HEIGHT,
+    UI_DIGIT_WIDTH,
     UI_LINES_ANIMATION_FRAME_HEIGHT,
     UI_LINES_ANIMATION_FRAME_WIDTH,
     UI_LINES_BAR_ANIMATION_FRAME_HEIGHT,
@@ -25,6 +27,7 @@ pub type HoldBlockBitmap =
 pub type CenteredBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type CharBitmap = Bitmap<UI_CHAR_WIDTH, UI_CHAR_HEIGHT>;
+pub type DigitBitmap = Bitmap<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT>;
 pub type ModalBitmap = Bitmap<UI_MODAL_WIDTH, UI_MODAL_HEIGHT>;
 pub type BackgroundBitmap = Bitmap<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>;
 

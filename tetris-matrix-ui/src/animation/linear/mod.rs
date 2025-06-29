@@ -42,7 +42,7 @@ impl<const N: usize> Animation<N> for LinearAnimation<'_, N> {
             return positions;
         }
         for _ in 0..self.timer.tick_count(delta) {
-            let axis_offset = self.cur as i16 * self.config.step;
+            let axis_offset = self.cur as i16 * self.config.direction.i16();
             let offset = self.config.axis.vec2i(axis_offset);
             let position = self.config.initial_position + offset;
             positions.push(position);

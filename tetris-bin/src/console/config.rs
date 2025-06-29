@@ -4,7 +4,7 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{Axis, ConstMap, Vec2I, points};
+use tetris_backend::core::{Axis, ConstMap, Direction, Vec2I, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -23,7 +23,7 @@ use tetris_matrix_ui::config::{
     UiModals,
 };
 use tetris_matrix_ui::constants::UI_MODAL_HEIGHT;
-use tetris_matrix_ui::{UiOptions, bitmap};
+use tetris_matrix_ui::{Digits, UiOptions, bitmap};
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -67,7 +67,7 @@ pub const BLOCK_COLORS: [ColorId; BLOCK_COUNT] = [
 ];
 
 pub const UI_OPTIONS: UiOptions = UiOptions {
-    animations_enabled: true,
+    animations_enabled: false,
 };
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
@@ -76,21 +76,23 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
             frame_duration: Duration::from_millis(10),
             initial_position: Vec2I::new(17, 0),
             axis: Axis::X,
-            step: 1,
+            direction: Direction::Forward,
         },
         lines_bar: LinearAnimationConfig {
             frame_duration: Duration::from_millis(50),
             initial_position: Vec2I::new(13, 62),
             axis: Axis::Y,
-            step: -1,
+            direction: Direction::Backward,
         },
         frames: AnimationFramesConfig {
             lines: Bitmap::filled(ColorId::BLACK),
-            lines_bar: Bitmap::filled(ColorId(4)),
+            lines_bar_segment: Bitmap::filled(ColorId(4)),
+            lines_bar_segment_mask: Bitmap::filled(ColorId::BLACK),
             lines_bar_mask: Bitmap::filled(ColorId::BLACK),
         },
     },
-    block_colors: BLOCK_COLORS,
+    block_colors: &BLOCK_COLORS,
+    digits: &DIGITS,
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
     centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
     modals: UiModals {
@@ -293,7 +295,7 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const FONT: ConstMap<CharBitmap, 37> = ConstMap::new([
+pub const FONT: ConstMap<CharBitmap, 27> = ConstMap::new([
     (
         'A',
         bitmap!(
@@ -555,106 +557,6 @@ pub const FONT: ConstMap<CharBitmap, 37> = ConstMap::new([
         ),
     ),
     (
-        '0',
-        bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
-        '1',
-        bitmap!(
-            [0 . . . .]
-            [0 . . . .]
-            [0 . . . .]
-            [0 . . . .]
-            [0 . . . .]
-        ),
-    ),
-    (
-        '2',
-        bitmap!(
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
-            [0 . . . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
-        '3',
-        bitmap!(
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
-        '4',
-        bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
-        ),
-    ),
-    (
-        '5',
-        bitmap!(
-            [0 0 0 . .]
-            [0 . . . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
-        '6',
-        bitmap!(
-            [0 0 0 . .]
-            [0 . . . .]
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
-        '7',
-        bitmap!(
-            [0 0 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
-        ),
-    ),
-    (
-        '8',
-        bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
-        '9',
-        bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
-        ),
-    ),
-    (
         ' ',
         bitmap!(
             [. . . . .]
@@ -665,3 +567,79 @@ pub const FONT: ConstMap<CharBitmap, 37> = ConstMap::new([
         ),
     ),
 ]);
+
+const DIGITS: Digits = Digits::new(
+    ColorId(3),
+    [
+        bitmap!(
+            [0 0 0]
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [0 0 0]
+        ),
+        bitmap!(
+            [. . 0]
+            [. . 0]
+            [. . 0]
+            [. . 0]
+            [. . 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
+            [0 . .]
+            [0 0 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
+        ),
+        bitmap!(
+            [0 . 0]
+            [0 . 0]
+            [0 0 0]
+            [. . 0]
+            [. . 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [0 . .]
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [0 . .]
+            [0 0 0]
+            [0 . 0]
+            [0 0 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [. . 0]
+            [. . 0]
+            [. . 0]
+            [. . 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [0 . 0]
+            [0 0 0]
+            [0 . 0]
+            [0 0 0]
+        ),
+        bitmap!(
+            [0 0 0]
+            [0 . 0]
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
+        ),
+    ],
+);

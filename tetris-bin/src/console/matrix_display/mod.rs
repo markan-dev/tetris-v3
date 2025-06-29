@@ -1,9 +1,9 @@
 use std::{io, print, println};
 
-use crossterm::ExecutableCommand;
 use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{Clear, ClearType};
+use crossterm::{Command, ExecutableCommand};
 use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::MatrixDisplay;
 use thiserror::Error;
@@ -32,10 +32,8 @@ impl<'a, const X: usize, const Y: usize, const N: usize>
 
     #[must_use]
     pub fn new(colors: &'a [Color; N]) -> Self {
-        io::stdout()
-            .execute(Hide)
-            .map_err(ConsoleMatrixDisplayError::Io)
-            .unwrap();
+        clear_screen();
+        execute(Hide);
         Self { colors }
     }
 
@@ -52,10 +50,7 @@ impl<const X: usize, const Y: usize, const N: usize> MatrixDisplay<X, Y>
     for ConsoleMatrixDisplayImpl<'_, X, Y, N>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
-        io::stdout()
-            .execute(MoveTo(0, 0))
-            .map_err(ConsoleMatrixDisplayError::Io)
-            .unwrap();
+        execute(MoveTo(0, 0));
         for row in pixels {
             for c in row {
                 print!("{} ", self.pixel(*c));
@@ -66,16 +61,24 @@ impl<const X: usize, const Y: usize, const N: usize> MatrixDisplay<X, Y>
     }
 }
 
+#[cfg(not(debug_assertions))]
 impl<const X: usize, const Y: usize, const N: usize> Drop
     for ConsoleMatrixDisplayImpl<'_, X, Y, N>
 {
     fn drop(&mut self) {
-        io::stdout()
-            .execute(Clear(ClearType::All))
-            .map_err(ConsoleMatrixDisplayError::Io)
-            .unwrap()
-            .execute(MoveTo(0, 0))
-            .map_err(ConsoleMatrixDisplayError::Io)
-            .unwrap();
+        clear_screen();
+        execute(Show);
     }
+}
+
+fn clear_screen() {
+    execute(Clear(ClearType::All));
+    execute(MoveTo(0, 0));
+}
+
+fn execute(command: impl Command) {
+    io::stdout()
+        .execute(command)
+        .map_err(ConsoleMatrixDisplayError::Io)
+        .unwrap();
 }

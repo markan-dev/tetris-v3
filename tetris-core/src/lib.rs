@@ -3,6 +3,7 @@
 mod axis;
 mod board;
 mod const_map;
+mod direction;
 mod score_computer;
 mod tick_timer;
 mod vec2i;
@@ -11,6 +12,7 @@ mod vec2u;
 pub use axis::*;
 pub use board::*;
 pub use const_map::*;
+pub use direction::*;
 pub use score_computer::*;
 pub use tick_timer::*;
 pub use vec2i::*;
