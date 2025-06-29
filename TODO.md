@@ -1,8 +1,12 @@
-# Bitmap.write_text()
+# clearing lines_bar
 
-# Bitmap Tests
+# refactor
+
+# rendering score and level
 
 # Ui
+
+# Bitmap Tests
 
 # SRS
 

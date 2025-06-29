@@ -2,7 +2,7 @@ use tetris_core::block::{BlockId, BlockShape};
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
 
-use crate::bitmap::CenteredBlockBitmap;
+use crate::bitmap::{Bitmap, CenteredBlockBitmap};
 
 #[derive(Debug)]
 pub struct UiCenteredBlocks<const N: usize> {
@@ -15,7 +15,7 @@ impl<const N: usize> UiCenteredBlocks<N> {
         shapes: &[BlockShape<S>; N],
         block_colors: &[ColorId; N],
     ) -> Self {
-        let mut blocks = [CenteredBlockBitmap::EMPTY; N];
+        let mut blocks = [Bitmap::EMPTY; N];
         const_for!(i in 0..N => {
             let points = &shapes[i].points;
             let color_id = block_colors[i];

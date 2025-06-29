@@ -13,6 +13,7 @@ pub struct LinearAnimation<'a, const N: usize> {
     timer: TickTimer,
     cur: usize,
     end: usize,
+    active: bool,
 }
 
 impl<'a, const N: usize> LinearAnimation<'a, N> {
@@ -23,35 +24,38 @@ impl<'a, const N: usize> LinearAnimation<'a, N> {
             timer: TickTimer::new(config.frame_duration),
             cur: 0,
             end: 0,
+            active: false,
         }
     }
 
     pub const fn start(&mut self, start: usize, end: usize) {
         self.cur = start;
         self.end = end;
+        self.active = true;
     }
 }
 
 impl<const N: usize> Animation<N> for LinearAnimation<'_, N> {
     fn frame_positions(&mut self, delta: Duration) -> ArrayVec<usize, N> {
         let mut positions = ArrayVec::new();
-        if self.active() {
+        if self.active {
             let frame_count = self.timer.tick_count(delta);
             for _ in 0..frame_count {
                 positions.push(self.cur);
-                self.cur = ((self.cur + self.config.max) as i16
-                    + self.config.step) as usize
-                    % self.config.max;
                 if self.cur == self.end {
+                    self.active = false;
                     self.timer.reset();
                     break;
                 }
+                self.cur = ((self.cur + self.config.max) as i16
+                    + self.config.step) as usize
+                    % self.config.max;
             }
         }
         positions
     }
 
     fn active(&self) -> bool {
-        self.cur != self.end
+        self.active
     }
 }

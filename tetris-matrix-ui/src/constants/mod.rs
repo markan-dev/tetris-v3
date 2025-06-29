@@ -28,7 +28,7 @@ pub const UI_LEVEL_LINE_COUNT: usize = 3;
 pub const UI_MODAL_WIDTH: usize = 64;
 pub const UI_MODAL_HEIGHT: usize = 11;
 
-pub const UI_LINES_BAR_LENGTH: usize = 31;
+pub const UI_LINES_BAR_LENGTH: usize = 10;
 
 pub const UI_LINES_BAR_ANIMATION_FRAME_WIDTH: usize = 2;
 pub const UI_LINES_BAR_ANIMATION_FRAME_HEIGHT: usize = 1;

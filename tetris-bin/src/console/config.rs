@@ -67,22 +67,23 @@ pub const BLOCK_COLORS: [ColorId; BLOCK_COUNT] = [
 ];
 
 pub const UI_OPTIONS: UiOptions = UiOptions {
-    lines_animation: true,
-    points_animation: true,
+    animations_enabled: true,
 };
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     animation: UiAnimationConfig {
         lines: LinearAnimationConfig {
-            frame_duration: Duration::from_millis(200),
+            frame_duration: Duration::from_millis(15),
             step: 1,
             max: 30,
         },
+        lines_frame_segment: Bitmap::filled(ColorId::BLACK),
         lines_bar: LinearAnimationConfig {
-            frame_duration: Duration::from_millis(200),
+            frame_duration: Duration::from_millis(50),
             step: -1,
-            max: 21,
+            max: 31,
         },
+        lines_bar_frame: Bitmap::filled(ColorId(4)),
     },
     block_colors: BLOCK_COLORS,
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
@@ -119,7 +120,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     positions: UiBitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
-        lines_bar: Vec2I::new(14, 43),
+        lines_bar: Vec2I::new(13, 32),
         modal: Vec2I::new(0, 26),
         board: Vec2I::new(17, 0),
         block_queue: Vec2I::new(48, 1),

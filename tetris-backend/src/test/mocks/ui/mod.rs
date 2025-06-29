@@ -24,16 +24,13 @@ impl<
 
     fn board_changed(
         &mut self,
-        _points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        _points: [[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     ) {
     }
 
     fn falling_block_changed(&mut self, _block: FallingBlock) {}
 
-    fn blocks_queue_changed(
-        &mut self,
-        _blocks: &[BlockId; BLOCK_QUEUE_LENGTH],
-    ) {
+    fn blocks_queue_changed(&mut self, _blocks: [BlockId; BLOCK_QUEUE_LENGTH]) {
     }
 
     fn score_changed(&mut self, _score: u64, _points: &[Points]) {}

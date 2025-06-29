@@ -1,6 +1,6 @@
 use tetris_core::Vec2I;
 
-use crate::bitmap::BlockBitmap;
+use crate::bitmap::{Bitmap, BlockBitmap};
 
 #[derive(Debug, Default)]
 pub struct UiBlock {
@@ -11,7 +11,7 @@ pub struct UiBlock {
 
 impl UiBlock {
     pub const EMPTY: Self =
-        Self::new(BlockBitmap::EMPTY, BlockBitmap::EMPTY, Vec2I::ZERO);
+        Self::new(Bitmap::EMPTY, Bitmap::EMPTY, Vec2I::ZERO);
 
     #[must_use]
     pub const fn new(

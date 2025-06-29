@@ -18,6 +18,7 @@ pub mod animation;
 pub mod bitmap;
 pub mod config;
 pub mod constants;
+pub mod state;
 
 #[cfg(test)]
 extern crate std;

@@ -2,17 +2,11 @@ use crate::bitmap::Bitmap;
 use crate::constants::{
     UI_BLOCK_CUBE_SIZE,
     UI_BLOCK_HEIGHT,
-    UI_BLOCK_QUEUE_LENGTH,
     UI_BLOCK_WIDTH,
-    UI_BOARD_HEIGHT,
-    UI_BOARD_WIDTH,
     UI_CENTERED_BLOCK_HEIGHT,
     UI_CENTERED_BLOCK_WIDTH,
-    UI_CHAR_GAP,
     UI_CHAR_HEIGHT,
     UI_CHAR_WIDTH,
-    UI_LEVEL_LINE_COUNT,
-    UI_LEVEL_LINE_LENGTH,
     UI_LINES_ANIMATION_FRAME_HEIGHT,
     UI_LINES_ANIMATION_FRAME_WIDTH,
     UI_LINES_BAR_ANIMATION_FRAME_HEIGHT,
@@ -21,8 +15,6 @@ use crate::constants::{
     UI_MATRIX_WIDTH,
     UI_MODAL_HEIGHT,
     UI_MODAL_WIDTH,
-    UI_SCORE_LINE_COUNT,
-    UI_SCORE_LINE_LENGTH,
 };
 
 pub type BlockCubeBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
@@ -31,23 +23,7 @@ pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
 pub type CenteredBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;
-pub type BlocksQueueBitmap = Bitmap<
-    UI_CENTERED_BLOCK_WIDTH,
-    { UI_CENTERED_BLOCK_HEIGHT * UI_BLOCK_QUEUE_LENGTH },
->;
-pub type BoardBitmap = Bitmap<
-    { UI_BOARD_WIDTH * UI_BLOCK_CUBE_SIZE },
-    { UI_BOARD_HEIGHT * UI_BLOCK_CUBE_SIZE },
->;
 pub type CharBitmap = Bitmap<UI_CHAR_WIDTH, UI_CHAR_HEIGHT>;
-pub type LevelBitmap = Bitmap<
-    { (UI_CHAR_WIDTH + UI_CHAR_GAP) * UI_LEVEL_LINE_LENGTH - UI_CHAR_GAP },
-    { (UI_CHAR_HEIGHT + UI_CHAR_GAP) * UI_LEVEL_LINE_COUNT - UI_CHAR_GAP },
->;
-pub type ScoreBitmap = Bitmap<
-    { (UI_CHAR_WIDTH + UI_CHAR_GAP) * UI_SCORE_LINE_LENGTH - UI_CHAR_GAP },
-    { (UI_CHAR_HEIGHT + UI_CHAR_GAP) * UI_SCORE_LINE_COUNT - UI_CHAR_GAP },
->;
 pub type ModalBitmap = Bitmap<UI_MODAL_WIDTH, UI_MODAL_HEIGHT>;
 pub type BackgroundBitmap = Bitmap<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>;
 
@@ -57,3 +33,5 @@ pub type LinesBarAnimationFrameBitmap = Bitmap<
 >;
 pub type LinesAnimationFrameBitmap =
     Bitmap<UI_LINES_ANIMATION_FRAME_WIDTH, UI_LINES_ANIMATION_FRAME_HEIGHT>;
+pub type LinesAnimationFrameSegmentBitmap =
+    Bitmap<UI_LINES_ANIMATION_FRAME_WIDTH, UI_BLOCK_CUBE_SIZE>;
