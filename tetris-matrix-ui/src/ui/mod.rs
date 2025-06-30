@@ -78,9 +78,17 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
     }
 
-    fn draw_value<const N: usize>(&mut self, value: u64, position: Vec2I) {
-        for (i, bitmap) in self.config.digits.get::<N>(value) {
-            let offset = digit_offset(i, UI_VALUE_LINE_LENGTH);
+    fn draw_value<const MAX_LENGTH: usize>(
+        &mut self,
+        value: u64,
+        position: Vec2I,
+    ) {
+        for (i, bitmap) in digits::<MAX_LENGTH>(value)
+            .into_iter()
+            .map(|d| self.config.digits.get(d))
+            .enumerate()
+        {
+            let offset = digit_offset(i, UI_VALUE_LINE_LENGTH, MAX_LENGTH);
             let position = position + offset;
             self.buf.draw(bitmap, position);
         }
@@ -247,10 +255,33 @@ const fn lines_bar_index(lines: u64) -> usize {
     progress * UI_LINES_BAR_ANIMATION_LENGTH / UI_LINES_BAR_LENGTH
 }
 
-const fn digit_offset(index: usize, line_length: usize) -> Vec2I {
+const fn digit_offset(
+    index: usize,
+    line_length: usize,
+    max_length: usize,
+) -> Vec2I {
+    let rev_index = max_length - 1 - index;
     Vec2U::new(
-        index % line_length * (UI_DIGIT_WIDTH + UI_DIGIT_GAP),
-        index / line_length * (UI_DIGIT_HEIGHT + UI_DIGIT_GAP),
+        rev_index % line_length * (UI_DIGIT_WIDTH + UI_DIGIT_GAP),
+        rev_index / line_length * (UI_DIGIT_HEIGHT + UI_DIGIT_GAP),
     )
     .as_vec2i()
+}
+
+fn digits<const MAX_LENGTH: usize>(
+    mut number: u64,
+) -> ArrayVec<usize, MAX_LENGTH> {
+    if number >= 10u64.pow(MAX_LENGTH as u32) {
+        ArrayVec::from([9; MAX_LENGTH])
+    } else {
+        let mut digits = ArrayVec::new();
+        for _ in 0..MAX_LENGTH {
+            digits.push((number % 10) as usize);
+            number /= 10;
+            if number == 0 {
+                break;
+            }
+        }
+        digits
+    }
 }
