@@ -111,7 +111,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
             .centered(),
         game_over: Bitmap::EMPTY
             .insert(
-                &Bitmap::<53, UI_MODAL_HEIGHT>::EMPTY
+                &Bitmap::<54, UI_MODAL_HEIGHT>::EMPTY
                     .insert_text("GAME OVER", &MAIN_FONT, &INSERT_TEXT_CONFIG)
                     .centered()
                     .border(1, ColorId(8))
@@ -475,11 +475,11 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
     (
         'O',
         bitmap!(
-            [. 0 0 . .]
-            [0 . . 0 .]
-            [0 . . 0 .]
-            [0 . . 0 .]
-            [. 0 0 . .]
+            [. 0 0 0 .]
+            [0 . . . 0]
+            [0 . . . 0]
+            [0 . . . 0]
+            [. 0 0 0 .]
         ),
     ),
     (
