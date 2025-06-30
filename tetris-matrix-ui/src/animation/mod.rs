@@ -14,6 +14,7 @@ pub struct Animation<const N: usize> {
     cur: usize,
     end: usize,
     active: bool,
+    just_started: bool,
 }
 
 impl<const N: usize> Animation<N> {
@@ -24,6 +25,7 @@ impl<const N: usize> Animation<N> {
             cur: 0,
             end: 0,
             active: false,
+            just_started: false,
         }
     }
 
@@ -36,6 +38,7 @@ impl<const N: usize> Animation<N> {
         self.cur = from;
         self.end = to;
         self.active = true;
+        self.just_started = true;
         self.timer.reset();
     }
 
@@ -44,7 +47,10 @@ impl<const N: usize> Animation<N> {
         if !self.active {
             return positions;
         }
-        for _ in 0..self.timer.tick_count(delta) {
+        let extra_tick = u64::from(self.just_started);
+        self.just_started = false;
+        let tick_count = self.timer.tick_count(delta) + extra_tick;
+        for _ in 0..tick_count {
             positions.push(self.cur);
             if self.cur == self.end {
                 self.active = false;
