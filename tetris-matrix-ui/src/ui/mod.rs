@@ -155,8 +155,11 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     const fn start_score_digit_animation(&mut self) {
         let (from, to) = self.cache.score_digits[self.cache.score_digit_index];
-        let from = from as usize;
+        let mut from = from as usize;
         let to = to as usize;
+        if from != to {
+            from = (from + 1) % 10;
+        }
         self.state.animation.score.start_new(from, to);
     }
 }
