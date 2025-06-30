@@ -19,7 +19,7 @@ impl ConsoleTimeImpl {
     #[must_use]
     pub fn new(time_getter: fn() -> SystemTime) -> Self {
         Self {
-            last_update_time: SystemTime::UNIX_EPOCH,
+            last_update_time: time_getter(),
             time_getter,
         }
     }
