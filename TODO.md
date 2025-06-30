@@ -1,3 +1,7 @@
+# Bitmap insert_centered()
+
+# Bitmap insert_centered_text()
+
 # points label animation
 
 # SRS
