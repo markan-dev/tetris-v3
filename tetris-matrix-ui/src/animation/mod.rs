@@ -56,7 +56,7 @@ impl<const N: usize> Animation<N> {
                 self.active = false;
                 break;
             }
-            self.cur = (self.cur as i16 + 1) as usize % N;
+            self.cur = (self.cur + 1) % N;
         }
         positions
     }
