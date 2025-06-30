@@ -101,7 +101,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     modals: UiModals {
         paused: Bitmap::EMPTY
             .insert(
-                &Bitmap::<38, UI_MODAL_HEIGHT>::EMPTY
+                &Bitmap::<39, UI_MODAL_HEIGHT>::EMPTY
                     .insert_text("PAUSED", &MAIN_FONT, &INSERT_TEXT_CONFIG)
                     .centered()
                     .border(1, ColorId(8))
@@ -525,11 +525,11 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
     (
         'U',
         bitmap!(
-            [0 . . 0 .]
-            [0 . . 0 .]
-            [0 . . 0 .]
-            [0 . . 0 .]
-            [. 0 0 . .]
+            [0 . . . 0]
+            [0 . . . 0]
+            [0 . . . 0]
+            [0 . . . 0]
+            [. 0 0 0 .]
         ),
     ),
     (
