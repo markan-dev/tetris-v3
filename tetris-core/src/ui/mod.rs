@@ -5,6 +5,7 @@ mod time;
 
 use core::time::Duration;
 
+use arrayvec::ArrayVec;
 pub use color_id::*;
 pub use input_action::*;
 pub use keyboard::*;
@@ -30,7 +31,11 @@ pub trait Ui<
     fn score_changed(&mut self, score: u64, points: &[Points]);
     fn level_changed(&mut self, level: u64);
     fn status_changed(&mut self, status: GameStatus);
-    fn lines_changed(&mut self, lines: u64, indices: &[usize]);
+    fn lines_changed(
+        &mut self,
+        lines: u64,
+        indices: ArrayVec<usize, BOARD_HEIGHT>,
+    );
     fn process(&mut self, delta: Duration);
     fn animation_frame(&mut self, delta: Duration);
     fn lines_animation(&self) -> bool;

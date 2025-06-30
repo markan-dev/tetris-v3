@@ -1,11 +1,11 @@
 use core::time::Duration;
 
+use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::game::GameStatus;
 use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
 
-use crate::animation::Animation;
 use crate::bitmap::BlockCubeBitmap;
 use crate::config::UiConfig;
 use crate::constants::{
@@ -35,7 +35,7 @@ pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
     matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
     buf: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
     cache: UiCache<'a>,
-    state: UiState<'a>,
+    state: UiState,
 }
 
 impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
@@ -88,18 +88,19 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     }
 
     fn draw_lines_animation(&mut self, delta: Duration) {
-        for position in self.state.animation.lines.frame_positions(delta) {
-            for offset in &self.cache.lines_animation_frame_offsets {
-                let pos = position + *offset;
-                self.buf.draw(&self.config.animation.frames.lines, pos);
+        for x in self.state.animation.lines.frame_indices(delta) {
+            for y in &self.cache.line_indices {
+                let position = self.config.positions.board
+                    + Vec2U::new(x, y * UI_BLOCK_CUBE_SIZE).as_vec2i();
+                self.buf.draw(&self.config.animation.frames.lines, position);
             }
             self.state.changed = true;
         }
     }
 
     fn draw_lines_bar_animation(&mut self, delta: Duration) {
-        for position in self.state.animation.lines_bar.frame_positions(delta) {
-            if position == self.config.animation.lines_bar.initial_position {
+        for y in self.state.animation.lines_bar.frame_indices(delta) {
+            if y == 0 {
                 self.buf.draw(
                     &self.config.animation.frames.lines_bar_mask,
                     self.config.positions.lines_bar_mask,
@@ -107,7 +108,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             }
             self.buf.draw(
                 &self.config.animation.frames.lines_bar_segment,
-                position,
+                self.config.positions.lines_bar - Vec2U::new(0, y).as_vec2i(),
             );
             self.state.changed = true;
         }
@@ -117,15 +118,13 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         for i in bar_from..=bar_to {
             self.buf.draw(
                 &self.config.animation.frames.lines_bar_segment,
-                self.config.animation.lines_bar.initial_position
-                    - Vec2U::new(0, i).as_vec2i(),
+                self.config.positions.lines_bar - Vec2U::new(0, i).as_vec2i(),
             );
         }
         for i in bar_to + 1..=bar_from {
             self.buf.draw(
                 &self.config.animation.frames.lines_bar_segment_mask,
-                self.config.animation.lines_bar.initial_position
-                    - Vec2U::new(0, i).as_vec2i(),
+                self.config.positions.lines_bar - Vec2U::new(0, i).as_vec2i(),
             );
         }
         self.state.changed = true;
@@ -133,19 +132,15 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     fn start_lines_animations(
         &mut self,
-        indices: &[usize],
+        indices: ArrayVec<usize, UI_BOARD_HEIGHT>,
         bar_from: usize,
         bar_to: usize,
     ) {
         self.state.animation.lines_bar.start(bar_from, bar_to);
         if !indices.is_empty() {
-            self.cache.lines_animation_frame_offsets = indices
-                .iter()
-                .map(|i| Vec2U::new(0, i * UI_BLOCK_CUBE_SIZE).as_vec2i())
-                .collect();
-            let lines_from = 0;
-            let lines_to = UI_LINES_ANIMATION_LENGTH - 1;
-            self.state.animation.lines.start(lines_from, lines_to);
+            self.cache.line_indices = indices;
+            let last_index = UI_LINES_ANIMATION_LENGTH - 1;
+            self.state.animation.lines.start(0, last_index);
         }
     }
 }
@@ -222,7 +217,11 @@ impl<const BLOCK_COUNT: usize>
         self.state.changed = true;
     }
 
-    fn lines_changed(&mut self, lines: u64, indices: &[usize]) {
+    fn lines_changed(
+        &mut self,
+        lines: u64,
+        indices: ArrayVec<usize, UI_BOARD_HEIGHT>,
+    ) {
         let max_index = UI_LINES_BAR_ANIMATION_LENGTH - 1;
         let bar_from = lines_bar_index(self.cache.lines);
         let bar_to = lines_bar_index(lines).min(max_index);

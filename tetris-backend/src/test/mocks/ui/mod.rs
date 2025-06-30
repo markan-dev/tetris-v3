@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use tetris_core::Points;
+use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::game::GameStatus;
 use tetris_core::ui::Ui;
@@ -40,7 +41,12 @@ impl<
 
     fn level_changed(&mut self, _level: u64) {}
 
-    fn lines_changed(&mut self, _lines: u64, _indices: &[usize]) {}
+    fn lines_changed(
+        &mut self,
+        _lines: u64,
+        _indices: ArrayVec<usize, BOARD_HEIGHT>,
+    ) {
+    }
 
     fn status_changed(&mut self, _status: GameStatus) {}
 

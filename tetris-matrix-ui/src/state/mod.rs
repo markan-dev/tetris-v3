@@ -1,13 +1,13 @@
 use crate::UiOptions;
-use crate::animation::{UiAnimationConfig, UiAnimationState};
+use crate::animation::state::{UiAnimationConfig, UiAnimationState};
 
-pub struct UiState<'a> {
-    pub animation: UiAnimationState<'a>,
+pub struct UiState {
+    pub animation: UiAnimationState,
     pub changed: bool,
     pub animation_enabled: bool,
 }
 
-impl<'a> UiState<'a> {
+impl<'a> UiState {
     #[must_use]
     pub const fn new(
         config: &'a UiAnimationConfig,

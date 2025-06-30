@@ -1,17 +1,59 @@
-mod state;
-
-pub use config::*;
-pub use state::*;
-
-pub mod config;
-pub mod linear;
+mod config;
 
 use core::time::Duration;
 
-use tetris_core::Vec2I;
+pub use config::*;
+
+pub mod state;
+
+use tetris_core::TickTimer;
 use tetris_core::arrayvec::ArrayVec;
 
-pub trait Animation<const N: usize> {
-    fn frame_positions(&mut self, delta: Duration) -> ArrayVec<Vec2I, N>;
-    fn active(&self) -> bool;
+pub struct LinearAnimation<const N: usize> {
+    timer: TickTimer,
+    cur: usize,
+    end: usize,
+    active: bool,
+}
+
+impl<const N: usize> LinearAnimation<N> {
+    #[must_use]
+    pub const fn new(config: &LinearAnimationConfig) -> Self {
+        Self {
+            timer: TickTimer::new(config.frame_duration),
+            cur: 0,
+            end: 0,
+            active: false,
+        }
+    }
+
+    pub const fn start(&mut self, from: usize, to: usize) {
+        if !self.active {
+            self.cur = from;
+        }
+        self.end = to;
+        self.active = true;
+        self.timer.reset();
+    }
+
+    pub fn frame_indices(&mut self, delta: Duration) -> ArrayVec<usize, N> {
+        let mut positions = ArrayVec::new();
+        if !self.active {
+            return positions;
+        }
+        for _ in 0..self.timer.tick_count(delta) {
+            positions.push(self.cur);
+            if self.cur == self.end {
+                self.active = false;
+                break;
+            }
+            self.cur = (self.cur as i16 + 1) as usize % N;
+        }
+        positions
+    }
+
+    #[must_use]
+    pub const fn active(&self) -> bool {
+        self.active
+    }
 }

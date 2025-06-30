@@ -4,7 +4,7 @@ use crossterm::event::KeyCode;
 use crossterm::style::Color;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{Axis, ConstMap, Direction, Vec2I, points};
+use tetris_backend::core::{ConstMap, Vec2I, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -12,8 +12,11 @@ use tetris_backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
-use tetris_matrix_ui::animation::linear::LinearAnimationConfig;
-use tetris_matrix_ui::animation::{AnimationFramesConfig, UiAnimationConfig};
+use tetris_matrix_ui::animation::LinearAnimationConfig;
+use tetris_matrix_ui::animation::state::{
+    AnimationFramesConfig,
+    UiAnimationConfig,
+};
 use tetris_matrix_ui::bitmap::{Bitmap, CharBitmap};
 use tetris_matrix_ui::config::{
     UiBitmapPositions,
@@ -74,15 +77,9 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     animation: UiAnimationConfig {
         lines: LinearAnimationConfig {
             frame_duration: Duration::from_millis(10),
-            initial_position: Vec2I::new(17, 0),
-            axis: Axis::X,
-            direction: Direction::Forward,
         },
         lines_bar: LinearAnimationConfig {
             frame_duration: Duration::from_millis(50),
-            initial_position: Vec2I::new(13, 62),
-            axis: Axis::Y,
-            direction: Direction::Backward,
         },
         frames: AnimationFramesConfig {
             lines: Bitmap::filled(ColorId::BLACK),
@@ -137,6 +134,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         board: Vec2I::new(17, 0),
         block_queue: Vec2I::new(48, 1),
         score: Vec2I::new(50, 44),
+        lines_bar: Vec2I::new(13, 62),
         lines_bar_mask: Vec2I::new(13, 32),
     },
 };

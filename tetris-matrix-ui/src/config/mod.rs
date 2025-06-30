@@ -12,7 +12,7 @@ pub use modals::*;
 use tetris_core::ui::ColorId;
 
 use crate::Digits;
-use crate::animation::UiAnimationConfig;
+use crate::animation::state::UiAnimationConfig;
 use crate::bitmap::BackgroundBitmap;
 
 pub struct UiConfig<'a, const BLOCK_COUNT: usize> {

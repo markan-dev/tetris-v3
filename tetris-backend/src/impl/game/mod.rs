@@ -153,8 +153,8 @@ impl<
             self.update_tick_duration();
             self.cp.ui.level_changed(self.state.level);
         }
-        if !line_indices.is_empty() {
-            self.cp.ui.lines_changed(self.state.lines, &line_indices);
+        if line_count > 0 {
+            self.cp.ui.lines_changed(self.state.lines, line_indices);
         }
         self.cp.ui.board_changed(self.cp.board.points());
     }
