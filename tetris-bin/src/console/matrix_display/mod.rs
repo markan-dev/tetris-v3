@@ -2,8 +2,9 @@ use std::io::{self, Write, stdout};
 
 use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
-use crossterm::terminal::{Clear, ClearType};
+use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
+use tetris_backend::core::Vec2U;
 use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::MatrixDisplay;
 use thiserror::Error;
@@ -29,20 +30,36 @@ impl<'a, const X: usize, const Y: usize, const N: usize>
     ConsoleMatrixDisplayImpl<'a, X, Y, N>
 {
     const PIXEL: &'static str = "●";
+    const PIXEL_WIDTH: usize = 2;
 
     #[must_use]
     pub fn new(colors: &'a [Color; N]) -> Self {
-        clear_screen();
+        execute(Clear(ClearType::All));
         execute(Hide);
         Self { colors }
     }
 
-    fn pixel(&self, id: ColorId) -> StyledContent<&str> {
+    fn colored_pixel(&self, id: ColorId) -> StyledContent<&str> {
         self.colors
             .get(id.0 as usize)
             .map(|c| Self::PIXEL.with(*c))
             .ok_or(ConsoleMatrixDisplayError::ColorNotFound(id))
             .unwrap()
+    }
+
+    #[must_use]
+    fn center_position() -> Vec2U {
+        let (x, y) = terminal::size()
+            .map_err(ConsoleMatrixDisplayError::Io)
+            .unwrap();
+        let centered_x = Self::centered_position(X * Self::PIXEL_WIDTH, x);
+        let centered_y = Self::centered_position(Y * Self::PIXEL_WIDTH, y);
+        Vec2U::new(centered_x, centered_y)
+    }
+
+    #[must_use]
+    fn centered_position(size: usize, container_size: u16) -> usize {
+        (i32::from(container_size) - size as i32).max(0) as usize / 2
     }
 }
 
@@ -50,14 +67,21 @@ impl<const X: usize, const Y: usize, const N: usize> MatrixDisplay<X, Y>
     for ConsoleMatrixDisplayImpl<'_, X, Y, N>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
-        execute(MoveTo(0, 0));
+        let centered_position = Self::center_position();
         let mut lock = stdout().lock();
-        for row in pixels {
-            for c in row {
-                write!(lock, "{} ", self.pixel(*c)).unwrap();
+        for (y, row) in pixels.iter().enumerate() {
+            let offset = Vec2U::new(0, y).as_vec2i();
+            let position = centered_position.translated(offset);
+            execute(MoveTo(position.x as u16, position.y as u16));
+            for color in row {
+                write!(lock, "{} ", self.colored_pixel(*color))
+                    .map_err(ConsoleMatrixDisplayError::Io)
+                    .unwrap();
             }
-            writeln!(lock, "\r").unwrap();
         }
+        writeln!(lock, "\r")
+            .map_err(ConsoleMatrixDisplayError::Io)
+            .unwrap();
     }
 }
 
@@ -66,14 +90,9 @@ impl<const X: usize, const Y: usize, const N: usize> Drop
     for ConsoleMatrixDisplayImpl<'_, X, Y, N>
 {
     fn drop(&mut self) {
-        clear_screen();
+        execute(Clear(ClearType::All));
         execute(Show);
     }
-}
-
-fn clear_screen() {
-    execute(Clear(ClearType::All));
-    execute(MoveTo(0, 0));
 }
 
 fn execute(command: impl Command) {
