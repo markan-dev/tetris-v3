@@ -241,79 +241,79 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
     mini_t_spin: ScoredActionConfig::new(
         100,
-        "MINI_T_SPIN",
+        "MINI T-SPIN",
         BackToBack::Ignore,
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin: ScoredActionConfig::new(
         400,
-        "T_SPIN",
+        "T-SPIN",
         BackToBack::Ignore,
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     mini_t_spin_single: ScoredActionConfig::new(
         200,
-        "MINI_T_SPIN_SINGLE",
+        "MINI T-SPIN",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin_single: ScoredActionConfig::new(
         800,
-        "T_SPIN_SINGLE",
+        "T-SPIN",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     mini_t_spin_double: ScoredActionConfig::new(
         400,
-        "MINI_T_SPIN_DOUBLE",
+        "MINI T-SPIN",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin_double: ScoredActionConfig::new(
         1200,
-        "T_SPIN_DOUBLE",
+        "T-SPIN",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     t_spin_triple: ScoredActionConfig::new(
         1600,
-        "T_SPIN_TRIPLE",
+        "T-SPIN",
         BackToBack::Apply(B2B_APPLIER),
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     soft_drop: ScoredActionConfig::new(
         1,
-        "SOFT_DROP",
+        "",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
     hard_drop: ScoredActionConfig::new(
         2,
-        "HARD_DROP",
+        "",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
     perfect_clear_single: ScoredActionConfig::new(
         900,
-        "PERFECT_CLEAR_SINGLE",
+        "PERFECT CLEAR",
         BackToBack::Ignore,
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     perfect_clear_double: ScoredActionConfig::new(
         1500,
-        "PERFECT_CLEAR_DOUBLE",
+        "PERFECT CLEAR",
         BackToBack::Ignore,
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     perfect_clear_triple: ScoredActionConfig::new(
         2300,
-        "PERFECT_CLEAR_TRIPLE",
+        "PERFECT CLEAR",
         BackToBack::Ignore,
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
     perfect_clear_tetris: ScoredActionConfig::new(
         2800,
-        "PERFECT_CLEAR_TETRIS",
+        "PERFECT CLEAR",
         BackToBack::Apply(|_| 4000),
         LevelMultiplier::Apply(LEVEL_APPLIER),
     ),
@@ -325,13 +325,13 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
     back_to_back: ScoredActionConfig::new(
         0,
-        "BACK_TO_BACK",
+        "BACK-TO-BACK",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
 };
 
-pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
+pub const MAIN_FONT: ConstMap<CharBitmap, 38> = ConstMap::new([
     (
         'A',
         bitmap!(
@@ -680,6 +680,36 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
             [. 0 0 0 .]
             [. . . 0 .]
             [. 0 0 . .]
+        ),
+    ),
+    (
+        '-',
+        bitmap!(
+            [. . . . .]
+            [. . . . .]
+            [0 0 0 . .]
+            [. . . . .]
+            [. . . . .]
+        ),
+    ),
+    (
+        '+',
+        bitmap!(
+            [. . . . .]
+            [. 0 . . .]
+            [0 0 0 . .]
+            [. 0 . . .]
+            [. . . . .]
+        ),
+    ),
+    (
+        '*',
+        bitmap!(
+            [. . . . .]
+            [0 . 0 . .]
+            [. 0 . . .]
+            [0 . 0 . .]
+            [. . . . .]
         ),
     ),
 ]);
