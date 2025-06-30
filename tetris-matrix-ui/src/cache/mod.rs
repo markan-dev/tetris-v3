@@ -1,7 +1,7 @@
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::FallingBlock;
 
-use crate::bitmap::ModalBitmap;
+use crate::bitmap_types::ModalBitmap;
 use crate::constants::{UI_BOARD_HEIGHT, UI_SCORE_MAX_LENGTH};
 
 pub struct UiCache<'a> {

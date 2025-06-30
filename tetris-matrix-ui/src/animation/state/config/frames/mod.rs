@@ -1,4 +1,4 @@
-use crate::bitmap::{
+use crate::bitmap_types::{
     LinesAnimationFrameBitmap,
     LinesBarAnimationFrameBitmap,
     LinesBarAnimationMaskBitmap,

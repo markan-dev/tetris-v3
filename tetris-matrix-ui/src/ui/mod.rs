@@ -6,7 +6,7 @@ use tetris_core::game::GameStatus;
 use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
 
-use crate::bitmap::BlockCubeBitmap;
+use crate::bitmap_types::BlockCubeBitmap;
 use crate::config::UiConfig;
 use crate::constants::{
     UI_BLOCK_CUBE_SIZE,
@@ -263,6 +263,7 @@ impl<const BLOCK_COUNT: usize>
             let mut buffer = self.buffer.clone();
             self.draw_top_layer(&mut buffer);
             self.matrix_display.draw(&buffer.buf);
+            self.state.top_layer_changed = false;
         }
     }
 

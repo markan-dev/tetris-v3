@@ -13,7 +13,7 @@ use tetris_core::ui::ColorId;
 
 use crate::Digits;
 use crate::animation::state::config::UiAnimationConfig;
-use crate::bitmap::BackgroundBitmap;
+use crate::bitmap_types::BackgroundBitmap;
 
 pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
     pub animation: UiAnimationConfig,

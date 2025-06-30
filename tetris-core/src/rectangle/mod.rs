@@ -1,4 +1,4 @@
-use tetris_core::{Vec2I, Vec2U};
+use crate::{Vec2I, Vec2U};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rectangle {

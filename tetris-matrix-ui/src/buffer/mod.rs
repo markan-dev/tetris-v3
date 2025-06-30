@@ -1,7 +1,6 @@
+use tetris_core::bitmap::Bitmap;
 use tetris_core::ui::ColorId;
 use tetris_core::{Vec2I, Vec2U};
-
-use crate::bitmap::Bitmap;
 
 #[derive(Clone)]
 pub struct UiBuffer<const X: usize, const Y: usize> {

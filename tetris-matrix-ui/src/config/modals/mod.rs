@@ -1,4 +1,4 @@
-use crate::bitmap::ModalBitmap;
+use crate::bitmap_types::ModalBitmap;
 
 pub struct UiModals {
     pub paused: ModalBitmap,

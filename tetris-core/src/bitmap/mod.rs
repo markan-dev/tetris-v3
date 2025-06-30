@@ -1,15 +1,14 @@
-mod types;
+mod config;
 
 use core::fmt::{self, Debug};
 
-use tetris_core::const_for::const_for;
-use tetris_core::ui::ColorId;
-use tetris_core::utils::{max_usize, min_i16, min_usize};
-use tetris_core::{ConstMap, Vec2I, Vec2U};
-pub use types::*;
+pub use config::*;
 
-use crate::constants::{UI_BLOCK_CUBE_SIZE, UI_CHAR_GAP, UI_CHAR_SPACE_WIDTH};
+use crate::const_for::const_for;
 use crate::rectangle::Rectangle;
+use crate::ui::ColorId;
+use crate::utils::{max_usize, min_i16, min_usize};
+use crate::{ConstMap, Vec2I, Vec2U};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -107,7 +106,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn block(points: &[Vec2I], color_id: ColorId) -> (Self, Vec2I) {
+    pub const fn block(
+        points: &[Vec2I],
+        color_id: ColorId,
+        cube_size: usize,
+    ) -> (Self, Vec2I) {
         let mut buffer = [[None; X]; Y];
         let mut offset = Vec2I::ZERO;
 
@@ -124,7 +127,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             }
         });
 
-        (Self::from_buf(buffer).scale(UI_BLOCK_CUBE_SIZE), offset)
+        (Self::from_buf(buffer).scaled(cube_size), offset)
     }
 
     #[must_use]
@@ -141,7 +144,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn scale<const NEW_X: usize, const NEW_Y: usize>(
+    pub const fn scaled<const NEW_X: usize, const NEW_Y: usize>(
         &self,
         scale: usize,
     ) -> Bitmap<NEW_X, NEW_Y> {
@@ -180,7 +183,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn center(&self) -> Self {
+    pub const fn centered(&self) -> Self {
         let content = Self::content_area(&self.buf);
         let centered_pos = Vec2U::new(
             (X - content.size.x) / 2,
@@ -196,7 +199,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 centered_buf[y][x] = self.buf[lookup.y][lookup.x];
             });
         });
-        Self::new(centered_buf, content.translated(centered_pos))
+        let new_content = Rectangle::new(centered_pos.as_vec2u(), content.size);
+        Self::new(centered_buf, new_content)
     }
 
     #[must_use]
@@ -231,23 +235,26 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn insert_text<const N: usize>(
+    pub const fn insert_text<
+        const CHAR_X: usize,
+        const CHAR_Y: usize,
+        const N: usize,
+    >(
         mut self,
         text: &'static str,
-        font: &ConstMap<CharBitmap, N>,
-        position: Vec2I,
-        color_id: ColorId,
+        font: &ConstMap<Bitmap<CHAR_X, CHAR_Y>, N>,
+        config: &InsertTextConfig,
     ) -> Self {
         let mut offset = Vec2I::ZERO;
         const_for!(i in 0..text.len() => {
             let c = text.as_bytes()[i] as char;
             if c == ' ' {
-                offset.x += (UI_CHAR_SPACE_WIDTH +  UI_CHAR_GAP) as i16;
+                offset.x += (config.space_width + config.gap) as i16;
             } else if let Some(letter) = font.get(c) {
-                let bitmap = letter.colored(color_id);
-                let position = position.translated(offset);
-                self.insert_bitmap(&bitmap, position);
-                offset.x += (letter.content.size.x + UI_CHAR_GAP) as i16;
+                let bitmap = &letter.colored(config.color_id);
+                let position = config.position.translated(offset);
+                self.insert_bitmap(bitmap, position);
+                offset.x += (letter.content.size.x + config.gap) as i16;
             }
         });
         self.content = Self::content_area(&self.buf);
@@ -273,7 +280,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(y in 0..Y => {
             const_for!(x in 0..X => {
                 if self.buf[y][x].is_some()
-                    && Self::surrounded(y, x, &self.buf)
+                    && Self::pixel_surrounded(y, x, &self.buf)
                 {
                     outline_buf[y][x] = None;
                 }
@@ -282,7 +289,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         Self::from_buf(outline_buf)
     }
 
-    const fn surrounded(
+    const fn pixel_surrounded(
         pixel_y: usize,
         pixel_x: usize,
         buf: &[[Option<ColorId>; X]; Y],
@@ -319,7 +326,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         }
         let mut min_x = X;
         let mut max_x = 0;
-        let mut min_y = 0;
+        let mut min_y = Y;
         let mut max_y = 0;
 
         const_for!(y in 0..Y => {

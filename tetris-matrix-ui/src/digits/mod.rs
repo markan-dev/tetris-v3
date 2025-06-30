@@ -1,7 +1,7 @@
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
 
-use crate::bitmap::DigitBitmap;
+use crate::bitmap_types::DigitBitmap;
 
 pub struct Digits {
     bitmaps: [DigitBitmap; 10],

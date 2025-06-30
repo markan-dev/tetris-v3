@@ -1,6 +1,7 @@
 use tetris_core::Vec2I;
+use tetris_core::bitmap::Bitmap;
 
-use crate::bitmap::{Bitmap, BlockBitmap};
+use crate::bitmap_types::BlockBitmap;
 
 #[derive(Debug, Default)]
 pub struct UiBlock {

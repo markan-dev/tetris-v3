@@ -2,9 +2,10 @@ use std::time::Duration;
 
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
+use tetris_backend::core::bitmap::{Bitmap, InsertTextConfig};
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{ConstMap, Vec2I, points};
+use tetris_backend::core::{ConstMap, Vec2I, bitmap, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -17,7 +18,6 @@ use tetris_matrix_ui::animation::state::config::{
     AnimationFramesConfig,
     UiAnimationConfig,
 };
-use tetris_matrix_ui::bitmap::{Bitmap, CharBitmap};
 use tetris_matrix_ui::config::{
     UiBitmapPositions,
     UiBlocks,
@@ -26,7 +26,7 @@ use tetris_matrix_ui::config::{
     UiModals,
 };
 use tetris_matrix_ui::constants::UI_MODAL_HEIGHT;
-use tetris_matrix_ui::{Digits, UiOptions, bitmap};
+use tetris_matrix_ui::{CharBitmap, DigitBitmap, Digits, UiOptions};
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -73,12 +73,19 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
     animations_enabled: true,
 };
 
+const INSERT_TEXT_CONFIG: InsertTextConfig = InsertTextConfig {
+    position: Vec2I::ZERO,
+    color_id: ColorId(3),
+    space_width: 3,
+    gap: 1,
+};
+
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     animation: UiAnimationConfig {
         duration: AnimationDurationConfig {
             lines: Duration::from_millis(10),
             lines_bar: Duration::from_millis(50),
-            score: Duration::from_millis(40),
+            score: Duration::from_millis(50),
         },
         frames: AnimationFramesConfig {
             lines: Bitmap::filled(ColorId::BLACK),
@@ -92,24 +99,36 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
     centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
     modals: UiModals {
-        paused: Bitmap::EMPTY.insert(
-            &Bitmap::<37, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
-                .insert_text("PAUSED", &FONT, Vec2I::new(7, 3), ColorId(3))
-                .border(1, ColorId(8)),
-            Vec2I::new(13, 0),
-        ),
-        game_over: Bitmap::EMPTY.insert(
-            &Bitmap::<51, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
-                .insert_text("GAME OVER", &FONT, Vec2I::new(7, 3), ColorId(3))
-                .border(1, ColorId(8)),
-            Vec2I::new(6, 0),
-        ),
-        start: Bitmap::EMPTY.insert(
-            &Bitmap::<49, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
-                .insert_text("TETRIS V3", &FONT, Vec2I::new(7, 3), ColorId(3))
-                .border(1, ColorId(8)),
-            Vec2I::new(7, 0),
-        ),
+        paused: Bitmap::EMPTY
+            .insert(
+                &Bitmap::<38, UI_MODAL_HEIGHT>::EMPTY
+                    .insert_text("PAUSED", &MAIN_FONT, &INSERT_TEXT_CONFIG)
+                    .centered()
+                    .border(1, ColorId(8))
+                    .fill(ColorId::BLACK),
+                Vec2I::ZERO,
+            )
+            .centered(),
+        game_over: Bitmap::EMPTY
+            .insert(
+                &Bitmap::<53, UI_MODAL_HEIGHT>::EMPTY
+                    .insert_text("GAME OVER", &MAIN_FONT, &INSERT_TEXT_CONFIG)
+                    .centered()
+                    .border(1, ColorId(8))
+                    .fill(ColorId::BLACK),
+                Vec2I::ZERO,
+            )
+            .centered(),
+        start: Bitmap::EMPTY
+            .insert(
+                &Bitmap::<54, UI_MODAL_HEIGHT>::EMPTY
+                    .insert_text("TETRIS V3", &MAIN_FONT, &INSERT_TEXT_CONFIG)
+                    .centered()
+                    .border(1, ColorId(8))
+                    .fill(ColorId::BLACK),
+                Vec2I::ZERO,
+            )
+            .centered(),
     },
     bg: Bitmap::EMPTY
         .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(0, 0))
@@ -124,8 +143,22 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(48, 0))
         .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(48, 31))
         .insert(&Bitmap::<15, 1>::filled(ColorId(8)), Vec2I::new(48, 41))
-        .insert_text("SCO", &FONT, Vec2I::new(50, 34), ColorId(3))
-        .insert_text("LVL", &FONT, Vec2I::new(3, 14), ColorId(3)),
+        .insert_text(
+            "SCO",
+            &BG_FONT,
+            &InsertTextConfig {
+                position: Vec2I::new(50, 34),
+                ..INSERT_TEXT_CONFIG
+            },
+        )
+        .insert_text(
+            "LVL",
+            &BG_FONT,
+            &InsertTextConfig {
+                position: Vec2I::new(3, 14),
+                ..INSERT_TEXT_CONFIG
+            },
+        ),
     positions: UiBitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
@@ -298,61 +331,61 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
+pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
     (
         'A',
         bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
+            [. 0 0 . .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
         ),
     ),
     (
         'B',
         bitmap!(
-            [0 0 . . .]
-            [0 . 0 . .]
-            [0 0 . . .]
-            [0 . 0 . .]
-            [0 0 . . .]
+            [0 0 0 . .]
+            [0 . . 0 .]
+            [0 0 0 . .]
+            [0 . . 0 .]
+            [0 0 0 . .]
         ),
     ),
     (
         'C',
         bitmap!(
-            [0 0 0 . .]
+            [. 0 0 0 .]
             [0 . . . .]
             [0 . . . .]
             [0 . . . .]
-            [0 0 0 . .]
+            [. 0 0 0 .]
         ),
     ),
     (
         'D',
         bitmap!(
-            [0 0 . . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 . . .]
+            [0 0 0 . .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 0 0 . .]
         ),
     ),
     (
         'E',
         bitmap!(
-            [0 0 0 . .]
+            [0 0 0 0 .]
             [0 . . . .]
             [0 0 0 . .]
             [0 . . . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
         ),
     ),
     (
         'F',
         bitmap!(
-            [0 0 0 . .]
+            [0 0 0 0 .]
             [0 . . . .]
             [0 0 0 . .]
             [0 . . . .]
@@ -364,19 +397,19 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
         bitmap!(
             [. 0 0 . .]
             [0 . . . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
+            [0 . 0 0 .]
+            [0 . . 0 .]
             [. 0 0 . .]
         ),
     ),
     (
         'H',
         bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
         ),
     ),
     (
@@ -392,21 +425,21 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
     (
         'J',
         bitmap!(
-            [. . 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
-            [0 . 0 . .]
-            [. 0 . . .]
+            [. . . 0 .]
+            [. . . 0 .]
+            [. . . 0 .]
+            [0 . . 0 .]
+            [. 0 0 . .]
         ),
     ),
     (
         'K',
         bitmap!(
-            [0 . 0 . .]
+            [0 . . 0 .]
             [0 . 0 . .]
             [0 0 . . .]
             [0 . 0 . .]
-            [0 . 0 . .]
+            [0 . . 0 .]
         ),
     ),
     (
@@ -416,7 +449,7 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
             [0 . . . .]
             [0 . . . .]
             [0 . . . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
         ),
     ),
     (
@@ -442,18 +475,18 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
     (
         'O',
         bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
+            [. 0 0 . .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [. 0 0 . .]
         ),
     ),
     (
         'P',
         bitmap!(
             [0 0 0 . .]
-            [0 . 0 . .]
+            [0 . . 0 .]
             [0 0 0 . .]
             [0 . . . .]
             [0 . . . .]
@@ -462,51 +495,51 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
     (
         'R',
         bitmap!(
-            [0 0 . . .]
-            [0 . 0 . .]
-            [0 0 . . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
+            [0 0 0 . .]
+            [0 . . 0 .]
+            [0 0 0 . .]
+            [0 . . 0 .]
+            [0 . . 0 .]
         ),
     ),
     (
         'S',
         bitmap!(
-            [0 0 0 . .]
+            [. 0 0 0 0]
             [0 . . . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
+            [. 0 0 0 .]
+            [. . . . 0]
+            [0 0 0 0 .]
         ),
     ),
     (
         'T',
         bitmap!(
-            [0 0 0 . .]
-            [. 0 . . .]
-            [. 0 . . .]
-            [. 0 . . .]
-            [. 0 . . .]
+            [0 0 0 0 0]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
         ),
     ),
     (
         'U',
         bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [. 0 0 . .]
         ),
     ),
     (
         'V',
         bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [. 0 . . .]
+            [0 . . . 0]
+            [0 . . . 0]
+            [0 . . . 0]
+            [. 0 . 0 .]
+            [. . 0 . .]
         ),
     ),
     (
@@ -520,143 +553,186 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
         ),
     ),
     (
-        'x',
-        bitmap!(
-            [. . . . .]
-            [0 . 0 . .]
-            [. 0 . . .]
-            [0 . 0 . .]
-            [. . . . .]
-        ),
-    ),
-    (
         'X',
         bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [. 0 . . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
+            [0 . . . 0]
+            [. 0 . 0 .]
+            [. . 0 . .]
+            [. 0 . 0 .]
+            [0 . . . 0]
         ),
     ),
     (
         'Y',
         bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [. 0 . . .]
-            [. 0 . . .]
-            [. 0 . . .]
+            [0 . . . 0]
+            [. 0 . 0 .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
         ),
     ),
     (
         'Z',
         bitmap!(
-            [0 0 0 . .]
+            [0 0 0 0 0]
+            [. . . 0 .]
             [. . 0 . .]
             [. 0 . . .]
-            [0 . . . .]
-            [0 0 0 . .]
+            [0 0 0 0 0]
         ),
     ),
     (
         '0',
         bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
         ),
     ),
     (
         '1',
         bitmap!(
-            [0 . . . .]
-            [0 . . . .]
-            [0 . . . .]
-            [0 . . . .]
-            [0 . . . .]
+            [. 0 . . .]
+            [0 0 . . .]
+            [. 0 . . .]
+            [. 0 . . .]
+            [0 0 0 . .]
         ),
     ),
     (
         '2',
         bitmap!(
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [. . . 0 .]
+            [0 0 0 0 .]
             [0 . . . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
         ),
     ),
     (
         '3',
         bitmap!(
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [. . . 0 .]
+            [0 0 0 0 .]
+            [. . . 0 .]
+            [0 0 0 0 .]
         ),
     ),
     (
         '4',
         bitmap!(
-            [0 . 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
+            [0 . . 0 .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
+            [. . . 0 .]
+            [. . . 0 .]
         ),
     ),
     (
         '5',
         bitmap!(
-            [0 0 0 . .]
+            [0 0 0 0 .]
             [0 . . . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [. . . 0 .]
+            [0 0 0 0 .]
         ),
     ),
     (
         '6',
         bitmap!(
-            [0 0 0 . .]
-            [0 . . . .]
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0  .]
+            [0 . . .  .]
+            [0 0 0 0  .]
+            [0 . . 0  .]
+            [0 0 0 0  .]
         ),
     ),
     (
         '7',
         bitmap!(
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [. . . 0 .]
             [. . 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
-            [. . 0 . .]
+            [. 0 . . .]
+            [0 . . . .]
         ),
     ),
     (
         '8',
         bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
         ),
     ),
     (
         '9',
         bitmap!(
-            [0 0 0 . .]
-            [0 . 0 . .]
-            [0 0 0 . .]
-            [. . 0 . .]
-            [0 0 0 . .]
+            [0 0 0 0 .]
+            [0 . . 0 .]
+            [0 0 0 0 .]
+            [. . . 0 .]
+            [0 0 0 0 .]
+        ),
+    ),
+]);
+
+pub const BG_FONT: ConstMap<DigitBitmap, 5> = ConstMap::new([
+    (
+        'L',
+        bitmap!(
+            [0 . .]
+            [0 . .]
+            [0 . .]
+            [0 . .]
+            [0 0 0]
+        ),
+    ),
+    (
+        'V',
+        bitmap!(
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [. 0 .]
+        ),
+    ),
+    (
+        'S',
+        bitmap!(
+            [0 0 0]
+            [0 . .]
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
+        ),
+    ),
+    (
+        'C',
+        bitmap!(
+            [0 0 0]
+            [0 . .]
+            [0 . .]
+            [0 . .]
+            [0 0 0]
+        ),
+    ),
+    (
+        'O',
+        bitmap!(
+            [0 0 0]
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [0 0 0]
         ),
     ),
 ]);
