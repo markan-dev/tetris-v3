@@ -9,9 +9,9 @@ pub const UI_MATRIX_HEIGHT: usize = 64;
 
 pub const UI_BLOCK_CUBE_SIZE: usize = 3;
 
-pub const UI_CHAR_MIN_WIDTH: usize = 3;
 pub const UI_CHAR_WIDTH: usize = 5;
 pub const UI_CHAR_HEIGHT: usize = 5;
+pub const UI_CHAR_SPACE_WIDTH: usize = 3;
 pub const UI_CHAR_GAP: usize = 1;
 
 pub const UI_DIGIT_WIDTH: usize = 3;

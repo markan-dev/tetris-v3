@@ -1,16 +1,14 @@
-extern crate std;
-
 mod types;
 
 use core::fmt::{self, Debug};
 
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
-use tetris_core::utils::{max_i16, max_usize, min_i16, min_usize};
+use tetris_core::utils::{max_usize, min_i16, min_usize};
 use tetris_core::{ConstMap, Vec2I, Vec2U};
 pub use types::*;
 
-use crate::constants::{UI_BLOCK_CUBE_SIZE, UI_CHAR_GAP, UI_CHAR_MIN_WIDTH};
+use crate::constants::{UI_BLOCK_CUBE_SIZE, UI_CHAR_GAP, UI_CHAR_SPACE_WIDTH};
 use crate::rectangle::Rectangle;
 
 #[derive(Clone, PartialEq, Eq)]
@@ -219,15 +217,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     ) {
         const_for!(y in 0..other.content.size.y => {
             const_for!(x in 0..other.content.size.x => {
-                let pos = Vec2U::new(x, y)
-                    .as_vec2i()
-                    .translated(other.content.position.as_vec2i())
-                    .translated(position);
+                let coords = Vec2U::new(x, y);
+                let lookup = coords.translated(other.content.position.as_vec2i());
+                let pos = coords.as_vec2i().translated(position);
                 if Vec2U::new(X, Y).valid_position(pos)
-                    && other.buf[y][x].is_some()
+                    && other.buf[lookup.y][lookup.x].is_some()
                 {
                     let pos = pos.as_vec2u();
-                    self.buf[pos.y][pos.x] = other.buf[y][x];
+                    self.buf[pos.y][pos.x] = other.buf[lookup.y][lookup.x];
                 }
             });
         });
@@ -244,13 +241,13 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut offset = Vec2I::ZERO;
         const_for!(i in 0..text.len() => {
             let c = text.as_bytes()[i] as char;
-            if let Some(letter) = font.get(c) {
-                let char_width = letter.content.size.x;
-                let padding = UI_CHAR_MIN_WIDTH as i16 - char_width as i16;
-                offset.x += max_i16(padding, 0);
-                let colored = letter.colored(color_id);
-                self.insert_bitmap(&colored, offset.translated(position));
-                offset.x += (char_width + UI_CHAR_GAP) as i16;
+            if c == ' ' {
+                offset.x += (UI_CHAR_SPACE_WIDTH +  UI_CHAR_GAP) as i16;
+            } else if let Some(letter) = font.get(c) {
+                let bitmap = letter.colored(color_id);
+                let position = position.translated(offset);
+                self.insert_bitmap(&bitmap, position);
+                offset.x += (letter.content.size.x + UI_CHAR_GAP) as i16;
             }
         });
         self.content = Self::content_area(&self.buf);
