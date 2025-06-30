@@ -323,11 +323,11 @@ pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
     (
         'C',
         bitmap!(
-            [. 0 0 . .]
+            [0 0 0 . .]
             [0 . . . .]
             [0 . . . .]
             [0 . . . .]
-            [. 0 0 . .]
+            [0 0 0 . .]
         ),
     ),
     (
