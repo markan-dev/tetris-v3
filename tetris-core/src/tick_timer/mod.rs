@@ -21,9 +21,11 @@ impl TickTimer {
         }
         self.elapsed_time += delta;
         let mut tick_count = 0;
-        while self.elapsed_time >= self.duration {
-            tick_count += 1;
-            self.elapsed_time -= self.duration;
+        if delta > Duration::ZERO {
+            while self.elapsed_time >= self.duration {
+                tick_count += 1;
+                self.elapsed_time -= self.duration;
+            }
         }
         tick_count
     }
