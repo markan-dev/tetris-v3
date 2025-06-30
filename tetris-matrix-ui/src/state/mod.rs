@@ -1,5 +1,6 @@
 use crate::UiOptions;
-use crate::animation::state::{UiAnimationConfig, UiAnimationState};
+use crate::animation::state::UiAnimationState;
+use crate::animation::state::config::UiAnimationConfig;
 
 pub struct UiState {
     pub animation: UiAnimationState,

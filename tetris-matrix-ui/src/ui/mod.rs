@@ -1,6 +1,4 @@
 use core::time::Duration;
-extern crate std;
-use std::eprintln;
 
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
@@ -86,19 +84,19 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         position: Vec2I,
     ) {
         for (i, digit) in digits::<MAX_LENGTH>(value) {
-            self.draw_digit(position, i, digit, MAX_LENGTH);
+            self.draw_digit(digit, position, i, MAX_LENGTH);
         }
     }
 
     fn draw_digit(
         &mut self,
-        position: Vec2I,
-        i: usize,
         digit: u8,
+        position: Vec2I,
+        index: usize,
         max_length: usize,
     ) {
         let bitmap = self.config.digits.get(digit);
-        let offset = digit_offset(i, UI_VALUE_LINE_LENGTH, max_length);
+        let offset = digit_offset(index, UI_VALUE_LINE_LENGTH, max_length);
         let position = position + offset;
         self.buffer.draw(bitmap, position);
     }
@@ -106,10 +104,10 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     fn draw_lines_animation(&mut self, delta: Duration) {
         for x in self.state.animation.lines.frame_indices(delta) {
             for y in &self.cache.line_indices {
-                let position = self.config.positions.board
-                    + Vec2U::new(x, y * UI_BLOCK_CUBE_SIZE).as_vec2i();
-                self.buffer
-                    .draw(&self.config.animation.frames.lines, position);
+                let offset = Vec2U::new(x, y * UI_BLOCK_CUBE_SIZE).as_vec2i();
+                let position = self.config.positions.board + offset;
+                let bitmap = &self.config.animation.frames.lines;
+                self.buffer.draw(bitmap, position);
             }
         }
     }
@@ -117,15 +115,14 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     fn draw_lines_bar_animation(&mut self, delta: Duration) {
         for y in self.state.animation.lines_bar.frame_indices(delta) {
             if y == 0 {
-                self.buffer.draw(
-                    &self.config.animation.frames.lines_bar_mask,
-                    self.config.positions.lines_bar_mask,
-                );
+                let frame = &self.config.animation.frames.lines_bar_mask;
+                let position = self.config.positions.lines_bar_mask;
+                self.buffer.draw(frame, position);
             }
-            self.buffer.draw(
-                &self.config.animation.frames.lines_bar_segment,
-                self.config.positions.lines_bar - Vec2U::new(0, y).as_vec2i(),
-            );
+            let bitmap = &self.config.animation.frames.lines_bar_segment;
+            let offset = -(Vec2U::new(0, y).as_vec2i());
+            let position = self.config.positions.lines_bar + offset;
+            self.buffer.draw(bitmap, position);
         }
     }
 
@@ -133,35 +130,30 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         if let Some(digit) =
             self.state.animation.score.frame_indices(delta).last()
         {
-            eprintln!("{digit}");
-            let digit = *digit as u8;
+            let position = self.config.positions.score;
             let digit_index = self.cache.score_digit_index;
+            let digit = *digit as u8;
             self.cache.score_digits[digit_index].0 = digit;
-            self.draw_digit(
-                self.config.positions.score,
-                digit_index,
-                digit,
-                UI_SCORE_MAX_LENGTH,
-            );
+            self.draw_digit(digit, position, digit_index, UI_SCORE_MAX_LENGTH);
         }
     }
 
     fn draw_lines_bar(&mut self, bar_from: usize, bar_to: usize) {
         for i in bar_from..=bar_to {
-            self.buffer.draw(
-                &self.config.animation.frames.lines_bar_segment,
-                self.config.positions.lines_bar - Vec2U::new(0, i).as_vec2i(),
-            );
+            let bitmap = &self.config.animation.frames.lines_bar_segment;
+            let offset = -(Vec2U::new(0, i).as_vec2i());
+            let position = self.config.positions.lines_bar + offset;
+            self.buffer.draw(bitmap, position);
         }
         for i in bar_to + 1..=bar_from {
-            self.buffer.draw(
-                &self.config.animation.frames.lines_bar_segment_mask,
-                self.config.positions.lines_bar - Vec2U::new(0, i).as_vec2i(),
-            );
+            let bitmap = &self.config.animation.frames.lines_bar_segment_mask;
+            let offset = Vec2U::new(0, i).as_vec2i();
+            let position = self.config.positions.lines_bar + offset;
+            self.buffer.draw(bitmap, position);
         }
     }
 
-    const fn start_score_animation(&mut self) {
+    const fn start_score_digit_animation(&mut self) {
         let (from, to) = self.cache.score_digits[self.cache.score_digit_index];
         let from = from as usize;
         let to = to as usize;
@@ -190,9 +182,9 @@ impl<const BLOCK_COUNT: usize>
                 let color_id = point.map_or(ColorId::BLACK, |BlockId(id)| {
                     self.config.block_colors[id]
                 });
-                let bitmap = BlockCubeBitmap::filled(color_id);
+                let bitmap = &BlockCubeBitmap::filled(color_id);
                 let position = self.board_position(Vec2U::new(x, y).as_vec2i());
-                self.buffer.draw(&bitmap, position);
+                self.buffer.draw(bitmap, position);
             }
         }
     }
@@ -221,20 +213,16 @@ impl<const BLOCK_COUNT: usize>
             for (i, digit) in digits {
                 self.cache.score_digits[i].1 = digit;
             }
-            self.start_score_animation();
+            self.start_score_digit_animation();
         } else {
-            self.draw_number::<UI_SCORE_MAX_LENGTH>(
-                score,
-                self.config.positions.score,
-            );
+            let position = self.config.positions.score;
+            self.draw_number::<UI_SCORE_MAX_LENGTH>(score, position);
         }
     }
 
     fn level_changed(&mut self, level: u64) {
-        self.draw_number::<UI_LEVEL_MAX_LENGTH>(
-            level,
-            self.config.positions.level,
-        );
+        let position = self.config.positions.level;
+        self.draw_number::<UI_LEVEL_MAX_LENGTH>(level, position);
     }
 
     fn status_changed(&mut self, status: GameStatus) {
@@ -252,17 +240,17 @@ impl<const BLOCK_COUNT: usize>
         lines: u64,
         indices: ArrayVec<usize, UI_BOARD_HEIGHT>,
     ) {
-        let bar_from = lines_bar_index(self.cache.lines);
-        let bar_to = lines_bar_index(lines);
+        let from = lines_bar_index(self.cache.lines);
+        let to = lines_bar_index(lines);
         if self.state.animation_enabled {
-            self.state.animation.lines_bar.start(bar_from, bar_to);
+            self.state.animation.lines_bar.start(from, to);
             if !indices.is_empty() {
                 self.cache.line_indices = indices;
                 let last_index = UI_LINES_ANIMATION_LENGTH - 1;
                 self.state.animation.lines.start_new(0, last_index);
             }
         } else {
-            self.draw_lines_bar(bar_from, bar_to);
+            self.draw_lines_bar(from, to);
         }
         self.cache.lines = lines;
     }
@@ -280,11 +268,11 @@ impl<const BLOCK_COUNT: usize>
         self.draw_lines_bar_animation(delta);
         self.draw_score_animation(delta);
 
-        if self.cache.score_digit_index > 0
-            && !self.state.animation.score.active()
-        {
+        let digits_left = self.cache.score_digit_index > 0
+            && !self.state.animation.score.active();
+        if digits_left {
             self.cache.score_digit_index -= 1;
-            self.start_score_animation();
+            self.start_score_digit_animation();
         }
     }
 
@@ -304,18 +292,16 @@ const fn digit_offset(
     max_length: usize,
 ) -> Vec2I {
     let rev_index = max_length - 1 - index;
-    Vec2U::new(
-        rev_index % line_length * (UI_DIGIT_WIDTH + UI_DIGIT_GAP),
-        rev_index / line_length * (UI_DIGIT_HEIGHT + UI_DIGIT_GAP),
-    )
-    .as_vec2i()
+    let x = rev_index % line_length * (UI_DIGIT_WIDTH + UI_DIGIT_GAP);
+    let y = rev_index / line_length * (UI_DIGIT_HEIGHT + UI_DIGIT_GAP);
+    Vec2U::new(x, y).as_vec2i()
 }
 
 fn digits<const MAX_LENGTH: usize>(
     mut number: u64,
 ) -> ArrayVec<(usize, u8), MAX_LENGTH> {
     let digits = if number >= 10u64.pow(MAX_LENGTH as u32) {
-        ArrayVec::from([9; MAX_LENGTH])
+        [9; MAX_LENGTH].into()
     } else {
         let mut digits = ArrayVec::new();
         for _ in 0..MAX_LENGTH {

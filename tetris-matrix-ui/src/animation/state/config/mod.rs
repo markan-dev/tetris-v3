@@ -1,12 +1,10 @@
+mod duration;
 mod frames;
 
+pub use duration::*;
 pub use frames::*;
 
-use crate::animation::LinearAnimationConfig;
-
 pub struct UiAnimationConfig {
-    pub lines: LinearAnimationConfig,
-    pub lines_bar: LinearAnimationConfig,
-    pub score: LinearAnimationConfig,
+    pub duration: AnimationDurationConfig,
     pub frames: AnimationFramesConfig,
 }

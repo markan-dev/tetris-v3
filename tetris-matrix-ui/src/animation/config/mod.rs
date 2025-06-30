@@ -1,5 +1,5 @@
 use core::time::Duration;
 
-pub struct LinearAnimationConfig {
+pub struct AnimationConfig {
     pub frame_duration: Duration,
 }

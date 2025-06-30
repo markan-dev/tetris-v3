@@ -9,18 +9,18 @@ pub mod state;
 use tetris_core::TickTimer;
 use tetris_core::arrayvec::ArrayVec;
 
-pub struct LinearAnimation<const N: usize> {
+pub struct Animation<const N: usize> {
     timer: TickTimer,
     cur: usize,
     end: usize,
     active: bool,
 }
 
-impl<const N: usize> LinearAnimation<N> {
+impl<const N: usize> Animation<N> {
     #[must_use]
-    pub const fn new(config: &LinearAnimationConfig) -> Self {
+    pub const fn new(duration: Duration) -> Self {
         Self {
-            timer: TickTimer::new(config.frame_duration),
+            timer: TickTimer::new(duration),
             cur: 0,
             end: 0,
             active: false,

@@ -1,8 +1,7 @@
-mod config;
+pub mod config;
 
-pub use config::*;
-
-use crate::animation::LinearAnimation;
+use crate::animation::Animation;
+use crate::animation::state::config::UiAnimationConfig;
 use crate::constants::{
     UI_LINES_ANIMATION_LENGTH,
     UI_LINES_BAR_ANIMATION_LENGTH,
@@ -10,18 +9,18 @@ use crate::constants::{
 };
 
 pub struct UiAnimationState {
-    pub lines: LinearAnimation<UI_LINES_ANIMATION_LENGTH>,
-    pub lines_bar: LinearAnimation<UI_LINES_BAR_ANIMATION_LENGTH>,
-    pub score: LinearAnimation<UI_SCORE_ANIMATION_LENGTH>,
+    pub lines: Animation<UI_LINES_ANIMATION_LENGTH>,
+    pub lines_bar: Animation<UI_LINES_BAR_ANIMATION_LENGTH>,
+    pub score: Animation<UI_SCORE_ANIMATION_LENGTH>,
 }
 
 impl UiAnimationState {
     #[must_use]
     pub const fn new(config: &UiAnimationConfig) -> Self {
         Self {
-            lines_bar: LinearAnimation::new(&config.lines_bar),
-            lines: LinearAnimation::new(&config.lines),
-            score: LinearAnimation::new(&config.score),
+            lines: Animation::new(config.duration.lines),
+            lines_bar: Animation::new(config.duration.lines_bar),
+            score: Animation::new(config.duration.score),
         }
     }
 }

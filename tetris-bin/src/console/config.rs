@@ -12,8 +12,8 @@ use tetris_backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
-use tetris_matrix_ui::animation::LinearAnimationConfig;
-use tetris_matrix_ui::animation::state::{
+use tetris_matrix_ui::animation::state::config::{
+    AnimationDurationConfig,
     AnimationFramesConfig,
     UiAnimationConfig,
 };
@@ -75,14 +75,10 @@ pub const UI_OPTIONS: UiOptions = UiOptions {
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     animation: UiAnimationConfig {
-        lines: LinearAnimationConfig {
-            frame_duration: Duration::from_millis(10),
-        },
-        lines_bar: LinearAnimationConfig {
-            frame_duration: Duration::from_millis(50),
-        },
-        score: LinearAnimationConfig {
-            frame_duration: Duration::from_millis(30),
+        duration: AnimationDurationConfig {
+            lines: Duration::from_millis(10),
+            lines_bar: Duration::from_millis(50),
+            score: Duration::from_millis(30),
         },
         frames: AnimationFramesConfig {
             lines: Bitmap::filled(ColorId::BLACK),
