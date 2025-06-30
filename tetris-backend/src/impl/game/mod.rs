@@ -77,6 +77,7 @@ impl<
         self.cp.ui.status_changed(self.state.status);
         self.cp.ui.level_changed(self.state.level);
         self.cp.ui.score_changed(self.state.score, &[]);
+        self.cp.ui.lines_changed(self.state.lines, ArrayVec::new());
     }
 
     fn update_tick_duration(&mut self) {
@@ -366,6 +367,8 @@ impl<
             for _ in 0..self.state.tick_timer.tick_count(delta) {
                 self.perform_soft_drop();
             }
+        }
+        if self.state.status != GameStatus::Paused {
             let lines_animation = self.cp.ui.lines_animation();
             self.cp.ui.animation_frame(delta);
             if lines_animation && !self.cp.ui.lines_animation() {
