@@ -35,7 +35,7 @@ use crate::{UiBuffer, UiCache};
 pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
     config: &'a UiConfig<'a, BLOCK_COUNT>,
     matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
-    buf: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
+    buffer: UiBuffer<UI_MATRIX_WIDTH, UI_MATRIX_HEIGHT>,
     cache: UiCache<'a>,
     state: UiState,
 }
@@ -52,7 +52,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         Self {
             config,
             matrix_display,
-            buf: buffer,
+            buffer,
             cache: UiCache::default(),
             state: UiState::new(&config.animation, options),
         }
@@ -80,7 +80,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
     }
 
-    fn draw_value<const MAX_LENGTH: usize>(
+    fn draw_number<const MAX_LENGTH: usize>(
         &mut self,
         value: u64,
         position: Vec2I,
@@ -100,8 +100,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         let bitmap = self.config.digits.get(digit);
         let offset = digit_offset(i, UI_VALUE_LINE_LENGTH, max_length);
         let position = position + offset;
-        self.buf.draw(bitmap, position);
-        self.state.changed = true;
+        self.buffer.draw(bitmap, position);
     }
 
     fn draw_lines_animation(&mut self, delta: Duration) {
@@ -109,25 +108,24 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             for y in &self.cache.line_indices {
                 let position = self.config.positions.board
                     + Vec2U::new(x, y * UI_BLOCK_CUBE_SIZE).as_vec2i();
-                self.buf.draw(&self.config.animation.frames.lines, position);
+                self.buffer
+                    .draw(&self.config.animation.frames.lines, position);
             }
-            self.state.changed = true;
         }
     }
 
     fn draw_lines_bar_animation(&mut self, delta: Duration) {
         for y in self.state.animation.lines_bar.frame_indices(delta) {
             if y == 0 {
-                self.buf.draw(
+                self.buffer.draw(
                     &self.config.animation.frames.lines_bar_mask,
                     self.config.positions.lines_bar_mask,
                 );
             }
-            self.buf.draw(
+            self.buffer.draw(
                 &self.config.animation.frames.lines_bar_segment,
                 self.config.positions.lines_bar - Vec2U::new(0, y).as_vec2i(),
             );
-            self.state.changed = true;
         }
     }
 
@@ -150,18 +148,17 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     fn draw_lines_bar(&mut self, bar_from: usize, bar_to: usize) {
         for i in bar_from..=bar_to {
-            self.buf.draw(
+            self.buffer.draw(
                 &self.config.animation.frames.lines_bar_segment,
                 self.config.positions.lines_bar - Vec2U::new(0, i).as_vec2i(),
             );
         }
         for i in bar_to + 1..=bar_from {
-            self.buf.draw(
+            self.buffer.draw(
                 &self.config.animation.frames.lines_bar_segment_mask,
                 self.config.positions.lines_bar - Vec2U::new(0, i).as_vec2i(),
             );
         }
-        self.state.changed = true;
     }
 
     const fn start_score_animation(&mut self) {
@@ -178,8 +175,7 @@ impl<const BLOCK_COUNT: usize>
 {
     fn hold_block_changed(&mut self, id: BlockId) {
         let bitmap = self.config.centered_blocks.block(id);
-        self.buf.draw(bitmap, self.config.positions.hold_block);
-        self.state.changed = true;
+        self.buffer.draw(bitmap, self.config.positions.hold_block);
     }
 
     fn board_changed(
@@ -196,15 +192,14 @@ impl<const BLOCK_COUNT: usize>
                 });
                 let bitmap = BlockCubeBitmap::filled(color_id);
                 let position = self.board_position(Vec2U::new(x, y).as_vec2i());
-                self.buf.draw(&bitmap, position);
+                self.buffer.draw(&bitmap, position);
             }
         }
-        self.state.changed = true;
     }
 
     fn falling_block_changed(&mut self, block: FallingBlock) {
         self.cache.falling_block = Some(block);
-        self.state.changed = true;
+        self.state.top_layer_changed = true;
     }
 
     fn blocks_queue_changed(
@@ -215,9 +210,8 @@ impl<const BLOCK_COUNT: usize>
             let bitmap = self.config.centered_blocks.block(*id);
             let offset = Vec2U::new(0, i * bitmap.content.size.y).as_vec2i();
             let position = self.config.positions.block_queue + offset;
-            self.buf.draw(bitmap, position);
+            self.buffer.draw(bitmap, position);
         }
-        self.state.changed = true;
     }
 
     fn score_changed(&mut self, score: u64, _points: &[Points]) {
@@ -229,7 +223,7 @@ impl<const BLOCK_COUNT: usize>
             }
             self.start_score_animation();
         } else {
-            self.draw_value::<UI_SCORE_MAX_LENGTH>(
+            self.draw_number::<UI_SCORE_MAX_LENGTH>(
                 score,
                 self.config.positions.score,
             );
@@ -237,7 +231,7 @@ impl<const BLOCK_COUNT: usize>
     }
 
     fn level_changed(&mut self, level: u64) {
-        self.draw_value::<UI_LEVEL_MAX_LENGTH>(
+        self.draw_number::<UI_LEVEL_MAX_LENGTH>(
             level,
             self.config.positions.level,
         );
@@ -250,7 +244,7 @@ impl<const BLOCK_COUNT: usize>
             GameStatus::Initialized => Some(&self.config.modals.start),
             GameStatus::Active => None,
         };
-        self.state.changed = true;
+        self.state.top_layer_changed = true;
     }
 
     fn lines_changed(
@@ -274,12 +268,11 @@ impl<const BLOCK_COUNT: usize>
     }
 
     fn process(&mut self, _delta: Duration) {
-        if self.state.changed {
-            let mut buffer = self.buf.clone();
+        if self.buffer.changed() || self.state.top_layer_changed {
+            let mut buffer = self.buffer.clone();
             self.draw_top_layer(&mut buffer);
             self.matrix_display.draw(&buffer.buf);
         }
-        self.state.changed = false;
     }
 
     fn animation_frame(&mut self, delta: Duration) {

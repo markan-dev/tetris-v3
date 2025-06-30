@@ -3,7 +3,7 @@ use crate::animation::state::{UiAnimationConfig, UiAnimationState};
 
 pub struct UiState {
     pub animation: UiAnimationState,
-    pub changed: bool,
+    pub top_layer_changed: bool,
     pub animation_enabled: bool,
 }
 
@@ -15,7 +15,7 @@ impl<'a> UiState {
     ) -> Self {
         Self {
             animation: UiAnimationState::new(config),
-            changed: true,
+            top_layer_changed: false,
             animation_enabled: options.animations_enabled,
         }
     }

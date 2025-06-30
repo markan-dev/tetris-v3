@@ -6,12 +6,14 @@ use crate::bitmap::Bitmap;
 #[derive(Clone)]
 pub struct UiBuffer<const X: usize, const Y: usize> {
     pub buf: [[ColorId; X]; Y],
+    changed: bool,
 }
 
 impl<const X: usize, const Y: usize> Default for UiBuffer<X, Y> {
     fn default() -> Self {
         Self {
             buf: [[ColorId::BLACK; X]; Y],
+            changed: false,
         }
     }
 }
@@ -33,8 +35,15 @@ impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
                 {
                     let Vec2U { x, y } = buf_pos.as_vec2u();
                     self.buf[y][x] = id;
+                    self.changed = true;
                 }
             }
         }
+    }
+
+    pub const fn changed(&mut self) -> bool {
+        let changed = self.changed;
+        self.changed = false;
+        changed
     }
 }
