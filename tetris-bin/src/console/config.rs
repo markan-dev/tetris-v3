@@ -78,7 +78,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         duration: AnimationDurationConfig {
             lines: Duration::from_millis(10),
             lines_bar: Duration::from_millis(50),
-            score: Duration::from_millis(30),
+            score: Duration::from_millis(40),
         },
         frames: AnimationFramesConfig {
             lines: Bitmap::filled(ColorId::BLACK),
