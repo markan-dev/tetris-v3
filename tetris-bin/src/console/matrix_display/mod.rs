@@ -1,5 +1,7 @@
 use std::io::{self, Write, stdout};
 
+#[cfg(not(debug_assertions))]
+use crossterm::cursor::Show;
 use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
