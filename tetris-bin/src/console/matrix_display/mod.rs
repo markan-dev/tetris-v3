@@ -1,4 +1,4 @@
-use std::{io, print, println};
+use std::io::{self, Write, stdout};
 
 use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
@@ -51,13 +51,13 @@ impl<const X: usize, const Y: usize, const N: usize> MatrixDisplay<X, Y>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         execute(MoveTo(0, 0));
+        let mut lock = stdout().lock();
         for row in pixels {
             for c in row {
-                print!("{} ", self.pixel(*c));
+                write!(lock, "{} ", self.pixel(*c)).unwrap();
             }
-            print!("\r\n");
+            writeln!(lock, "\r").unwrap();
         }
-        println!();
     }
 }
 
