@@ -1,4 +1,4 @@
-# scrolling animation?
+# points label animation
 
 # SRS
 
