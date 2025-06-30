@@ -1,4 +1,6 @@
 use core::time::Duration;
+extern crate std;
+use std::eprintln;
 
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
@@ -83,15 +85,22 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         value: u64,
         position: Vec2I,
     ) {
-        for (i, bitmap) in digits::<MAX_LENGTH>(value)
-            .into_iter()
-            .map(|d| self.config.digits.get(d))
-            .enumerate()
-        {
-            let offset = digit_offset(i, UI_VALUE_LINE_LENGTH, MAX_LENGTH);
-            let position = position + offset;
-            self.buf.draw(bitmap, position);
+        for (i, digit) in digits::<MAX_LENGTH>(value) {
+            self.draw_digit(position, i, digit, MAX_LENGTH);
         }
+    }
+
+    fn draw_digit(
+        &mut self,
+        position: Vec2I,
+        i: usize,
+        digit: u8,
+        max_length: usize,
+    ) {
+        let bitmap = self.config.digits.get(digit);
+        let offset = digit_offset(i, UI_VALUE_LINE_LENGTH, max_length);
+        let position = position + offset;
+        self.buf.draw(bitmap, position);
         self.state.changed = true;
     }
 
@@ -122,6 +131,23 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
     }
 
+    fn draw_score_animation(&mut self, delta: Duration) {
+        if let Some(digit) =
+            self.state.animation.score.frame_indices(delta).last()
+        {
+            eprintln!("{digit}");
+            let digit = *digit as u8;
+            let digit_index = self.cache.score_digit_index;
+            self.cache.score_digits[digit_index].0 = digit;
+            self.draw_digit(
+                self.config.positions.score,
+                digit_index,
+                digit,
+                UI_SCORE_MAX_LENGTH,
+            );
+        }
+    }
+
     fn draw_lines_bar(&mut self, bar_from: usize, bar_to: usize) {
         for i in bar_from..=bar_to {
             self.buf.draw(
@@ -136,6 +162,13 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             );
         }
         self.state.changed = true;
+    }
+
+    const fn start_score_animation(&mut self) {
+        let (from, to) = self.cache.score_digits[self.cache.score_digit_index];
+        let from = from as usize;
+        let to = to as usize;
+        self.state.animation.score.start_new(from, to);
     }
 }
 
@@ -188,10 +221,19 @@ impl<const BLOCK_COUNT: usize>
     }
 
     fn score_changed(&mut self, score: u64, _points: &[Points]) {
-        self.draw_value::<UI_SCORE_MAX_LENGTH>(
-            score,
-            self.config.positions.score,
-        );
+        if self.state.animation_enabled {
+            let digits = digits::<UI_SCORE_MAX_LENGTH>(score);
+            self.cache.score_digit_index = digits.len() - 1;
+            for (i, digit) in digits {
+                self.cache.score_digits[i].1 = digit;
+            }
+            self.start_score_animation();
+        } else {
+            self.draw_value::<UI_SCORE_MAX_LENGTH>(
+                score,
+                self.config.positions.score,
+            );
+        }
     }
 
     fn level_changed(&mut self, level: u64) {
@@ -223,7 +265,7 @@ impl<const BLOCK_COUNT: usize>
             if !indices.is_empty() {
                 self.cache.line_indices = indices;
                 let last_index = UI_LINES_ANIMATION_LENGTH - 1;
-                self.state.animation.lines.start(0, last_index);
+                self.state.animation.lines.start_new(0, last_index);
             }
         } else {
             self.draw_lines_bar(bar_from, bar_to);
@@ -243,6 +285,14 @@ impl<const BLOCK_COUNT: usize>
     fn animation_frame(&mut self, delta: Duration) {
         self.draw_lines_animation(delta);
         self.draw_lines_bar_animation(delta);
+        self.draw_score_animation(delta);
+
+        if self.cache.score_digit_index > 0
+            && !self.state.animation.score.active()
+        {
+            self.cache.score_digit_index -= 1;
+            self.start_score_animation();
+        }
     }
 
     fn lines_animation(&self) -> bool {
@@ -270,18 +320,19 @@ const fn digit_offset(
 
 fn digits<const MAX_LENGTH: usize>(
     mut number: u64,
-) -> ArrayVec<usize, MAX_LENGTH> {
-    if number >= 10u64.pow(MAX_LENGTH as u32) {
+) -> ArrayVec<(usize, u8), MAX_LENGTH> {
+    let digits = if number >= 10u64.pow(MAX_LENGTH as u32) {
         ArrayVec::from([9; MAX_LENGTH])
     } else {
         let mut digits = ArrayVec::new();
         for _ in 0..MAX_LENGTH {
-            digits.push((number % 10) as usize);
+            digits.push((number % 10) as u8);
             number /= 10;
             if number == 0 {
                 break;
             }
         }
         digits
-    }
+    };
+    digits.into_iter().enumerate().collect()
 }

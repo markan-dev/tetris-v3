@@ -20,7 +20,7 @@ impl Digits {
     }
 
     #[must_use]
-    pub const fn get(&self, digit: usize) -> &DigitBitmap {
-        &self.bitmaps[digit % 10]
+    pub const fn get(&self, digit: u8) -> &DigitBitmap {
+        &self.bitmaps[digit as usize % 10]
     }
 }

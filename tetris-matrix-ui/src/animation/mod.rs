@@ -28,9 +28,12 @@ impl<const N: usize> LinearAnimation<N> {
     }
 
     pub const fn start(&mut self, from: usize, to: usize) {
-        if !self.active {
-            self.cur = from;
-        }
+        let from = if self.active { self.cur } else { from };
+        self.start_new(from, to);
+    }
+
+    pub const fn start_new(&mut self, from: usize, to: usize) {
+        self.cur = from;
         self.end = to;
         self.active = true;
         self.timer.reset();
