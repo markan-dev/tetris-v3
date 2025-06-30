@@ -395,11 +395,11 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
     (
         'G',
         bitmap!(
-            [. 0 0 . .]
+            [. 0 0 0 .]
             [0 . . . .]
             [0 . 0 0 .]
             [0 . . 0 .]
-            [. 0 0 . .]
+            [. 0 0 0 .]
         ),
     ),
     (
@@ -585,11 +585,11 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
     (
         '0',
         bitmap!(
-            [0 0 0 0 .]
+            [. 0 0 . .]
             [0 . . 0 .]
             [0 . . 0 .]
             [0 . . 0 .]
-            [0 0 0 0 .]
+            [. 0 0 . .]
         ),
     ),
     (
@@ -605,9 +605,9 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 35> = ConstMap::new([
     (
         '2',
         bitmap!(
-            [0 0 0 0 .]
+            [0 0 0 . .]
             [. . . 0 .]
-            [0 0 0 0 .]
+            [. 0 0 . .]
             [0 . . . .]
             [0 0 0 0 .]
         ),
