@@ -129,20 +129,6 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
         self.state.changed = true;
     }
-
-    fn start_lines_animations(
-        &mut self,
-        indices: ArrayVec<usize, UI_BOARD_HEIGHT>,
-        bar_from: usize,
-        bar_to: usize,
-    ) {
-        self.state.animation.lines_bar.start(bar_from, bar_to);
-        if !indices.is_empty() {
-            self.cache.line_indices = indices;
-            let last_index = UI_LINES_ANIMATION_LENGTH - 1;
-            self.state.animation.lines.start(0, last_index);
-        }
-    }
 }
 
 impl<const BLOCK_COUNT: usize>
@@ -222,11 +208,15 @@ impl<const BLOCK_COUNT: usize>
         lines: u64,
         indices: ArrayVec<usize, UI_BOARD_HEIGHT>,
     ) {
-        let max_index = UI_LINES_BAR_ANIMATION_LENGTH - 1;
         let bar_from = lines_bar_index(self.cache.lines);
-        let bar_to = lines_bar_index(lines).min(max_index);
+        let bar_to = lines_bar_index(lines);
         if self.state.animation_enabled {
-            self.start_lines_animations(indices, bar_from, bar_to);
+            self.state.animation.lines_bar.start(bar_from, bar_to);
+            if !indices.is_empty() {
+                self.cache.line_indices = indices;
+                let last_index = UI_LINES_ANIMATION_LENGTH - 1;
+                self.state.animation.lines.start(0, last_index);
+            }
         } else {
             self.draw_lines_bar(bar_from, bar_to);
         }
