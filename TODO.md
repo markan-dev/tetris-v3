@@ -1,8 +1,6 @@
-# rendering score and level
+# Score Animations
 
-# Ui
-
-# Bitmap Tests
+# Tests
 
 # SRS
 
