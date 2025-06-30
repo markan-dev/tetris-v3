@@ -93,6 +93,7 @@ impl<const X: usize, const Y: usize, const N: usize> Drop
 {
     fn drop(&mut self) {
         execute(Clear(ClearType::All));
+        execute(MoveTo(0, 0));
         execute(Show);
     }
 }
