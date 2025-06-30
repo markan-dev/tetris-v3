@@ -23,10 +23,10 @@ pub trait Ui<
     fn hold_block_changed(&mut self, id: BlockId);
     fn board_changed(
         &mut self,
-        points: [[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
     );
     fn falling_block_changed(&mut self, block: FallingBlock);
-    fn blocks_queue_changed(&mut self, blocks: [BlockId; BLOCK_QUEUE_LENGTH]);
+    fn blocks_queue_changed(&mut self, blocks: &[BlockId; BLOCK_QUEUE_LENGTH]);
     fn score_changed(&mut self, score: u64, points: &[Points]);
     fn level_changed(&mut self, level: u64);
     fn status_changed(&mut self, status: GameStatus);

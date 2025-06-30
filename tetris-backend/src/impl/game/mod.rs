@@ -104,7 +104,7 @@ impl<
         } else {
             let next = mem::replace(&mut self.blocks.queue[0], new_id);
             self.blocks.queue.rotate_left(1);
-            self.cp.ui.blocks_queue_changed(self.blocks.queue);
+            self.cp.ui.blocks_queue_changed(&self.blocks.queue);
             next
         };
         self.generate_block(id, true);
@@ -135,7 +135,7 @@ impl<
         let position = self.blocks.falling.position;
         let block = self.cache.falling_block.translated(position);
         self.cp.board.insert_block(&block, self.blocks.falling.id);
-        self.cp.ui.board_changed(*self.cp.board.points());
+        self.cp.ui.board_changed(self.cp.board.points());
     }
 
     fn collapse_lines(&mut self) {
@@ -155,7 +155,7 @@ impl<
         if !line_indices.is_empty() {
             self.cp.ui.lines_changed(self.state.lines, &line_indices);
         }
-        self.cp.ui.board_changed(*self.cp.board.points());
+        self.cp.ui.board_changed(self.cp.board.points());
     }
 
     fn add_points_for_line_clear(&mut self, lines: u8) {
@@ -344,8 +344,8 @@ impl<
 
     fn play(&mut self) {
         self.state.status = GameStatus::Active;
-        self.cp.ui.board_changed(*self.cp.board.points());
-        self.cp.ui.blocks_queue_changed(self.blocks.queue);
+        self.cp.ui.board_changed(self.cp.board.points());
+        self.cp.ui.blocks_queue_changed(&self.blocks.queue);
         self.falling_block_changed();
     }
 
@@ -364,7 +364,11 @@ impl<
             for _ in 0..self.state.tick_timer.tick_count(delta) {
                 self.perform_soft_drop();
             }
+            let lines_animation = self.cp.ui.lines_animation();
             self.cp.ui.animation_frame(delta);
+            if lines_animation && !self.cp.ui.lines_animation() {
+                self.cp.ui.board_changed(self.cp.board.points());
+            }
         }
         self.cp.ui.process(delta);
     }

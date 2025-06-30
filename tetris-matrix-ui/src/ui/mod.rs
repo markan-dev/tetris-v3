@@ -56,7 +56,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
     }
 
-    const fn board_position(&self, position: Vec2I) -> Vec2I {
+    fn board_position(&self, position: Vec2I) -> Vec2I {
         let offset = position.scaled(UI_BLOCK_CUBE_SIZE as i16);
         self.config.positions.board + offset
     }
@@ -162,10 +162,9 @@ impl<const BLOCK_COUNT: usize>
 
     fn board_changed(
         &mut self,
-        points: [[Option<BlockId>; UI_BOARD_WIDTH]; UI_BOARD_HEIGHT],
+        points: &[[Option<BlockId>; UI_BOARD_WIDTH]; UI_BOARD_HEIGHT],
     ) {
         if self.lines_animation() {
-            self.cache.board = Some(points);
             return;
         }
         for (y, row) in points.iter().enumerate() {
@@ -188,10 +187,10 @@ impl<const BLOCK_COUNT: usize>
 
     fn blocks_queue_changed(
         &mut self,
-        blocks: [BlockId; UI_BLOCK_QUEUE_LENGTH],
+        blocks: &[BlockId; UI_BLOCK_QUEUE_LENGTH],
     ) {
-        for (i, id) in blocks.into_iter().enumerate() {
-            let bitmap = self.config.centered_blocks.block(id);
+        for (i, id) in blocks.iter().enumerate() {
+            let bitmap = self.config.centered_blocks.block(*id);
             let offset = Vec2U::new(0, i * bitmap.content.size.y).as_vec2i();
             let position = self.config.positions.block_queue + offset;
             self.buf.draw(bitmap, position);
@@ -235,11 +234,6 @@ impl<const BLOCK_COUNT: usize>
     }
 
     fn process(&mut self, _delta: Duration) {
-        if !self.lines_animation()
-            && let Some(points) = self.cache.board.take()
-        {
-            self.board_changed(points);
-        }
         if self.state.changed {
             let mut buffer = self.buf.clone();
             self.draw_top_layer(&mut buffer);
