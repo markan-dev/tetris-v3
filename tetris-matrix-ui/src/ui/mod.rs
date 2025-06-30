@@ -216,7 +216,8 @@ impl<const BLOCK_COUNT: usize>
         self.cache.modal = match status {
             GameStatus::Paused => Some(&self.config.modals.paused),
             GameStatus::Ended => Some(&self.config.modals.game_over),
-            _ => None,
+            GameStatus::Initialized => Some(&self.config.modals.start),
+            GameStatus::Active => None,
         };
         self.state.changed = true;
     }

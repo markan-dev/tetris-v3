@@ -74,6 +74,7 @@ impl<
         self.generate_block(id, false);
         self.blocks.queue.fill_with(|| self.cp.blocks_bag.next());
         self.update_tick_duration();
+        self.cp.ui.status_changed(self.state.status);
         self.cp.ui.level_changed(self.state.level);
         self.cp.ui.score_changed(self.state.score, &[]);
     }
@@ -344,6 +345,7 @@ impl<
 
     fn play(&mut self) {
         self.state.status = GameStatus::Active;
+        self.cp.ui.status_changed(self.state.status);
         self.cp.ui.board_changed(self.cp.board.points());
         self.cp.ui.blocks_queue_changed(&self.blocks.queue);
         self.falling_block_changed();

@@ -108,6 +108,12 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
                 .border(1, ColorId(8)),
             Vec2I::new(6, 0),
         ),
+        start: Bitmap::EMPTY.insert(
+            &Bitmap::<49, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("TETRIS V3", &FONT, Vec2I::new(7, 3), ColorId(3))
+                .border(1, ColorId(8)),
+            Vec2I::new(7, 0),
+        ),
     },
     bg: Bitmap::EMPTY
         .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(0, 0))
@@ -295,7 +301,7 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const FONT: ConstMap<CharBitmap, 27> = ConstMap::new([
+pub const FONT: ConstMap<CharBitmap, 36> = ConstMap::new([
     (
         'A',
         bitmap!(
@@ -319,11 +325,11 @@ pub const FONT: ConstMap<CharBitmap, 27> = ConstMap::new([
     (
         'C',
         bitmap!(
-            [0 0 0 . .]
+            [. 0 0 . .]
             [0 . . . .]
             [0 . . . .]
             [0 . . . .]
-            [0 0 0 . .]
+            [. 0 0 . .]
         ),
     ),
     (
@@ -379,11 +385,11 @@ pub const FONT: ConstMap<CharBitmap, 27> = ConstMap::new([
     (
         'I',
         bitmap!(
+            [0 0 0 . .]
             [. 0 . . .]
             [. 0 . . .]
             [. 0 . . .]
-            [. 0 . . .]
-            [. 0 . . .]
+            [0 0 0 . .]
         ),
     ),
     (
@@ -557,13 +563,103 @@ pub const FONT: ConstMap<CharBitmap, 27> = ConstMap::new([
         ),
     ),
     (
-        ' ',
+        '0',
         bitmap!(
-            [. . . . .]
-            [. . . . .]
-            [. . . . .]
-            [. . . . .]
-            [. . . . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
+    ),
+    (
+        '1',
+        bitmap!(
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+            [0 . . . .]
+        ),
+    ),
+    (
+        '2',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+        ),
+    ),
+    (
+        '3',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+        ),
+    ),
+    (
+        '4',
+        bitmap!(
+            [0 . 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+        ),
+    ),
+    (
+        '5',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
+        ),
+    ),
+    (
+        '6',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . . . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
+    ),
+    (
+        '7',
+        bitmap!(
+            [0 0 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+            [. . 0 . .]
+        ),
+    ),
+    (
+        '8',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+        ),
+    ),
+    (
+        '9',
+        bitmap!(
+            [0 0 0 . .]
+            [0 . 0 . .]
+            [0 0 0 . .]
+            [. . 0 . .]
+            [0 0 0 . .]
         ),
     ),
 ]);
