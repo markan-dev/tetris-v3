@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! bitmap {
     ( $( [$( $id:tt )+] )* ) => {
-        Bitmap::from_buf(
+        $crate::ui::bitmap::Bitmap::from_buf(
             [$(
                 [$(
                     bitmap!($id)
@@ -10,7 +10,7 @@ macro_rules! bitmap {
         )
     };
     ($id:expr) => {
-        Some(ColorId($id))
+        Some($crate::ui::ColorId($id))
     };
     (.) => {
         None

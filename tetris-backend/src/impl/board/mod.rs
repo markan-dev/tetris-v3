@@ -114,7 +114,7 @@ mod tests {
 
     macro_rules! board {
         ( $( [$( $id:tt )+] )* ) => {
-            BoardImpl {
+            $crate::r#impl::BoardImpl {
                 buf: [$(
                     [$(
                         board!($id)

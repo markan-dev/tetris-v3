@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! points {
     ( $( ($x:expr, $y:expr) ),* ) => {
-        [$( Vec2I::new($x, $y) ),*]
+        [$( $crate::Vec2I::new($x, $y) ),*]
     };
 }
 
