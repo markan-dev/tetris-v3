@@ -6,7 +6,6 @@ use tetris_core::game::GameStatus;
 use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
 
-use crate::bitmap_types::BlockCubeBitmap;
 use crate::config::UiConfig;
 use crate::constants::{
     UI_BLOCK_CUBE_SIZE,
@@ -22,6 +21,7 @@ use crate::constants::{
     UI_LINES_BAR_LENGTH,
     UI_MATRIX_HEIGHT,
     UI_MATRIX_WIDTH,
+    UI_SCORE_ANIMATION_LENGTH,
     UI_SCORE_MAX_LENGTH,
     UI_VALUE_LINE_LENGTH,
 };
@@ -66,11 +66,14 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             && !self.lines_animation()
         {
             let bitmap = self.config.blocks.block(block.id, block.rotation);
-            let falling_pos = block.position + bitmap.offset;
-            buffer.draw(&bitmap.filled, self.board_position(falling_pos));
+            let falling_position =
+                self.board_position(block.position) + bitmap.offset;
+            buffer.draw(&bitmap.filled, falling_position);
             if let Some(offset) = block.ghost_y_offset {
-                let ghost_pos = falling_pos + Vec2I::new(0, i16::from(offset));
-                buffer.draw(&bitmap.outline, self.board_position(ghost_pos));
+                let y_offset = i16::from(offset * UI_BLOCK_CUBE_SIZE as u8);
+                let offset = Vec2I::new(0, y_offset);
+                let ghost_position = falling_position + offset;
+                buffer.draw(&bitmap.outline, ghost_position);
             }
         }
         if let Some(bitmap) = self.cache.modal {
@@ -147,7 +150,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
         for i in bar_to + 1..=bar_from {
             let bitmap = &self.config.animation.frames.lines_bar_segment_mask;
-            let offset = Vec2U::new(0, i).as_vec2i();
+            let offset = -(Vec2U::new(0, i).as_vec2i());
             let position = self.config.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
         }
@@ -158,7 +161,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         let mut from = from as usize;
         let to = to as usize;
         if from != to {
-            from = (from + 1) % 10;
+            from = (from + 1) % UI_SCORE_ANIMATION_LENGTH;
         }
         self.state.animation.score.start_new(from, to);
     }
@@ -185,7 +188,7 @@ impl<const BLOCK_COUNT: usize>
                 let color_id = point.map_or(ColorId::BLACK, |BlockId(id)| {
                     self.config.block_colors[id]
                 });
-                let bitmap = &BlockCubeBitmap::filled(color_id);
+                let bitmap = &self.config.board_cube.colored(color_id);
                 let position = self.board_position(Vec2U::new(x, y).as_vec2i());
                 self.buffer.draw(bitmap, position);
             }
@@ -203,7 +206,7 @@ impl<const BLOCK_COUNT: usize>
     ) {
         for (i, id) in blocks.iter().enumerate() {
             let bitmap = self.config.centered_blocks.block(*id);
-            let offset = Vec2U::new(0, i * bitmap.content.size.y).as_vec2i();
+            let offset = Vec2U::new(0, i * bitmap.area.size.y).as_vec2i();
             let position = self.config.positions.block_queue + offset;
             self.buffer.draw(bitmap, position);
         }

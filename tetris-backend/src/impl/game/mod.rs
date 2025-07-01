@@ -214,11 +214,11 @@ impl<
 
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        let position = self.blocks.falling.position + Vec2I::new(0, 1);
+        let position = self.blocks.falling.position + Vec2I::DOWN;
         let mut points = self.cache.falling_block.translated(position);
         while self.cp.board.points_valid(&points) {
             distance += 1;
-            points = points.translated(Vec2I::new(0, 1));
+            points = points.translated(Vec2I::DOWN);
         }
         distance as u8
     }
@@ -401,7 +401,8 @@ mod tests {
         GameImpl<'a, 'b, BLOCK_CUBE_COUNT, BLOCK_COUNT, 10, 21, 3>;
 
     const POINTS: [Vec2I; BLOCK_CUBE_COUNT] = points![(0, 0), (1, 0)];
-    const SHAPE: BlockShape<BLOCK_CUBE_COUNT> = BlockShape::new(POINTS, None);
+    const SHAPE: BlockShape<BLOCK_CUBE_COUNT> =
+        BlockShape::new(POINTS, Vec2I::ZERO);
     const CONFIG: GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; BLOCK_COUNT]),
 

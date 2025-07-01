@@ -23,17 +23,16 @@ impl<const X: usize, const Y: usize> UiBuffer<X, Y> {
         bitmap: &Bitmap<BITMAP_WIDTH, BITMAP_HEIGHT>,
         position: Vec2I,
     ) {
-        for y in 0..bitmap.content.size.y {
-            for x in 0..bitmap.content.size.x {
-                let offset = bitmap.content.position.as_vec2i();
-                let bitmap_pos = Vec2U::new(x, y).translated(offset);
-                let color_id = bitmap.buf[bitmap_pos.y][bitmap_pos.x];
+        for y in 0..bitmap.area.size.y {
+            for x in 0..bitmap.area.size.x {
+                let offset = Vec2U::new(x, y);
+                let bitmap_pos = bitmap.area.position + offset;
                 let buf_pos = position + bitmap_pos.as_vec2i();
-                if let Some(id) = color_id
+                if let Some(color_id) = bitmap.buf_at(bitmap_pos)
                     && Vec2U::new(X, Y).valid_position(buf_pos)
                 {
                     let Vec2U { x, y } = buf_pos.as_vec2u();
-                    self.buf[y][x] = id;
+                    self.buf[y][x] = *color_id;
                     self.changed = true;
                 }
             }

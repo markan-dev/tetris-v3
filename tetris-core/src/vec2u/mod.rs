@@ -1,6 +1,7 @@
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
 use super::Vec2I;
+use crate::utils::{max_usize, min_usize};
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
 pub struct Vec2U {
@@ -9,7 +10,10 @@ pub struct Vec2U {
 }
 
 impl Vec2U {
-    pub const ZERO: Self = Self::new(0, 0);
+    pub const MAX: Self = Self::square(usize::MAX);
+    pub const MIN: Self = Self::square(usize::MIN);
+    pub const ONE: Self = Self::square(1);
+    pub const ZERO: Self = Self::square(0);
 
     #[must_use]
     pub const fn new(x: usize, y: usize) -> Self {
@@ -17,8 +21,23 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn translated(self, position: Vec2I) -> Self {
-        self.as_vec2i().translated(position).as_vec2u()
+    pub const fn square(size: usize) -> Self {
+        Self::new(size, size)
+    }
+
+    #[must_use]
+    pub const fn sub(self, other: Self) -> Self {
+        Self::new(self.x - other.x, self.y - other.y)
+    }
+
+    #[must_use]
+    pub const fn eq(self, other: Self) -> bool {
+        self.x == other.x && self.y == other.y
+    }
+
+    #[must_use]
+    pub const fn translated(self, position: Self) -> Self {
+        Self::new(self.x + position.x, self.y + position.y)
     }
 
     #[must_use]
@@ -38,13 +57,23 @@ impl Vec2U {
     pub const fn as_vec2i(self) -> Vec2I {
         Vec2I::new(self.x as i16, self.y as i16)
     }
+
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self::new(min_usize(self.x, other.x), min_usize(self.y, other.y))
+    }
+
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self::new(max_usize(self.x, other.x), max_usize(self.y, other.y))
+    }
 }
 
 impl Add for Vec2U {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        Self::new(self.x + rhs.x, self.y + rhs.y)
+        self.translated(rhs)
     }
 }
 
@@ -58,7 +87,7 @@ impl Sub for Vec2U {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        Self::new(self.x - rhs.x, self.y - rhs.y)
+        self.sub(rhs)
     }
 }
 
@@ -85,7 +114,7 @@ mod tests {
     #[test]
     fn test_translated() {
         let vec = Vec2U::new(5, 2);
-        let translated = vec.translated(Vec2I::new(2, 3));
+        let translated = vec.translated(Vec2U::new(2, 3));
 
         assert_eq!(translated, Vec2U::new(7, 5));
     }

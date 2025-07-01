@@ -20,7 +20,7 @@ use crate::constants::{
     UI_MODAL_WIDTH,
 };
 
-pub type BlockCubeBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
+pub type BoardCubeBitmap = Bitmap<UI_BLOCK_CUBE_SIZE>;
 pub type BlockBitmap = Bitmap<{ UI_BLOCK_CUBE_SIZE * UI_BLOCK_CUBE_COUNT }>;
 pub type HoldBlockBitmap =
     Bitmap<UI_CENTERED_BLOCK_WIDTH, UI_CENTERED_BLOCK_HEIGHT>;

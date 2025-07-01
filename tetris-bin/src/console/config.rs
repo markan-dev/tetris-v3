@@ -159,6 +159,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
                 ..INSERT_TEXT_CONFIG
             },
         ),
+    board_cube: Bitmap::filled(ColorId::BLACK),
     positions: UiBitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
@@ -188,19 +189,13 @@ pub const BLOCK_COUNT: usize = 7;
 const BLOCK_CUBE_COUNT: usize = 4;
 
 const BLOCK_SHAPES: [BlockShape<BLOCK_CUBE_COUNT>; BLOCK_COUNT] = [
-    BlockShape::new(
-        points![(-1, 0), (0, 0), (1, 0), (2, 0)],
-        Some(Vec2I::new(1, 0)),
-    ),
-    BlockShape::new(
-        points![(0, -1), (1, -1), (0, 0), (1, 0)],
-        Some(Vec2I::new(0, -1)),
-    ),
-    BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], None),
-    BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], None),
-    BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], None),
-    BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], None),
-    BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], None),
+    BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2I::RIGHT),
+    BlockShape::new(points![(0, -1), (1, -1), (0, 0), (1, 0)], Vec2I::UP),
+    BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], Vec2I::ZERO),
+    BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], Vec2I::ZERO),
+    BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], Vec2I::ZERO),
+    BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], Vec2I::ZERO),
+    BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], Vec2I::ZERO),
 ];
 
 const BLOCK_POINTS: BlockPoints<BLOCK_CUBE_COUNT, BLOCK_COUNT> =

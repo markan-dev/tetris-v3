@@ -72,8 +72,8 @@ impl<const X: usize, const Y: usize, const N: usize> MatrixDisplay<X, Y>
         let centered_position = Self::center_position();
         let mut lock = stdout().lock();
         for (y, row) in pixels.iter().enumerate() {
-            let offset = Vec2U::new(0, y).as_vec2i();
-            let position = centered_position.translated(offset);
+            let offset = Vec2U::new(0, y);
+            let position = centered_position + offset;
             execute(MoveTo(position.x as u16, position.y as u16));
             for color in row {
                 write!(lock, "{} ", self.colored_pixel(*color))

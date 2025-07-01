@@ -55,8 +55,8 @@ mod tests {
     #[test_case(BlockId(1), 3, points![(4, -2)]; "id_1_rotation_3")]
     fn test_points(id: BlockId, rotation: usize, expected: [Vec2I; 1]) {
         let blocks = BlockPoints::new(&[
-            BlockShape::new(points![(1, 2)], None),
-            BlockShape::new(points![(3, 4)], Some(Vec2I::new(1, 0))),
+            BlockShape::new(points![(1, 2)], Vec2I::ZERO),
+            BlockShape::new(points![(3, 4)], Vec2I::new(1, 0)),
         ]);
 
         assert_eq!(blocks.points(id, rotation), &expected);

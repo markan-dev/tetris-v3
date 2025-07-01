@@ -1,8 +1,10 @@
-# Reduce content_area() usage
+Move Bitmap to core::ui
 
-# Bitmap insert_centered()
+Move macros to separate module
 
-# Bitmap insert_centered_text()
+Bitmap insert_centered()
+
+Bitmap insert_centered_text()
 
 # points label animation
 

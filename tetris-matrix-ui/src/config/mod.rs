@@ -11,9 +11,9 @@ pub use centered_blocks::*;
 pub use modals::*;
 use tetris_core::ui::ColorId;
 
-use crate::Digits;
 use crate::animation::state::config::UiAnimationConfig;
 use crate::bitmap_types::BackgroundBitmap;
+use crate::{BoardCubeBitmap, Digits};
 
 pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
     pub animation: UiAnimationConfig,
@@ -23,5 +23,6 @@ pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
     pub centered_blocks: UiCenteredBlocks<BLOCK_COUNT>,
     pub modals: UiModals,
     pub bg: BackgroundBitmap,
+    pub board_cube: BoardCubeBitmap,
     pub positions: UiBitmapPositions,
 }

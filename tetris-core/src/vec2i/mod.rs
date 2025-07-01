@@ -1,6 +1,7 @@
 use core::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 
 use super::Vec2U;
+use crate::utils::{max_i16, min_i16};
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
 pub struct Vec2I {
@@ -11,12 +12,21 @@ pub struct Vec2I {
 impl Vec2I {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
+    pub const MAX: Self = Self::square(i16::MAX);
+    pub const MIN: Self = Self::square(i16::MIN);
+    pub const ONE: Self = Self::square(1);
     pub const RIGHT: Self = Self::new(1, 0);
-    pub const ZERO: Self = Self::new(0, 0);
+    pub const UP: Self = Self::new(0, -1);
+    pub const ZERO: Self = Self::square(0);
 
     #[must_use]
     pub const fn new(x: i16, y: i16) -> Self {
         Self { x, y }
+    }
+
+    #[must_use]
+    pub const fn square(size: i16) -> Self {
+        Self::new(size, size)
     }
 
     #[must_use]
@@ -35,8 +45,28 @@ impl Vec2I {
     }
 
     #[must_use]
+    pub const fn sub(self, other: Self) -> Self {
+        Self::new(self.x - other.x, self.y - other.y)
+    }
+
+    #[must_use]
+    pub const fn eq(self, other: Self) -> bool {
+        self.x == other.x && self.y == other.y
+    }
+
+    #[must_use]
     pub const fn neg(self) -> Self {
         Self::new(-self.x, -self.y)
+    }
+
+    #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self::new(min_i16(self.x, other.x), min_i16(self.y, other.y))
+    }
+
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self::new(max_i16(self.x, other.x), max_i16(self.y, other.y))
     }
 
     #[must_use]
@@ -61,7 +91,7 @@ impl Add for Vec2I {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        Self::new(self.x + rhs.x, self.y + rhs.y)
+        self.translated(rhs)
     }
 }
 
@@ -75,7 +105,7 @@ impl Sub for Vec2I {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        Self::new(self.x - rhs.x, self.y - rhs.y)
+        self.sub(rhs)
     }
 }
 

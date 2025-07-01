@@ -26,7 +26,8 @@ impl<const N: usize> UiBlocks<N> {
             const_for!(rotation in 0..MAX_BLOCK_ROTATION => {
                 let points = points.points(BlockId(i), rotation);
                 let color_id = block_colors[i];
-                let (bitmap, offset) = BlockBitmap::block(points, color_id, UI_BLOCK_CUBE_SIZE);
+                let (bitmap, offset) =
+                    BlockBitmap::block(points, color_id, UI_BLOCK_CUBE_SIZE);
                 let outline = bitmap.outline();
                 let ui_block = UiBlock::new(bitmap, outline, offset);
                 blocks[i][rotation] = ui_block;
