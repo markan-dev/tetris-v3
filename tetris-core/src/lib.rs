@@ -17,6 +17,7 @@ pub use vec2u::*;
 pub mod block;
 pub mod constants;
 pub mod game;
+pub mod macros;
 pub mod ui;
 pub mod utils;
 

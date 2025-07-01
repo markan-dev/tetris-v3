@@ -1,6 +1,3 @@
-#[allow(unused_imports)]
-use crate::Vec2I;
-
 #[macro_export]
 macro_rules! points {
     ( $( ($x:expr, $y:expr) ),* ) => {
@@ -12,7 +9,7 @@ macro_rules! points {
 mod tests {
     use pretty_assertions::assert_eq;
 
-    use super::*;
+    use crate::Vec2I;
 
     #[test]
     fn test_points() {

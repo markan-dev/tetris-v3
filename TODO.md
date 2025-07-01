@@ -1,5 +1,3 @@
-Move macros to separate module
-
 Bitmap insert_centered()
 
 Bitmap insert_centered_text()

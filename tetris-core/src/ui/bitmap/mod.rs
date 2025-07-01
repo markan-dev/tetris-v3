@@ -22,58 +22,18 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
             writeln!(f, "empty")?;
             return Ok(());
         }
-        writeln!(f)?;
         for y in 0..Y {
             write!(f, "[")?;
             let row = self.buf[y];
-            if self.position_in_area(Vec2U::new(0, y)) {
-                debug_option_color_id(f, row[0])?;
-            } else {
-                write!(f, " ")?;
-            }
+            self.debug_pixel(f, row[0], Vec2U::new(0, y))?;
             row.iter().enumerate().skip(1).try_for_each(|(x, c)| {
                 write!(f, " ")?;
-                if self.position_in_area(Vec2U::new(x, y)) {
-                    debug_option_color_id(f, *c)?;
-                } else {
-                    write!(f, " ")?;
-                }
+                self.debug_pixel(f, *c, Vec2U::new(x, y))?;
                 Ok(())
             })?;
             writeln!(f, "]")?;
         }
         Ok(())
-    }
-}
-
-fn debug_option_color_id(
-    f: &mut fmt::Formatter<'_>,
-    color_id: Option<ColorId>,
-) -> fmt::Result {
-    if let Some(id) = color_id {
-        write!(f, "{}", id.0)?;
-    } else {
-        write!(f, ".")?;
-    }
-    Ok(())
-}
-
-#[macro_export]
-macro_rules! bitmap {
-    ( $( [$( $id:tt )+] )* ) => {
-        Bitmap::from_buf(
-            [$(
-                [$(
-                    bitmap!($id)
-                ),+]
-            ),*]
-        )
-    };
-    ($id:expr) => {
-        Some(ColorId($id))
-    };
-    (.) => {
-        None
     }
 }
 
@@ -312,9 +272,20 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         outline_bitmap
     }
 
-    const fn position_in_area(&self, position: Vec2U) -> bool {
-        let area_position =
-            position.as_vec2i().sub(self.area.position.as_vec2i());
-        self.area.size.valid_position(area_position)
+    fn debug_pixel(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+        pixel: Option<ColorId>,
+        position: Vec2U,
+    ) -> Result<(), fmt::Error> {
+        let area_position = position.as_vec2i() - self.area.position.as_vec2i();
+        let visible = self.area.size.valid_position(area_position);
+        match (pixel, visible) {
+            (Some(color_id), true) => write!(f, "{}", color_id.0)?,
+            (Some(_), false) => write!(f, "x")?,
+            (_, true) => write!(f, ".")?,
+            (_, false) => write!(f, " ")?,
+        }
+        Ok(())
     }
 }
