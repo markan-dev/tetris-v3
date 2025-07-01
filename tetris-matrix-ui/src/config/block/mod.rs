@@ -1,5 +1,5 @@
 use tetris_core::Vec2I;
-use tetris_core::bitmap::Bitmap;
+use tetris_core::ui::bitmap::Bitmap;
 
 use crate::bitmap_types::BlockBitmap;
 

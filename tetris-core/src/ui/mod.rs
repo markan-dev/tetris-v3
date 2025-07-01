@@ -1,3 +1,4 @@
+mod area;
 mod color_id;
 mod input_action;
 mod keyboard;
@@ -5,11 +6,14 @@ mod time;
 
 use core::time::Duration;
 
+pub use area::*;
 use arrayvec::ArrayVec;
 pub use color_id::*;
 pub use input_action::*;
 pub use keyboard::*;
 pub use time::*;
+
+pub mod bitmap;
 
 use crate::Points;
 use crate::block::{BlockId, FallingBlock};

@@ -2,8 +2,8 @@ use std::time::Duration;
 
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
-use tetris_backend::core::bitmap::{Bitmap, InsertTextConfig};
 use tetris_backend::core::block::{BlockPoints, BlockShape};
+use tetris_backend::core::ui::bitmap::{Bitmap, InsertTextConfig};
 use tetris_backend::core::ui::{ColorId, InputAction};
 use tetris_backend::core::{ConstMap, Vec2I, bitmap, points};
 use tetris_backend::game::{GameConfig, GameOptions};

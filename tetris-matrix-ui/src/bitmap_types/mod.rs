@@ -1,4 +1,4 @@
-use tetris_core::bitmap::Bitmap;
+use tetris_core::ui::bitmap::Bitmap;
 
 use crate::constants::{
     UI_BLOCK_CUBE_COUNT,

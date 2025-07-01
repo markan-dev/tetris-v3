@@ -1,7 +1,7 @@
-use tetris_core::bitmap::Bitmap;
 use tetris_core::block::{BlockId, BlockShape};
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
+use tetris_core::ui::bitmap::Bitmap;
 
 use crate::bitmap_types::CenteredBlockBitmap;
 use crate::constants::UI_BLOCK_CUBE_SIZE;

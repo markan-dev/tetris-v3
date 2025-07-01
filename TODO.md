@@ -1,5 +1,3 @@
-Move Bitmap to core::ui
-
 Move macros to separate module
 
 Bitmap insert_centered()

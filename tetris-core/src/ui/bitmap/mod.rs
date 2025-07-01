@@ -6,9 +6,8 @@ use core::fmt::{self, Debug};
 pub use config::*;
 pub use utils::*;
 
-use crate::area::Area;
 use crate::const_for::const_for;
-use crate::ui::ColorId;
+use crate::ui::{Area, ColorId};
 use crate::{ConstMap, Vec2I, Vec2U};
 
 #[derive(Clone, PartialEq, Eq)]

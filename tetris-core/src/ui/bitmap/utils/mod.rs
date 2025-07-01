@@ -1,7 +1,7 @@
 use const_for::const_for;
 
-use crate::ui::ColorId;
-use crate::{Area, Vec2I, Vec2U};
+use crate::ui::{Area, ColorId};
+use crate::{Vec2I, Vec2U};
 
 pub const fn surrounded<T, const X: usize, const Y: usize>(
     pixel_position: Vec2U,
