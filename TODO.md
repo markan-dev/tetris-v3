@@ -1,9 +1,12 @@
-Borders
+Bitmap::text()
 
-VAlign
-HAlign
+Bitmap Options
 
 const trait
+
+Cow
+
+const_for
 
 # Core Tests
 
