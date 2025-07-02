@@ -99,11 +99,7 @@ const BORDER_STYLE: BorderStyle = BorderStyle {
     border_type: BorderType::All,
 };
 
-const CUBE_BITMAP: Bitmap<UI_BLOCK_CUBE_SIZE> = bitmap!(
-    [0 0 0]
-    [0 0 .]
-    [0 . .]
-);
+const CUBE_BITMAP: Bitmap<UI_BLOCK_CUBE_SIZE> = Bitmap::filled(ColorId::BLACK);
 
 const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<
     UI_BLOCK_SIZE,
@@ -128,7 +124,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: FILLED_BLOCK_BITMAPS,
     block_outlines: BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS),
     centered_blocks: CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS),
-    block_cube: CUBE_BITMAP,
+    block_cube: &CUBE_BITMAP,
     modals: ModalsConfig {
         paused: Bitmap::EMPTY.insert_centered(
             &Bitmap::<39, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
