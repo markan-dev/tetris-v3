@@ -5,6 +5,6 @@ pub use duration::*;
 pub use frames::*;
 
 pub struct AnimationsConfig {
-    pub duration: AnimationDurationConfig,
-    pub frames: AnimationFramesConfig,
+    pub duration: AnimationDurations,
+    pub frames: AnimationFrames,
 }

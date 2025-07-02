@@ -14,8 +14,8 @@ use tetris_64x64_matrix_ui::constants::{
     UI_MODAL_HEIGHT,
 };
 use tetris_64x64_matrix_ui::state::animation::config::{
-    AnimationDurationConfig,
-    AnimationFramesConfig,
+    AnimationDurations,
+    AnimationFrames,
     AnimationsConfig,
 };
 use tetris_backend::core::features::bitmap::block_bitmaps::{
@@ -28,10 +28,10 @@ use tetris_backend::core::features::bitmap::style::{
     BorderType,
     FontStyle,
 };
-use tetris_backend::core::features::bitmap::{Bitmap, Digits, Font};
+use tetris_backend::core::features::bitmap::{Area, Bitmap, Digits, Font};
 use tetris_backend::core::features::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{Vec2I, bitmap, points};
+use tetris_backend::core::{Vec2I, Vec2U, bitmap, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -106,13 +106,13 @@ const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<
 > = FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, UI_BLOCK_CUBE_SIZE);
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
-    animation: AnimationsConfig {
-        duration: AnimationDurationConfig {
+    animations: AnimationsConfig {
+        duration: AnimationDurations {
             lines: Duration::from_millis(10),
             lines_bar: Duration::from_millis(50),
             score: Duration::from_millis(50),
         },
-        frames: AnimationFramesConfig {
+        frames: AnimationFrames {
             lines: Bitmap::filled(ColorId::BLACK),
             lines_bar: Bitmap::filled(ColorId(4)),
         },
@@ -126,32 +126,32 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         paused: Bitmap::EMPTY.insert_centered(
             &Bitmap::<39, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
                 .insert_centered_text("PAUSED", &MAIN_FONT, &FONT_STYLE)
-                .insert_borders(&BORDER_STYLE),
+                .insert_border(&BORDER_STYLE),
         ),
         game_over: Bitmap::EMPTY.insert_centered(
             &Bitmap::<54, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
                 .insert_centered_text("GAME OVER", &MAIN_FONT, &FONT_STYLE)
-                .insert_borders(&BORDER_STYLE),
+                .insert_border(&BORDER_STYLE),
         ),
         start: Bitmap::EMPTY.insert_centered(
             &Bitmap::<54, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
                 .insert_centered_text("TETRIS V3", &MAIN_FONT, &FONT_STYLE)
-                .insert_borders(&BORDER_STYLE),
+                .insert_border(&BORDER_STYLE),
         ),
     },
     bg: Bitmap::EMPTY
-        .insert(Vec2I::new(0, 0), &Bitmap::<1, 64>::filled(ColorId(8)))
-        .insert(Vec2I::new(16, 0), &Bitmap::<1, 64>::filled(ColorId(8)))
-        .insert(Vec2I::new(47, 0), &Bitmap::<1, 64>::filled(ColorId(8)))
-        .insert(Vec2I::new(63, 0), &Bitmap::<1, 64>::filled(ColorId(8)))
-        .insert(Vec2I::new(0, 63), &Bitmap::<64, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(1, 0), &Bitmap::<15, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(1, 11), &Bitmap::<15, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(1, 21), &Bitmap::<15, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(1, 31), &Bitmap::<15, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(48, 0), &Bitmap::<15, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(48, 31), &Bitmap::<15, 1>::filled(ColorId(8)))
-        .insert(Vec2I::new(48, 41), &Bitmap::<15, 1>::filled(ColorId(8)))
+        .fill_area(Area::new(Vec2U::new(0, 0), Vec2U::new(1, 64)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(16, 0), Vec2U::new(1, 64)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(47, 0), Vec2U::new(1, 64)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(63, 0), Vec2U::new(1, 64)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(0, 63), Vec2U::new(64, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(1, 0), Vec2U::new(15, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(1, 11), Vec2U::new(15, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(1, 21), Vec2U::new(15, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(1, 31), Vec2U::new(15, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(48, 0), Vec2U::new(15, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(48, 31), Vec2U::new(15, 1)), ColorId(8))
+        .fill_area(Area::new(Vec2U::new(48, 41), Vec2U::new(15, 1)), ColorId(8))
         .insert_text(Vec2I::new(50, 34), "SCO", &BG_FONT, &FONT_STYLE)
         .insert_text(Vec2I::new(3, 14), "LVL", &BG_FONT, &FONT_STYLE),
 

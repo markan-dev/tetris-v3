@@ -7,7 +7,7 @@ use crate::constants::{
     UI_LINES_BAR_ANIMATION_FRAME_WIDTH,
 };
 
-pub struct AnimationFramesConfig {
+pub struct AnimationFrames {
     pub lines: Bitmap<UI_LINES_ANIMATION_FRAME_WIDTH, UI_BLOCK_CUBE_SIZE>,
     pub lines_bar: Bitmap<
         UI_LINES_BAR_ANIMATION_FRAME_WIDTH,

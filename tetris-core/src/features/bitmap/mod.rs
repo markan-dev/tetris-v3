@@ -153,7 +153,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn insert_borders(mut self, style: &BorderStyle) -> Self {
+    pub const fn insert_border(mut self, style: &BorderStyle) -> Self {
         let border_areas = border_areas(style, Self::SIZE);
         const_for!(i in 0..border_areas.len() => {
             self = self.fill_area(border_areas[i], style.color_id);

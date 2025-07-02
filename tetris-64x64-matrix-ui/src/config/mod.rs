@@ -23,7 +23,7 @@ use crate::constants::{
 use crate::state::animation::config::AnimationsConfig;
 
 pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
-    pub animation: AnimationsConfig,
+    pub animations: AnimationsConfig,
     pub block_colors: &'a [ColorId; BLOCK_COUNT],
     pub digits: &'a Digits<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT>,
     pub blocks: FilledBlockBitmaps<UI_BLOCK_SIZE, UI_BLOCK_SIZE, BLOCK_COUNT>,

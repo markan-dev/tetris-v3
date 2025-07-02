@@ -52,7 +52,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             matrix_display,
             buffer,
             cache: UiCache::default(),
-            state: UiState::new(&config.animation, options),
+            state: UiState::new(&config.animations, options),
         }
     }
 
@@ -110,7 +110,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             for y in &self.cache.line_indices {
                 let offset = Vec2U::new(x, y * UI_BLOCK_CUBE_SIZE).as_vec2i();
                 let position = self.config.positions.board + offset;
-                let bitmap = &self.config.animation.frames.lines;
+                let bitmap = &self.config.animations.frames.lines;
                 self.buffer.draw(bitmap, position);
             }
         }
@@ -120,7 +120,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         let position = self.config.positions.lines_bar.as_vec2u()
             - Vec2U::new(0, UI_LINES_BAR_ANIMATION_LENGTH - 1);
         let size = Vec2U::new(
-            self.config.animation.frames.lines_bar.area.size.x,
+            self.config.animations.frames.lines_bar.area.size.x,
             UI_LINES_BAR_ANIMATION_LENGTH - start_index,
         );
         Area::new(position, size)
@@ -131,7 +131,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             if y == 0 {
                 self.buffer.fill_area(self.line_bar_mask(0), ColorId::BLACK);
             }
-            let bitmap = &self.config.animation.frames.lines_bar;
+            let bitmap = &self.config.animations.frames.lines_bar;
             let offset = -(Vec2U::new(0, y).as_vec2i());
             let position = self.config.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
@@ -151,7 +151,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     fn draw_lines_bar(&mut self, bar_from: usize, bar_to: usize) {
         for i in bar_from..=bar_to {
-            let bitmap = &self.config.animation.frames.lines_bar;
+            let bitmap = &self.config.animations.frames.lines_bar;
             let offset = -(Vec2U::new(0, i).as_vec2i());
             let position = self.config.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
