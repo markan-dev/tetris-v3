@@ -99,11 +99,17 @@ const BORDER_STYLE: BorderStyle = BorderStyle {
     border_type: BorderType::All,
 };
 
+const CUBE_BITMAP: Bitmap<UI_BLOCK_CUBE_SIZE> = bitmap!(
+    [0 0 0]
+    [0 0 .]
+    [0 . .]
+);
+
 const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<
     UI_BLOCK_SIZE,
     UI_BLOCK_SIZE,
     BLOCK_COUNT,
-> = FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, UI_BLOCK_CUBE_SIZE);
+> = FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_BITMAP);
 
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     animations: AnimationsConfig {
@@ -122,6 +128,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: FILLED_BLOCK_BITMAPS,
     block_outlines: BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS),
     centered_blocks: CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS),
+    block_cube: CUBE_BITMAP,
     modals: ModalsConfig {
         paused: Bitmap::EMPTY.insert_centered(
             &Bitmap::<39, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
@@ -154,8 +161,6 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         .fill_area(Area::new(Vec2U::new(48, 41), Vec2U::new(15, 1)), ColorId(8))
         .insert_text(Vec2I::new(50, 34), "SCO", &BG_FONT, &FONT_STYLE)
         .insert_text(Vec2I::new(3, 14), "LVL", &BG_FONT, &FONT_STYLE),
-
-    board_cube: Bitmap::filled(ColorId::BLACK),
     positions: BitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),

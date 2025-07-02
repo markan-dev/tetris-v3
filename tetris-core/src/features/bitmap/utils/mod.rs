@@ -85,24 +85,6 @@ pub const fn buf_area<const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn block_area_size(points: &[Vec2I]) -> Vec2U {
-    if points.is_empty() {
-        return Vec2U::ZERO;
-    }
-
-    let mut min = Vec2I::MAX;
-    let mut max = Vec2I::MIN;
-
-    const_for!(i in 0..points.len() => {
-        let point = points[i];
-        min = min.min(point);
-        max = max.max(point);
-    });
-
-    Vec2I::new(max.x + 1 - min.x, max.y + 1 - min.y).as_vec2u()
-}
-
-#[must_use]
 pub const fn block_offset(points: &[Vec2I]) -> Vec2I {
     if points.is_empty() {
         return Vec2I::ZERO;

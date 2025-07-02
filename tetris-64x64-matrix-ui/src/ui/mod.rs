@@ -194,7 +194,7 @@ impl<const BLOCK_COUNT: usize>
                 let color_id = point.map_or(ColorId::BLACK, |BlockId(id)| {
                     self.config.block_colors[id]
                 });
-                let bitmap = &self.config.board_cube.copy().colorize(color_id);
+                let bitmap = &self.config.block_cube.copy().colorize(color_id);
                 let position = self.board_position(Vec2U::new(x, y).as_vec2i());
                 self.buffer.draw(bitmap, position);
             }

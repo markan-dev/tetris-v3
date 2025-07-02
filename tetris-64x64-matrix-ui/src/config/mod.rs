@@ -36,6 +36,6 @@ pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
     >,
     pub modals: ModalsConfig,
     pub bg: Bitmap<UI_MATRIX_SIZE>,
-    pub board_cube: Bitmap<UI_BLOCK_CUBE_SIZE>,
+    pub block_cube: Bitmap<UI_BLOCK_CUBE_SIZE>,
     pub positions: BitmapPositions,
 }

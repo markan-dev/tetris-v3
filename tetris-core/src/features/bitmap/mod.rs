@@ -21,8 +21,6 @@ use core::fmt::{self, Debug};
 use crate::const_for::const_for;
 use crate::features::bitmap::style::{BorderStyle, FontStyle};
 use crate::features::bitmap::utils::{
-    block_area_size,
-    block_offset,
     border_areas,
     buf_area,
     surrounded,
@@ -100,22 +98,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         position: Vec2U,
     ) -> &mut Option<ColorId> {
         &mut self.buf[position.y][position.x]
-    }
-
-    #[must_use]
-    pub const fn block(points: &[Vec2I], color_id: ColorId) -> (Self, Vec2I) {
-        let mut bitmap = Self::EMPTY;
-        let offset = block_offset(points);
-
-        const_for!(i in 0..points.len() => {
-            let position = points[i].sub(offset);
-            if Self::SIZE.valid_position(position) {
-                *bitmap.buf_at_mut(position.as_vec2u()) = Some(color_id);
-            }
-        });
-
-        bitmap.area = Area::full(block_area_size(points));
-        (bitmap, offset)
     }
 
     #[must_use]
