@@ -5,4 +5,4 @@ pub mod bitmap;
 pub mod block;
 
 #[cfg(any(feature = "macros", test))]
-pub mod macros;
+mod macros;
