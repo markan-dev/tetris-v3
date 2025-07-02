@@ -107,9 +107,7 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         },
         frames: AnimationFramesConfig {
             lines: Bitmap::filled(ColorId::BLACK),
-            lines_bar_segment: Bitmap::filled(ColorId(4)),
-            lines_bar_segment_mask: Bitmap::filled(ColorId::BLACK),
-            lines_bar_mask: Bitmap::filled(ColorId::BLACK),
+            lines_bar: Bitmap::filled(ColorId(4)),
         },
     },
     block_colors: &BLOCK_COLORS,
@@ -173,7 +171,6 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
         block_queue: Vec2I::new(48, 1),
         score: Vec2I::new(50, 44),
         lines_bar: Vec2I::new(13, 62),
-        lines_bar_mask: Vec2I::new(13, 32),
     },
 };
 

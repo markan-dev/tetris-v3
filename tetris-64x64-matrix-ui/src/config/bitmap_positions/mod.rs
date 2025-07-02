@@ -8,5 +8,4 @@ pub struct BitmapPositions {
     pub block_queue: Vec2I,
     pub score: Vec2I,
     pub lines_bar: Vec2I,
-    pub lines_bar_mask: Vec2I,
 }

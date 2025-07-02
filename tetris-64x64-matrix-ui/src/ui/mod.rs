@@ -3,7 +3,7 @@ use core::time::Duration;
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::constants::DIGIT_COUNT;
-use tetris_core::features::bitmap::Buffer;
+use tetris_core::features::bitmap::{Area, Buffer};
 use tetris_core::game::GameStatus;
 use tetris_core::ui::{ColorId, Ui};
 use tetris_core::{Points, Vec2I, Vec2U};
@@ -116,14 +116,22 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         }
     }
 
+    fn line_bar_mask(&self, start_index: usize) -> Area {
+        let position = self.config.positions.lines_bar.as_vec2u()
+            - Vec2U::new(0, UI_LINES_BAR_ANIMATION_LENGTH - 1);
+        let size = Vec2U::new(
+            self.config.animation.frames.lines_bar.area.size.x,
+            UI_LINES_BAR_ANIMATION_LENGTH - start_index,
+        );
+        Area::new(position, size)
+    }
+
     fn draw_lines_bar_animation(&mut self, delta: Duration) {
         for y in self.state.animations.lines_bar.frame_indices(delta) {
             if y == 0 {
-                let frame = &self.config.animation.frames.lines_bar_mask;
-                let position = self.config.positions.lines_bar_mask;
-                self.buffer.draw(frame, position);
+                self.buffer.fill_area(self.line_bar_mask(0), ColorId::BLACK);
             }
-            let bitmap = &self.config.animation.frames.lines_bar_segment;
+            let bitmap = &self.config.animation.frames.lines_bar;
             let offset = -(Vec2U::new(0, y).as_vec2i());
             let position = self.config.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
@@ -143,16 +151,14 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     fn draw_lines_bar(&mut self, bar_from: usize, bar_to: usize) {
         for i in bar_from..=bar_to {
-            let bitmap = &self.config.animation.frames.lines_bar_segment;
+            let bitmap = &self.config.animation.frames.lines_bar;
             let offset = -(Vec2U::new(0, i).as_vec2i());
             let position = self.config.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
         }
-        for i in bar_to + 1..=bar_from {
-            let bitmap = &self.config.animation.frames.lines_bar_segment_mask;
-            let offset = -(Vec2U::new(0, i).as_vec2i());
-            let position = self.config.positions.lines_bar + offset;
-            self.buffer.draw(bitmap, position);
+        if bar_from > bar_to {
+            let mask = self.line_bar_mask(bar_to + 1);
+            self.buffer.fill_area(mask, ColorId::BLACK);
         }
     }
 
