@@ -1,0 +1,17 @@
+use crate::Vec2I;
+use crate::features::bitmap::Bitmap;
+
+#[derive(Debug)]
+pub struct PositionedBitmap<const X: usize, const Y: usize> {
+    pub bitmap: Bitmap<X, Y>,
+    pub position: Vec2I,
+}
+
+impl<const X: usize, const Y: usize> PositionedBitmap<X, Y> {
+    pub const EMPTY: Self = Self::new(Bitmap::EMPTY, Vec2I::ZERO);
+
+    #[must_use]
+    pub const fn new(bitmap: Bitmap<X, Y>, position: Vec2I) -> Self {
+        Self { bitmap, position }
+    }
+}

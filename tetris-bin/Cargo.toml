@@ -21,7 +21,7 @@ categories.workspace = true
 
 [dependencies]
 tetris-backend.path = "../tetris-backend"
-tetris-matrix-ui.path = "../tetris-matrix-ui"
+tetris-64x64-matrix-ui.path = "../tetris-64x64-matrix-ui"
 rand = { workspace = true, default-features = true }
 crossterm.workspace = true
 thiserror.workspace = true

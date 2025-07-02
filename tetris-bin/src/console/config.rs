@@ -2,10 +2,36 @@ use std::time::Duration;
 
 use crossterm::event::KeyCode;
 use crossterm::style::Color;
-use tetris_backend::core::block::{BlockPoints, BlockShape};
-use tetris_backend::core::ui::bitmap::{Bitmap, InsertTextConfig};
+use tetris_64x64_matrix_ui::UiOptions;
+use tetris_64x64_matrix_ui::config::{BitmapPositions, ModalsConfig, UiConfig};
+use tetris_64x64_matrix_ui::constants::{
+    UI_BLOCK_CUBE_SIZE,
+    UI_BLOCK_SIZE,
+    UI_CHAR_HEIGHT,
+    UI_CHAR_WIDTH,
+    UI_DIGIT_HEIGHT,
+    UI_DIGIT_WIDTH,
+    UI_MODAL_HEIGHT,
+};
+use tetris_64x64_matrix_ui::state::animation::config::{
+    AnimationDurationConfig,
+    AnimationFramesConfig,
+    AnimationsConfig,
+};
+use tetris_backend::core::features::bitmap::block_bitmaps::{
+    BlockOutlineBitmaps,
+    CenteredBlockBitmaps,
+    FilledBlockBitmaps,
+};
+use tetris_backend::core::features::bitmap::{
+    Bitmap,
+    Digits,
+    Font,
+    InsertTextConfig,
+};
+use tetris_backend::core::features::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{Font, Vec2I, bitmap, points};
+use tetris_backend::core::{Vec2I, bitmap, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -13,20 +39,6 @@ use tetris_backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
-use tetris_matrix_ui::animation::state::config::{
-    AnimationDurationConfig,
-    AnimationFramesConfig,
-    UiAnimationConfig,
-};
-use tetris_matrix_ui::config::{
-    UiBitmapPositions,
-    UiBlocks,
-    UiCenteredBlocks,
-    UiConfig,
-    UiModals,
-};
-use tetris_matrix_ui::constants::UI_MODAL_HEIGHT;
-use tetris_matrix_ui::{CharBitmap, DigitBitmap, Digits, UiOptions};
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -80,8 +92,14 @@ const INSERT_TEXT_CONFIG: InsertTextConfig = InsertTextConfig {
     gap: 1,
 };
 
+const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<
+    UI_BLOCK_SIZE,
+    UI_BLOCK_SIZE,
+    BLOCK_COUNT,
+> = FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, UI_BLOCK_CUBE_SIZE);
+
 pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
-    animation: UiAnimationConfig {
+    animation: AnimationsConfig {
         duration: AnimationDurationConfig {
             lines: Duration::from_millis(10),
             lines_bar: Duration::from_millis(50),
@@ -96,9 +114,10 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     },
     block_colors: &BLOCK_COLORS,
     digits: &DIGITS,
-    blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
-    centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
-    modals: UiModals {
+    blocks: FILLED_BLOCK_BITMAPS,
+    block_outlines: BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS),
+    centered_blocks: CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS),
+    modals: ModalsConfig {
         paused: Bitmap::EMPTY.insert_centered(
             &Bitmap::<39, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
                 .insert_text("PAUSED", &MAIN_FONT, &INSERT_TEXT_CONFIG)
@@ -144,8 +163,9 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
                 ..INSERT_TEXT_CONFIG
             },
         ),
+
     board_cube: Bitmap::filled(ColorId::BLACK),
-    positions: UiBitmapPositions {
+    positions: BitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
         modal: Vec2I::new(0, 26),
@@ -311,7 +331,7 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const MAIN_FONT: Font<CharBitmap, 38> = Font::new([
+pub const MAIN_FONT: Font<UI_CHAR_WIDTH, UI_CHAR_HEIGHT, 38> = Font::new([
     (
         'A',
         bitmap!(
@@ -694,7 +714,7 @@ pub const MAIN_FONT: Font<CharBitmap, 38> = Font::new([
     ),
 ]);
 
-pub const BG_FONT: Font<DigitBitmap, 5> = Font::new([
+pub const BG_FONT: Font<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT, 5> = Font::new([
     (
         'L',
         bitmap!(
@@ -747,7 +767,7 @@ pub const BG_FONT: Font<DigitBitmap, 5> = Font::new([
     ),
 ]);
 
-const DIGITS: Digits = Digits::new(
+const DIGITS: Digits<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT> = Digits::new(
     ColorId(3),
     [
         bitmap!(

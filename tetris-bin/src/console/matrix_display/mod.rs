@@ -6,9 +6,9 @@ use crossterm::cursor::{Hide, MoveTo};
 use crossterm::style::{Color, StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
+use tetris_64x64_matrix_ui::MatrixDisplay;
 use tetris_backend::core::Vec2U;
 use tetris_backend::core::ui::ColorId;
-use tetris_matrix_ui::MatrixDisplay;
 use thiserror::Error;
 
 pub struct ConsoleMatrixDisplayImpl<

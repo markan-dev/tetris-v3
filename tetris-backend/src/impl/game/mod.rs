@@ -3,7 +3,7 @@ use core::time::Duration;
 
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
-use tetris_core::constants::MAX_BLOCK_ROTATION;
+use tetris_core::constants::ROTATION_COUNT;
 use tetris_core::game::{Game, GameStats, GameStatus};
 use tetris_core::utils::Translate;
 use tetris_core::{ScoredAction, Vec2I};
@@ -29,8 +29,7 @@ pub struct GameImpl<
 
 #[must_use]
 const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
-    ((initial_rotation + MAX_BLOCK_ROTATION) as i16 + by) as usize
-        % MAX_BLOCK_ROTATION
+    ((initial_rotation + ROTATION_COUNT) as i16 + by) as usize % ROTATION_COUNT
 }
 
 impl<
@@ -86,7 +85,7 @@ impl<
     }
 
     fn generate_block(&mut self, id: BlockId, update_ui: bool) {
-        self.cache.falling_block = *self.config.block_points.points(id, 0);
+        self.cache.falling_block = *self.config.block_points.get(id, 0);
         let (position, is_valid) = self.initial_position();
         self.blocks.falling = FallingBlock::new(id, position, 0, None);
         self.generate_ghost();
@@ -207,7 +206,7 @@ impl<
         new_rotation: usize,
     ) -> Option<[Vec2I; BLOCK_CUBE_COUNT]> {
         let id = self.blocks.falling.id;
-        let rotated = *self.config.block_points.points(id, new_rotation);
+        let rotated = *self.config.block_points.get(id, new_rotation);
         let translated = rotated.translated(self.blocks.falling.position);
         self.cp.board.points_valid(&translated).then_some(rotated)
     }
@@ -387,7 +386,7 @@ impl<
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::block::{BlockPoints, BlockShape};
+    use tetris_core::features::block::{BlockPoints, BlockShape};
     use tetris_core::points;
 
     use super::*;
@@ -403,7 +402,7 @@ mod tests {
     const POINTS: [Vec2I; BLOCK_CUBE_COUNT] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_COUNT> =
         BlockShape::new(POINTS, Vec2I::ZERO);
-    const CONFIG: GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT> = GameConfig {
+    const GAME_CONFIG: GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; BLOCK_COUNT]),
 
         initial_block_position: Vec2I::new(1, 1),
@@ -431,19 +430,15 @@ mod tests {
             ui: &mut ui,
         };
 
-        let mut game = GameImpl::new(&CONFIG, &options, components);
+        let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
 
         action(&mut game);
     }
 
     #[test]
     fn test_new() {
-        let expected_falling_block = FallingBlock::new(
-            BlockId(0),
-            CONFIG.initial_block_position,
-            0,
-            None,
-        );
+        let expected_falling_block =
+            FallingBlock::new(BlockId(0), Vec2I::new(1, 1), 0, None);
 
         with_game(|game| {
             assert_eq!(game.blocks.falling, expected_falling_block);

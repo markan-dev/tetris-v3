@@ -24,7 +24,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
     }
 
     fn collapse(&mut self, line_indices: &[usize]) {
-        if line_indices.is_empty() || Y == 0 {
+        if line_indices.is_empty() || X == 0 || Y == 0 {
             return;
         }
 

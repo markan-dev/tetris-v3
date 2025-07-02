@@ -16,6 +16,11 @@ arrayvec.workspace = true
 const_for.workspace = true
 nostd_cow.workspace = true
 
+[features]
+bitmap = []
+block = []
+macros = []
+
 [dev-dependencies]
 pretty_assertions.workspace = true
 test-case.workspace = true

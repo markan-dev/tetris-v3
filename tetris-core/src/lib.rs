@@ -1,14 +1,12 @@
 #![no_std]
 
 mod board;
-mod font;
 mod score_computer;
 mod tick_timer;
 mod vec2i;
 mod vec2u;
 
 pub use board::*;
-pub use font::*;
 pub use score_computer::*;
 pub use tick_timer::*;
 pub use vec2i::*;
@@ -16,8 +14,8 @@ pub use vec2u::*;
 
 pub mod block;
 pub mod constants;
+pub mod features;
 pub mod game;
-pub mod macros;
 pub mod ui;
 pub mod utils;
 

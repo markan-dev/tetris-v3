@@ -1,10 +1,6 @@
-magic_numbers
-
-buffer, board
-
-merge ui_centered_blocks and ui_blocks
-
 Bitmap insert_centered_text()
+
+ANIMATIONS: insert_bitmap() -> fill_area()
 
 const trait
 
