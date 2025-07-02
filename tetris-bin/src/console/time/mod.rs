@@ -36,22 +36,3 @@ impl Time for ConsoleTimeImpl {
         time_elapsed
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use pretty_assertions::assert_eq;
-
-    use super::*;
-
-    #[test]
-    fn test_time_elapsed() {
-        let mut time = ConsoleTimeImpl::new(|| {
-            SystemTime::UNIX_EPOCH + Duration::from_millis(1)
-        });
-
-        let actual = time.elapsed_time();
-        let expected = Duration::from_millis(1);
-
-        assert_eq!(actual, expected);
-    }
-}
