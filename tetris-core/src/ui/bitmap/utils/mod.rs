@@ -94,3 +94,17 @@ pub const fn block_area_size(points: &[Vec2I]) -> Vec2U {
 
     Vec2I::new(max.x + 1 - min.x, max.y + 1 - min.y).as_vec2u()
 }
+
+#[must_use]
+pub const fn block_offset(points: &[Vec2I]) -> Vec2I {
+    if points.is_empty() {
+        return Vec2I::ZERO;
+    }
+    let mut offset = Vec2I::MAX;
+
+    const_for!(i in 0..points.len() => {
+        offset = offset.min(points[i]);
+    });
+
+    offset
+}

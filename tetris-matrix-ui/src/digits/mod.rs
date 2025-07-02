@@ -1,3 +1,4 @@
+use tetris_core::Vec2I;
 use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
 
@@ -14,7 +15,9 @@ impl Digits {
         mut bitmaps: [DigitBitmap; 10],
     ) -> Self {
         const_for!(i in 0..10 => {
-            bitmaps[i] = bitmaps[i].colored(color_id).fill(ColorId::BLACK);
+            let colored_bitmap = bitmaps[i].copy().colorize(color_id);
+            bitmaps[i] = DigitBitmap::filled(ColorId::BLACK)
+                .insert(&colored_bitmap, Vec2I::ZERO);
         });
         Self { bitmaps }
     }

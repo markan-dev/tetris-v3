@@ -5,7 +5,7 @@ use crossterm::style::Color;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::ui::bitmap::{Bitmap, InsertTextConfig};
 use tetris_backend::core::ui::{ColorId, InputAction};
-use tetris_backend::core::{ConstMap, Vec2I, bitmap, points};
+use tetris_backend::core::{Font, Vec2I, bitmap, points};
 use tetris_backend::game::{GameConfig, GameOptions};
 use tetris_backend::score_computer::{
     BackToBack,
@@ -99,36 +99,21 @@ pub const UI_CONFIG: UiConfig<BLOCK_COUNT> = UiConfig {
     blocks: UiBlocks::new(&BLOCK_POINTS, &BLOCK_COLORS),
     centered_blocks: UiCenteredBlocks::new(&BLOCK_SHAPES, &BLOCK_COLORS),
     modals: UiModals {
-        paused: Bitmap::EMPTY
-            .insert(
-                &Bitmap::<39, UI_MODAL_HEIGHT>::EMPTY
-                    .insert_text("PAUSED", &MAIN_FONT, &INSERT_TEXT_CONFIG)
-                    .centered()
-                    .border(1, ColorId(8))
-                    .fill(ColorId::BLACK),
-                Vec2I::ZERO,
-            )
-            .centered(),
-        game_over: Bitmap::EMPTY
-            .insert(
-                &Bitmap::<54, UI_MODAL_HEIGHT>::EMPTY
-                    .insert_text("GAME OVER", &MAIN_FONT, &INSERT_TEXT_CONFIG)
-                    .centered()
-                    .border(1, ColorId(8))
-                    .fill(ColorId::BLACK),
-                Vec2I::ZERO,
-            )
-            .centered(),
-        start: Bitmap::EMPTY
-            .insert(
-                &Bitmap::<54, UI_MODAL_HEIGHT>::EMPTY
-                    .insert_text("TETRIS V3", &MAIN_FONT, &INSERT_TEXT_CONFIG)
-                    .centered()
-                    .border(1, ColorId(8))
-                    .fill(ColorId::BLACK),
-                Vec2I::ZERO,
-            )
-            .centered(),
+        paused: Bitmap::EMPTY.insert_centered(
+            &Bitmap::<39, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("PAUSED", &MAIN_FONT, &INSERT_TEXT_CONFIG)
+                .insert_borders(1, ColorId(8)),
+        ),
+        game_over: Bitmap::EMPTY.insert_centered(
+            &Bitmap::<54, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("GAME OVER", &MAIN_FONT, &INSERT_TEXT_CONFIG)
+                .insert_borders(1, ColorId(8)),
+        ),
+        start: Bitmap::EMPTY.insert_centered(
+            &Bitmap::<54, UI_MODAL_HEIGHT>::filled(ColorId::BLACK)
+                .insert_text("TETRIS V3", &MAIN_FONT, &INSERT_TEXT_CONFIG)
+                .insert_borders(1, ColorId(8)),
+        ),
     },
     bg: Bitmap::EMPTY
         .insert(&Bitmap::<1, 64>::filled(ColorId(8)), Vec2I::new(0, 0))
@@ -326,7 +311,7 @@ pub const SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
 };
 
-pub const MAIN_FONT: ConstMap<CharBitmap, 38> = ConstMap::new([
+pub const MAIN_FONT: Font<CharBitmap, 38> = Font::new([
     (
         'A',
         bitmap!(
@@ -709,7 +694,7 @@ pub const MAIN_FONT: ConstMap<CharBitmap, 38> = ConstMap::new([
     ),
 ]);
 
-pub const BG_FONT: ConstMap<DigitBitmap, 5> = ConstMap::new([
+pub const BG_FONT: Font<DigitBitmap, 5> = Font::new([
     (
         'L',
         bitmap!(

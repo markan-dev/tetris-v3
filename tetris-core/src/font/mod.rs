@@ -1,10 +1,10 @@
 use const_for::const_for;
 
-pub struct ConstMap<V, const N: usize> {
+pub struct Font<V, const N: usize> {
     fields: [(char, V); N],
 }
 
-impl<V, const N: usize> ConstMap<V, N> {
+impl<V, const N: usize> Font<V, N> {
     pub const fn new(fields: [(char, V); N]) -> Self {
         Self { fields }
     }

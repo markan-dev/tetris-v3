@@ -35,6 +35,12 @@ impl Area {
     }
 
     #[must_use]
+    pub const fn centered_position(&self, size: Vec2U) -> Vec2I {
+        let margin = size.as_vec2i().sub(self.size.as_vec2i());
+        Vec2I::new(margin.x / 2, (margin.y + 1) / 2)
+    }
+
+    #[must_use]
     pub const fn visible(&self, position: Vec2I, size: Vec2U) -> Self {
         let position_offset = position
             .translated(self.position.as_vec2i())

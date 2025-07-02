@@ -3,6 +3,7 @@ use tetris_core::const_for::const_for;
 use tetris_core::ui::ColorId;
 use tetris_core::ui::bitmap::Bitmap;
 
+use crate::BlockBitmap;
 use crate::bitmap_types::CenteredBlockBitmap;
 use crate::constants::UI_BLOCK_CUBE_SIZE;
 
@@ -21,8 +22,10 @@ impl<const N: usize> UiCenteredBlocks<N> {
         const_for!(i in 0..N => {
             let points = &shapes[i].points;
             let color_id = block_colors[i];
-            let (bitmap, _) = CenteredBlockBitmap::block(points, color_id, UI_BLOCK_CUBE_SIZE);
-            blocks[i] = bitmap.centered().fill(ColorId::BLACK);
+            let (bitmap, _) = BlockBitmap::block(points, color_id);
+            let scaled_bitmap: BlockBitmap = bitmap.scaled(UI_BLOCK_CUBE_SIZE);
+            blocks[i] = CenteredBlockBitmap::filled(ColorId::BLACK)
+                .insert_centered(&scaled_bitmap);
         });
         Self { blocks }
     }

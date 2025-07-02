@@ -26,10 +26,11 @@ impl<const N: usize> UiBlocks<N> {
             const_for!(rotation in 0..MAX_BLOCK_ROTATION => {
                 let points = points.points(BlockId(i), rotation);
                 let color_id = block_colors[i];
-                let (bitmap, offset) =
-                    BlockBitmap::block(points, color_id, UI_BLOCK_CUBE_SIZE);
-                let outline = bitmap.outline();
-                let ui_block = UiBlock::new(bitmap, outline, offset);
+                let (bitmap, offset) = BlockBitmap::block(points, color_id);
+                let scaled_bitmap = bitmap.scaled(UI_BLOCK_CUBE_SIZE);
+                let scaled_offset = offset.scaled(UI_BLOCK_CUBE_SIZE as i16);
+                let outline = scaled_bitmap.outline();
+                let ui_block = UiBlock::new(scaled_bitmap, outline, scaled_offset);
                 blocks[i][rotation] = ui_block;
             });
         });

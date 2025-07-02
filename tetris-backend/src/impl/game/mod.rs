@@ -113,7 +113,7 @@ impl<
     }
 
     fn initial_position(&self) -> (Vec2I, bool) {
-        let mut pos = self.config.initial_block_position;
+        let mut position = self.config.initial_block_position;
         let min_y = self
             .cache
             .falling_block
@@ -122,15 +122,15 @@ impl<
             .min()
             .unwrap_or(0);
         let valid = loop {
-            let points = self.cache.falling_block.translated(pos);
+            let points = self.cache.falling_block.translated(position);
             let valid = self.cp.board.points_valid(&points);
-            if !valid && min_y + pos.y > 0 {
-                pos.y -= 1;
+            if !valid && min_y + position.y > 0 {
+                position.y -= 1;
             } else {
                 break valid;
             }
         };
-        (pos, valid)
+        (position, valid)
     }
 
     fn insert_block(&mut self) {

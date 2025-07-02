@@ -8,7 +8,7 @@ pub use utils::*;
 
 use crate::const_for::const_for;
 use crate::ui::{Area, ColorId};
-use crate::{ConstMap, Vec2I, Vec2U};
+use crate::{Font, Vec2I, Vec2U};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -54,13 +54,18 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn copy(&self) -> Self {
-        Self::new(self.buf, self.area)
+    pub const fn filled(color_id: ColorId) -> Self {
+        Self::new([[Some(color_id); X]; Y], Self::AREA)
     }
 
     #[must_use]
     pub const fn from_buf(buf: [[Option<ColorId>; X]; Y]) -> Self {
         Self::new(buf, buf_area(&buf))
+    }
+
+    #[must_use]
+    pub const fn copy(&self) -> Self {
+        Self::new(self.buf, self.area)
     }
 
     #[must_use]
@@ -77,50 +82,23 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn filled(color_id: ColorId) -> Self {
-        Self::new([[Some(color_id); X]; Y], Self::AREA)
+    pub const fn block(points: &[Vec2I], color_id: ColorId) -> (Self, Vec2I) {
+        let mut bitmap = Self::EMPTY;
+        let offset = block_offset(points);
+
+        const_for!(i in 0..points.len() => {
+            let position = points[i].sub(offset);
+            if Self::SIZE.valid_position(position) {
+                *bitmap.buf_at_mut(position.as_vec2u()) = Some(color_id);
+            }
+        });
+
+        bitmap.area = Area::full(block_area_size(points));
+        (bitmap, offset)
     }
 
     #[must_use]
-    pub const fn block(
-        points: &[Vec2I],
-        color_id: ColorId,
-        cube_size: usize,
-    ) -> (Self, Vec2I) {
-        if points.is_empty() {
-            return (Self::EMPTY, Vec2I::ZERO);
-        }
-
-        let mut block_bitmap = Self::EMPTY;
-        let mut offset = Vec2I::MAX;
-
-        const_for!(i in 0..points.len() => {
-            offset = offset.min(points[i]);
-        });
-
-        const_for!(i in 0..points.len() => {
-            let position = points[i].sub(offset).as_vec2u();
-            block_bitmap.fill_scaled_pixel(position, cube_size, color_id);
-        });
-
-        (block_bitmap, offset.scaled(cube_size as i16))
-    }
-
-    #[must_use]
-    pub const fn fill(mut self, color_id: ColorId) -> Self {
-        const_for!(y in 0..Y => {
-            const_for!(x in 0..X => {
-                let position = Vec2U::new(x, y);
-                if self.buf_at(position).is_none() {
-                    *self.buf_at_mut(position) = Some(color_id);
-                }
-            });
-        });
-        self.area = Self::AREA;
-        self
-    }
-
-    pub const fn fill_area(&mut self, area: Area, color_id: ColorId) {
+    pub const fn fill_area(mut self, area: Area, color_id: ColorId) -> Self {
         let visible_area = area.visible(Vec2I::ZERO, Self::SIZE);
         const_for!(y in 0..visible_area.size.y => {
             const_for!(x in 0..visible_area.size.x => {
@@ -130,17 +108,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             });
         });
         self.area = self.area.merged(visible_area);
-    }
-
-    pub const fn fill_scaled_pixel(
-        &mut self,
-        position: Vec2U,
-        scale: usize,
-        color_id: ColorId,
-    ) {
-        let scaled_position = position.scaled(scale);
-        let pixel_area = Area::new(scaled_position, Vec2U::square(scale));
-        self.fill_area(pixel_area, color_id);
+        self
     }
 
     #[must_use]
@@ -154,7 +122,9 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Vec2U::new(x, y);
                 let position = self.area.position.translated(offset);
                 if let Some(color_id) = self.buf_at(position) {
-                    scaled_bitmap.fill_scaled_pixel(position, scale, *color_id);
+                    let scaled_position = position.scaled(scale);
+                    let area = Area::new(scaled_position, Vec2U::square(scale));
+                    scaled_bitmap = scaled_bitmap.fill_area(area, *color_id);
                 }
             });
         });
@@ -162,31 +132,16 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn border(mut self, width: usize, color_id: ColorId) -> Self {
+    pub const fn insert_borders(
+        mut self,
+        width: usize,
+        color_id: ColorId,
+    ) -> Self {
         let border_areas = border_areas(width, Self::SIZE);
         const_for!(i in 0..border_areas.len() => {
-            self.fill_area(border_areas[i], color_id);
+            self = self.fill_area(border_areas[i], color_id);
         });
         self
-    }
-
-    #[must_use]
-    pub const fn centered(&self) -> Self {
-        let centered_position = Vec2U::new(
-            (X - self.area.size.x) / 2,
-            (Y - self.area.size.y).div_ceil(2),
-        );
-        let mut centered_bitmap = Self::EMPTY;
-        const_for!(y in 0..self.area.size.y => {
-            const_for!(x in 0..self.area.size.x => {
-                let offset = Vec2U::new(x, y);
-                let lookup = self.area.position.translated(offset);
-                let position = centered_position.translated(offset);
-                *centered_bitmap.buf_at_mut(position) = *self.buf_at(lookup);
-            });
-        });
-        centered_bitmap.area = Area::new(centered_position, self.area.size);
-        centered_bitmap
     }
 
     #[must_use]
@@ -201,10 +156,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(y in 0..visible_area.size.y => {
             const_for!(x in 0..visible_area.size.x => {
                 let offset = Vec2U::new(x, y);
+                let buf_posision = area_position.translated(offset);
                 let lookup = visible_area.position.translated(offset);
-                let pos = area_position.translated(offset);
                 if let Some(color_id) = other.buf_at(lookup) {
-                    *self.buf_at_mut(pos) = Some(*color_id);
+                    *self.buf_at_mut(buf_posision) = Some(*color_id);
                 }
             });
         });
@@ -221,7 +176,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     >(
         mut self,
         text: &str,
-        font: &ConstMap<Bitmap<CHAR_X, CHAR_Y>, N>,
+        font: &Font<Bitmap<CHAR_X, CHAR_Y>, N>,
         config: &InsertTextConfig,
     ) -> Self {
         let chars = text.as_bytes();
@@ -229,7 +184,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(i in 0..text.len() => {
             let c = chars[i] as char;
             if c != ' ' && let Some(letter) = font.get(c) {
-                let bitmap = &letter.colored(config.color_id);
+                let bitmap = &letter.copy().colorize(config.color_id);
                 let position = config.position.translated(offset.as_vec2i());
                 self = self.insert(bitmap, position);
                 offset.x += letter.area.size.x;
@@ -242,17 +197,26 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn colored(&self, color_id: ColorId) -> Self {
-        let mut colored_bitmap = self.copy();
-        const_for!(y in 0..Y => {
-            const_for!(x in 0..X => {
-                let position = Vec2U::new(x, y);
-                if colored_bitmap.buf_at(position).is_some() {
-                    *colored_bitmap.buf_at_mut(position) = Some(color_id);
+    pub const fn insert_centered<const OTHER_X: usize, const OTHER_Y: usize>(
+        self,
+        other: &Bitmap<OTHER_X, OTHER_Y>,
+    ) -> Self {
+        let centered_position = other.area.centered_position(Self::SIZE);
+        self.insert(other, centered_position)
+    }
+
+    #[must_use]
+    pub const fn colorize(mut self, color_id: ColorId) -> Self {
+        const_for!(y in 0..self.area.size.y => {
+            const_for!(x in 0..self.area.size.x => {
+                let offset = Vec2U::new(x, y);
+                let position = self.area.position.translated(offset);
+                if self.buf_at(position).is_some() {
+                    *self.buf_at_mut(position) = Some(color_id);
                 }
             });
         });
-        colored_bitmap
+        self
     }
 
     #[must_use]

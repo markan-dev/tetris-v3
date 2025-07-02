@@ -85,21 +85,21 @@ impl<const X: usize, const Y: usize> Board<X, Y> for BoardImpl<X, Y> {
 impl<const X: usize, const Y: usize> Index<Vec2U> for BoardImpl<X, Y> {
     type Output = Option<BlockId>;
 
-    fn index(&self, pos: Vec2U) -> &Self::Output {
+    fn index(&self, position: Vec2U) -> &Self::Output {
         self.buf
-            .get(pos.y)
-            .and_then(|r| r.get(pos.x))
-            .ok_or(BoardError::IndexOutOfRange(pos))
+            .get(position.y)
+            .and_then(|r| r.get(position.x))
+            .ok_or(BoardError::IndexOutOfRange(position))
             .unwrap()
     }
 }
 
 impl<const X: usize, const Y: usize> IndexMut<Vec2U> for BoardImpl<X, Y> {
-    fn index_mut(&mut self, pos: Vec2U) -> &mut Self::Output {
+    fn index_mut(&mut self, position: Vec2U) -> &mut Self::Output {
         self.buf
-            .get_mut(pos.y)
-            .and_then(|r| r.get_mut(pos.x))
-            .ok_or(BoardError::IndexOutOfRange(pos))
+            .get_mut(position.y)
+            .and_then(|r| r.get_mut(position.x))
+            .ok_or(BoardError::IndexOutOfRange(position))
             .unwrap()
     }
 }
