@@ -31,7 +31,7 @@ use crate::options::UiOptions;
 use crate::state::UiState;
 
 pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
-    config: &'a UiConfig<'a, BLOCK_COUNT>,
+    config: &'a UiConfig<BLOCK_COUNT>,
     matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE>,
     buffer: Buffer<UI_MATRIX_SIZE>,
     cache: UiCache<'a>,
@@ -46,7 +46,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE>,
     ) -> Self {
         let mut buffer = Buffer::default();
-        buffer.draw(&config.bg, Vec2I::ZERO);
+        buffer.draw(&config.bm.bg, Vec2I::ZERO);
         Self {
             config,
             matrix_display,
@@ -58,14 +58,14 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     fn board_position(&self, position: Vec2I) -> Vec2I {
         let offset = position.scaled(UI_BLOCK_CUBE_SIZE as i16);
-        self.config.positions.board + offset
+        self.config.bm.positions.board + offset
     }
 
     fn draw_top_layer(&self, buffer: &mut Buffer<UI_MATRIX_SIZE>) {
         if let Some(b) = self.cache.falling_block.clone()
             && !self.lines_animation()
         {
-            let bitmap = self.config.blocks.bitmap(b.id, b.rotation);
+            let bitmap = self.config.bm.blocks.bitmap(b.id, b.rotation);
             let position = self.board_position(b.position) + bitmap.position;
             buffer.draw(&bitmap.bitmap, position);
             if let Some(offset) = b.ghost_y_offset {
@@ -73,12 +73,12 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
                 let offset = Vec2I::new(0, y_offset);
                 let ghost_position = position + offset;
                 let outline =
-                    self.config.block_outlines.bitmap(b.id, b.rotation);
+                    self.config.bm.block_outlines.bitmap(b.id, b.rotation);
                 buffer.draw(outline, ghost_position);
             }
         }
         if let Some(bitmap) = self.cache.modal {
-            buffer.draw(bitmap, self.config.positions.modal);
+            buffer.draw(bitmap, self.config.bm.positions.modal);
         }
     }
 
@@ -99,7 +99,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         index: usize,
         max_length: usize,
     ) {
-        let bitmap = self.config.digits.get(digit);
+        let bitmap = self.config.bm.digits.get(digit);
         let offset = digit_offset(index, UI_VALUE_LINE_LENGTH, max_length);
         let position = position + offset;
         self.buffer.draw(bitmap, position);
@@ -109,7 +109,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         for x in self.state.animations.lines.frame_indices(delta) {
             for y in &self.cache.line_indices {
                 let offset = Vec2U::new(x, y * UI_BLOCK_CUBE_SIZE).as_vec2i();
-                let position = self.config.positions.board + offset;
+                let position = self.config.bm.positions.board + offset;
                 let bitmap = &self.config.animations.frames.lines;
                 self.buffer.draw(bitmap, position);
             }
@@ -117,7 +117,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     }
 
     fn line_bar_mask(&self, start_index: usize) -> Area {
-        let position = self.config.positions.lines_bar.as_vec2u()
+        let position = self.config.bm.positions.lines_bar.as_vec2u()
             - Vec2U::new(0, UI_LINES_BAR_ANIMATION_LENGTH - 1);
         let size = Vec2U::new(
             self.config.animations.frames.lines_bar.area.size.x,
@@ -133,7 +133,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             }
             let bitmap = &self.config.animations.frames.lines_bar;
             let offset = -(Vec2U::new(0, y).as_vec2i());
-            let position = self.config.positions.lines_bar + offset;
+            let position = self.config.bm.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
         }
     }
@@ -141,7 +141,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     fn draw_score_animation(&mut self, delta: Duration) {
         let frame_indices = self.state.animations.score.frame_indices(delta);
         if let Some(digit) = frame_indices.last() {
-            let position = self.config.positions.score;
+            let position = self.config.bm.positions.score;
             let digit_index = self.cache.score_digit_index;
             let digit = *digit as u8;
             self.cache.score_digits[digit_index].0 = digit;
@@ -153,7 +153,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         for i in bar_from..=bar_to {
             let bitmap = &self.config.animations.frames.lines_bar;
             let offset = -(Vec2U::new(0, i).as_vec2i());
-            let position = self.config.positions.lines_bar + offset;
+            let position = self.config.bm.positions.lines_bar + offset;
             self.buffer.draw(bitmap, position);
         }
         if bar_from > bar_to {
@@ -178,8 +178,9 @@ impl<const BLOCK_COUNT: usize>
     for MatrixUiImpl<'_, '_, BLOCK_COUNT>
 {
     fn hold_block_changed(&mut self, id: BlockId) {
-        let bitmap = self.config.centered_blocks.bitmap(id);
-        self.buffer.draw(bitmap, self.config.positions.hold_block);
+        let bitmap = self.config.bm.centered_blocks.bitmap(id);
+        let position = self.config.bm.positions.hold_block;
+        self.buffer.draw(bitmap, position);
     }
 
     fn board_changed(
@@ -194,9 +195,10 @@ impl<const BLOCK_COUNT: usize>
                 let color_id = point.map_or(ColorId::BLACK, |BlockId(id)| {
                     self.config.block_colors[id]
                 });
-                let bitmap = &self.config.block_cube.copy().colorize(color_id);
+                let bitmap = self.config.bm.block_cube.copy();
+                let colored_bitmap = &bitmap.colorize(color_id);
                 let position = self.board_position(Vec2U::new(x, y).as_vec2i());
-                self.buffer.draw(bitmap, position);
+                self.buffer.draw(colored_bitmap, position);
             }
         }
     }
@@ -211,9 +213,9 @@ impl<const BLOCK_COUNT: usize>
         blocks: &[BlockId; UI_BLOCK_QUEUE_LENGTH],
     ) {
         for (i, id) in blocks.iter().enumerate() {
-            let bitmap = self.config.centered_blocks.bitmap(*id);
+            let bitmap = self.config.bm.centered_blocks.bitmap(*id);
             let offset = Vec2U::new(0, i * bitmap.area.size.y).as_vec2i();
-            let position = self.config.positions.block_queue + offset;
+            let position = self.config.bm.positions.block_queue + offset;
             self.buffer.draw(bitmap, position);
         }
     }
@@ -227,21 +229,21 @@ impl<const BLOCK_COUNT: usize>
             }
             self.start_score_digit_animation();
         } else {
-            let position = self.config.positions.score;
+            let position = self.config.bm.positions.score;
             self.draw_number::<UI_SCORE_MAX_LENGTH>(score, position);
         }
     }
 
     fn level_changed(&mut self, level: u64) {
-        let position = self.config.positions.level;
+        let position = self.config.bm.positions.level;
         self.draw_number::<UI_LEVEL_MAX_LENGTH>(level, position);
     }
 
     fn status_changed(&mut self, status: GameStatus) {
         self.cache.modal = match status {
-            GameStatus::Paused => Some(&self.config.modals.paused),
-            GameStatus::Ended => Some(&self.config.modals.game_over),
-            GameStatus::Initialized => Some(&self.config.modals.start),
+            GameStatus::Paused => Some(&self.config.bm.modals.paused),
+            GameStatus::Ended => Some(&self.config.bm.modals.game_over),
+            GameStatus::Initialized => Some(&self.config.bm.modals.start),
             GameStatus::Active => None,
         };
         self.state.top_layer_changed = true;

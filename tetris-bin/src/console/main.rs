@@ -3,18 +3,6 @@ mod keyboard;
 mod matrix_display;
 mod time;
 
-use config::{
-    BLOCK_COUNT,
-    COLORS,
-    CONTROLS,
-    GAME_CONFIG,
-    GAME_OPTIONS,
-    LEVEL_COMPUTER,
-    SCORE_COMPUTER_CONFIG,
-    TICK_DURATION_COMPUTER,
-    UI_CONFIG,
-    UI_OPTIONS,
-};
 use tetris_64x64_matrix_ui::MatrixUiImpl;
 use tetris_backend::core::game::GameController;
 use tetris_backend::game::GameComponents;
@@ -26,6 +14,13 @@ use tetris_backend::r#impl::{
     ScoreComputerImpl,
 };
 
+use crate::config::game::computer::{
+    LEVEL_COMPUTER,
+    SCORE_COMPUTER_CONFIG,
+    TICK_DURATION_COMPUTER,
+};
+use crate::config::game::{BLOCK_COUNT, CONTROLS, GAME_CONFIG, GAME_OPTIONS};
+use crate::config::ui::{COLORS, UI_CONFIG, UI_OPTIONS};
 use crate::keyboard::ConsoleKeyboardImpl;
 use crate::matrix_display::ConsoleMatrixDisplayImpl;
 use crate::time::ConsoleTimeImpl;

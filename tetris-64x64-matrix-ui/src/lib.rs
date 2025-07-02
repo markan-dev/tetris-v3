@@ -16,5 +16,7 @@ pub mod config;
 pub mod constants;
 pub mod state;
 
+pub extern crate crossterm;
+
 #[cfg(test)]
 extern crate std;

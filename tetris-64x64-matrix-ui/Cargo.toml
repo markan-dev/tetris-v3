@@ -12,6 +12,7 @@ categories.workspace = true
 
 [dependencies]
 tetris-core = { path = "../tetris-core", features = ["bitmap"] }
+crossterm.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true

@@ -385,6 +385,7 @@ dependencies = [
 name = "tetris-64x64-matrix-ui"
 version = "0.1.0"
 dependencies = [
+ "crossterm",
  "pretty_assertions",
  "test-case",
  "tetris-core",
@@ -404,7 +405,6 @@ dependencies = [
 name = "tetris-bin"
 version = "0.1.0"
 dependencies = [
- "crossterm",
  "pretty_assertions",
  "rand",
  "test-case",

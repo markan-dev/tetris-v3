@@ -1,9 +1,9 @@
 use core::time::Duration;
 use std::io;
 
-use crossterm::ExecutableCommand;
-use crossterm::event::{Event, KeyCode, poll, read};
-use crossterm::terminal::{
+use tetris_64x64_matrix_ui::crossterm::ExecutableCommand;
+use tetris_64x64_matrix_ui::crossterm::event::{self, Event, KeyCode};
+use tetris_64x64_matrix_ui::crossterm::terminal::{
     Clear,
     ClearType,
     disable_raw_mode,
@@ -30,7 +30,7 @@ impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
     }
 
     fn read_key() -> Option<KeyCode> {
-        match read().unwrap() {
+        match event::read().unwrap() {
             Event::Key(key) => return Some(key.code),
             Event::Resize(..) => {
                 io::stdout()
@@ -56,7 +56,7 @@ impl<const N: usize> Keyboard for ConsoleKeyboardImpl<'_, N> {
     type Action = InputAction;
 
     fn action(&mut self) -> Option<Self::Action> {
-        poll(Duration::from_millis(8))
+        event::poll(Duration::from_millis(8))
             .map_err(ConsoleKeyboardError::Io)
             .unwrap()
             .then(Self::read_key)?

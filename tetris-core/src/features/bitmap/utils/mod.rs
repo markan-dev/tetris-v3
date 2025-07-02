@@ -1,7 +1,7 @@
 use const_for::const_for;
 
 use crate::constants::BORDER_COUNT;
-use crate::features::bitmap::style::{BorderStyle, FontStyle};
+use crate::features::bitmap::options::{BorderStyle, FontStyle};
 use crate::features::bitmap::{Area, Font};
 use crate::ui::ColorId;
 use crate::{Vec2I, Vec2U};

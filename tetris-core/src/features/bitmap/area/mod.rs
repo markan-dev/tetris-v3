@@ -51,8 +51,9 @@ impl Area {
             .translated(self.position.as_vec2i())
             .min(Vec2I::ZERO)
             .neg();
-        let size_offset = position
-            .translated(self.last_point_position().as_vec2i())
+        let size_offset = self
+            .last_point_position()
+            .as_vec2i()
             .sub(size.as_vec2i())
             .max(Vec2I::ZERO);
         Self::new(

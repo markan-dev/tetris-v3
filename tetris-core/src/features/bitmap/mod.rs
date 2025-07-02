@@ -13,13 +13,13 @@ pub use digits::*;
 pub use font::*;
 pub use positioned::*;
 
-pub mod style;
+pub mod options;
 pub mod utils;
 
 use core::fmt::{self, Debug};
 
 use crate::const_for::const_for;
-use crate::features::bitmap::style::{BorderStyle, FontStyle};
+use crate::features::bitmap::options::{BorderStyle, FontStyle};
 use crate::features::bitmap::utils::{
     border_areas,
     buf_area,
@@ -41,6 +41,7 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
             writeln!(f, "empty")?;
             return Ok(());
         }
+        writeln!(f)?;
         for y in 0..Y {
             write!(f, "[")?;
             let row = self.buf[y];
