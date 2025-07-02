@@ -1,3 +1,6 @@
+#[cfg(any(feature = "block", test))]
+pub mod block_bitmaps;
+
 mod area;
 mod buffer;
 mod config;
@@ -12,8 +15,6 @@ pub use digits::*;
 pub use font::*;
 pub use positioned::*;
 
-#[cfg(feature = "block")]
-pub mod block_bitmaps;
 pub mod utils;
 
 use core::fmt::{self, Debug};

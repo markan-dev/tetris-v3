@@ -1,8 +1,8 @@
-#[cfg(feature = "bitmap")]
+#[cfg(any(feature = "bitmap", test))]
 pub mod bitmap;
 
-#[cfg(feature = "block")]
+#[cfg(any(feature = "block", test))]
 pub mod block;
 
-#[cfg(feature = "macros")]
+#[cfg(any(feature = "macros", test))]
 pub mod macros;
