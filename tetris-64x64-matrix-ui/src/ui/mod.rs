@@ -23,7 +23,6 @@ use crate::constants::{
     UI_LINES_BAR_ANIMATION_LENGTH,
     UI_LINES_BAR_LENGTH,
     UI_MATRIX_SIZE,
-    UI_SCORE_ANIMATION_LENGTH,
     UI_SCORE_MAX_LENGTH,
     UI_VALUE_LINE_LENGTH,
 };
@@ -162,7 +161,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         let mut from = from as usize;
         let to = to as usize;
         if from != to {
-            from = (from + 1) % UI_SCORE_ANIMATION_LENGTH;
+            from = (from + 1) % DIGIT_COUNT;
         }
         self.state.animations.score.start_new(from, to);
     }

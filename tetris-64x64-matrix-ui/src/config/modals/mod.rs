@@ -1,7 +1,11 @@
-use crate::bitmap_types::ModalBitmap;
+use tetris_core::features::bitmap::Bitmap;
+
+use crate::constants::{UI_MODAL_HEIGHT, UI_MODAL_WIDTH};
+
+type Modal = Bitmap<UI_MODAL_WIDTH, UI_MODAL_HEIGHT>;
 
 pub struct ModalsConfig {
-    pub paused: ModalBitmap,
-    pub game_over: ModalBitmap,
-    pub start: ModalBitmap,
+    pub paused: Modal,
+    pub game_over: Modal,
+    pub start: Modal,
 }

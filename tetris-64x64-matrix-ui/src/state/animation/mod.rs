@@ -1,17 +1,18 @@
 pub mod config;
 
+use tetris_core::constants::DIGIT_COUNT;
+
 use crate::Animation;
 use crate::constants::{
     UI_LINES_ANIMATION_LENGTH,
     UI_LINES_BAR_ANIMATION_LENGTH,
-    UI_SCORE_ANIMATION_LENGTH,
 };
 use crate::state::animation::config::AnimationsConfig;
 
 pub struct UiAnimations {
     pub lines: Animation<UI_LINES_ANIMATION_LENGTH>,
     pub lines_bar: Animation<UI_LINES_BAR_ANIMATION_LENGTH>,
-    pub score: Animation<UI_SCORE_ANIMATION_LENGTH>,
+    pub score: Animation<DIGIT_COUNT>,
 }
 
 impl UiAnimations {

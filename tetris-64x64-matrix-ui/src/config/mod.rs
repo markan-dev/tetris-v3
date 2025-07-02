@@ -11,7 +11,6 @@ use tetris_core::features::bitmap::block_bitmaps::{
 use tetris_core::features::bitmap::{Bitmap, Digits};
 use tetris_core::ui::ColorId;
 
-use crate::BackgroundBitmap;
 use crate::constants::{
     UI_BLOCK_CUBE_SIZE,
     UI_BLOCK_SIZE,
@@ -19,6 +18,7 @@ use crate::constants::{
     UI_CENTERED_BLOCK_WIDTH,
     UI_DIGIT_HEIGHT,
     UI_DIGIT_WIDTH,
+    UI_MATRIX_SIZE,
 };
 use crate::state::animation::config::AnimationsConfig;
 
@@ -35,7 +35,7 @@ pub struct UiConfig<'a, const BLOCK_COUNT: usize> {
         BLOCK_COUNT,
     >,
     pub modals: ModalsConfig,
-    pub bg: BackgroundBitmap,
+    pub bg: Bitmap<UI_MATRIX_SIZE>,
     pub board_cube: Bitmap<UI_BLOCK_CUBE_SIZE>,
     pub positions: BitmapPositions,
 }

@@ -1,12 +1,17 @@
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::FallingBlock;
+use tetris_core::features::bitmap::Bitmap;
 
-use crate::bitmap_types::ModalBitmap;
-use crate::constants::{UI_BOARD_HEIGHT, UI_SCORE_MAX_LENGTH};
+use crate::constants::{
+    UI_BOARD_HEIGHT,
+    UI_MODAL_HEIGHT,
+    UI_MODAL_WIDTH,
+    UI_SCORE_MAX_LENGTH,
+};
 
 pub struct UiCache<'a> {
     pub falling_block: Option<FallingBlock>,
-    pub modal: Option<&'a ModalBitmap>,
+    pub modal: Option<&'a Bitmap<UI_MODAL_WIDTH, UI_MODAL_HEIGHT>>,
     pub line_indices: ArrayVec<usize, UI_BOARD_HEIGHT>,
     pub lines: u64,
     pub score_digits: [(u8, u8); UI_SCORE_MAX_LENGTH],
