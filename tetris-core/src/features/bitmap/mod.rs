@@ -3,29 +3,30 @@ pub mod block_bitmaps;
 
 mod area;
 mod buffer;
-mod config;
 mod digits;
 mod font;
 mod positioned;
 
 pub use area::*;
 pub use buffer::*;
-pub use config::*;
 pub use digits::*;
 pub use font::*;
 pub use positioned::*;
 
+pub mod style;
 pub mod utils;
 
 use core::fmt::{self, Debug};
 
 use crate::const_for::const_for;
+use crate::features::bitmap::style::{BorderStyle, FontStyle};
 use crate::features::bitmap::utils::{
     block_area_size,
     block_offset,
     border_areas,
     buf_area,
     surrounded,
+    text_area,
 };
 use crate::ui::ColorId;
 use crate::{Vec2I, Vec2U};
@@ -152,14 +153,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn insert_borders(
-        mut self,
-        width: usize,
-        color_id: ColorId,
-    ) -> Self {
-        let border_areas = border_areas(width, Self::SIZE);
+    pub const fn insert_borders(mut self, style: &BorderStyle) -> Self {
+        let border_areas = border_areas(style, Self::SIZE);
         const_for!(i in 0..border_areas.len() => {
-            self = self.fill_area(border_areas[i], color_id);
+            self = self.fill_area(border_areas[i], style.color_id);
         });
         self
     }
@@ -167,23 +164,29 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
     pub const fn insert<const OTHER_X: usize, const OTHER_Y: usize>(
         mut self,
-        other: &Bitmap<OTHER_X, OTHER_Y>,
         position: Vec2I,
+        other: &Bitmap<OTHER_X, OTHER_Y>,
     ) -> Self {
         let visible_area = other.area.visible(position, Self::SIZE);
-        let area_position = position.max(Vec2I::ZERO).as_vec2u();
 
         const_for!(y in 0..visible_area.size.y => {
             const_for!(x in 0..visible_area.size.x => {
                 let offset = Vec2U::new(x, y);
-                let buf_posision = area_position.translated(offset);
+                let buf_posision = position.translated(visible_area.position.as_vec2i()).translated(offset.as_vec2i()).as_vec2u();
                 let lookup = visible_area.position.translated(offset);
                 if let Some(color_id) = other.buf_at(lookup) {
                     *self.buf_at_mut(buf_posision) = Some(*color_id);
                 }
             });
         });
-        let other_area = Area::new(area_position, visible_area.size);
+        let other_area = Area::new(
+            visible_area
+                .position
+                .as_vec2i()
+                .translated(position)
+                .as_vec2u(),
+            visible_area.size,
+        );
         self.area = self.area.merged(other_area);
         self
     }
@@ -195,23 +198,24 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const N: usize,
     >(
         mut self,
+        position: Vec2I,
         text: &str,
         font: &Font<CHAR_X, CHAR_Y, N>,
-        config: &InsertTextConfig,
+        style: &FontStyle,
     ) -> Self {
         let chars = text.as_bytes();
         let mut offset = Vec2U::ZERO;
         const_for!(i in 0..text.len() => {
             let c = chars[i] as char;
             if c != ' ' && let Some(letter) = font.get(c) {
-                let bitmap = &letter.copy().colorize(config.color_id);
-                let position = config.position.translated(offset.as_vec2i());
-                self = self.insert(bitmap, position);
+                let bitmap = &letter.copy().colorize(style.color_id);
+                let buf_position = position.translated(offset.as_vec2i());
+                self = self.insert(buf_position, bitmap);
                 offset.x += letter.area.size.x;
             } else {
-                offset.x += config.space_width;
+                offset.x += style.space_width;
             }
-            offset.x += config.gap;
+            offset.x += style.gap;
         });
         self
     }
@@ -222,7 +226,23 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         other: &Bitmap<OTHER_X, OTHER_Y>,
     ) -> Self {
         let centered_position = other.area.centered_position(Self::SIZE);
-        self.insert(other, centered_position)
+        self.insert(centered_position, other)
+    }
+
+    #[must_use]
+    pub const fn insert_centered_text<
+        const CHAR_X: usize,
+        const CHAR_Y: usize,
+        const N: usize,
+    >(
+        self,
+        text: &str,
+        font: &Font<CHAR_X, CHAR_Y, N>,
+        style: &FontStyle,
+    ) -> Self {
+        let area = text_area(text, font, style);
+        let centered_position = area.centered_position(Self::SIZE);
+        self.insert_text(centered_position, text, font, style)
     }
 
     #[must_use]

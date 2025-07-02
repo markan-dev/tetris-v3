@@ -1,6 +1,5 @@
-Bitmap insert_centered_text()
-
-ANIMATIONS: insert_bitmap() -> fill_area()
+VAlign
+HAlign
 
 const trait
 

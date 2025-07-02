@@ -1,7 +1,8 @@
 use const_for::const_for;
 
 use crate::constants::BORDER_COUNT;
-use crate::features::bitmap::Area;
+use crate::features::bitmap::style::{BorderStyle, FontStyle};
+use crate::features::bitmap::{Area, Font};
 use crate::ui::ColorId;
 use crate::{Vec2I, Vec2U};
 
@@ -16,7 +17,7 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
     {
         return false;
     }
-    let position = pixel_position.sub(Vec2U::square(1));
+    let position = pixel_position.sub(Vec2U::ONE);
     const_for!(y in 0..3 => {
         const_for!(x in 0..3 => {
             let offset = Vec2U::new(x, y);
@@ -33,10 +34,10 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
 
 #[must_use]
 pub const fn border_areas(
-    width: usize,
+    style: &BorderStyle,
     bitmap_size: Vec2U,
 ) -> [Area; BORDER_COUNT] {
-    if width >= bitmap_size.x / 2 || width >= bitmap_size.y / 2 {
+    if style.width >= bitmap_size.x / 2 || style.width >= bitmap_size.y / 2 {
         return [
             Area::full(bitmap_size),
             Area::EMPTY,
@@ -44,16 +45,17 @@ pub const fn border_areas(
             Area::EMPTY,
         ];
     }
-    let h_border = Area::new(Vec2U::ZERO, Vec2U::new(bitmap_size.x, width));
+    let h_border =
+        Area::new(Vec2U::ZERO, Vec2U::new(bitmap_size.x, style.width));
     let v_border = Area::new(
-        Vec2U::new(0, width),
-        Vec2U::new(width, bitmap_size.y - 2 * width),
+        Vec2U::new(0, style.width),
+        Vec2U::new(style.width, bitmap_size.y - 2 * style.width),
     );
     [
         h_border,
-        h_border.translated(Vec2U::new(0, bitmap_size.y - width)),
+        h_border.translated(Vec2U::new(0, bitmap_size.y - style.width)),
         v_border,
-        v_border.translated(Vec2U::new(bitmap_size.x - width, 0)),
+        v_border.translated(Vec2U::new(bitmap_size.x - style.width, 0)),
     ]
 }
 
@@ -112,4 +114,36 @@ pub const fn block_offset(points: &[Vec2I]) -> Vec2I {
     });
 
     offset
+}
+
+#[must_use]
+pub const fn text_area<
+    const CHAR_X: usize,
+    const CHAR_Y: usize,
+    const N: usize,
+>(
+    text: &str,
+    font: &Font<CHAR_X, CHAR_Y, N>,
+    style: &FontStyle,
+) -> Area {
+    let chars = text.as_bytes();
+    if chars.is_empty() {
+        return Area::EMPTY;
+    }
+
+    let mut width = 0;
+
+    const_for!(i in 0..chars.len() => {
+        let c = chars[i] as char;
+        if c != ' ' && let Some(letter) = font.get(c) {
+            width += letter.area.size.x;
+        } else {
+            width += style.space_width;
+        }
+        width += style.gap;
+    });
+
+    width -= style.gap;
+
+    Area::full(Vec2U::new(width, CHAR_Y))
 }

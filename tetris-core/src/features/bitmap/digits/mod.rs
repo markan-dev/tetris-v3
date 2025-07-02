@@ -15,9 +15,9 @@ impl<const X: usize, const Y: usize> Digits<X, Y> {
         mut bitmaps: [Bitmap<X, Y>; DIGIT_COUNT],
     ) -> Self {
         const_for!(i in 0..DIGIT_COUNT => {
-            let colored_bitmap = bitmaps[i].copy().colorize(color_id);
+            let colored_bitmap = &bitmaps[i].copy().colorize(color_id);
             bitmaps[i] = Bitmap::filled(ColorId::BLACK)
-                .insert(&colored_bitmap, Vec2I::ZERO);
+                .insert(Vec2I::ZERO, colored_bitmap);
         });
         Self { bitmaps }
     }

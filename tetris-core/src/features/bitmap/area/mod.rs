@@ -20,6 +20,11 @@ impl Area {
     }
 
     #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.size.x == 0 || self.size.y == 0
+    }
+
+    #[must_use]
     pub const fn translated(self, position: Vec2U) -> Self {
         Self::new(self.position.translated(position), self.size)
     }
@@ -63,7 +68,10 @@ impl Area {
 
     #[must_use]
     pub const fn merged(self, other: Self) -> Self {
-        if self.size.eq(Vec2U::ZERO) {
+        if other.is_empty() {
+            return self;
+        }
+        if self.is_empty() {
             return other;
         }
         let position = self.position.min(other.position);
