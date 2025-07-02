@@ -168,25 +168,19 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         other: &Bitmap<OTHER_X, OTHER_Y>,
     ) -> Self {
         let visible_area = other.area.visible(position, Self::SIZE);
+        let area_position = position.max(Vec2I::ZERO).as_vec2u();
 
         const_for!(y in 0..visible_area.size.y => {
             const_for!(x in 0..visible_area.size.x => {
                 let offset = Vec2U::new(x, y);
-                let buf_posision = position.translated(visible_area.position.as_vec2i()).translated(offset.as_vec2i()).as_vec2u();
+                let buf_posision = area_position.translated(offset);
                 let lookup = visible_area.position.translated(offset);
                 if let Some(color_id) = other.buf_at(lookup) {
                     *self.buf_at_mut(buf_posision) = Some(*color_id);
                 }
             });
         });
-        let other_area = Area::new(
-            visible_area
-                .position
-                .as_vec2i()
-                .translated(position)
-                .as_vec2u(),
-            visible_area.size,
-        );
+        let other_area = Area::new(area_position, visible_area.size);
         self.area = self.area.merged(other_area);
         self
     }
