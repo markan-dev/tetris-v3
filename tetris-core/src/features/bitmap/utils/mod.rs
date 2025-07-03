@@ -97,35 +97,3 @@ pub const fn block_offset(points: &[Vec2I]) -> Vec2I {
 
     offset
 }
-
-#[must_use]
-pub const fn text_area<
-    const CHAR_X: usize,
-    const CHAR_Y: usize,
-    const N: usize,
->(
-    text: &str,
-    font: &Font<CHAR_X, CHAR_Y, N>,
-    style: &FontStyle,
-) -> Area {
-    let chars = text.as_bytes();
-    if chars.is_empty() {
-        return Area::EMPTY;
-    }
-
-    let mut width = 0;
-
-    const_for!(i in 0..chars.len() => {
-        let c = chars[i] as char;
-        if c != ' ' && let Some(letter) = font.get(c) {
-            width += letter.area.size.x;
-        } else {
-            width += style.space_width;
-        }
-        width += style.gap;
-    });
-
-    width -= style.gap;
-
-    Area::full(Vec2U::new(width, CHAR_Y))
-}

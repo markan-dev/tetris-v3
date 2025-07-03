@@ -1,7 +1,7 @@
 mod border;
 mod font;
-mod position;
+mod location;
 
 pub use border::*;
 pub use font::*;
-pub use position::*;
+pub use location::*;
