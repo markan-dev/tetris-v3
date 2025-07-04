@@ -36,7 +36,6 @@ pub const fn text_size<
 >(
     chars: &[u8],
     font: &Font<CHAR_X, CHAR_Y, N>,
-    letter_spacing: usize,
 ) -> Vec2U {
     if chars.is_empty() {
         return Vec2U::ZERO;
@@ -47,7 +46,7 @@ pub const fn text_size<
 
     range_for!(i in 0..chars.len() => {
         width += x_offset;
-        x_offset = letter_spacing;
+        x_offset = font.letter_spacing() as usize;
         let c = chars[i] as char;
         if let Some(letter) = font.get(c) {
             width += letter.size().x;
