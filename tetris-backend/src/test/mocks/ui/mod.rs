@@ -6,6 +6,7 @@ use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::game::GameStatus;
 use tetris_core::ui::Ui;
 
+#[derive(Debug)]
 pub struct UiMock;
 
 impl UiMock {

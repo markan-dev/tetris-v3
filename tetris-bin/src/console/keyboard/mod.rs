@@ -12,6 +12,7 @@ use tetris_64x64_matrix_ui::crossterm::terminal::{
 use tetris_backend::core::ui::{InputAction, Keyboard};
 use thiserror::Error;
 
+#[derive(Debug)]
 pub struct ConsoleKeyboardImpl<'a, const N: usize> {
     controls: &'a [(KeyCode, InputAction); N],
 }

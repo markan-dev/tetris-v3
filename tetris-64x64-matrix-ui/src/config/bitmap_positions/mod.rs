@@ -1,5 +1,6 @@
 use tetris_core::Vec2I;
 
+#[derive(Debug)]
 pub struct BitmapPositions {
     pub hold_block: Vec2I,
     pub level: Vec2I,

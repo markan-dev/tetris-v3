@@ -16,6 +16,7 @@ use crate::constants::{
     UI_MATRIX_SIZE,
 };
 
+#[derive(Debug)]
 pub struct UiBitmaps<const BLOCK_COUNT: usize> {
     pub digits: DigitBitmaps<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT>,
     pub blocks: FilledBlockBitmaps<UI_BLOCK_SIZE, UI_BLOCK_SIZE, BLOCK_COUNT>,

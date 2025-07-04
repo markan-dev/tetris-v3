@@ -3,6 +3,7 @@ use crate::block::BlockId;
 use crate::constants::ROTATION_COUNT;
 use crate::{Vec2I, range_for};
 
+#[derive(Debug)]
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; ROTATION_COUNT]; N],
 }

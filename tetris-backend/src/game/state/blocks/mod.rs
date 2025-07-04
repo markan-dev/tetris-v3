@@ -1,6 +1,7 @@
 use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::features::block::HoldBlock;
 
+#[derive(Debug)]
 pub struct GameBlocks<const BLOCK_QUEUE_LENGTH: usize> {
     pub queue: [BlockId; BLOCK_QUEUE_LENGTH],
     pub falling: FallingBlock,

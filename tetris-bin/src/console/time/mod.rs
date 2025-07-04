@@ -10,6 +10,7 @@ enum TimeError {
     BadTime(#[from] SystemTimeError),
 }
 
+#[derive(Debug)]
 pub struct ConsoleTimeImpl {
     last_update_time: SystemTime,
     time_getter: fn() -> SystemTime,

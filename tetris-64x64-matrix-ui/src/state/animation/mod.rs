@@ -9,6 +9,7 @@ use crate::constants::{
 };
 use crate::state::animation::config::AnimationsConfig;
 
+#[derive(Debug)]
 pub struct UiAnimations {
     pub lines: Animation<UI_LINES_ANIMATION_LENGTH>,
     pub lines_bar: Animation<UI_LINES_BAR_ANIMATION_LENGTH>,

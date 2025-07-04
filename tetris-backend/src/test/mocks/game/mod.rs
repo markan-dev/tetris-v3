@@ -7,6 +7,7 @@ use tetris_core::game::{Game, GameStats, GameStatus};
 
 pub type MethodName = Cow<'static, str>;
 
+#[derive(Debug)]
 pub struct GameMock<const METHOD_NAME_COUNT: usize> {
     pub called_methods: ArrayVec<MethodName, METHOD_NAME_COUNT>,
     end_after: Option<u8>,

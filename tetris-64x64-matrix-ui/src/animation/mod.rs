@@ -3,6 +3,7 @@ use core::time::Duration;
 use tetris_core::TickTimer;
 use tetris_core::arrayvec::ArrayVec;
 
+#[derive(Debug)]
 pub struct Animation<const N: usize> {
     timer: TickTimer,
     cur: usize,

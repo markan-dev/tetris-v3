@@ -4,7 +4,7 @@ use thiserror::Error;
 use crate::block::BlockId;
 use crate::{Vec2I, Vec2U};
 
-#[derive(Error, Debug)]
+#[derive(Debug, Error)]
 pub enum BoardError {
     #[error("Index out of range: {0:?}")]
     IndexOutOfRange(Vec2U),

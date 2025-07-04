@@ -4,6 +4,7 @@ use crate::UiOptions;
 use crate::state::animation::UiAnimations;
 use crate::state::animation::config::AnimationsConfig;
 
+#[derive(Debug)]
 pub struct UiState {
     pub animations: UiAnimations,
     pub top_layer_changed: bool,

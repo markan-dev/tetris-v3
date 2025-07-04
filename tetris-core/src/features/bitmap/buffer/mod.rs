@@ -2,7 +2,7 @@ use crate::features::bitmap::Bitmap;
 use crate::ui::ColorId;
 use crate::{RectI, Vec2I, Vec2U};
 
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Buffer<const X: usize, const Y: usize = X> {
     buf: [[ColorId; X]; Y],
     changed: bool,
