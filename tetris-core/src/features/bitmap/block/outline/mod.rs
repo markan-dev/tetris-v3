@@ -4,7 +4,7 @@ use crate::features::bitmap::block::FilledBlockBitmaps;
 use crate::features::bitmap::{Bitmap, PositionedBitmap};
 use crate::range_for;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct BlockOutlineBitmaps<const X: usize, const Y: usize, const N: usize> {
     blocks: [[Bitmap<X, Y>; ROTATION_COUNT]; N],
 }

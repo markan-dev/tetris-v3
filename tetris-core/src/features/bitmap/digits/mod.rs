@@ -4,7 +4,7 @@ use crate::features::bitmap::options::FillType;
 use crate::range_for;
 use crate::ui::ColorId;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct DigitBitmaps<const X: usize, const Y: usize> {
     bitmaps: [Bitmap<X, Y>; DIGIT_COUNT],
 }

@@ -8,7 +8,7 @@ use tetris_core::game::GameStatus;
 
 use crate::game::GameOptions;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState {
     pub status: GameStatus,
     pub level: u64,

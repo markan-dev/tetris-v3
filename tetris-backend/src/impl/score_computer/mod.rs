@@ -7,7 +7,7 @@ use crate::score_computer::{
     ScoredActionConfig,
 };
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ScoreComputerImpl<'a, const MAX_SCORED_ACTIONS: usize> {
     config: &'a ScoreComputerConfig,
     line_combo: u64,

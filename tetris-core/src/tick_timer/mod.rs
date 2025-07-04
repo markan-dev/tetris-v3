@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickTimer {
     pub duration: Duration,
     pub elapsed_time: Duration,

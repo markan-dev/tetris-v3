@@ -3,7 +3,7 @@ use core::ops::{Add, AddAssign, Sub, SubAssign};
 use super::Vec2I;
 use crate::utils::{max_usize, min_usize};
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Vec2U {
     pub x: usize,
     pub y: usize,

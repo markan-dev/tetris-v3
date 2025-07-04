@@ -13,7 +13,7 @@ use tetris_backend::core::Vec2U;
 use tetris_backend::core::ui::ColorId;
 use thiserror::Error;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ConsoleMatrixDisplayImpl<
     'a,
     const X: usize,

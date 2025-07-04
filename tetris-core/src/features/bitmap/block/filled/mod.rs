@@ -7,7 +7,7 @@ use crate::features::block::BlockPoints;
 use crate::ui::ColorId;
 use crate::{Vec2I, range_for};
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct FilledBlockBitmaps<const X: usize, const Y: usize, const N: usize> {
     bitmaps: [[PositionedBitmap<X, Y>; ROTATION_COUNT]; N],
 }

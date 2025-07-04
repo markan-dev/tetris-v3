@@ -1,7 +1,7 @@
 use super::BlockId;
 use crate::Vec2I;
 
-#[derive(Debug, PartialEq, Eq, Clone, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct FallingBlock {
     pub id: BlockId,
     pub position: Vec2I,

@@ -9,7 +9,7 @@ use tetris_core::ui::ColorId;
 
 use crate::state::animation::config::AnimationsConfig;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct UiConfig<const BLOCK_COUNT: usize> {
     pub animations: AnimationsConfig,
     pub block_colors: [ColorId; BLOCK_COUNT],

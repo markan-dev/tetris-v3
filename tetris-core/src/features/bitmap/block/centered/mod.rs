@@ -7,7 +7,7 @@ use crate::features::bitmap::options::Location::Align;
 use crate::range_for;
 use crate::ui::ColorId;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct CenteredBlockBitmaps<const X: usize, const Y: usize, const N: usize>
 {
     bitmaps: [Bitmap<X, Y>; N],

@@ -4,7 +4,7 @@ use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::BlockId;
 use tetris_core::{Board, BoardError, Vec2I, Vec2U};
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BoardImpl<const X: usize, const Y: usize> {
     buf: [[Option<BlockId>; X]; Y],
 }

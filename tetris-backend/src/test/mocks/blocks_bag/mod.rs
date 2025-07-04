@@ -1,6 +1,6 @@
 use tetris_core::block::{BlockId, BlocksBag};
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct BlocksBagMock {
     index: usize,
     blocks_count: usize,

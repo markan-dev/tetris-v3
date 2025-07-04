@@ -2,13 +2,13 @@ use thiserror::Error;
 
 use crate::block::BlockId;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct HoldBlock {
     id: Option<BlockId>,
     can_store: bool,
 }
 
-#[derive(Debug, Error, PartialEq, Eq)]
+#[derive(Error, Debug, PartialEq, Eq)]
 pub enum HoldBlockError {
     #[error("Block cannot be held")]
     NotAllowed,

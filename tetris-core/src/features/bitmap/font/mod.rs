@@ -1,7 +1,7 @@
 use crate::features::bitmap::Bitmap;
 use crate::range_for;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Font<const X: usize, const Y: usize, const N: usize> {
     letter_spacing: u8,
     bitmaps: [(char, Bitmap<X, Y>); N],

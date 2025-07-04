@@ -3,7 +3,7 @@ use core::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 use super::Vec2U;
 use crate::utils::{max_i16, min_i16};
 
-#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub struct Vec2I {
     pub x: i16,
     pub y: i16,

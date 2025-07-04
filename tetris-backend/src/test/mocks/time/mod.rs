@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use tetris_core::ui::Time;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct TimeMock {
     elapsed_time: Duration,
 }

@@ -1,6 +1,6 @@
 use core::ops::Deref;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum Cow<'a, T> {
     Borrowed(&'a T),
     Owned(T),

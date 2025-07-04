@@ -2,7 +2,7 @@ mod scored_action;
 
 pub use scored_action::*;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ScoreComputerConfig {
     pub single: ScoredActionConfig,
     pub double: ScoredActionConfig,

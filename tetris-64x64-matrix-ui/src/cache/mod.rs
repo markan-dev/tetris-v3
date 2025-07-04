@@ -9,7 +9,7 @@ use crate::constants::{
     UI_SCORE_MAX_LENGTH,
 };
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct UiCache<'a> {
     pub falling_block: Option<FallingBlock>,
     pub modal: Option<&'a Bitmap<UI_MODAL_WIDTH, UI_MODAL_HEIGHT>>,

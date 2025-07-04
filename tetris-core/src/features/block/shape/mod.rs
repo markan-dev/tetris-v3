@@ -1,6 +1,6 @@
 use crate::Vec2I;
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockShape<const S: usize> {
     pub points: [Vec2I; S],
     pub rotation_offset: Vec2I,

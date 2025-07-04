@@ -1,6 +1,6 @@
 use tetris_core::ui::Keyboard;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct KeyboardMock<const N: usize, InputAction> {
     input_actions: [InputAction; N],
     index: usize,
