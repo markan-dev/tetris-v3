@@ -1,6 +1,7 @@
 #![no_std]
 
 mod board;
+mod cow;
 mod range_for;
 mod rect_i;
 mod rect_u;
@@ -10,6 +11,7 @@ mod vec2_i;
 mod vec2_u;
 
 pub use board::*;
+pub use cow::*;
 pub use rect_i::*;
 pub use rect_u::*;
 pub use score_computer::*;
@@ -25,7 +27,6 @@ pub mod ui;
 pub mod utils;
 
 pub extern crate arrayvec;
-pub extern crate nostd_cow;
 
 #[cfg(test)]
 extern crate std;

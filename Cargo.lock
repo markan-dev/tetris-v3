@@ -167,12 +167,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nostd_cow"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d69704000a2993b462f5ff31eb44d7736f1fc759248cc81cf77c2018fbcb8a89"
-
-[[package]]
 name = "parking_lot"
 version = "0.12.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -412,7 +406,6 @@ name = "tetris-core"
 version = "0.1.0"
 dependencies = [
  "arrayvec",
- "nostd_cow",
  "pretty_assertions",
  "test-case",
  "thiserror",
