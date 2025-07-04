@@ -1,38 +1,31 @@
 #[cfg(any(feature = "block", test))]
-pub mod block_bitmaps;
+pub mod block;
 
-mod area;
 mod buffer;
 mod digits;
-mod font;
 mod positioned;
 
-pub use area::*;
 pub use buffer::*;
 pub use digits::*;
-pub use font::*;
 pub use positioned::*;
 
+pub mod font;
 pub mod options;
 pub mod utils;
 
 use core::fmt::{self, Debug};
 
-use crate::const_for::const_for;
-use crate::features::bitmap::options::{BorderStyle, FontStyle};
-use crate::features::bitmap::utils::{
-    border_areas,
-    buf_area,
-    surrounded,
-    text_area,
-};
+use crate::features::bitmap::font::Font;
+use crate::features::bitmap::options::Location::{self, At};
+use crate::features::bitmap::options::{BorderWidth, FillType, TextStyle};
+use crate::features::bitmap::utils::{buf_content, surrounded, text_size};
 use crate::ui::ColorId;
-use crate::{Vec2I, Vec2U};
+use crate::{RectI, RectU, Vec2I, Vec2U, range_for};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
-    pub buf: [[Option<ColorId>; X]; Y],
-    pub area: Area,
+    buf: [[Option<ColorId>; X]; Y],
+    content: RectU,
 }
 
 impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
@@ -45,12 +38,19 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
         for y in 0..Y {
             write!(f, "[")?;
             let row = self.buf[y];
-            self.debug_pixel(f, row[0], Vec2U::new(0, y))?;
-            row.iter().enumerate().skip(1).try_for_each(|(x, c)| {
-                write!(f, " ")?;
-                self.debug_pixel(f, *c, Vec2U::new(x, y))?;
-                Ok(())
-            })?;
+            let mut separator = "";
+            for (x, pixel) in row.iter().enumerate() {
+                write!(f, "{separator}")?;
+                separator = " ";
+                let position = Vec2U::new(x, y);
+                let visible = self.content.valid_position(position.as_vec2i());
+                match (pixel, visible) {
+                    (Some(color_id), true) => write!(f, "{}", color_id.0)?,
+                    (Some(_), false) => write!(f, "x")?,
+                    (_, true) => write!(f, ".")?,
+                    (_, false) => write!(f, " ")?,
+                }
+            }
             writeln!(f, "]")?;
         }
         Ok(())
@@ -64,28 +64,51 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
-    const AREA: Area = Area::full(Self::SIZE);
-    pub const EMPTY: Self = Self::new([[None; X]; Y], Area::EMPTY);
+    pub const EMPTY: Self = Self {
+        buf: [[None; X]; Y],
+        content: RectU::EMPTY,
+    };
+    const MAX_CONTENT: RectU = RectU::full(Self::SIZE);
     const SIZE: Vec2U = Vec2U::new(X, Y);
 
     #[must_use]
-    pub const fn new(buf: [[Option<ColorId>; X]; Y], area: Area) -> Self {
-        Self { buf, area }
-    }
-
-    #[must_use]
-    pub const fn filled(color_id: ColorId) -> Self {
-        Self::new([[Some(color_id); X]; Y], Self::AREA)
+    pub const fn new() -> Self {
+        Self::EMPTY
     }
 
     #[must_use]
     pub const fn from_buf(buf: [[Option<ColorId>; X]; Y]) -> Self {
-        Self::new(buf, buf_area(&buf))
+        Self {
+            buf,
+            content: buf_content(&buf),
+        }
     }
 
     #[must_use]
-    pub const fn copy(&self) -> Self {
-        Self::new(self.buf, self.area)
+    pub const fn filled_with(color_id: ColorId) -> Self {
+        Self {
+            buf: [[Some(color_id); X]; Y],
+            content: Self::MAX_CONTENT,
+        }
+    }
+
+    #[must_use]
+    pub const fn size(&self) -> Vec2U {
+        self.content.size
+    }
+
+    #[must_use]
+    pub const fn at(&self, position: Vec2U) -> Option<&ColorId> {
+        self.buf_at(self.content.position.translated(position))
+            .as_ref()
+    }
+
+    #[must_use]
+    pub const fn copied(&self) -> Self {
+        Self {
+            buf: self.buf,
+            content: self.content,
+        }
     }
 
     #[must_use]
@@ -101,17 +124,163 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         &mut self.buf[position.y][position.x]
     }
 
+    pub const fn fill(&mut self, fill_type: FillType) {
+        match fill_type {
+            FillType::Cover(color_id) => {
+                range_for!(y in 0..Y => {
+                    range_for!(x in 0..X => {
+                        let position = Vec2U::new(x, y);
+                        *self.buf_at_mut(position) = Some(color_id);
+                    });
+                });
+            }
+            FillType::Keep(color_id) => {
+                range_for!(y in 0..Y => {
+                    range_for!(x in 0..X => {
+                        let position = Vec2U::new(x, y);
+                        if self.buf_at(position).is_none() {
+                            *self.buf_at_mut(position) = Some(color_id);
+                        }
+                    });
+                });
+            }
+        }
+        self.content = Self::MAX_CONTENT;
+    }
+
     #[must_use]
-    pub const fn fill_area(mut self, area: Area, color_id: ColorId) -> Self {
-        let visible_area = area.visible(Vec2I::ZERO, Self::SIZE);
-        const_for!(y in 0..visible_area.size.y => {
-            const_for!(x in 0..visible_area.size.x => {
+    pub const fn filled(mut self, fill_type: FillType) -> Self {
+        self.fill(fill_type);
+        self
+    }
+
+    pub const fn draw_text<
+        const CHAR_X: usize,
+        const CHAR_Y: usize,
+        const N: usize,
+    >(
+        &mut self,
+        text: &str,
+        font: &Font<CHAR_X, CHAR_Y, N>,
+        style: TextStyle,
+    ) {
+        let chars = text.as_bytes();
+        let text_size = text_size(chars, font, style.letter_spacing);
+        let mut char_position = style.location.position(Self::SIZE, text_size);
+        let mut x_offset = 0;
+        range_for!(i in 0..text.len() => {
+            char_position.x += x_offset as i16;
+            x_offset = style.letter_spacing;
+            let c = chars[i] as char;
+            if let Some(char_bitmap) = font.get(c) {
+                let mut char_bitmap = char_bitmap.copied();
+                char_bitmap.colorize(style.color_id);
+                self.draw(At(char_position), &char_bitmap);
+                char_position.x += char_bitmap.size().x as i16;
+            }
+        });
+    }
+
+    #[must_use]
+    pub const fn with_text<
+        const CHAR_X: usize,
+        const CHAR_Y: usize,
+        const N: usize,
+    >(
+        mut self,
+        text: &str,
+        font: &Font<CHAR_X, CHAR_Y, N>,
+        style: TextStyle,
+    ) -> Self {
+        self.draw_text(text, font, style);
+        self
+    }
+
+    pub const fn draw_rect(
+        &mut self,
+        location: Location,
+        size: Vec2U,
+        color_id: ColorId,
+    ) {
+        let rect = RectI::new(location.position(Self::SIZE, size), size);
+        let visible = rect.clamp(Self::MAX_CONTENT.as_rect_i()).as_rect_u();
+        range_for!(y in 0..visible.size.y => {
+            range_for!(x in 0..visible.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = visible_area.position.translated(offset);
+                let position = visible.position.translated(offset);
                 *self.buf_at_mut(position) = Some(color_id);
             });
         });
-        self.area = self.area.merged(visible_area);
+        self.content = self.content.merge(visible);
+    }
+
+    #[must_use]
+    pub const fn with_rect(
+        mut self,
+        location: Location,
+        size: Vec2U,
+        color_id: ColorId,
+    ) -> Self {
+        self.draw_rect(location, size, color_id);
+        self
+    }
+
+    pub const fn draw_border(&mut self, style: BorderWidth, color_id: ColorId) {
+        let borders = style.rectangles(self.content.size);
+        let offset = self.content.position.as_vec2i();
+        range_for!(i in 0..borders.len() => {
+            if let Some(border) = borders[i] {
+                let location = At(border.position.translated(offset));
+                self.draw_rect(location, border.size, color_id);
+            } else {
+                break;
+            }
+        });
+    }
+
+    #[must_use]
+    pub const fn with_border(
+        mut self,
+        style: BorderWidth,
+        color_id: ColorId,
+    ) -> Self {
+        self.draw_border(style, color_id);
+        self
+    }
+
+    pub const fn draw<const OTHER_X: usize, const OTHER_Y: usize>(
+        &mut self,
+        location: Location,
+        other: &Bitmap<OTHER_X, OTHER_Y>,
+    ) {
+        let position = location.position(Self::SIZE, other.size());
+        let visible = other
+            .content
+            .as_rect_i()
+            .clamp(Self::MAX_CONTENT.as_rect_i().translated(position.neg()))
+            .as_rect_u();
+        let draw_position = position.max(Vec2I::ZERO).as_vec2u();
+        range_for!(y in 0..visible.size.y => {
+            range_for!(x in 0..visible.size.x => {
+                let offset = Vec2U::new(x, y);
+                let draw_pos = draw_position.translated(offset);
+                let src = visible.position.translated(offset);
+                if let Some(color_id) = other.buf_at(src) {
+                    *self.buf_at_mut(draw_pos) = Some(*color_id);
+                }
+            });
+        });
+        let drawn_content = RectU::new(draw_position, visible.size);
+        self.content = self.content.merge(drawn_content);
+    }
+
+    #[must_use]
+    pub const fn with<const OTHER_X: usize, const OTHER_Y: usize>(
+        mut self,
+        location: Location,
+        other: &Bitmap<OTHER_X, OTHER_Y>,
+    ) -> Self {
+        self.draw(location, other);
         self
     }
 
@@ -120,153 +289,54 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         &self,
         scale: usize,
     ) -> Bitmap<NEW_X, NEW_Y> {
-        let mut scaled_bitmap = Bitmap::EMPTY;
-        const_for!(y in 0..self.area.size.y => {
-            const_for!(x in 0..self.area.size.x => {
+        let mut scaled = Bitmap::new();
+        range_for!(y in 0..self.content.size.y => {
+            range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = self.area.position.translated(offset);
+                let position = self.content.position.translated(offset);
                 if let Some(color_id) = self.buf_at(position) {
-                    let scaled_position = position.scaled(scale);
-                    let area = Area::new(scaled_position, Vec2U::square(scale));
-                    scaled_bitmap = scaled_bitmap.fill_area(area, *color_id);
+                    let scaled_position = position.scaled(scale).as_vec2i();
+                    let scaled_size = Vec2U::from_scalar(scale);
+                    let location = At(scaled_position);
+                    scaled.draw_rect(location, scaled_size, *color_id);
                 }
             });
         });
-        scaled_bitmap
+        scaled
     }
 
-    #[must_use]
-    pub const fn insert_border(mut self, style: &BorderStyle) -> Self {
-        let border_areas = border_areas(style, Self::SIZE);
-        const_for!(i in 0..border_areas.len() => {
-            self = self.fill_area(border_areas[i], style.color_id);
-        });
-        self
-    }
-
-    #[must_use]
-    pub const fn insert<const OTHER_X: usize, const OTHER_Y: usize>(
-        mut self,
-        position: Vec2I,
-        other: &Bitmap<OTHER_X, OTHER_Y>,
-    ) -> Self {
-        let visible_area = other.area.visible(position, Self::SIZE);
-        let area_position = position.max(Vec2I::ZERO).as_vec2u();
-
-        const_for!(y in 0..visible_area.size.y => {
-            const_for!(x in 0..visible_area.size.x => {
+    pub const fn colorize(&mut self, color_id: ColorId) {
+        range_for!(y in 0..self.content.size.y => {
+            range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2U::new(x, y);
-                let buf_posision = area_position.translated(offset);
-                let lookup = visible_area.position.translated(offset);
-                if let Some(color_id) = other.buf_at(lookup) {
-                    *self.buf_at_mut(buf_posision) = Some(*color_id);
-                }
-            });
-        });
-        let other_area = Area::new(area_position, visible_area.size);
-        self.area = self.area.merged(other_area);
-        self
-    }
-
-    #[must_use]
-    pub const fn insert_text<
-        const CHAR_X: usize,
-        const CHAR_Y: usize,
-        const N: usize,
-    >(
-        mut self,
-        position: Vec2I,
-        text: &str,
-        font: &Font<CHAR_X, CHAR_Y, N>,
-        style: &FontStyle,
-    ) -> Self {
-        let chars = text.as_bytes();
-        let mut offset = Vec2U::ZERO;
-        const_for!(i in 0..text.len() => {
-            let c = chars[i] as char;
-            if c != ' ' && let Some(letter) = font.get(c) {
-                let bitmap = &letter.copy().colorize(style.color_id);
-                let buf_position = position.translated(offset.as_vec2i());
-                self = self.insert(buf_position, bitmap);
-                offset.x += letter.area.size.x;
-            } else {
-                offset.x += style.space_width;
-            }
-            offset.x += style.gap;
-        });
-        self
-    }
-
-    #[must_use]
-    pub const fn insert_centered<const OTHER_X: usize, const OTHER_Y: usize>(
-        self,
-        other: &Bitmap<OTHER_X, OTHER_Y>,
-    ) -> Self {
-        let centered_position = other.area.centered_position(Self::SIZE);
-        self.insert(centered_position, other)
-    }
-
-    #[must_use]
-    pub const fn insert_centered_text<
-        const CHAR_X: usize,
-        const CHAR_Y: usize,
-        const N: usize,
-    >(
-        self,
-        text: &str,
-        font: &Font<CHAR_X, CHAR_Y, N>,
-        style: &FontStyle,
-    ) -> Self {
-        let area = text_area(text, font, style);
-        let centered_position = area.centered_position(Self::SIZE);
-        self.insert_text(centered_position, text, font, style)
-    }
-
-    #[must_use]
-    pub const fn colorize(mut self, color_id: ColorId) -> Self {
-        const_for!(y in 0..self.area.size.y => {
-            const_for!(x in 0..self.area.size.x => {
-                let offset = Vec2U::new(x, y);
-                let position = self.area.position.translated(offset);
+                let position = self.content.position.translated(offset);
                 if self.buf_at(position).is_some() {
                     *self.buf_at_mut(position) = Some(color_id);
                 }
             });
         });
+    }
+
+    #[must_use]
+    pub const fn colored(mut self, color_id: ColorId) -> Self {
+        self.colorize(color_id);
         self
     }
 
     #[must_use]
     pub const fn outline(&self) -> Self {
-        let mut outline_bitmap = self.copy();
-        const_for!(y in 0..self.area.size.y => {
-            const_for!(x in 0..self.area.size.x => {
+        let mut outline = self.copied();
+        range_for!(y in 0..self.content.size.y => {
+            range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = self.area.position.translated(offset);
+                let position = self.content.position.translated(offset);
                 if self.buf_at(position).is_some()
                     && surrounded(position, &self.buf)
                 {
-                    *outline_bitmap.buf_at_mut(position) = None;
+                    *outline.buf_at_mut(position) = None;
                 }
             });
         });
-        outline_bitmap
-    }
-
-    fn debug_pixel(
-        &self,
-        f: &mut fmt::Formatter<'_>,
-        pixel: Option<ColorId>,
-        position: Vec2U,
-    ) -> Result<(), fmt::Error> {
-        let area_position = position.as_vec2i() - self.area.position.as_vec2i();
-        let visible = self.area.size.valid_position(area_position);
-        match (pixel, visible) {
-            (Some(color_id), true) => write!(f, "{}", color_id.0)?,
-            (Some(_), false) => write!(f, "x")?,
-            (_, true) => write!(f, ".")?,
-            (_, false) => write!(f, " ")?,
-        }
-        Ok(())
+        outline
     }
 }

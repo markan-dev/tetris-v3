@@ -12,12 +12,12 @@ pub struct Vec2I {
 impl Vec2I {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
-    pub const MAX: Self = Self::square(i16::MAX);
-    pub const MIN: Self = Self::square(i16::MIN);
-    pub const ONE: Self = Self::square(1);
+    pub const MAX: Self = Self::from_scalar(i16::MAX);
+    pub const MIN: Self = Self::from_scalar(i16::MIN);
+    pub const ONE: Self = Self::from_scalar(1);
     pub const RIGHT: Self = Self::new(1, 0);
     pub const UP: Self = Self::new(0, -1);
-    pub const ZERO: Self = Self::square(0);
+    pub const ZERO: Self = Self::from_scalar(0);
 
     #[must_use]
     pub const fn new(x: i16, y: i16) -> Self {
@@ -25,7 +25,7 @@ impl Vec2I {
     }
 
     #[must_use]
-    pub const fn square(size: i16) -> Self {
+    pub const fn from_scalar(size: i16) -> Self {
         Self::new(size, size)
     }
 
@@ -83,7 +83,7 @@ impl Neg for Vec2I {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
-        self.neg()
+        Self::new(-self.x, -self.y)
     }
 }
 

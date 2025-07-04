@@ -1,12 +1,8 @@
-Bitmap::text()
-
-Bitmap Options
-
-const trait
-
 Cow
 
-const_for
+space, modal_position
+
+const trait
 
 # Core Tests
 

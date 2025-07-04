@@ -54,7 +54,7 @@ impl<
     #[must_use]
     pub fn new(
         config: &'a GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT>,
-        options: &GameOptions,
+        options: GameOptions,
         cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH>,
     ) -> Self {
         let mut game = Self {
@@ -430,7 +430,7 @@ mod tests {
             ui: &mut ui,
         };
 
-        let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
+        let mut game = GameImpl::new(&GAME_CONFIG, options, components);
 
         action(&mut game);
     }

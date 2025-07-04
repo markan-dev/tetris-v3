@@ -12,10 +12,7 @@ pub struct UiState {
 
 impl<'a> UiState {
     #[must_use]
-    pub const fn new(
-        config: &'a AnimationsConfig,
-        options: &UiOptions,
-    ) -> Self {
+    pub const fn new(config: &'a AnimationsConfig, options: UiOptions) -> Self {
         Self {
             animations: UiAnimations::new(config),
             top_layer_changed: false,

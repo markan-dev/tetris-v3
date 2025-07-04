@@ -1,22 +1,21 @@
-use const_for::const_for;
-
 use crate::features::bitmap::Bitmap;
+use crate::range_for;
 
 pub struct Font<const X: usize, const Y: usize, const N: usize> {
-    fields: [(char, Bitmap<X, Y>); N],
+    bitmaps: [(char, Bitmap<X, Y>); N],
 }
 
 impl<const X: usize, const Y: usize, const N: usize> Font<X, Y, N> {
     #[must_use]
-    pub const fn new(fields: [(char, Bitmap<X, Y>); N]) -> Self {
-        Self { fields }
+    pub const fn new(bitmaps: [(char, Bitmap<X, Y>); N]) -> Self {
+        Self { bitmaps }
     }
 
     #[must_use]
     pub const fn get(&self, key: char) -> Option<&Bitmap<X, Y>> {
-        const_for!(i in 0..self.fields.len() => {
-            if key == self.fields[i].0 {
-                return Some(&self.fields[i].1);
+        range_for!(i in 0..self.bitmaps.len() => {
+            if key == self.bitmaps[i].0 {
+                return Some(&self.bitmaps[i].1);
             }
         });
         None

@@ -15,7 +15,7 @@ pub const ANIMATIONS_CONFIG: AnimationsConfig = AnimationsConfig {
         score: Duration::from_millis(50),
     },
     frames: AnimationFrames {
-        lines: Bitmap::filled(ColorId::BLACK),
-        lines_bar: Bitmap::filled(ColorId(4)),
+        lines: Bitmap::filled_with(ColorId::BLACK),
+        lines_bar: Bitmap::filled_with(ColorId(4)),
     },
 };

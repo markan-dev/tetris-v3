@@ -1,9 +1,7 @@
-use const_for::const_for;
-
 use super::BlockShape;
-use crate::Vec2I;
 use crate::block::BlockId;
 use crate::constants::ROTATION_COUNT;
+use crate::{Vec2I, range_for};
 
 pub struct BlockPoints<const S: usize, const N: usize> {
     points: [[[Vec2I; S]; ROTATION_COUNT]; N],
@@ -13,7 +11,7 @@ const fn rotate<const N: usize>(
     mut points: [Vec2I; N],
     offset: Vec2I,
 ) -> [Vec2I; N] {
-    const_for!(i in 0..N => {
+    range_for!(i in 0..N => {
         points[i] = points[i].rotated(offset);
     });
     points
@@ -23,10 +21,10 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
     #[must_use]
     pub const fn new(shapes: &[BlockShape<S>; N]) -> Self {
         let mut points = [[[Vec2I::ZERO; S]; ROTATION_COUNT]; N];
-        const_for!(i in 0..N => {
+        range_for!(i in 0..N => {
             let mut shape_points = shapes[i].points;
             points[i][0] = shape_points;
-            const_for!(rotation in 1..ROTATION_COUNT => {
+            range_for!(rotation in 1..ROTATION_COUNT => {
                 shape_points = rotate(shape_points, shapes[i].rotation_offset);
                 points[i][rotation] = shape_points;
             });

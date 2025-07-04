@@ -1,7 +1,11 @@
+mod alignment;
 mod border;
-mod font;
+mod fill;
 mod location;
+mod text;
 
+pub use alignment::*;
 pub use border::*;
-pub use font::*;
+pub use fill::*;
 pub use location::*;
+pub use text::*;

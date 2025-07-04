@@ -1,10 +1,6 @@
-use const_for::const_for;
-
-use crate::constants::BORDER_COUNT;
-use crate::features::bitmap::options::{BorderStyle, FontStyle};
-use crate::features::bitmap::{Area, Font};
+use crate::features::bitmap::font::Font;
 use crate::ui::ColorId;
-use crate::{Vec2I, Vec2U};
+use crate::{RectU, Vec2I, Vec2U, range_for};
 
 pub const fn surrounded<T, const X: usize, const Y: usize>(
     pixel_position: Vec2U,
@@ -18,8 +14,8 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
         return false;
     }
     let position = pixel_position.sub(Vec2U::ONE);
-    const_for!(y in 0..3 => {
-        const_for!(x in 0..3 => {
+    range_for!(y in 0..3 => {
+        range_for!(x in 0..3 => {
             let offset = Vec2U::new(x, y);
             let neighbour_position = position.translated(offset);
             if !neighbour_position.eq(pixel_position)
@@ -33,44 +29,46 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn border_areas(
-    style: &BorderStyle,
-    bitmap_size: Vec2U,
-) -> [Area; BORDER_COUNT] {
-    if style.width >= bitmap_size.x / 2 || style.width >= bitmap_size.y / 2 {
-        return [
-            Area::full(bitmap_size),
-            Area::EMPTY,
-            Area::EMPTY,
-            Area::EMPTY,
-        ];
+pub const fn text_size<
+    const CHAR_X: usize,
+    const CHAR_Y: usize,
+    const N: usize,
+>(
+    chars: &[u8],
+    font: &Font<CHAR_X, CHAR_Y, N>,
+    letter_spacing: usize,
+) -> Vec2U {
+    if chars.is_empty() {
+        return Vec2U::ZERO;
     }
-    let h_border =
-        Area::new(Vec2U::ZERO, Vec2U::new(bitmap_size.x, style.width));
-    let v_border = Area::new(
-        Vec2U::new(0, style.width),
-        Vec2U::new(style.width, bitmap_size.y - 2 * style.width),
-    );
-    [
-        h_border,
-        h_border.translated(Vec2U::new(0, bitmap_size.y - style.width)),
-        v_border,
-        v_border.translated(Vec2U::new(bitmap_size.x - style.width, 0)),
-    ]
+
+    let mut width = 0;
+    let mut x_offset = 0;
+
+    range_for!(i in 0..chars.len() => {
+        width += x_offset;
+        x_offset = letter_spacing;
+        let c = chars[i] as char;
+        if let Some(letter) = font.get(c) {
+            width += letter.size().x;
+        }
+    });
+
+    Vec2U::new(width, CHAR_Y)
 }
 
 #[must_use]
-pub const fn buf_area<const X: usize, const Y: usize>(
+pub const fn buf_content<const X: usize, const Y: usize>(
     buf: &[[Option<ColorId>; X]; Y],
-) -> Area {
+) -> RectU {
     if X == 0 || Y == 0 {
-        return Area::EMPTY;
+        return RectU::EMPTY;
     }
     let mut min = Vec2U::MAX;
     let mut max = Vec2U::MIN;
 
-    const_for!(y in 0..Y => {
-        const_for!(x in 0..X => {
+    range_for!(y in 0..Y => {
+        range_for!(x in 0..X => {
             if buf[y][x].is_some() {
                 let position = Vec2U::new(x, y);
                 min = min.min(position);
@@ -79,9 +77,9 @@ pub const fn buf_area<const X: usize, const Y: usize>(
         });
     });
     if min.eq(Vec2U::MAX) {
-        return Area::EMPTY;
+        return RectU::EMPTY;
     }
-    Area::new(min, Vec2U::new(max.x + 1 - min.x, max.y + 1 - min.y))
+    RectU::new(min, Vec2U::new(max.x + 1 - min.x, max.y + 1 - min.y))
 }
 
 #[must_use]
@@ -91,7 +89,7 @@ pub const fn block_offset(points: &[Vec2I]) -> Vec2I {
     }
     let mut offset = Vec2I::MAX;
 
-    const_for!(i in 0..points.len() => {
+    range_for!(i in 0..points.len() => {
         offset = offset.min(points[i]);
     });
 

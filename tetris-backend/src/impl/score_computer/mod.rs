@@ -66,7 +66,7 @@ impl<'a, const MAX_SCORED_ACTIONS: usize>
     ) -> ArrayVec<RefCow<'a, ScoredActionConfig>, MAX_SCORED_ACTIONS> {
         actions
             .iter()
-            .filter_map(|a| self.action_config(a, lines.unwrap_or(0)))
+            .filter_map(|a| self.action_config(*a, lines.unwrap_or(0)))
             .collect()
     }
 
@@ -135,10 +135,10 @@ impl<'a, const MAX_SCORED_ACTIONS: usize>
 
     fn action_config(
         &self,
-        action: &ScoredAction,
+        action: ScoredAction,
         lines: u8,
     ) -> Option<RefCow<'a, ScoredActionConfig>> {
-        match *action {
+        match action {
             ScoredAction::LineClear => self.line_clear_action(lines),
             ScoredAction::MiniTSpin => self.mini_t_spin_action(lines),
             ScoredAction::TSpin => self.t_spin_action(lines),

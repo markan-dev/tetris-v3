@@ -1,23 +1,23 @@
-use crate::const_for::const_for;
 use crate::constants::DIGIT_COUNT;
 use crate::features::bitmap::Bitmap;
+use crate::features::bitmap::options::FillType;
+use crate::range_for;
 use crate::ui::ColorId;
 
 #[derive(Debug)]
-pub struct Digits<const X: usize, const Y: usize> {
+pub struct DigitBitmaps<const X: usize, const Y: usize> {
     bitmaps: [Bitmap<X, Y>; DIGIT_COUNT],
 }
 
-impl<const X: usize, const Y: usize> Digits<X, Y> {
+impl<const X: usize, const Y: usize> DigitBitmaps<X, Y> {
     #[must_use]
     pub const fn new(
         color_id: ColorId,
         mut bitmaps: [Bitmap<X, Y>; DIGIT_COUNT],
     ) -> Self {
-        const_for!(i in 0..DIGIT_COUNT => {
-            let bitmap = &bitmaps[i].copy().colorize(color_id);
-            let pos = bitmap.area.position.as_vec2i();
-            bitmaps[i] = Bitmap::filled(ColorId::BLACK).insert(pos, bitmap);
+        range_for!(i in 0..DIGIT_COUNT => {
+            bitmaps[i].colorize(color_id);
+            bitmaps[i].fill(FillType::Keep(ColorId::BLACK));
         });
         Self { bitmaps }
     }

@@ -1,9 +1,9 @@
-use tetris_core::features::bitmap::block_bitmaps::{
+use tetris_core::features::bitmap::block::{
     BlockOutlineBitmaps,
     CenteredBlockBitmaps,
     FilledBlockBitmaps,
 };
-use tetris_core::features::bitmap::{Bitmap, Digits};
+use tetris_core::features::bitmap::{Bitmap, DigitBitmaps};
 
 use crate::config::{BitmapPositions, ModalBitmaps};
 use crate::constants::{
@@ -17,7 +17,7 @@ use crate::constants::{
 };
 
 pub struct UiBitmaps<const BLOCK_COUNT: usize> {
-    pub digits: Digits<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT>,
+    pub digits: DigitBitmaps<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT>,
     pub blocks: FilledBlockBitmaps<UI_BLOCK_SIZE, UI_BLOCK_SIZE, BLOCK_COUNT>,
     pub block_outlines:
         BlockOutlineBitmaps<UI_BLOCK_SIZE, UI_BLOCK_SIZE, BLOCK_COUNT>,

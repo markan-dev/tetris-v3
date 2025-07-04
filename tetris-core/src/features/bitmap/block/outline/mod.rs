@@ -1,8 +1,8 @@
 use crate::block::BlockId;
-use crate::const_for::const_for;
 use crate::constants::ROTATION_COUNT;
-use crate::features::bitmap::block_bitmaps::FilledBlockBitmaps;
+use crate::features::bitmap::block::FilledBlockBitmaps;
 use crate::features::bitmap::{Bitmap, PositionedBitmap};
+use crate::range_for;
 
 #[derive(Debug)]
 pub struct BlockOutlineBitmaps<const X: usize, const Y: usize, const N: usize> {
@@ -18,9 +18,9 @@ impl<const X: usize, const Y: usize, const N: usize>
     #[must_use]
     pub const fn new(filled_blocks: &FilledBlockBitmaps<X, Y, N>) -> Self {
         let mut blocks = [Self::EMPTY_BLOCKS; N];
-        const_for!(i in 0..N => {
-            const_for!(rotation in 0..ROTATION_COUNT => {
-                let positioned = filled_blocks.bitmap(BlockId(i), rotation);
+        range_for!(i in 0..N => {
+            range_for!(rotation in 0..ROTATION_COUNT => {
+                let positioned = filled_blocks.get(BlockId(i), rotation);
                 let PositionedBitmap { bitmap, .. } = positioned;
                 blocks[i][rotation] = bitmap.outline();
             });
@@ -30,7 +30,7 @@ impl<const X: usize, const Y: usize, const N: usize>
     }
 
     #[must_use]
-    pub const fn bitmap(&self, id: BlockId, rotation: usize) -> &Bitmap<X, Y> {
+    pub const fn get(&self, id: BlockId, rotation: usize) -> &Bitmap<X, Y> {
         &self.blocks[id.0][rotation]
     }
 }

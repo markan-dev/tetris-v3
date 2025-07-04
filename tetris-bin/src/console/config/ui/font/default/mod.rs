@@ -1,5 +1,5 @@
 use tetris_backend::core::bitmap;
-use tetris_backend::core::features::bitmap::Font;
+use tetris_backend::core::features::bitmap::font::Font;
 
 pub const MAIN_FONT: Font<5, 5, 38> = Font::new([
     (

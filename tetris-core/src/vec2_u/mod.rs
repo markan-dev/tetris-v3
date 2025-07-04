@@ -10,10 +10,10 @@ pub struct Vec2U {
 }
 
 impl Vec2U {
-    pub const MAX: Self = Self::square(usize::MAX);
-    pub const MIN: Self = Self::square(usize::MIN);
-    pub const ONE: Self = Self::square(1);
-    pub const ZERO: Self = Self::square(0);
+    pub const MAX: Self = Self::from_scalar(usize::MAX);
+    pub const MIN: Self = Self::from_scalar(usize::MIN);
+    pub const ONE: Self = Self::from_scalar(1);
+    pub const ZERO: Self = Self::from_scalar(0);
 
     #[must_use]
     pub const fn new(x: usize, y: usize) -> Self {
@@ -21,7 +21,7 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn square(size: usize) -> Self {
+    pub const fn from_scalar(size: usize) -> Self {
         Self::new(size, size)
     }
 
@@ -51,6 +51,11 @@ impl Vec2U {
             && position.y >= 0
             && (position.x as usize) < self.x
             && (position.y as usize) < self.y
+    }
+
+    #[must_use]
+    pub const fn positive(&self) -> bool {
+        self.x > 0 && self.y > 0
     }
 
     #[must_use]
