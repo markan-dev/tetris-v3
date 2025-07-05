@@ -1,7 +1,7 @@
 use tetris_backend::core::bitmap;
 use tetris_backend::core::features::bitmap::font::{Font, FontMetrics};
 
-pub const MAIN_FONT: Font<5, 7, 38> = Font::new(
+pub const FONT_5_7: Font<5, 7, 38> = Font::new(
     FontMetrics {
         letter_spacing: 1,
         space_width: 3,

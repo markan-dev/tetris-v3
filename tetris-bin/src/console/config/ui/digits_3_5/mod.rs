@@ -3,7 +3,7 @@ use tetris_backend::core::bitmap;
 use tetris_backend::core::features::bitmap::DigitBitmaps;
 use tetris_backend::core::ui::ColorId;
 
-pub const DIGITS: DigitBitmaps<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT> =
+pub const DIGITS_3_5: DigitBitmaps<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT> =
     DigitBitmaps::new(
         ColorId(3),
         [

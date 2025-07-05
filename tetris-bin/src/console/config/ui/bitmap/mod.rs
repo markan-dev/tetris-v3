@@ -17,8 +17,8 @@ use tetris_backend::core::ui::ColorId;
 use tetris_backend::core::{Vec2I, Vec2U};
 
 use crate::config::game::{BLOCK_COUNT, BLOCK_POINTS};
-use crate::config::ui::BLOCK_COLORS;
-use crate::config::ui::font::{DIGITS, FIXED_SIZE_FONT, MAIN_FONT};
+use crate::config::ui::font::{FONT_3_5, FONT_5_7};
+use crate::config::ui::{BLOCK_COLORS, DIGITS_3_5};
 
 const CUBE_BITMAP: Bitmap<UI_BLOCK_CUBE_SIZE> =
     Bitmap::filled_with(ColorId::BLACK);
@@ -30,7 +30,7 @@ const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<
 > = FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_BITMAP);
 
 pub const UI_BITMAPS: UiBitmaps<BLOCK_COUNT> = UiBitmaps {
-    digits: DIGITS,
+    digits: DIGITS_3_5,
     blocks: FILLED_BLOCK_BITMAPS,
     block_outlines: BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS),
     centered_blocks: CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS),
@@ -38,15 +38,15 @@ pub const UI_BITMAPS: UiBitmaps<BLOCK_COUNT> = UiBitmaps {
     modals: ModalBitmaps {
         paused: Bitmap::new()
             .with_rect(Align(Center), Vec2U::new(41, 11), ColorId::BLACK)
-            .with_text(Align(Center), "PAUSED", &MAIN_FONT, ColorId(3))
+            .with_text(Align(Center), "PAUSED", &FONT_5_7, ColorId(3))
             .with_border(BorderWidth::All(1), ColorId(8)),
         game_over: Bitmap::new()
             .with_rect(Align(Center), Vec2U::new(57, 11), ColorId::BLACK)
-            .with_text(Align(Center), "GAME OVER", &MAIN_FONT, ColorId(3))
+            .with_text(Align(Center), "GAME OVER", &FONT_5_7, ColorId(3))
             .with_border(BorderWidth::All(1), ColorId(8)),
         start: Bitmap::new()
             .with_rect(Align(Center), Vec2U::new(55, 11), ColorId::BLACK)
-            .with_text(Align(Center), "TETRIS V3", &MAIN_FONT, ColorId(3))
+            .with_text(Align(Center), "TETRIS V3", &FONT_5_7, ColorId(3))
             .with_border(BorderWidth::All(1), ColorId(8)),
     },
     bg: Bitmap::new()
@@ -62,8 +62,8 @@ pub const UI_BITMAPS: UiBitmaps<BLOCK_COUNT> = UiBitmaps {
         .with_rect(At(Vec2I::new(48, 0)), Vec2U::new(15, 1), ColorId(8))
         .with_rect(At(Vec2I::new(48, 31)), Vec2U::new(15, 1), ColorId(8))
         .with_rect(At(Vec2I::new(48, 41)), Vec2U::new(15, 1), ColorId(8))
-        .with_text(At(Vec2I::new(50, 34)), "SCO", &FIXED_SIZE_FONT, ColorId(3))
-        .with_text(At(Vec2I::new(3, 14)), "LVL", &FIXED_SIZE_FONT, ColorId(3)),
+        .with_text(At(Vec2I::new(50, 34)), "SCO", &FONT_3_5, ColorId(3))
+        .with_text(At(Vec2I::new(3, 14)), "LVL", &FONT_3_5, ColorId(3)),
     positions: BitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),

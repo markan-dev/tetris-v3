@@ -1,7 +1,5 @@
-mod default;
-mod digits;
-mod fixed_size;
+mod font_3_5;
+mod font_5_7;
 
-pub use default::*;
-pub use digits::*;
-pub use fixed_size::*;
+pub use font_3_5::*;
+pub use font_5_7::*;

@@ -1,10 +1,12 @@
 mod animations;
 mod bitmap;
 mod color;
+mod digits_3_5;
 
 pub use animations::*;
 pub use bitmap::*;
 pub use color::*;
+pub use digits_3_5::*;
 
 pub mod font;
 
