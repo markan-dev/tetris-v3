@@ -1,34 +1,35 @@
+use tetris_core::features::bitmap::Bitmap;
 use tetris_core::features::bitmap::block::{
     BlockOutlineBitmaps,
     CenteredBlockBitmaps,
     FilledBlockBitmaps,
 };
-use tetris_core::features::bitmap::{Bitmap, DigitBitmaps};
+use tetris_core::features::bitmap::digits::DigitBitmaps;
 
 use crate::config::{BitmapPositions, ModalBitmaps};
-use crate::constants::{
-    UI_BLOCK_CUBE_SIZE,
-    UI_BLOCK_SIZE,
-    UI_CENTERED_BLOCK_HEIGHT,
-    UI_CENTERED_BLOCK_WIDTH,
-    UI_DIGIT_HEIGHT,
-    UI_DIGIT_WIDTH,
-    UI_DISPLAY_SIZE,
-};
 
 #[derive(Debug, Clone)]
-pub struct UiBitmaps<const BLOCK_COUNT: usize> {
-    pub digits: DigitBitmaps<UI_DIGIT_WIDTH, UI_DIGIT_HEIGHT>,
-    pub blocks: FilledBlockBitmaps<UI_BLOCK_SIZE, UI_BLOCK_SIZE, BLOCK_COUNT>,
-    pub block_outlines:
-        BlockOutlineBitmaps<UI_BLOCK_SIZE, UI_BLOCK_SIZE, BLOCK_COUNT>,
+pub struct UiBitmaps<
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+    const BLOCK_BMP_S: usize,
+    const CENTERED_BLOCK_BMP_X: usize,
+    const CENTERED_BLOCK_BMP_Y: usize,
+    const DIGIT_BMP_X: usize,
+    const DIGIT_BMP_Y: usize,
+    const BLOCK_CUBE_BMP_S: usize,
+    const BLOCK_C: usize,
+> {
+    pub digits: DigitBitmaps<DIGIT_BMP_X, DIGIT_BMP_Y>,
+    pub blocks: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C>,
+    pub block_outlines: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C>,
     pub centered_blocks: CenteredBlockBitmaps<
-        UI_CENTERED_BLOCK_WIDTH,
-        UI_CENTERED_BLOCK_HEIGHT,
-        BLOCK_COUNT,
+        CENTERED_BLOCK_BMP_X,
+        CENTERED_BLOCK_BMP_Y,
+        BLOCK_C,
     >,
-    pub modals: ModalBitmaps,
-    pub bg: Bitmap<UI_DISPLAY_SIZE>,
-    pub block_cube: Bitmap<UI_BLOCK_CUBE_SIZE>,
+    pub modals: ModalBitmaps<DISPLAY_X, DISPLAY_Y>,
+    pub bg: Bitmap<DISPLAY_X, DISPLAY_Y>,
+    pub block_cube: Bitmap<BLOCK_CUBE_BMP_S>,
     pub positions: BitmapPositions,
 }

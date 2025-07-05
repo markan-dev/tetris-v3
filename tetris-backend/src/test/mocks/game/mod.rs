@@ -8,16 +8,16 @@ use tetris_core::game::{Game, GameStats, GameStatus};
 pub type MethodName = Cow<'static, str>;
 
 #[derive(Debug, Clone)]
-pub struct GameMock<const METHOD_NAME_COUNT: usize> {
-    pub called_methods: ArrayVec<MethodName, METHOD_NAME_COUNT>,
-    end_after: Option<u8>,
-    counter: u8,
+pub struct GameMock<const METHOD_NAME_C: usize> {
+    pub called_methods: ArrayVec<MethodName, METHOD_NAME_C>,
+    end_after: Option<u16>,
+    counter: u16,
     status: GameStatus,
 }
 
-impl<const METHOD_NAME_COUNT: usize> GameMock<METHOD_NAME_COUNT> {
+impl<const METHOD_NAME_C: usize> GameMock<METHOD_NAME_C> {
     #[must_use]
-    pub const fn new(end_after: Option<u8>) -> Self {
+    pub const fn new(end_after: Option<u16>) -> Self {
         Self {
             called_methods: ArrayVec::new_const(),
             end_after,
@@ -35,7 +35,7 @@ impl<const METHOD_NAME_COUNT: usize> GameMock<METHOD_NAME_COUNT> {
     }
 }
 
-impl<const METHOD_NAME_COUNT: usize> Game for GameMock<METHOD_NAME_COUNT> {
+impl<const METHOD_NAME_C: usize> Game for GameMock<METHOD_NAME_C> {
     fn status(&self) -> GameStatus {
         self.status
     }

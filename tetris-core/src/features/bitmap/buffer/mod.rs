@@ -3,7 +3,7 @@ use crate::ui::ColorId;
 use crate::{RectI, Vec2I, Vec2U};
 
 #[derive(Debug, Clone)]
-pub struct Buffer<const X: usize, const Y: usize = X> {
+pub struct Buffer<const X: usize, const Y: usize> {
     buf: [[ColorId; X]; Y],
     changed: bool,
 }
@@ -20,9 +20,9 @@ impl<const X: usize, const Y: usize> Default for Buffer<X, Y> {
 impl<const X: usize, const Y: usize> Buffer<X, Y> {
     const SIZE: Vec2U = Vec2U::new(X, Y);
 
-    pub fn draw<const BITMAP_X: usize, const BITMAP_Y: usize>(
+    pub fn draw<const BMP_X: usize, const BMP_Y: usize>(
         &mut self,
-        bitmap: &Bitmap<BITMAP_X, BITMAP_Y>,
+        bitmap: &Bitmap<BMP_X, BMP_Y>,
         position: Vec2I,
     ) {
         let size = bitmap.size();

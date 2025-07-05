@@ -8,20 +8,23 @@ use crate::range_for;
 use crate::ui::ColorId;
 
 #[derive(Debug, Clone)]
-pub struct CenteredBlockBitmaps<const X: usize, const Y: usize, const N: usize>
-{
-    bitmaps: [Bitmap<X, Y>; N],
+pub struct CenteredBlockBitmaps<
+    const BMP_X: usize,
+    const BMP_Y: usize,
+    const BMP_C: usize,
+> {
+    bitmaps: [Bitmap<BMP_X, BMP_Y>; BMP_C],
 }
 
-impl<const X: usize, const Y: usize, const N: usize>
-    CenteredBlockBitmaps<X, Y, N>
+impl<const BMP_X: usize, const BMP_Y: usize, const BMP_C: usize>
+    CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>
 {
     #[must_use]
-    pub const fn new<const FILLED_X: usize, const FILLED_Y: usize>(
-        filled_blocks: &FilledBlockBitmaps<FILLED_X, FILLED_Y, N>,
+    pub const fn new<const FILLED_S: usize>(
+        filled_blocks: &FilledBlockBitmaps<FILLED_S, BMP_C>,
     ) -> Self {
-        let mut bitmaps = [Bitmap::EMPTY; N];
-        range_for!(i in 0..N => {
+        let mut bitmaps = [Bitmap::EMPTY; BMP_C];
+        range_for!(i in 0..BMP_C => {
             let block_bitmap = &filled_blocks.get(BlockId(i), 0).bitmap;
             bitmaps[i].draw(Align(Center), block_bitmap);
             bitmaps[i].fill(FillType::Keep(ColorId::BLACK));
@@ -30,7 +33,7 @@ impl<const X: usize, const Y: usize, const N: usize>
     }
 
     #[must_use]
-    pub const fn bitmap(&self, id: BlockId) -> &Bitmap<X, Y> {
+    pub const fn get(&self, id: BlockId) -> &Bitmap<BMP_X, BMP_Y> {
         &self.bitmaps[id.0]
     }
 }

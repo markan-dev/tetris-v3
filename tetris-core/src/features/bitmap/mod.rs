@@ -2,13 +2,12 @@
 pub mod block;
 
 mod buffer;
-mod digits;
 mod positioned;
 
 pub use buffer::*;
-pub use digits::*;
 pub use positioned::*;
 
+pub mod digits;
 pub mod font;
 pub mod options;
 pub mod utils;

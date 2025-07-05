@@ -1,12 +1,8 @@
 use tetris_core::features::bitmap::Bitmap;
 
-use crate::constants::UI_DISPLAY_SIZE;
-
-type Modal = Bitmap<UI_DISPLAY_SIZE>;
-
 #[derive(Debug, Clone)]
-pub struct ModalBitmaps {
-    pub paused: Modal,
-    pub game_over: Modal,
-    pub start: Modal,
+pub struct ModalBitmaps<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
+    pub paused: Bitmap<DISPLAY_X, DISPLAY_Y>,
+    pub game_over: Bitmap<DISPLAY_X, DISPLAY_Y>,
+    pub start: Bitmap<DISPLAY_X, DISPLAY_Y>,
 }

@@ -1,28 +1,31 @@
 pub mod config;
 
-use tetris_core::constants::DIGIT_COUNT;
+use tetris_core::constants::DIGIT_C;
 
 use crate::Animation;
-use crate::constants::{
-    UI_LINES_ANIMATION_LENGTH,
-    UI_LINES_BAR_ANIMATION_LENGTH,
-};
-use crate::state::animation::config::AnimationsConfig;
+use crate::state::animation::config::AnimationDurationConfig;
 
 #[derive(Debug, Clone)]
-pub struct UiAnimations {
-    pub lines: Animation<UI_LINES_ANIMATION_LENGTH>,
-    pub lines_bar: Animation<UI_LINES_BAR_ANIMATION_LENGTH>,
-    pub score: Animation<DIGIT_COUNT>,
+pub struct UiAnimations<
+    const LINES_ANIM_MAX_FRAME_C: usize,
+    const LINES_BAR_ANIM_MAX_FRAME_C: usize,
+> {
+    pub lines: Animation<LINES_ANIM_MAX_FRAME_C>,
+    pub lines_bar: Animation<LINES_BAR_ANIM_MAX_FRAME_C>,
+    pub score: Animation<DIGIT_C>,
 }
 
-impl UiAnimations {
+impl<
+    const LINES_ANIM_MAX_FRAME_C: usize,
+    const LINES_BAR_ANIM_MAX_FRAME_C: usize,
+> UiAnimations<LINES_ANIM_MAX_FRAME_C, LINES_BAR_ANIM_MAX_FRAME_C>
+{
     #[must_use]
-    pub const fn new(config: &AnimationsConfig) -> Self {
+    pub const fn new(config: &AnimationDurationConfig) -> Self {
         Self {
-            lines: Animation::new(config.duration.lines),
-            lines_bar: Animation::new(config.duration.lines_bar),
-            score: Animation::new(config.duration.score),
+            lines: Animation::new(config.lines),
+            lines_bar: Animation::new(config.lines_bar),
+            score: Animation::new(config.score),
         }
     }
 }

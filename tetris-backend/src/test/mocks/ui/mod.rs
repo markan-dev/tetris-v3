@@ -16,27 +16,20 @@ impl UiMock {
     }
 }
 
-impl<
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_LENGTH: usize,
-> Ui<BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH> for UiMock
+impl<const BOARD_X: usize, const BOARD_Y: usize, const BLOCK_QUEUE_L: usize>
+    Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L> for UiMock
 {
     fn hold_block_changed(&mut self, _id: BlockId) {}
 
     fn board_changed(
         &mut self,
-        _points: &[[Option<BlockId>; BOARD_WIDTH]; BOARD_HEIGHT],
+        _points: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
     ) {
     }
 
     fn falling_block_changed(&mut self, _block: FallingBlock) {}
 
-    fn blocks_queue_changed(
-        &mut self,
-        _blocks: &[BlockId; BLOCK_QUEUE_LENGTH],
-    ) {
-    }
+    fn blocks_queue_changed(&mut self, _blocks: &[BlockId; BLOCK_QUEUE_L]) {}
 
     fn score_changed(&mut self, _score: u64, _points: &[Points]) {}
 
@@ -45,7 +38,7 @@ impl<
     fn lines_changed(
         &mut self,
         _lines: u64,
-        _indices: ArrayVec<usize, BOARD_HEIGHT>,
+        _indices: ArrayVec<usize, BOARD_Y>,
     ) {
     }
 

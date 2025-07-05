@@ -69,6 +69,11 @@ impl Vec2U {
     }
 
     #[must_use]
+    pub const fn area(self) -> usize {
+        self.x * self.y
+    }
+
+    #[must_use]
     pub const fn max(self, other: Self) -> Self {
         Self::new(max_usize(self.x, other.x), max_usize(self.y, other.y))
     }

@@ -1,11 +1,11 @@
 mod duration;
-mod frames;
+mod frame;
 
 pub use duration::*;
-pub use frames::*;
+pub use frame::*;
 
 #[derive(Debug, Clone)]
 pub struct AnimationsConfig {
-    pub duration: AnimationDurations,
-    pub frames: AnimationFrames,
+    pub duration: AnimationDurationConfig,
+    pub frame: AnimationFrameConfig,
 }

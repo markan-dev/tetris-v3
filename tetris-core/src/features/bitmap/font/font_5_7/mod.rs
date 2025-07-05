@@ -1,5 +1,5 @@
-use tetris_backend::core::bitmap;
-use tetris_backend::core::features::bitmap::font::{Font, FontMetrics};
+use crate::bitmap;
+use crate::features::bitmap::font::{Font, FontMetrics};
 
 pub const FONT_5_7: Font<5, 7, 38> = Font::new(
     FontMetrics {

@@ -1,11 +1,11 @@
 use super::BlockShape;
 use crate::block::BlockId;
-use crate::constants::ROTATION_COUNT;
+use crate::constants::ROTATION_C;
 use crate::{Vec2I, range_for};
 
 #[derive(Debug, Clone)]
-pub struct BlockPoints<const S: usize, const N: usize> {
-    points: [[[Vec2I; S]; ROTATION_COUNT]; N],
+pub struct BlockPoints<const CUBE_C: usize, const BLOCK_C: usize> {
+    points: [[[Vec2I; CUBE_C]; ROTATION_C]; BLOCK_C],
 }
 
 const fn rotate<const N: usize>(
@@ -18,14 +18,14 @@ const fn rotate<const N: usize>(
     points
 }
 
-impl<const S: usize, const N: usize> BlockPoints<S, N> {
+impl<const CUBE_C: usize, const BLOCK_C: usize> BlockPoints<CUBE_C, BLOCK_C> {
     #[must_use]
-    pub const fn new(shapes: &[BlockShape<S>; N]) -> Self {
-        let mut points = [[[Vec2I::ZERO; S]; ROTATION_COUNT]; N];
-        range_for!(i in 0..N => {
+    pub const fn new(shapes: &[BlockShape<CUBE_C>; BLOCK_C]) -> Self {
+        let mut points = [[[Vec2I::ZERO; CUBE_C]; ROTATION_C]; BLOCK_C];
+        range_for!(i in 0..BLOCK_C => {
             let mut shape_points = shapes[i].points;
             points[i][0] = shape_points;
-            range_for!(rotation in 1..ROTATION_COUNT => {
+            range_for!(rotation in 1..ROTATION_C => {
                 shape_points = rotate(shape_points, shapes[i].rotation_offset);
                 points[i][rotation] = shape_points;
             });
@@ -34,7 +34,7 @@ impl<const S: usize, const N: usize> BlockPoints<S, N> {
     }
 
     #[must_use]
-    pub const fn get(&self, id: BlockId, rotation: usize) -> &[Vec2I; S] {
+    pub const fn get(&self, id: BlockId, rotation: usize) -> &[Vec2I; CUBE_C] {
         &self.points[id.0][rotation]
     }
 }

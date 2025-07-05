@@ -1,7 +1,7 @@
 use tetris_64x64_matrix_ui::crossterm::style::Color;
 use tetris_backend::core::ui::ColorId;
 
-use crate::config::game::BLOCK_COUNT;
+use crate::config::game::BLOCK_C;
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -15,7 +15,7 @@ pub const COLORS: [Color; 9] = [
     Color::White,
 ];
 
-pub const BLOCK_COLORS: [ColorId; BLOCK_COUNT] = [
+pub const BLOCK_COLORS: [ColorId; BLOCK_C] = [
     ColorId(1),
     ColorId(2),
     ColorId(3),

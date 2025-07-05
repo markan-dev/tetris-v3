@@ -1,14 +1,14 @@
 use crate::Vec2I;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BlockShape<const S: usize> {
-    pub points: [Vec2I; S],
+pub struct BlockShape<const POINT_C: usize> {
+    pub points: [Vec2I; POINT_C],
     pub rotation_offset: Vec2I,
 }
 
-impl<const S: usize> BlockShape<S> {
+impl<const POINT_C: usize> BlockShape<POINT_C> {
     #[must_use]
-    pub const fn new(points: [Vec2I; S], rotation_offset: Vec2I) -> Self {
+    pub const fn new(points: [Vec2I; POINT_C], rotation_offset: Vec2I) -> Self {
         Self {
             points,
             rotation_offset,

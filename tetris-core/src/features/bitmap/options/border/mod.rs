@@ -1,4 +1,4 @@
-use crate::constants::BORDER_COUNT;
+use crate::constants::BORDER_C;
 use crate::{RectI, Vec2I, Vec2U};
 
 #[derive(Debug, Clone, Copy)]
@@ -23,7 +23,7 @@ impl BorderWidth {
     pub const fn rectangles(
         self,
         content: Vec2U,
-    ) -> [Option<RectI>; BORDER_COUNT] {
+    ) -> [Option<RectI>; BORDER_C] {
         match self {
             Self::Left(width) => {
                 [Some(border_left(content, width)), None, None, None]

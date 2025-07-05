@@ -19,7 +19,7 @@ use crate::config::game::computer::{
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
 };
-use crate::config::game::{BLOCK_COUNT, CONTROLS, GAME_CONFIG};
+use crate::config::game::{BLOCK_C, CONTROLS, GAME_CONFIG};
 use crate::config::ui::{COLORS, UI_CONFIG};
 use crate::keyboard::ConsoleKeyboardImpl;
 use crate::matrix_display::ConsoleMatrixDisplayImpl;
@@ -41,7 +41,7 @@ fn main() {
     let mut rng = rand::rng();
 
     let mut board = BoardImpl::new();
-    let mut bag = BlocksBagImpl::<BLOCK_COUNT>::new(&mut rng);
+    let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let mut ui = MatrixUiImpl::new(&UI_CONFIG, ui_options, &mut display);
 

@@ -1,5 +1,9 @@
+mod font_3_5;
+mod font_5_7;
 mod metrics;
 
+pub use font_3_5::*;
+pub use font_5_7::*;
 pub use metrics::*;
 
 use crate::features::bitmap::Bitmap;

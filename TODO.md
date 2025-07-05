@@ -2,13 +2,11 @@ pub(crate)
 
 Points()
 
-const trait
+# Refactor
 
-errors
-
-separate colors
-
-any-matrix-size
+- Animation::is_first_frame()
+- buffer clamp rect
+- separate colors
 
 # Core Tests
 

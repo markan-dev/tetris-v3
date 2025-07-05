@@ -3,7 +3,7 @@ use core::time::Duration;
 
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
-use tetris_core::constants::ROTATION_COUNT;
+use tetris_core::constants::ROTATION_C;
 use tetris_core::game::{Game, GameStats, GameStatus};
 use tetris_core::utils::Translate;
 use tetris_core::{ScoredAction, Vec2I};
@@ -14,48 +14,39 @@ use crate::game::{GameCache, GameComponents, GameConfig, GameOptions};
 pub struct GameImpl<
     'a,
     'b,
-    const BLOCK_CUBE_COUNT: usize,
-    const BLOCK_COUNT: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_LENGTH: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
 > {
-    config: &'a GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT>,
-    cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH>,
-    blocks: GameBlocks<BLOCK_QUEUE_LENGTH>,
+    config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
+    cp: GameComponents<'b, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>,
+    blocks: GameBlocks<BLOCK_QUEUE_L>,
     state: GameState,
-    cache: GameCache<BLOCK_CUBE_COUNT>,
+    cache: GameCache<BLOCK_CUBE_C>,
 }
 
 #[must_use]
 const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
-    ((initial_rotation + ROTATION_COUNT) as i16 + by) as usize % ROTATION_COUNT
+    ((initial_rotation + ROTATION_C) as i16 + by) as usize % ROTATION_C
 }
 
 impl<
     'a,
     'b,
-    const BLOCK_CUBE_COUNT: usize,
-    const BLOCK_COUNT: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_LENGTH: usize,
->
-    GameImpl<
-        'a,
-        'b,
-        BLOCK_CUBE_COUNT,
-        BLOCK_COUNT,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_QUEUE_LENGTH,
-    >
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+> GameImpl<'a, 'b, BLOCK_CUBE_C, BLOCK_C, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>
 {
     #[must_use]
     pub fn new(
-        config: &'a GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT>,
+        config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
         options: GameOptions,
-        cp: GameComponents<'b, BOARD_WIDTH, BOARD_HEIGHT, BLOCK_QUEUE_LENGTH>,
+        cp: GameComponents<'b, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>,
     ) -> Self {
         let mut game = Self {
             config,
@@ -100,7 +91,7 @@ impl<
 
     fn generate_new_block(&mut self) {
         let new_id = self.cp.blocks_bag.next();
-        let id = if BLOCK_QUEUE_LENGTH == 0 {
+        let id = if BLOCK_QUEUE_L == 0 {
             new_id
         } else {
             let next = mem::replace(&mut self.blocks.queue[0], new_id);
@@ -201,10 +192,7 @@ impl<
         self.cp.board.points_valid(&translated)
     }
 
-    fn can_rotate(
-        &self,
-        new_rotation: usize,
-    ) -> Option<[Vec2I; BLOCK_CUBE_COUNT]> {
+    fn can_rotate(&self, new_rotation: usize) -> Option<[Vec2I; BLOCK_CUBE_C]> {
         let id = self.blocks.falling.id;
         let rotated = *self.config.block_points.get(id, new_rotation);
         let translated = rotated.translated(self.blocks.falling.position);
@@ -265,21 +253,13 @@ impl<
 }
 
 impl<
-    const BLOCK_CUBE_COUNT: usize,
-    const BLOCK_COUNT: usize,
-    const BOARD_WIDTH: usize,
-    const BOARD_HEIGHT: usize,
-    const BLOCK_QUEUE_LENGTH: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
 > Game
-    for GameImpl<
-        '_,
-        '_,
-        BLOCK_CUBE_COUNT,
-        BLOCK_COUNT,
-        BOARD_WIDTH,
-        BOARD_HEIGHT,
-        BLOCK_QUEUE_LENGTH,
-    >
+    for GameImpl<'_, '_, BLOCK_CUBE_C, BLOCK_C, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>
 {
     fn status(&self) -> GameStatus {
         self.state.status
@@ -394,16 +374,15 @@ mod tests {
     use crate::r#impl::BoardImpl;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
 
-    const BLOCK_CUBE_COUNT: usize = 2;
-    const BLOCK_COUNT: usize = 7;
-    type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, BLOCK_CUBE_COUNT, BLOCK_COUNT, 10, 21, 3>;
+    const BLOCK_CUBE_C: usize = 2;
+    const BLOCK_C: usize = 7;
+    type TestGame<'a, 'b> = GameImpl<'a, 'b, BLOCK_CUBE_C, BLOCK_C, 10, 21, 3>;
 
-    const POINTS: [Vec2I; BLOCK_CUBE_COUNT] = points![(0, 0), (1, 0)];
-    const SHAPE: BlockShape<BLOCK_CUBE_COUNT> =
+    const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
+    const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new(POINTS, Vec2I::ZERO);
-    const GAME_CONFIG: GameConfig<BLOCK_CUBE_COUNT, BLOCK_COUNT> = GameConfig {
-        block_points: BlockPoints::new(&[SHAPE; BLOCK_COUNT]),
+    const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
+        block_points: BlockPoints::new(&[SHAPE; BLOCK_C]),
 
         initial_block_position: Vec2I::new(1, 1),
     };
@@ -415,7 +394,7 @@ mod tests {
         };
 
         let mut board = BoardImpl::new();
-        let mut bag = BlocksBagMock::new(BLOCK_COUNT);
+        let mut bag = BlocksBagMock::new(BLOCK_C);
         let mut level_computer = |_, _| 0;
         let mut score_computer = ScoreComputerMock::new();
         let mut tick_duration_computer = |l| Duration::from_millis(l);

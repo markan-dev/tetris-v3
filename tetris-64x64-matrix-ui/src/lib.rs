@@ -13,7 +13,6 @@ pub use options::*;
 pub use ui::*;
 
 pub mod config;
-pub mod constants;
 pub mod state;
 
 pub extern crate crossterm;
