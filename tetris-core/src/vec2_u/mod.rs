@@ -54,7 +54,7 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn positive(&self) -> bool {
+    pub const fn is_positive(&self) -> bool {
         self.x > 0 && self.y > 0
     }
 

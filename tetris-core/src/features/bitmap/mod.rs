@@ -24,7 +24,7 @@ use crate::features::bitmap::utils::{
     text_bitmap_size,
 };
 use crate::ui::ColorId;
-use crate::{RectI, RectU, Vec2I, Vec2U, range_for};
+use crate::{RectI, RectU, Vec2U, range_for};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -272,7 +272,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             .as_rect_i()
             .clamp(Self::MAX_CONTENT.as_rect_i().translated(position.neg()))
             .as_rect_u();
-        let draw_position = position.max(Vec2I::ZERO).as_vec2u();
+        let draw_position = position.positive_part().as_vec2u();
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
                 let offset = Vec2U::new(x, y);

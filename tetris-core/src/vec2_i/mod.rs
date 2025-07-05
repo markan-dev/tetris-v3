@@ -70,6 +70,16 @@ impl Vec2I {
     }
 
     #[must_use]
+    pub const fn positive_part(self) -> Self {
+        self.max(Self::ZERO)
+    }
+
+    #[must_use]
+    pub const fn negative_part(self) -> Self {
+        self.min(Self::ZERO)
+    }
+
+    #[must_use]
     pub const fn as_vec2u(self) -> Vec2U {
         assert!(
             (self.x >= 0 && self.y >= 0),

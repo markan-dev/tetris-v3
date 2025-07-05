@@ -42,16 +42,16 @@ impl RectI {
         let position = other.position.max(self.position);
         let end = self.position.translated(self.size.as_vec2i());
         let other_end = other.position.translated(other.size.as_vec2i());
-        let size = end.min(other_end).sub(position).max(Vec2I::ZERO).as_vec2u();
+        let size = end.min(other_end).sub(position).positive_part().as_vec2u();
         Self::new(position, size).valid()
     }
 
     #[must_use]
     pub const fn merge(self, other: Self) -> Self {
-        if !other.size.positive() {
+        if !other.size.is_positive() {
             return self;
         }
-        if !self.size.positive() {
+        if !self.size.is_positive() {
             return other;
         }
 
@@ -64,7 +64,7 @@ impl RectI {
 
     #[must_use]
     const fn valid(self) -> Self {
-        if self.size.positive() {
+        if self.size.is_positive() {
             self
         } else {
             Self::EMPTY

@@ -1,8 +1,3 @@
-move font to core
-
-positive_part()
-negative_part()
-
 pub(crate)
 
 Points()
@@ -10,6 +5,10 @@ Points()
 const trait
 
 errors
+
+separate colors
+
+any-matrix-size
 
 # Core Tests
 

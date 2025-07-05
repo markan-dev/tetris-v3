@@ -45,7 +45,7 @@ impl RectU {
 
     #[must_use]
     const fn valid(self) -> Self {
-        if self.size.positive() {
+        if self.size.is_positive() {
             self
         } else {
             Self::EMPTY
@@ -63,10 +63,10 @@ impl RectU {
 
     #[must_use]
     pub const fn merge(self, other: Self) -> Self {
-        if !other.size.positive() {
+        if !other.size.is_positive() {
             return self;
         }
-        if !self.size.positive() {
+        if !self.size.is_positive() {
             return other;
         }
 
