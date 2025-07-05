@@ -1,16 +1,16 @@
 #[rustfmt::skip]
 #[cfg(not(debug_assertions))]
-use tetris_64x64_matrix_ui::crossterm::cursor::Show;
+use tetris_matrix_ui::crossterm::cursor::Show;
 
 use std::io::{self, Write, stdout};
 
-use tetris_64x64_matrix_ui::MatrixDisplay;
-use tetris_64x64_matrix_ui::crossterm::cursor::{Hide, MoveTo};
-use tetris_64x64_matrix_ui::crossterm::style::{Color, StyledContent, Stylize};
-use tetris_64x64_matrix_ui::crossterm::terminal::{self, Clear, ClearType};
-use tetris_64x64_matrix_ui::crossterm::{Command, ExecutableCommand};
 use tetris_backend::core::Vec2U;
 use tetris_backend::core::ui::ColorId;
+use tetris_matrix_ui::MatrixDisplay;
+use tetris_matrix_ui::crossterm::cursor::{Hide, MoveTo};
+use tetris_matrix_ui::crossterm::style::{Color, StyledContent, Stylize};
+use tetris_matrix_ui::crossterm::terminal::{self, Clear, ClearType};
+use tetris_matrix_ui::crossterm::{Command, ExecutableCommand};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]

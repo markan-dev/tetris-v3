@@ -3,7 +3,6 @@ mod keyboard;
 mod matrix_display;
 mod time;
 
-use tetris_64x64_matrix_ui::{MatrixUiImpl, UiOptions};
 use tetris_backend::core::game::GameController;
 use tetris_backend::game::{GameComponents, GameOptions};
 use tetris_backend::r#impl::{
@@ -13,6 +12,7 @@ use tetris_backend::r#impl::{
     GameImpl,
     ScoreComputerImpl,
 };
+use tetris_matrix_ui::{MatrixUiImpl, UiOptions};
 
 use crate::config::game::computer::{
     LEVEL_COMPUTER,

@@ -3,18 +3,6 @@ mod color;
 use std::time::Duration;
 
 pub use color::*;
-use tetris_64x64_matrix_ui::config::{
-    BitmapPositions,
-    ModalBitmaps,
-    UiBitmaps,
-    UiConfig,
-    UiValues,
-};
-use tetris_64x64_matrix_ui::state::animation::config::{
-    AnimationDurationConfig,
-    AnimationFrameConfig,
-    AnimationsConfig,
-};
 use tetris_backend::core::features::bitmap::Bitmap;
 use tetris_backend::core::features::bitmap::block::{
     BlockOutlineBitmaps,
@@ -28,6 +16,18 @@ use tetris_backend::core::features::bitmap::options::BorderWidth;
 use tetris_backend::core::features::bitmap::options::Location::{Align, At};
 use tetris_backend::core::ui::ColorId;
 use tetris_backend::core::{Vec2I, Vec2U};
+use tetris_matrix_ui::config::{
+    BitmapPositions,
+    ModalBitmaps,
+    UiBitmaps,
+    UiConfig,
+    UiValues,
+};
+use tetris_matrix_ui::state::animation::config::{
+    AnimationDurationConfig,
+    AnimationFrameConfig,
+    AnimationsConfig,
+};
 
 use crate::config::game::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
 

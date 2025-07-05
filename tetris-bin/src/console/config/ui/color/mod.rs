@@ -1,5 +1,5 @@
-use tetris_64x64_matrix_ui::crossterm::style::Color;
 use tetris_backend::core::ui::ColorId;
+use tetris_matrix_ui::crossterm::style::Color;
 
 use crate::config::game::BLOCK_C;
 

@@ -370,16 +370,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris-64x64-matrix-ui"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "pretty_assertions",
- "test-case",
- "tetris-core",
-]
-
-[[package]]
 name = "tetris-backend"
 version = "0.1.0"
 dependencies = [
@@ -396,8 +386,8 @@ dependencies = [
  "pretty_assertions",
  "rand",
  "test-case",
- "tetris-64x64-matrix-ui",
  "tetris-backend",
+ "tetris-matrix-ui",
  "thiserror",
 ]
 
@@ -409,6 +399,16 @@ dependencies = [
  "pretty_assertions",
  "test-case",
  "thiserror",
+]
+
+[[package]]
+name = "tetris-matrix-ui"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "pretty_assertions",
+ "test-case",
+ "tetris-core",
 ]
 
 [[package]]

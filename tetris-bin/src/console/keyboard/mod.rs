@@ -1,15 +1,15 @@
 use core::time::Duration;
 use std::io;
 
-use tetris_64x64_matrix_ui::crossterm::ExecutableCommand;
-use tetris_64x64_matrix_ui::crossterm::event::{self, Event, KeyCode};
-use tetris_64x64_matrix_ui::crossterm::terminal::{
+use tetris_backend::core::ui::{InputAction, Keyboard};
+use tetris_matrix_ui::crossterm::ExecutableCommand;
+use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode};
+use tetris_matrix_ui::crossterm::terminal::{
     Clear,
     ClearType,
     disable_raw_mode,
     enable_raw_mode,
 };
-use tetris_backend::core::ui::{InputAction, Keyboard};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]

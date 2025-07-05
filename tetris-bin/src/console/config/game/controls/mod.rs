@@ -1,5 +1,5 @@
-use tetris_64x64_matrix_ui::crossterm::event::KeyCode;
 use tetris_backend::core::ui::InputAction;
+use tetris_matrix_ui::crossterm::event::KeyCode;
 
 pub const CONTROLS: [(KeyCode, InputAction); 11] = [
     (KeyCode::Left, InputAction::Move(-1)),

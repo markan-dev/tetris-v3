@@ -1,6 +1,6 @@
 [package]
-name = "tetris-64x64-matrix-ui"
-description = "Tetris game with UI for 64x64 LED matrix"
+name = "tetris-matrix-ui"
+description = "Tetris game with UI for LED matrix"
 version = "0.1.0"
 edition.workspace = true
 authors.workspace = true
