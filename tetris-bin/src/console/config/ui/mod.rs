@@ -1,8 +1,5 @@
-mod color;
-
 use std::time::Duration;
 
-pub use color::*;
 use tetris_backend::core::features::bitmap::Bitmap;
 use tetris_backend::core::features::bitmap::block::{
     BlockOutlineBitmaps,
@@ -23,6 +20,7 @@ use tetris_matrix_ui::config::{
     UiConfig,
     UiValues,
 };
+use tetris_matrix_ui::crossterm::style::Color;
 use tetris_matrix_ui::state::animation::config::{
     AnimationDurationConfig,
     AnimationFrameConfig,
@@ -49,8 +47,30 @@ const CUBE_BMP_S: usize = 3;
 
 const BLOCK_CUBE_BMP: Bitmap<CUBE_BMP_S> = Bitmap::filled_with(ColorId::BLACK);
 
+const BLOCK_COLORS: [ColorId; BLOCK_C] = [
+    ColorId(1),
+    ColorId(2),
+    ColorId(3),
+    ColorId(4),
+    ColorId(5),
+    ColorId(6),
+    ColorId(7),
+];
+
 const FILLED_BLOCK_BMPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
     FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &BLOCK_CUBE_BMP);
+
+pub const COLORS: [Color; 9] = [
+    Color::Black,
+    Color::Cyan,
+    Color::Yellow,
+    Color::Red,
+    Color::Green,
+    Color::Magenta,
+    Color::DarkBlue,
+    Color::DarkYellow,
+    Color::White,
+];
 
 pub const UI_CONFIG: UiConfig<
     DISPLAY_X,

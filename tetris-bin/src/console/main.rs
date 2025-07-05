@@ -14,12 +14,14 @@ use tetris_backend::r#impl::{
 };
 use tetris_matrix_ui::{MatrixUiImpl, UiOptions};
 
-use crate::config::game::computer::{
+use crate::config::game::{
+    BLOCK_C,
+    CONTROLS,
+    GAME_CONFIG,
     LEVEL_COMPUTER,
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
 };
-use crate::config::game::{BLOCK_C, CONTROLS, GAME_CONFIG};
 use crate::config::ui::{COLORS, UI_CONFIG};
 use crate::keyboard::ConsoleKeyboardImpl;
 use crate::matrix_display::ConsoleMatrixDisplayImpl;
