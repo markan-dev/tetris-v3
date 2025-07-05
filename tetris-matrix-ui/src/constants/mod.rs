@@ -1,3 +1,0 @@
-pub const UI_LINES_BAR_ANIMATION_FRAME_WIDTH: usize = 2;
-pub const UI_LINES_BAR_ANIMATION_FRAME_HEIGHT: usize = 1;
-pub const UI_LINES_ANIMATION_FRAME_WIDTH: usize = 1;
