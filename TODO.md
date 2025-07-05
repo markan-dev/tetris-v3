@@ -1,15 +1,15 @@
-pub(crate)
+move font to core
 
 positive_part()
 negative_part()
+
+pub(crate)
 
 Points()
 
 const trait
 
 errors
-
-space, modal_position
 
 # Core Tests
 
