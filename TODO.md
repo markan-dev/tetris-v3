@@ -1,9 +1,11 @@
 # Refactor
 
+- move bitmap
 - buffer clamp rect
 - Points()
 - Widgets
 - separate colors
+- Bitmap.with_text()
 
 # Core Tests
 
