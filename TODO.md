@@ -1,9 +1,9 @@
-# private buf modifiers and other
-
-# Decentralized config
+# Private buf modifiers
 
 # Refactor
 
+- Widgets
+- Decentralized config
 - Points()
 - Animation::is_first_frame()
 - buffer clamp rect
