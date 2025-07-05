@@ -1,12 +1,11 @@
-pub(crate)
-
-Points()
-
 # Refactor
 
+- Points()
 - Animation::is_first_frame()
 - buffer clamp rect
 - separate colors
+
+pub(crate)
 
 # Core Tests
 
