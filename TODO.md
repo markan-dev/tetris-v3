@@ -1,3 +1,5 @@
+# Decentralized config
+
 # Refactor
 
 - Points()
