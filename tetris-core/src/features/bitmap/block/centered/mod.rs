@@ -26,8 +26,10 @@ impl<const BMP_X: usize, const BMP_Y: usize, const BMP_C: usize>
         let mut bitmaps = [Bitmap::EMPTY; BMP_C];
         range_for!(i in 0..BMP_C => {
             let block_bitmap = &filled_blocks.get(BlockId(i), 0).bitmap;
-            bitmaps[i].draw(Align(Center), block_bitmap);
-            bitmaps[i].fill(FillType::Keep(ColorId::BLACK));
+            bitmaps[i] = bitmaps[i]
+                .cloned()
+                .with(Align(Center), block_bitmap)
+                .filled(FillType::Keep(ColorId::BLACK));
         });
         Self { bitmaps }
     }

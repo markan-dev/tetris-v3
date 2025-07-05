@@ -20,8 +20,10 @@ impl<const X: usize, const Y: usize> DigitBitmaps<X, Y> {
         mut bitmaps: [Bitmap<X, Y>; DIGIT_C],
     ) -> Self {
         range_for!(i in 0..DIGIT_C => {
-            bitmaps[i].colorize(color_id);
-            bitmaps[i].fill(FillType::Keep(ColorId::BLACK));
+            bitmaps[i] = bitmaps[i]
+                .cloned()
+                .colored(color_id)
+                .filled(FillType::Keep(ColorId::BLACK));
         });
         Self { bitmaps }
     }

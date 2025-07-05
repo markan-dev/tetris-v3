@@ -1,4 +1,4 @@
-# Private buf modifiers
+pub(crate)
 
 # Refactor
 
@@ -8,8 +8,6 @@
 - Animation::is_first_frame()
 - buffer clamp rect
 - separate colors
-
-pub(crate)
 
 # Core Tests
 

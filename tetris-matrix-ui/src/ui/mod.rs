@@ -329,13 +329,14 @@ impl<
         if self.lines_anim_active() {
             return;
         }
+        let cube_bitmap = &self.config.bm.block_cube;
         for (y, row) in points.iter().enumerate() {
             for (x, point) in row.iter().enumerate() {
                 let color_id = point.map_or(ColorId::BLACK, |BlockId(id)| {
                     self.config.block_colors[id]
                 });
-                let mut bitmap = self.config.bm.block_cube.copied();
-                bitmap.colorize(color_id);
+
+                let bitmap = cube_bitmap.cloned().colored(color_id);
                 let position = self.board_position(Vec2U::new(x, y).as_vec2i());
                 self.buffer.draw(&bitmap, position);
             }

@@ -26,9 +26,8 @@ impl<const BMP_S: usize, const BMP_C: usize> FilledBlockBitmaps<BMP_S, BMP_C> {
         range_for!(i in 0..BMP_C => {
             range_for!(rotation in 0..ROTATION_C => {
                 let points = block_points.get(BlockId(i), rotation);
-                let mut cube = cube_bitmap.copied();
-                cube.colorize(colors[i]);
-                bitmaps[i][rotation] = Self::block_bitmap(points, &cube);
+                let cube_bitmap = cube_bitmap.cloned().colored(colors[i]);
+                bitmaps[i][rotation] = Self::block_bitmap(points, &cube_bitmap);
             });
         });
         Self { bitmaps }
@@ -42,7 +41,7 @@ impl<const BMP_S: usize, const BMP_C: usize> FilledBlockBitmaps<BMP_S, BMP_C> {
         let mut bitmap = Bitmap::new();
         range_for!(i in 0..points.len() => {
             let position = points[i].sub(offset).scaled(CUBE_BMP_S as i16);
-            bitmap.draw(At(position), cube);
+            bitmap = bitmap.with(At(position), cube);
         });
 
         let position = offset.scaled(CUBE_BMP_S as i16);
