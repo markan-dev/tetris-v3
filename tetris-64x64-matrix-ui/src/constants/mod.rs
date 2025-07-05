@@ -4,7 +4,7 @@ pub const UI_BOARD_WIDTH: usize = 10;
 pub const UI_BLOCK_CUBE_COUNT: usize = 4;
 pub const UI_BLOCK_QUEUE_LENGTH: usize = 3;
 
-pub const UI_MATRIX_SIZE: usize = 64;
+pub const UI_DISPLAY_SIZE: usize = 64;
 
 pub const UI_BLOCK_CUBE_SIZE: usize = 3;
 pub const UI_BLOCK_SIZE: usize = UI_BLOCK_CUBE_COUNT * UI_BLOCK_CUBE_SIZE;
@@ -20,9 +20,6 @@ pub const UI_VALUE_LINE_LENGTH: usize = 3;
 
 pub const UI_CENTERED_BLOCK_WIDTH: usize = 15;
 pub const UI_CENTERED_BLOCK_HEIGHT: usize = 10;
-
-pub const UI_MODAL_WIDTH: usize = 64;
-pub const UI_MODAL_HEIGHT: usize = 11;
 
 pub const UI_LINES_BAR_LENGTH: usize = 10;
 

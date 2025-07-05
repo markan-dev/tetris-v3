@@ -18,7 +18,11 @@ use core::fmt::{self, Debug};
 use crate::features::bitmap::font::Font;
 use crate::features::bitmap::options::Location::{self, At};
 use crate::features::bitmap::options::{BorderWidth, FillType};
-use crate::features::bitmap::utils::{buf_content, surrounded, text_size};
+use crate::features::bitmap::utils::{
+    buf_content,
+    surrounded,
+    text_bitmap_size,
+};
 use crate::ui::ColorId;
 use crate::{RectI, RectU, Vec2I, Vec2U, range_for};
 
@@ -72,6 +76,21 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     const SIZE: Vec2U = Vec2U::new(X, Y);
 
     #[must_use]
+    pub const fn content_position(&self) -> Vec2U {
+        self.content.position
+    }
+
+    #[must_use]
+    pub const fn size(&self) -> Vec2U {
+        self.content.size
+    }
+
+    #[must_use]
+    pub const fn at(&self, position: Vec2U) -> Option<&ColorId> {
+        self.buf_at(self.content.position.translated(position))
+    }
+
+    #[must_use]
     pub const fn new() -> Self {
         Self::EMPTY
     }
@@ -93,17 +112,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn size(&self) -> Vec2U {
-        self.content.size
-    }
-
-    #[must_use]
-    pub const fn at(&self, position: Vec2U) -> Option<&ColorId> {
-        self.buf_at(self.content.position.translated(position))
-            .as_ref()
-    }
-
-    #[must_use]
     pub const fn copied(&self) -> Self {
         Self {
             buf: self.buf,
@@ -112,15 +120,12 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn buf_at(&self, position: Vec2U) -> &Option<ColorId> {
-        &self.buf[position.y][position.x]
+    const fn buf_at(&self, position: Vec2U) -> Option<&ColorId> {
+        self.buf[position.y][position.x].as_ref()
     }
 
     #[must_use]
-    pub const fn buf_at_mut(
-        &mut self,
-        position: Vec2U,
-    ) -> &mut Option<ColorId> {
+    const fn buf_at_mut(&mut self, position: Vec2U) -> &mut Option<ColorId> {
         &mut self.buf[position.y][position.x]
     }
 
@@ -166,18 +171,24 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         color_id: ColorId,
     ) {
         let chars = text.as_bytes();
-        let text_size = text_size(chars, font);
+        let text_size = text_bitmap_size(chars, font);
+
         let mut char_position = location.position(Self::SIZE, text_size);
         let mut x_offset = 0;
+
+        let font_metrics = font.metrics();
+
         range_for!(i in 0..text.len() => {
             char_position.x += x_offset as i16;
-            x_offset = font.letter_spacing();
+            x_offset = font_metrics.letter_spacing;
             let c = chars[i] as char;
             if let Some(char_bitmap) = font.get(c) {
                 let mut char_bitmap = char_bitmap.copied();
                 char_bitmap.colorize(color_id);
                 self.draw(At(char_position), &char_bitmap);
                 char_position.x += char_bitmap.size().x as i16;
+            } else {
+                char_position.x += font_metrics.space_width as i16;
             }
         });
     }

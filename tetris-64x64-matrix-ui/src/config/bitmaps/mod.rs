@@ -13,7 +13,7 @@ use crate::constants::{
     UI_CENTERED_BLOCK_WIDTH,
     UI_DIGIT_HEIGHT,
     UI_DIGIT_WIDTH,
-    UI_MATRIX_SIZE,
+    UI_DISPLAY_SIZE,
 };
 
 #[derive(Debug, Clone)]
@@ -28,7 +28,7 @@ pub struct UiBitmaps<const BLOCK_COUNT: usize> {
         BLOCK_COUNT,
     >,
     pub modals: ModalBitmaps,
-    pub bg: Bitmap<UI_MATRIX_SIZE>,
+    pub bg: Bitmap<UI_DISPLAY_SIZE>,
     pub block_cube: Bitmap<UI_BLOCK_CUBE_SIZE>,
     pub positions: BitmapPositions,
 }

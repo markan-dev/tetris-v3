@@ -1,8 +1,11 @@
 use tetris_backend::core::bitmap;
-use tetris_backend::core::features::bitmap::font::Font;
+use tetris_backend::core::features::bitmap::font::{Font, FontMetrics};
 
 pub const FIXED_SIZE_FONT: Font<3, 5, 5> = Font::new(
-    1,
+    FontMetrics {
+        letter_spacing: 1,
+        space_width: 1,
+    },
     [
         (
             'L',

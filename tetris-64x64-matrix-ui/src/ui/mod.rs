@@ -18,11 +18,11 @@ use crate::constants::{
     UI_DIGIT_GAP,
     UI_DIGIT_HEIGHT,
     UI_DIGIT_WIDTH,
+    UI_DISPLAY_SIZE,
     UI_LEVEL_MAX_LENGTH,
     UI_LINES_ANIMATION_LENGTH,
     UI_LINES_BAR_ANIMATION_LENGTH,
     UI_LINES_BAR_LENGTH,
-    UI_MATRIX_SIZE,
     UI_SCORE_MAX_LENGTH,
     UI_VALUE_LINE_LENGTH,
 };
@@ -32,8 +32,8 @@ use crate::state::UiState;
 
 pub struct MatrixUiImpl<'a, 'b, const BLOCK_COUNT: usize> {
     config: &'a UiConfig<BLOCK_COUNT>,
-    matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE>,
-    buffer: Buffer<UI_MATRIX_SIZE>,
+    matrix_display: &'b mut dyn MatrixDisplay<UI_DISPLAY_SIZE>,
+    buffer: Buffer<UI_DISPLAY_SIZE>,
     cache: UiCache<'a>,
     state: UiState,
 }
@@ -43,7 +43,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
     pub fn new(
         config: &'a UiConfig<BLOCK_COUNT>,
         options: UiOptions,
-        matrix_display: &'b mut dyn MatrixDisplay<UI_MATRIX_SIZE>,
+        matrix_display: &'b mut dyn MatrixDisplay<UI_DISPLAY_SIZE>,
     ) -> Self {
         let mut buffer = Buffer::default();
         buffer.draw(&config.bm.bg, Vec2I::ZERO);
@@ -61,7 +61,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
         self.config.bm.positions.board + offset
     }
 
-    fn draw_top_layer(&self, buffer: &mut Buffer<UI_MATRIX_SIZE>) {
+    fn draw_top_layer(&self, buffer: &mut Buffer<UI_DISPLAY_SIZE>) {
         if let Some(b) = self.cache.falling_block.clone()
             && !self.lines_animation()
         {
@@ -78,7 +78,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
             }
         }
         if let Some(bitmap) = self.cache.modal {
-            buffer.draw(bitmap, self.config.bm.positions.modal);
+            buffer.draw(bitmap, bitmap.content_position().as_vec2i());
         }
     }
 

@@ -37,15 +37,15 @@ pub const UI_BITMAPS: UiBitmaps<BLOCK_COUNT> = UiBitmaps {
     block_cube: CUBE_BITMAP,
     modals: ModalBitmaps {
         paused: Bitmap::new()
-            .with_rect(Align(Center), Vec2U::new(37, 9), ColorId::BLACK)
+            .with_rect(Align(Center), Vec2U::new(41, 11), ColorId::BLACK)
             .with_text(Align(Center), "PAUSED", &MAIN_FONT, ColorId(3))
             .with_border(BorderWidth::All(1), ColorId(8)),
         game_over: Bitmap::new()
-            .with_rect(Align(Center), Vec2U::new(52, 9), ColorId::BLACK)
+            .with_rect(Align(Center), Vec2U::new(57, 11), ColorId::BLACK)
             .with_text(Align(Center), "GAME OVER", &MAIN_FONT, ColorId(3))
             .with_border(BorderWidth::All(1), ColorId(8)),
         start: Bitmap::new()
-            .with_rect(Align(Center), Vec2U::new(52, 9), ColorId::BLACK)
+            .with_rect(Align(Center), Vec2U::new(55, 11), ColorId::BLACK)
             .with_text(Align(Center), "TETRIS V3", &MAIN_FONT, ColorId(3))
             .with_border(BorderWidth::All(1), ColorId(8)),
     },
@@ -67,7 +67,6 @@ pub const UI_BITMAPS: UiBitmaps<BLOCK_COUNT> = UiBitmaps {
     positions: BitmapPositions {
         hold_block: Vec2I::new(1, 1),
         level: Vec2I::new(3, 24),
-        modal: Vec2I::new(0, 26),
         board: Vec2I::new(17, 0),
         block_queue: Vec2I::new(48, 1),
         score: Vec2I::new(50, 44),

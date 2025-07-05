@@ -29,7 +29,7 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn text_size<
+pub const fn text_bitmap_size<
     const CHAR_X: usize,
     const CHAR_Y: usize,
     const N: usize,
@@ -44,12 +44,16 @@ pub const fn text_size<
     let mut width = 0;
     let mut x_offset = 0;
 
+    let font_metrics = font.metrics();
+
     range_for!(i in 0..chars.len() => {
         width += x_offset;
-        x_offset = font.letter_spacing() as usize;
+        x_offset = font_metrics.letter_spacing as usize;
         let c = chars[i] as char;
         if let Some(letter) = font.get(c) {
             width += letter.size().x;
+        } else {
+            width += font_metrics.space_width as usize;
         }
     });
 

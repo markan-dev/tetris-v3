@@ -1,27 +1,28 @@
+mod metrics;
+
+pub use metrics::*;
+
 use crate::features::bitmap::Bitmap;
 use crate::range_for;
 
 #[derive(Debug, Clone)]
 pub struct Font<const X: usize, const Y: usize, const N: usize> {
-    letter_spacing: u8,
+    metrics: FontMetrics,
     bitmaps: [(char, Bitmap<X, Y>); N],
 }
 
 impl<const X: usize, const Y: usize, const N: usize> Font<X, Y, N> {
     #[must_use]
     pub const fn new(
-        letter_spacing: u8,
+        metrics: FontMetrics,
         bitmaps: [(char, Bitmap<X, Y>); N],
     ) -> Self {
-        Self {
-            letter_spacing,
-            bitmaps,
-        }
+        Self { metrics, bitmaps }
     }
 
     #[must_use]
-    pub const fn letter_spacing(&self) -> u8 {
-        self.letter_spacing
+    pub const fn metrics(&self) -> &FontMetrics {
+        &self.metrics
     }
 
     #[must_use]
