@@ -3,7 +3,7 @@ use std::io;
 
 use tetris_backend::core::ui::{InputAction, Keyboard};
 use tetris_matrix_ui::crossterm::ExecutableCommand;
-use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode};
+use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use tetris_matrix_ui::crossterm::terminal::{
     Clear,
     ClearType,
@@ -32,7 +32,11 @@ impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
 
     fn read_key() -> Option<KeyCode> {
         match event::read().unwrap() {
-            Event::Key(key) => return Some(key.code),
+            Event::Key(key) => {
+                if key.kind == KeyEventKind::Press {
+                    return Some(key.code);
+                }
+            }
             Event::Resize(..) => {
                 io::stdout()
                     .execute(Clear(ClearType::All))
