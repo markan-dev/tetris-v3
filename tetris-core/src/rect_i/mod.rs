@@ -42,7 +42,7 @@ impl RectI {
         let position = other.position.max(self.position);
         let end = self.position.translated(self.size.as_vec2i());
         let other_end = other.position.translated(other.size.as_vec2i());
-        let size = end.min(other_end).sub(position).as_vec2u();
+        let size = end.min(other_end).sub(position).max(Vec2I::ZERO).as_vec2u();
         Self::new(position, size).valid()
     }
 
