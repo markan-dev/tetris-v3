@@ -1,12 +1,8 @@
-pub(crate)
-
 # Refactor
 
-- Widgets
-- Decentralized config
-- Points()
-- Animation::is_first_frame()
 - buffer clamp rect
+- Points()
+- Widgets
 - separate colors
 
 # Core Tests
