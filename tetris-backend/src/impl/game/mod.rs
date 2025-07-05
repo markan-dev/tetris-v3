@@ -368,17 +368,17 @@ impl<
             }
         }
         if self.state.status != GameStatus::Paused {
-            let lines_animation = self.cp.ui.lines_animation();
+            let was_active = self.cp.ui.lines_anim_active();
             self.cp.ui.animation_frame(delta);
-            if lines_animation && !self.cp.ui.lines_animation() {
+            if was_active && !self.cp.ui.lines_anim_active() {
                 self.cp.ui.board_changed(self.cp.board.points());
             }
         }
         self.cp.ui.process(delta);
     }
 
-    fn lines_animation(&self) -> bool {
-        self.cp.ui.lines_animation()
+    fn lines_anim_active(&self) -> bool {
+        self.cp.ui.lines_anim_active()
     }
 }
 

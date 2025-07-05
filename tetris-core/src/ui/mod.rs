@@ -38,5 +38,5 @@ pub trait Ui<
     );
     fn process(&mut self, delta: Duration);
     fn animation_frame(&mut self, delta: Duration);
-    fn lines_animation(&self) -> bool;
+    fn lines_anim_active(&self) -> bool;
 }

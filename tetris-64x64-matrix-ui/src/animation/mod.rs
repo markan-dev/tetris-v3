@@ -57,7 +57,7 @@ impl<const N: usize> Animation<N> {
     }
 
     #[must_use]
-    pub const fn active(&self) -> bool {
+    pub const fn is_active(&self) -> bool {
         self.active
     }
 }

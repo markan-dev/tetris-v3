@@ -63,7 +63,7 @@ impl<'a, 'b, const BLOCK_COUNT: usize> MatrixUiImpl<'a, 'b, BLOCK_COUNT> {
 
     fn draw_top_layer(&self, buffer: &mut Buffer<UI_DISPLAY_SIZE>) {
         if let Some(b) = self.cache.falling_block.clone()
-            && !self.lines_animation()
+            && !self.lines_anim_active()
         {
             let bitmap = self.config.bm.blocks.get(b.id, b.rotation);
             let position = self.board_position(b.position) + bitmap.position;
@@ -187,7 +187,7 @@ impl<const BLOCK_COUNT: usize>
         &mut self,
         points: &[[Option<BlockId>; UI_BOARD_WIDTH]; UI_BOARD_HEIGHT],
     ) {
-        if self.lines_animation() {
+        if self.lines_anim_active() {
             return;
         }
         for (y, row) in points.iter().enumerate() {
@@ -284,15 +284,15 @@ impl<const BLOCK_COUNT: usize>
         self.draw_score_animation(delta);
 
         let digits_left = self.cache.score_digit_index > 0
-            && !self.state.animations.score.active();
+            && !self.state.animations.score.is_active();
         if digits_left {
             self.cache.score_digit_index -= 1;
             self.start_score_digit_animation();
         }
     }
 
-    fn lines_animation(&self) -> bool {
-        self.state.animations.lines.active()
+    fn lines_anim_active(&self) -> bool {
+        self.state.animations.lines.is_active()
     }
 }
 

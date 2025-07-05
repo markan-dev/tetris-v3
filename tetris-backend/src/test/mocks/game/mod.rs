@@ -83,7 +83,7 @@ impl<const METHOD_NAME_COUNT: usize> Game for GameMock<METHOD_NAME_COUNT> {
         self.add_method_name(format!("process({delta:?})").into());
     }
 
-    fn lines_animation(&self) -> bool {
+    fn lines_anim_active(&self) -> bool {
         false
     }
 }

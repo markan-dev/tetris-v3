@@ -55,7 +55,7 @@ impl<
 
     fn animation_frame(&mut self, _delta: Duration) {}
 
-    fn lines_animation(&self) -> bool {
+    fn lines_anim_active(&self) -> bool {
         false
     }
 }
