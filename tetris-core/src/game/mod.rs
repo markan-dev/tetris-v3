@@ -1,16 +1,15 @@
-mod controller;
+mod state;
 mod stats;
 mod status;
 
 use core::time::Duration;
 
-pub use controller::*;
+pub use state::*;
 pub use stats::*;
 pub use status::*;
 
 pub trait Game {
-    fn status(&self) -> GameStatus;
-    fn stats(&self) -> GameStats;
+    fn state(&self) -> &GameState2;
     fn move_by(&mut self, by: i16);
     fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);
@@ -20,5 +19,4 @@ pub trait Game {
     fn pause(&mut self);
     fn resume(&mut self);
     fn process(&mut self, delta: Duration);
-    fn lines_anim_active(&self) -> bool;
 }

@@ -1,6 +1,5 @@
 use crate::features::bitmap::Bitmap;
-use crate::ui::ColorId;
-use crate::{RectI, Vec2I, Vec2U};
+use crate::{ColorId, RectI, Vec2I, Vec2U};
 
 #[derive(Debug, Clone)]
 pub struct Buffer<const X: usize, const Y: usize> {

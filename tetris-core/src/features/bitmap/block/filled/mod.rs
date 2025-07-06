@@ -4,8 +4,7 @@ use crate::features::bitmap::options::Location::At;
 use crate::features::bitmap::utils::block_offset;
 use crate::features::bitmap::{Bitmap, PositionedBitmap};
 use crate::features::block::BlockPoints;
-use crate::ui::ColorId;
-use crate::{Vec2I, range_for};
+use crate::{ColorId, Vec2I, range_for};
 
 #[derive(Debug, Clone)]
 pub struct FilledBlockBitmaps<const BMP_S: usize, const BMP_C: usize> {

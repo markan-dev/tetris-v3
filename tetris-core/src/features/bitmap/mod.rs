@@ -22,8 +22,7 @@ use crate::features::bitmap::utils::{
     surrounded,
     text_bitmap_size,
 };
-use crate::ui::ColorId;
-use crate::{RectI, RectU, Vec2U, range_for};
+use crate::{ColorId, RectI, RectU, Vec2U, range_for};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {

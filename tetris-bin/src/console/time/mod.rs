@@ -1,7 +1,7 @@
 use core::time::Duration;
 use std::time::{SystemTime, SystemTimeError};
 
-use tetris_backend::core::ui::Time;
+use tetris_backend::core::Time;
 use thiserror::Error;
 
 #[derive(Error, Debug)]

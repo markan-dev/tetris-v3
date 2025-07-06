@@ -1,7 +1,7 @@
 use core::time::Duration;
 use std::io;
 
-use tetris_backend::core::ui::{InputAction, Keyboard};
+use tetris_backend::core::{GameEvent, Keyboard};
 use tetris_matrix_ui::crossterm::ExecutableCommand;
 use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use tetris_matrix_ui::crossterm::terminal::{
@@ -14,7 +14,7 @@ use thiserror::Error;
 
 #[derive(Debug, Clone)]
 pub struct ConsoleKeyboardImpl<'a, const N: usize> {
-    controls: &'a [(KeyCode, InputAction); N],
+    controls: &'a [(KeyCode, GameEvent); N],
 }
 
 #[derive(Error, Debug)]
@@ -25,7 +25,7 @@ enum ConsoleKeyboardError {
 
 impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
     #[must_use]
-    pub fn new(controls: &'a [(KeyCode, InputAction); N]) -> Self {
+    pub fn new(controls: &'a [(KeyCode, GameEvent); N]) -> Self {
         enable_raw_mode().map_err(ConsoleKeyboardError::Io).unwrap();
         Self { controls }
     }
@@ -58,9 +58,7 @@ impl<const N: usize> Drop for ConsoleKeyboardImpl<'_, N> {
 }
 
 impl<const N: usize> Keyboard for ConsoleKeyboardImpl<'_, N> {
-    type Action = InputAction;
-
-    fn action(&mut self) -> Option<Self::Action> {
+    fn pool_event(&mut self) -> Option<GameEvent> {
         event::poll(Duration::from_millis(8))
             .map_err(ConsoleKeyboardError::Io)
             .unwrap()

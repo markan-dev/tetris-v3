@@ -1,0 +1,277 @@
+use crate::game::{Game, GameStats, GameStatus};
+use crate::ui::Ui;
+use crate::{GameEvent, Keyboard, Time};
+
+pub struct App<'a> {
+    time: &'a mut dyn Time,
+    keyboard: &'a mut dyn Keyboard,
+    game: &'a mut dyn Game,
+    ui: &'a mut dyn Ui,
+}
+
+impl<'a> App<'a> {
+    #[must_use]
+    pub fn new(
+        time: &'a mut dyn Time,
+        keyboard: &'a mut dyn Keyboard,
+        game: &'a mut dyn Game,
+        ui: &'a mut dyn Ui,
+    ) -> Self {
+        Self {
+            time,
+            keyboard,
+            game,
+            ui,
+        }
+    }
+
+    pub fn play(&mut self) -> GameStats {
+        loop {
+            let delta_time = self.time.elapsed_time();
+            let state = self.game.state();
+            self.ui.render(state, delta_time);
+            if let Some(action) = self.keyboard.pool_event() {
+                match (action, &state.status) {
+                    (GameEvent::Play, GameStatus::Initialized) => {
+                        self.game.play();
+                    }
+                    (GameEvent::Pause, GameStatus::Active) => {
+                        self.game.pause();
+                    }
+                    (GameEvent::Pause, GameStatus::Paused) => {
+                        self.game.resume();
+                    }
+                    (action, GameStatus::Active) => {
+                        if !self.ui.lines_anim_active() {
+                            match action {
+                                GameEvent::Move(by) => self.game.move_by(by),
+                                GameEvent::Rotate(by) => self.game.rotate(by),
+                                GameEvent::HardDrop(lock) => {
+                                    self.game.hard_drop(lock);
+                                }
+                                GameEvent::SoftDrop => self.game.soft_drop(),
+                                GameEvent::Hold => self.game.hold(),
+                                _ => (),
+                            }
+                        }
+                    }
+                    (GameEvent::Quit, _) => break,
+                    _ => (),
+                }
+            }
+            self.game.process(delta_time);
+        }
+        GameStats::from(self.game.state())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use pretty_assertions::assert_eq;
+    use test_case::test_case;
+
+    use super::*;
+    use crate::test::mocks::{GameMock, KeyboardMock, TimeMock, UiMock};
+
+    #[test_case(
+        [
+            GameEvent::Quit,
+            GameEvent::Move(-1),
+            GameEvent::SoftDrop,
+            GameEvent::Move(1),
+            GameEvent::Rotate(1),
+            GameEvent::Rotate(-1),
+            GameEvent::HardDrop(false),
+            GameEvent::HardDrop(true),
+            GameEvent::Hold,
+            GameEvent::Play,
+            GameEvent::Pause,
+        ],
+        None,
+        GameStatus::Initialized,
+        &[];
+        "quit"
+    )]
+    #[test_case(
+        [
+            GameEvent::Move(-1),
+            GameEvent::SoftDrop,
+            GameEvent::Move(1),
+            GameEvent::Rotate(1),
+            GameEvent::Rotate(-1),
+            GameEvent::HardDrop(false),
+            GameEvent::HardDrop(true),
+            GameEvent::Hold,
+            GameEvent::Pause,
+            GameEvent::Quit,
+        ],
+        None,
+        GameStatus::Initialized,
+        &[
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+        ];
+        "initialized"
+    )]
+    #[test_case(
+        [
+            GameEvent::Play,
+            GameEvent::Move(-1),
+            GameEvent::SoftDrop,
+            GameEvent::Move(1),
+            GameEvent::Rotate(1),
+            GameEvent::Play,
+            GameEvent::Rotate(-1),
+            GameEvent::HardDrop(false),
+            GameEvent::HardDrop(true),
+            GameEvent::Hold,
+        ],
+        None,
+        GameStatus::Active,
+        &[
+            "play()",
+            "process(5ms)",
+            "move_by(-1)",
+            "process(5ms)",
+            "soft_drop()",
+            "process(5ms)",
+            "move_by(1)",
+            "process(5ms)",
+            "rotate(1)",
+            "process(5ms)",
+            "process(5ms)",
+            "rotate(-1)",
+            "process(5ms)",
+            "hard_drop(false)",
+            "process(5ms)",
+            "hard_drop(true)",
+            "process(5ms)",
+            "hold()",
+            "process(5ms)",
+        ];
+        "active"
+    )]
+    #[test_case(
+        [
+            GameEvent::Play,
+            GameEvent::Pause,
+            GameEvent::Play,
+            GameEvent::Move(-1),
+            GameEvent::SoftDrop,
+            GameEvent::Move(1),
+            GameEvent::Rotate(1),
+            GameEvent::Rotate(-1),
+            GameEvent::HardDrop(false),
+            GameEvent::HardDrop(true),
+            GameEvent::Hold,
+        ],
+        None,
+        GameStatus::Paused,
+        &[
+            "play()",
+            "process(5ms)",
+            "pause()",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+        ];
+        "paused"
+    )]
+    #[test_case(
+        [
+            GameEvent::Play,
+            GameEvent::Pause,
+            GameEvent::Move(-1),
+            GameEvent::SoftDrop,
+            GameEvent::Move(1),
+            GameEvent::Rotate(1),
+            GameEvent::Rotate(-1),
+            GameEvent::Pause,
+            GameEvent::Play,
+            GameEvent::HardDrop(false),
+            GameEvent::HardDrop(true),
+            GameEvent::Hold,
+        ],
+        None,
+        GameStatus::Active,
+        &[
+            "play()",
+            "process(5ms)",
+            "pause()",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "resume()",
+            "process(5ms)",
+            "process(5ms)",
+            "hard_drop(false)",
+            "process(5ms)",
+            "hard_drop(true)",
+            "process(5ms)",
+            "hold()",
+            "process(5ms)",
+        ];
+        "double paused"
+    )]
+    #[test_case(
+        [
+            GameEvent::Play,
+            GameEvent::Move(-1),
+            GameEvent::SoftDrop,
+            GameEvent::Rotate(1),
+            GameEvent::Move(1),
+            GameEvent::HardDrop(true),
+            GameEvent::Hold,
+        ],
+        Some(4),
+        GameStatus::Ended,
+        &[
+            "play()",
+            "process(5ms)",
+            "move_by(-1)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+            "process(5ms)",
+        ];
+        "ended"
+    )]
+    fn test_play<const N: usize>(
+        input_actions: [GameEvent; N],
+        end_after: Option<u16>,
+        _expected_status: GameStatus,
+        expected_called_methods: &[&str],
+    ) {
+        let mut time = TimeMock::new(Duration::from_millis(5));
+        let mut keyboard = KeyboardMock::new(input_actions, GameEvent::Quit);
+        let mut game = GameMock::<32>::new(end_after);
+        let mut ui = UiMock::new();
+
+        let mut controller =
+            App::new(&mut time, &mut keyboard, &mut game, &mut ui);
+        controller.play();
+
+        assert_eq!(game.called_methods.as_slice(), expected_called_methods);
+    }
+}

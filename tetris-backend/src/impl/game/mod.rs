@@ -4,7 +4,7 @@ use core::time::Duration;
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::constants::ROTATION_C;
-use tetris_core::game::{Game, GameStats, GameStatus};
+use tetris_core::game::{Game, GameState2, GameStatus};
 use tetris_core::utils::Translate;
 use tetris_core::{ScoredAction, Vec2I};
 
@@ -21,7 +21,7 @@ pub struct GameImpl<
     const BLOCK_QUEUE_L: usize,
 > {
     config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-    cp: GameComponents<'b, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>,
+    cp: GameComponents<'b, BOARD_X, BOARD_Y>,
     blocks: GameBlocks<BLOCK_QUEUE_L>,
     state: GameState,
     cache: GameCache<BLOCK_CUBE_C>,
@@ -46,7 +46,7 @@ impl<
     pub fn new(
         config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
         options: GameOptions,
-        cp: GameComponents<'b, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>,
+        cp: GameComponents<'b, BOARD_X, BOARD_Y>,
     ) -> Self {
         let mut game = Self {
             config,
@@ -61,13 +61,9 @@ impl<
 
     fn initialize(&mut self) {
         let id = self.cp.blocks_bag.next();
-        self.generate_block(id, false);
+        self.generate_block(id);
         self.blocks.queue.fill_with(|| self.cp.blocks_bag.next());
         self.update_tick_duration();
-        self.cp.ui.status_changed(self.state.status);
-        self.cp.ui.level_changed(self.state.level);
-        self.cp.ui.score_changed(self.state.score, &[]);
-        self.cp.ui.lines_changed(self.state.lines, ArrayVec::new());
     }
 
     fn update_tick_duration(&mut self) {
@@ -75,17 +71,13 @@ impl<
         self.state.tick_timer.duration = tick_duration;
     }
 
-    fn generate_block(&mut self, id: BlockId, update_ui: bool) {
+    fn generate_block(&mut self, id: BlockId) {
         self.cache.falling_block = *self.config.block_points.get(id, 0);
         let (position, is_valid) = self.initial_position();
         self.blocks.falling = FallingBlock::new(id, position, 0, None);
         self.generate_ghost();
-        if update_ui {
-            self.falling_block_changed();
-        }
         if !is_valid {
             self.state.status = GameStatus::Ended;
-            self.cp.ui.status_changed(self.state.status);
         }
     }
 
@@ -96,10 +88,9 @@ impl<
         } else {
             let next = mem::replace(&mut self.blocks.queue[0], new_id);
             self.blocks.queue.rotate_left(1);
-            self.cp.ui.blocks_queue_changed(&self.blocks.queue);
             next
         };
-        self.generate_block(id, true);
+        self.generate_block(id);
     }
 
     fn initial_position(&self) -> (Vec2I, bool) {
@@ -127,7 +118,6 @@ impl<
         let position = self.blocks.falling.position;
         let block = self.cache.falling_block.translated(position);
         self.cp.board.insert_block(&block, self.blocks.falling.id);
-        self.cp.ui.board_changed(self.cp.board.points());
     }
 
     fn collapse_lines(&mut self) {
@@ -142,12 +132,7 @@ impl<
         if level != self.state.level {
             self.state.level = level;
             self.update_tick_duration();
-            self.cp.ui.level_changed(self.state.level);
         }
-        if line_count > 0 {
-            self.cp.ui.lines_changed(self.state.lines, line_indices);
-        }
-        self.cp.ui.board_changed(self.cp.board.points());
     }
 
     fn add_points_for_line_clear(&mut self, lines: u8) {
@@ -214,7 +199,6 @@ impl<
         let level = self.state.level;
         let points = self.cp.score_computer.compute(actions, level, lines);
         self.state.score += points.iter().map(|p| p.value).sum::<u64>();
-        self.cp.ui.score_changed(self.state.score, &points);
     }
 
     fn place_falling_block(&mut self) {
@@ -228,7 +212,6 @@ impl<
         if self.can_move_by(Vec2I::DOWN) {
             self.blocks.falling.position.y += 1;
             self.move_ghost_up(1);
-            self.falling_block_changed();
         } else {
             self.place_falling_block();
         }
@@ -245,11 +228,6 @@ impl<
             *offset -= distance;
         }
     }
-
-    fn falling_block_changed(&mut self) {
-        let block = self.blocks.falling.clone();
-        self.cp.ui.falling_block_changed(block);
-    }
 }
 
 impl<
@@ -261,12 +239,8 @@ impl<
 > Game
     for GameImpl<'_, '_, BLOCK_CUBE_C, BLOCK_C, BOARD_X, BOARD_Y, BLOCK_QUEUE_L>
 {
-    fn status(&self) -> GameStatus {
-        self.state.status
-    }
-
-    fn stats(&self) -> GameStats {
-        GameStats::new(self.state.level, self.state.score)
+    fn state(&self) -> &GameState2 {
+        todo!()
     }
 
     fn move_by(&mut self, by: i16) {
@@ -274,7 +248,6 @@ impl<
         if self.can_move_by(shift_vec) {
             self.blocks.falling.position += shift_vec;
             self.generate_ghost();
-            self.falling_block_changed();
         }
     }
 
@@ -284,7 +257,6 @@ impl<
             self.blocks.falling.rotation = new_rotation;
             self.cache.falling_block = rotated_points;
             self.generate_ghost();
-            self.falling_block_changed();
         }
     }
 
@@ -295,7 +267,6 @@ impl<
         } else {
             self.blocks.falling.position.y += i16::from(distance);
             self.move_ghost_up(distance);
-            self.falling_block_changed();
             self.add_points(&[ScoredAction::HardDrop(distance)], None);
             if lock {
                 self.place_falling_block();
@@ -313,9 +284,8 @@ impl<
     fn hold(&mut self) {
         if self.blocks.hold.can_store() {
             let id = self.blocks.falling.id;
-            self.cp.ui.hold_block_changed(id);
             if let Some(held_block_id) = self.blocks.hold.store(id).unwrap() {
-                self.generate_block(held_block_id, true);
+                self.generate_block(held_block_id);
             } else {
                 self.generate_new_block();
             }
@@ -325,20 +295,14 @@ impl<
 
     fn play(&mut self) {
         self.state.status = GameStatus::Active;
-        self.cp.ui.status_changed(self.state.status);
-        self.cp.ui.board_changed(self.cp.board.points());
-        self.cp.ui.blocks_queue_changed(&self.blocks.queue);
-        self.falling_block_changed();
     }
 
     fn pause(&mut self) {
         self.state.status = GameStatus::Paused;
-        self.cp.ui.status_changed(self.state.status);
     }
 
     fn resume(&mut self) {
         self.state.status = GameStatus::Active;
-        self.cp.ui.status_changed(self.state.status);
     }
 
     fn process(&mut self, delta: Duration) {
@@ -347,18 +311,6 @@ impl<
                 self.perform_soft_drop();
             }
         }
-        if self.state.status != GameStatus::Paused {
-            let was_active = self.cp.ui.lines_anim_active();
-            self.cp.ui.animation_frame(delta);
-            if was_active && !self.cp.ui.lines_anim_active() {
-                self.cp.ui.board_changed(self.cp.board.points());
-            }
-        }
-        self.cp.ui.process(delta);
-    }
-
-    fn lines_anim_active(&self) -> bool {
-        self.cp.ui.lines_anim_active()
     }
 }
 
@@ -372,7 +324,7 @@ mod tests {
     use super::*;
     use crate::game::{GameConfig, GameOptions};
     use crate::r#impl::BoardImpl;
-    use crate::test::mocks::{BlocksBagMock, ScoreComputerMock, UiMock};
+    use crate::test::mocks::{BlocksBagMock, ScoreComputerMock};
 
     const BLOCK_CUBE_C: usize = 2;
     const BLOCK_C: usize = 7;
@@ -398,7 +350,6 @@ mod tests {
         let mut level_computer = |_, _| 0;
         let mut score_computer = ScoreComputerMock::new();
         let mut tick_duration_computer = |l| Duration::from_millis(l);
-        let mut ui = UiMock::new();
 
         let components = GameComponents {
             board: &mut board,
@@ -406,7 +357,6 @@ mod tests {
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,
             tick_duration_coputer: &mut tick_duration_computer,
-            ui: &mut ui,
         };
 
         let mut game = GameImpl::new(&GAME_CONFIG, options, components);
@@ -423,8 +373,6 @@ mod tests {
             assert_eq!(game.blocks.falling, expected_falling_block);
             assert_eq!(game.blocks.hold.can_store(), true);
             assert_eq!(game.cp.board.is_empty(), true);
-            assert_eq!(game.status(), GameStatus::Initialized);
-            assert_eq!(game.stats(), GameStats::new(1, 0));
         });
     }
 

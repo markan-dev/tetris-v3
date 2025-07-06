@@ -1,11 +1,10 @@
-# Refactor
+# GameState in GameImpl
 
-- move bitmap
-- buffer clamp rect
-- Points()
-- Widgets
-- separate colors
-- Bitmap.with_text()
+# Points()
+
+# MatrixUiImpl
+
+# Bitmap.with_text()
 
 # Core Tests
 

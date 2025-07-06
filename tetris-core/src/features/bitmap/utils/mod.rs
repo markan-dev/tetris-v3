@@ -1,6 +1,5 @@
 use crate::features::bitmap::font::Font;
-use crate::ui::ColorId;
-use crate::{RectU, Vec2I, Vec2U, range_for};
+use crate::{ColorId, RectU, Vec2I, Vec2U, range_for};
 
 pub const fn surrounded<T, const X: usize, const Y: usize>(
     pixel_position: Vec2U,

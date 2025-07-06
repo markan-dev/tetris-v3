@@ -4,8 +4,7 @@ use tetris_matrix_ui::crossterm::cursor::Show;
 
 use std::io::{self, Write, stdout};
 
-use tetris_backend::core::Vec2U;
-use tetris_backend::core::ui::ColorId;
+use tetris_backend::core::{ColorId, Vec2U};
 use tetris_matrix_ui::MatrixDisplay;
 use tetris_matrix_ui::crossterm::cursor::{Hide, MoveTo};
 use tetris_matrix_ui::crossterm::style::{Color, StyledContent, Stylize};
@@ -14,13 +13,8 @@ use tetris_matrix_ui::crossterm::{Command, ExecutableCommand};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct ConsoleMatrixDisplayImpl<
-    'a,
-    const X: usize,
-    const Y: usize,
-    const N: usize,
-> {
-    colors: &'a [Color; N],
+pub struct ConsoleMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
+    colors: &'a [Color],
 }
 
 #[derive(Error, Debug)]
@@ -31,14 +25,12 @@ enum ConsoleMatrixDisplayError {
     ColorNotFound(ColorId),
 }
 
-impl<'a, const X: usize, const Y: usize, const N: usize>
-    ConsoleMatrixDisplayImpl<'a, X, Y, N>
-{
+impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
     const PIXEL: &'static str = "●";
     const PIXEL_WIDTH: usize = 2;
 
     #[must_use]
-    pub fn new(colors: &'a [Color; N]) -> Self {
+    pub fn new(colors: &'a [Color]) -> Self {
         execute(Clear(ClearType::All));
         execute(Hide);
         Self { colors }
@@ -68,8 +60,8 @@ impl<'a, const X: usize, const Y: usize, const N: usize>
     }
 }
 
-impl<const X: usize, const Y: usize, const N: usize> MatrixDisplay<X, Y>
-    for ConsoleMatrixDisplayImpl<'_, X, Y, N>
+impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
+    for ConsoleMatrixDisplayImpl<'_, X, Y>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         let centered_position = Self::center_position();

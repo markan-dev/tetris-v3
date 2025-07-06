@@ -4,8 +4,7 @@ use crate::features::bitmap::block::FilledBlockBitmaps;
 use crate::features::bitmap::options::Alignment::Center;
 use crate::features::bitmap::options::FillType;
 use crate::features::bitmap::options::Location::Align;
-use crate::range_for;
-use crate::ui::ColorId;
+use crate::{ColorId, range_for};
 
 #[derive(Debug, Clone)]
 pub struct CenteredBlockBitmaps<

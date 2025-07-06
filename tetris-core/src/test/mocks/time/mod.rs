@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use tetris_core::ui::Time;
+use crate::Time;
 
 #[derive(Debug, Clone)]
 pub struct TimeMock {

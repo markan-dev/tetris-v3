@@ -1,6 +1,5 @@
-use crate::bitmap;
 use crate::features::bitmap::digits::DigitBitmaps;
-use crate::ui::ColorId;
+use crate::{ColorId, bitmap};
 
 pub const DIGITS_3_5: DigitBitmaps<3, 5> = DigitBitmaps::new(
     ColorId(3),
