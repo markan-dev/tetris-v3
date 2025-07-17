@@ -1,8 +1,22 @@
 # GameState in GameImpl
 
-# Points()
-
 # MatrixUiImpl
+
+- proc_macro! Observable
+- Observable.reset()
+- struct App -> play()
+- Observable::default()
+- Keyboard -> EventEmitter -> /core
+- CONTROLS: (KeyCode, Event) -> config + match
+- trait EventReader
+- macro_rules!() for2d
+- Bitmap.filled() -> filled_with().with()
+- Ui<State>
+- Bitmap -> /ui
+- tetris-matrix-ui -> matrix-ui
+- layers: \[Bitmap]
+- renderers: \[Renderer]
+- DoubleBuf
 
 # Bitmap.with_text()
 
