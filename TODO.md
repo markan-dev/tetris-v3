@@ -4,8 +4,8 @@
 
 - proc_macro! Observable
 - Observable.reset()
-- struct App -> play()
 - Observable::default()
+- struct App -> play()
 - Keyboard -> EventEmitter -> /core
 - CONTROLS: (KeyCode, Event) -> config + match
 - trait EventReader
