@@ -7,23 +7,20 @@ use crate::features::bitmap::options::Location::Align;
 use crate::{ColorId, range_for};
 
 #[derive(Debug, Clone)]
-pub struct CenteredBlockBitmaps<
-    const BMP_X: usize,
-    const BMP_Y: usize,
-    const BMP_C: usize,
-> {
-    bitmaps: [Bitmap<BMP_X, BMP_Y>; BMP_C],
+pub struct CenteredBlockBitmaps<const X: usize, const Y: usize, const C: usize>
+{
+    bitmaps: [Bitmap<X, Y>; C],
 }
 
-impl<const BMP_X: usize, const BMP_Y: usize, const BMP_C: usize>
-    CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>
+impl<const X: usize, const Y: usize, const C: usize>
+    CenteredBlockBitmaps<X, Y, C>
 {
     #[must_use]
-    pub const fn new<const FILLED_S: usize>(
-        filled_blocks: &FilledBlockBitmaps<FILLED_S, BMP_C>,
+    pub const fn new<const FILLED_BMP_S: usize>(
+        filled_blocks: &FilledBlockBitmaps<FILLED_BMP_S, C>,
     ) -> Self {
-        let mut bitmaps = [Bitmap::EMPTY; BMP_C];
-        range_for!(i in 0..BMP_C => {
+        let mut bitmaps = [Bitmap::EMPTY; C];
+        range_for!(i in 0..C => {
             let block_bitmap = &filled_blocks.get(BlockId(i), 0).bitmap;
             bitmaps[i] = bitmaps[i]
                 .cloned()
@@ -34,7 +31,7 @@ impl<const BMP_X: usize, const BMP_Y: usize, const BMP_C: usize>
     }
 
     #[must_use]
-    pub const fn get(&self, id: BlockId) -> &Bitmap<BMP_X, BMP_Y> {
+    pub const fn get(&self, id: BlockId) -> &Bitmap<X, Y> {
         &self.bitmaps[id.0]
     }
 }
