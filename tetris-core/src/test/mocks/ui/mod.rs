@@ -14,9 +14,7 @@ impl UiMock {
 }
 
 impl Ui for UiMock {
-    fn render(&mut self, _state: &GameState2, _delta: Duration) {
-        todo!()
-    }
+    fn render(&mut self, _state: &GameState2, _delta: Duration) {}
 
     fn lines_anim_active(&self) -> bool {
         false
