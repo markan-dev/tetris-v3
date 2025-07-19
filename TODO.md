@@ -1,4 +1,3 @@
-- move TickTimer out of components
 - remove Board
 
 - proc_macro! Observable

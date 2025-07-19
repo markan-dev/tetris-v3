@@ -3,10 +3,8 @@ mod event_emitter;
 mod matrix_display;
 mod time;
 
-use std::time::Duration;
-
+use tetris_backend::core::App;
 use tetris_backend::core::game::GameOptions;
-use tetris_backend::core::{App, TickTimer};
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,
@@ -54,7 +52,6 @@ fn main() {
         level_computer: &LEVEL_COMPUTER,
         score_computer: &mut score_computer,
         tick_duration_coputer: &TICK_DURATION_COMPUTER,
-        tick_timer: TickTimer::new(Duration::ZERO),
     };
 
     let mut game: GameImpl<
