@@ -7,7 +7,6 @@ mod cow;
 mod event;
 mod event_emitter;
 mod observable;
-mod range_for;
 mod rect_i;
 mod rect_u;
 mod score_computer;

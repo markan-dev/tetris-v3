@@ -1,5 +1,3 @@
-- Bitmap.filled() -> filled_with().with()
-- macro_rules!() for2d
 - move TickTimer out of components
 - remove Board
 
