@@ -326,6 +326,7 @@ impl<
     }
 
     fn process(&mut self, delta: Duration) {
+        self.state.reset();
         if *self.state.status.get() == GameStatus::Active {
             for _ in 0..self.cp.tick_timer.tick_count(delta) {
                 self.perform_soft_drop();

@@ -49,4 +49,19 @@ impl<
             can_hold: Observable::new(true),
         }
     }
+
+    pub const fn reset(&mut self) {
+        self.status.reset();
+        self.hold_block.reset();
+        self.level.reset();
+        self.score.reset();
+        self.board.reset();
+        self.falling_block.reset();
+        self.ghost_block_offset.reset();
+        self.blocks_queue.reset();
+        self.points.reset();
+        self.lines.reset();
+        self.line_indices.reset();
+        self.can_hold.reset();
+    }
 }
