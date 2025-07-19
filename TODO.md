@@ -1,18 +1,10 @@
-# GameImpl
-
-- remove Board
+- Console -> Terminal
+- Bitmap.filled() -> filled_with().with()
+- macro_rules!() for2d
 - move TickTimer out of components
-
-# MatrixUiImpl
+- remove Board
 
 - proc_macro! Observable
-- CONTROLS: (KeyCode, Event) -> config + match
-- trait EventReader
-- macro_rules!() for2d
-- Bitmap.filled() -> filled_with().with()
-- Ui<State>
-- Bitmap -> /ui
-- tetris-matrix-ui -> matrix-ui
 - layers: \[Bitmap]
 - renderers: \[Renderer]
 - DoubleBuf
