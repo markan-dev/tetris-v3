@@ -13,22 +13,20 @@ enum TimeError {
 #[derive(Debug, Clone)]
 pub struct ConsoleTimeImpl {
     last_update_time: SystemTime,
-    time_getter: fn() -> SystemTime,
 }
 
 impl ConsoleTimeImpl {
     #[must_use]
-    pub fn new(time_getter: fn() -> SystemTime) -> Self {
+    pub fn new() -> Self {
         Self {
-            last_update_time: time_getter(),
-            time_getter,
+            last_update_time: SystemTime::now(),
         }
     }
 }
 
 impl Time for ConsoleTimeImpl {
     fn elapsed_time(&mut self) -> Duration {
-        let new_time = (self.time_getter)();
+        let new_time = SystemTime::now();
         let time_elapsed = new_time
             .duration_since(self.last_update_time)
             .map_err(TimeError::BadTime)

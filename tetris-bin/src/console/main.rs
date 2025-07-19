@@ -3,7 +3,7 @@ mod event_emitter;
 mod matrix_display;
 mod time;
 
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
 
 use tetris_backend::core::game::GameOptions;
 use tetris_backend::core::{App, TickTimer};
@@ -40,7 +40,7 @@ fn main() {
     let mut emitter = ConsoleEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
     let mut display =
         ConsoleMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut time = ConsoleTimeImpl::new(SystemTime::now);
+    let mut time = ConsoleTimeImpl::new();
     let mut rng = rand::rng();
 
     let mut board = BoardImpl::<BOARD_X, BOARD_Y>::new();
