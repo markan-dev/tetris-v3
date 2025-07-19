@@ -11,19 +11,27 @@ use tetris_backend::score_computer::{
 };
 use tetris_matrix_ui::crossterm::event::KeyCode;
 
-pub const CONTROLS: [(KeyCode, GameEvent); 11] = [
-    (KeyCode::Left, GameEvent::Move(-1)),
-    (KeyCode::Down, GameEvent::SoftDrop),
-    (KeyCode::Right, GameEvent::Move(1)),
-    (KeyCode::Up, GameEvent::Rotate(1)),
-    (KeyCode::Char('z'), GameEvent::Rotate(-1)),
-    (KeyCode::Char('x'), GameEvent::HardDrop(false)),
-    (KeyCode::Char(' '), GameEvent::HardDrop(true)),
-    (KeyCode::Char('c'), GameEvent::Hold),
-    (KeyCode::Enter, GameEvent::Play),
-    (KeyCode::Char('p'), GameEvent::Pause),
-    (KeyCode::Esc, GameEvent::Quit),
-];
+use crate::event_emitter::EventEmitterConfig;
+
+pub const EVENT_EMITTER_CONFIG: EventEmitterConfig = EventEmitterConfig {
+    controls: |key_code| {
+        Some(match key_code {
+            KeyCode::Left => GameEvent::Move(-1),
+            KeyCode::Down => GameEvent::SoftDrop,
+            KeyCode::Right => GameEvent::Move(1),
+            KeyCode::Up => GameEvent::Rotate(1),
+            KeyCode::Char('z') => GameEvent::Rotate(-1),
+            KeyCode::Char('x') => GameEvent::HardDrop(false),
+            KeyCode::Char(' ') => GameEvent::HardDrop(true),
+            KeyCode::Char('c') => GameEvent::Hold,
+            KeyCode::Enter => GameEvent::Play,
+            KeyCode::Char('p') => GameEvent::Pause,
+            KeyCode::Esc => GameEvent::Quit,
+            _ => return None,
+        })
+    },
+    pool_duration: Duration::from_millis(8),
+};
 
 pub const BOARD_X: usize = 10;
 pub const BOARD_Y: usize = 21;

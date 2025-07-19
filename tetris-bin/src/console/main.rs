@@ -22,14 +22,14 @@ use crate::config::game::{
     BLOCK_QUEUE_L,
     BOARD_X,
     BOARD_Y,
-    CONTROLS,
+    EVENT_EMITTER_CONFIG,
     GAME_CONFIG,
     LEVEL_COMPUTER,
     MAX_POINTS_C,
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
 };
-use crate::config::ui::COLORS;
+use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y};
 use crate::event_emitter::ConsoleEventEmitterImpl;
 use crate::matrix_display::ConsoleMatrixDisplayImpl;
 use crate::time::ConsoleTimeImpl;
@@ -37,8 +37,9 @@ use crate::time::ConsoleTimeImpl;
 fn main() {
     let game_options = GameOptions { initial_level: 1 };
 
-    let mut emitter = ConsoleEventEmitterImpl::new(&CONTROLS);
-    let mut display = ConsoleMatrixDisplayImpl::<64, 64>::new(&COLORS);
+    let mut emitter = ConsoleEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
+    let mut display =
+        ConsoleMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
     let mut time = ConsoleTimeImpl::new(SystemTime::now);
     let mut rng = rand::rng();
 
@@ -64,6 +65,7 @@ fn main() {
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
     > = GameImpl::new(&GAME_CONFIG, game_options, components);
+
     let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
 
     app.play();
