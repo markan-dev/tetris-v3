@@ -2,20 +2,33 @@ use crate::game::{Game, GameStats, GameStatus};
 use crate::ui::Ui;
 use crate::{GameEvent, Keyboard, Time};
 
-pub struct App<'a> {
+pub struct App<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+> {
     time: &'a mut dyn Time,
     keyboard: &'a mut dyn Keyboard,
-    game: &'a mut dyn Game,
-    ui: &'a mut dyn Ui,
+    game: &'a mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
 }
 
-impl<'a> App<'a> {
+impl<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+> App<'a, BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+{
     #[must_use]
     pub fn new(
         time: &'a mut dyn Time,
         keyboard: &'a mut dyn Keyboard,
-        game: &'a mut dyn Game,
-        ui: &'a mut dyn Ui,
+        game: &'a mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> Self {
         Self {
             time,
@@ -31,7 +44,7 @@ impl<'a> App<'a> {
             let state = self.game.state();
             self.ui.render(state, delta_time);
             if let Some(action) = self.keyboard.pool_event() {
-                match (action, &state.status) {
+                match (action, state.status.get()) {
                     (GameEvent::Quit, _) => break,
                     (GameEvent::Play, GameStatus::Initialized) => {
                         self.game.play();
@@ -42,18 +55,18 @@ impl<'a> App<'a> {
                     (GameEvent::Pause, GameStatus::Paused) => {
                         self.game.resume();
                     }
-                    (action, GameStatus::Active) => {
-                        if !self.ui.lines_anim_active() {
-                            match action {
-                                GameEvent::Move(by) => self.game.move_by(by),
-                                GameEvent::Rotate(by) => self.game.rotate(by),
-                                GameEvent::HardDrop(lock) => {
-                                    self.game.hard_drop(lock);
-                                }
-                                GameEvent::SoftDrop => self.game.soft_drop(),
-                                GameEvent::Hold => self.game.hold(),
-                                _ => (),
+                    (action, GameStatus::Active)
+                        if !self.ui.lines_anim_active() =>
+                    {
+                        match action {
+                            GameEvent::Move(by) => self.game.move_x(by),
+                            GameEvent::Rotate(by) => self.game.rotate(by),
+                            GameEvent::HardDrop(lock) => {
+                                self.game.hard_drop(lock);
                             }
+                            GameEvent::SoftDrop => self.game.soft_drop(),
+                            GameEvent::Hold => self.game.hold(),
+                            _ => (),
                         }
                     }
                     _ => (),
@@ -265,7 +278,7 @@ mod tests {
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
         let mut keyboard = KeyboardMock::new(input_actions, GameEvent::Quit);
-        let mut game = GameMock::<32>::new(end_after);
+        let mut game = GameMock::<0, 0, 0, 0, 32>::new(end_after);
         let mut ui = UiMock::new();
 
         let mut controller =

@@ -5,11 +5,11 @@ use arrayvec::ArrayVec;
 pub use points::*;
 pub use scored_action::*;
 
-pub trait ScoreComputer<const MAX_SCORED_ACTIONS: usize> {
+pub trait ScoreComputer<const MAX_POINTS_C: usize> {
     fn compute(
         &mut self,
         scored_actions: &[ScoredAction],
         level: u64,
         lines: Option<u8>,
-    ) -> ArrayVec<Points, MAX_SCORED_ACTIONS>;
+    ) -> ArrayVec<Points, MAX_POINTS_C>;
 }

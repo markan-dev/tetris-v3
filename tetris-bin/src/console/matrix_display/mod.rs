@@ -27,7 +27,7 @@ enum ConsoleMatrixDisplayError {
 
 impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
     const PIXEL: &'static str = "●";
-    const PIXEL_WIDTH: usize = 2;
+    const PIXEL_X: usize = 2;
 
     #[must_use]
     pub fn new(colors: &'a [Color]) -> Self {
@@ -49,8 +49,8 @@ impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
         let (x, y) = terminal::size()
             .map_err(ConsoleMatrixDisplayError::Io)
             .unwrap();
-        let centered_x = Self::centered_position(X * Self::PIXEL_WIDTH, x);
-        let centered_y = Self::centered_position(Y * Self::PIXEL_WIDTH, y);
+        let centered_x = Self::centered_position(X * Self::PIXEL_X, x);
+        let centered_y = Self::centered_position(Y, y);
         Vec2U::new(centered_x, centered_y)
     }
 

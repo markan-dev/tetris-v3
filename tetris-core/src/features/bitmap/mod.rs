@@ -1,12 +1,10 @@
-#[cfg(any(feature = "block", test))]
-pub mod block;
-
 mod buffer;
 mod positioned;
 
 pub use buffer::*;
 pub use positioned::*;
 
+pub mod block;
 pub mod digits;
 pub mod font;
 pub mod options;

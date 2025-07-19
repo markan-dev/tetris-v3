@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use tetris_core::game::GameState2;
+use tetris_core::game::GameState;
 use tetris_core::ui::Ui;
 
 use crate::MatrixDisplay;
@@ -20,14 +20,25 @@ impl<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize>
     }
 }
 
-impl<const DISPLAY_X: usize, const DISPLAY_Y: usize> Ui
+impl<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+> Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
     for MatrixUiImpl<'_, DISPLAY_X, DISPLAY_Y>
 {
-    fn render(&mut self, state: &GameState2, delta: Duration) {
+    fn render(
+        &mut self,
+        state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        delta: Duration,
+    ) {
         todo!()
     }
 
     fn lines_anim_active(&self) -> bool {
-        todo!()
+        false
     }
 }

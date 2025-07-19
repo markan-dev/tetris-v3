@@ -1,6 +1,7 @@
 use rand::RngCore;
 use rand::prelude::SliceRandom;
 use tetris_core::block::{BlockId, BlocksBag};
+use tetris_core::utils;
 
 pub struct BlocksBagImpl<'a, const N: usize> {
     rng: &'a mut dyn RngCore,
@@ -12,12 +13,11 @@ impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     #[must_use]
     pub fn new(rng: &'a mut dyn RngCore) -> Self {
         let mut i = 0;
-        let ids = [(); N].map(move |()| {
+        let ids = utils::from_fn(move || {
             let elem = i;
             i += 1;
             elem
         });
-
         Self { rng, ids, index: 0 }
     }
 }
@@ -55,7 +55,7 @@ mod tests {
         let mut rng = StepRng::new(0, 0);
         let mut bag = BlocksBagImpl::<7>::new(&mut rng);
 
-        let actual = [(); 7].map(|()| bag.next());
+        let actual = utils::from_fn(|| bag.next());
 
         assert_eq!(actual, expected);
     }

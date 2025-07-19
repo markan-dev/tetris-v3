@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use tetris_backend::core::features::block::{BlockPoints, BlockShape};
+use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::{GameEvent, Vec2I, points};
 use tetris_backend::game::GameConfig;
 use tetris_backend::score_computer::{
@@ -30,6 +30,7 @@ pub const BOARD_Y: usize = 21;
 pub const BLOCK_QUEUE_L: usize = 3;
 pub const BLOCK_CUBE_C: usize = 4;
 pub const BLOCK_C: usize = 7;
+pub const MAX_POINTS_C: usize = 4;
 
 const BLOCK_SHAPES: [BlockShape<BLOCK_CUBE_C>; BLOCK_C] = [
     BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2I::RIGHT),

@@ -16,7 +16,6 @@ arrayvec.workspace = true
 
 [features]
 bitmap = []
-block = []
 macros = []
 
 [dev-dependencies]

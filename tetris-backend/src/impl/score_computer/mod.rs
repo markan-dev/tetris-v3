@@ -8,15 +8,13 @@ use crate::score_computer::{
 };
 
 #[derive(Debug, Clone)]
-pub struct ScoreComputerImpl<'a, const MAX_SCORED_ACTIONS: usize> {
+pub struct ScoreComputerImpl<'a, const MAX_POINTS_C: usize> {
     config: &'a ScoreComputerConfig,
     line_combo: u64,
     back_to_back_combo: u64,
 }
 
-impl<'a, const MAX_SCORED_ACTIONS: usize>
-    ScoreComputerImpl<'a, MAX_SCORED_ACTIONS>
-{
+impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
     #[must_use]
     pub const fn new(config: &'a ScoreComputerConfig) -> Self {
         Self {
@@ -63,7 +61,7 @@ impl<'a, const MAX_SCORED_ACTIONS: usize>
         &self,
         actions: &[ScoredAction],
         lines: Option<u8>,
-    ) -> ArrayVec<Cow<'a, ScoredActionConfig>, MAX_SCORED_ACTIONS> {
+    ) -> ArrayVec<Cow<'a, ScoredActionConfig>, MAX_POINTS_C> {
         actions
             .iter()
             .filter_map(|a| self.action_config(*a, lines.unwrap_or(0)))
@@ -151,15 +149,15 @@ impl<'a, const MAX_SCORED_ACTIONS: usize>
     }
 }
 
-impl<const MAX_SCORED_ACTIONS: usize> ScoreComputer<MAX_SCORED_ACTIONS>
-    for ScoreComputerImpl<'_, MAX_SCORED_ACTIONS>
+impl<const MAX_POINTS_C: usize> ScoreComputer<MAX_POINTS_C>
+    for ScoreComputerImpl<'_, MAX_POINTS_C>
 {
     fn compute(
         &mut self,
         actions: &[ScoredAction],
         level: u64,
         lines: Option<u8>,
-    ) -> ArrayVec<Points, MAX_SCORED_ACTIONS> {
+    ) -> ArrayVec<Points, MAX_POINTS_C> {
         let combo_count = self.combo_count(lines);
         let mut action_configs = self.action_configs(actions, lines);
         if combo_count > 1 {

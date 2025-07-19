@@ -1,4 +1,4 @@
-use crate::game::GameState2;
+use crate::game::GameState;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameStats {
@@ -13,8 +13,17 @@ impl GameStats {
     }
 }
 
-impl From<&GameState2> for GameStats {
-    fn from(value: &GameState2) -> Self {
-        Self::new(value.level, value.score)
+impl<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+> From<&GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>>
+    for GameStats
+{
+    fn from(
+        value: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    ) -> Self {
+        Self::new(*value.level.get(), *value.score.get())
     }
 }

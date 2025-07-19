@@ -1,8 +1,52 @@
+use arrayvec::ArrayVec;
+
+use crate::block::{BlockId, FallingBlock};
 use crate::game::GameStatus;
+use crate::{Observable, Points};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct GameState2 {
-    pub status: GameStatus,
-    pub level: u64,
-    pub score: u64,
+pub struct GameState<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+> {
+    pub status: Observable<GameStatus>,
+    pub hold_block: Observable<Option<BlockId>>,
+    pub board: Observable<[[Option<BlockId>; BOARD_X]; BOARD_Y]>,
+    pub falling_block: Observable<FallingBlock>,
+    pub ghost_block_offset: Observable<u8>,
+    pub blocks_queue: Observable<[BlockId; BLOCK_QUEUE_L]>,
+    pub points: Observable<ArrayVec<Points, MAX_POINTS_C>>,
+    pub score: Observable<u64>,
+    pub level: Observable<u64>,
+    pub lines: Observable<u64>,
+    pub line_indices: Observable<ArrayVec<usize, BOARD_Y>>,
+    pub can_hold: Observable<bool>,
+}
+
+impl<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+> GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+{
+    #[must_use]
+    pub fn new(level: u64, blocks_queue: [BlockId; BLOCK_QUEUE_L]) -> Self {
+        Self {
+            status: Observable::default(),
+            hold_block: Observable::default(),
+            level: Observable::new(level),
+            score: Observable::default(),
+            board: Observable::new([[None; BOARD_X]; BOARD_Y]),
+            falling_block: Observable::default(),
+            ghost_block_offset: Observable::default(),
+            blocks_queue: Observable::new(blocks_queue),
+            points: Observable::default(),
+            lines: Observable::default(),
+            line_indices: Observable::default(),
+            can_hold: Observable::new(true),
+        }
+    }
 }

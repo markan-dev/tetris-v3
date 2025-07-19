@@ -8,7 +8,7 @@ pub struct BlockPoints<const CUBE_C: usize, const BLOCK_C: usize> {
     points: [[[Vec2I; CUBE_C]; ROTATION_C]; BLOCK_C],
 }
 
-const fn rotate<const N: usize>(
+const fn rotate_points<const N: usize>(
     mut points: [Vec2I; N],
     offset: Vec2I,
 ) -> [Vec2I; N] {
@@ -26,7 +26,7 @@ impl<const CUBE_C: usize, const BLOCK_C: usize> BlockPoints<CUBE_C, BLOCK_C> {
             let mut shape_points = shapes[i].points;
             points[i][0] = shape_points;
             range_for!(rotation in 1..ROTATION_C => {
-                shape_points = rotate(shape_points, shapes[i].rotation_offset);
+                shape_points = rotate_points(shape_points, shapes[i].rotation_offset);
                 points[i][rotation] = shape_points;
             });
         });

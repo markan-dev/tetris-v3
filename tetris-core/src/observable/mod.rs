@@ -23,19 +23,35 @@ impl<T> Observable<T> {
         }
     }
 
-    pub fn obeserve(&mut self) -> Option<&T> {
-        let value = self.changed.then_some(&self.value);
-        self.changed = false;
-        value
+    pub const fn changed(&self) -> bool {
+        self.changed
     }
 
-    pub const fn get(&mut self) -> &T {
+    pub const fn get(&self) -> &T {
         &self.value
+    }
+
+    pub const fn get_mut(&mut self) -> &mut T {
+        self.changed = true;
+        &mut self.value
     }
 
     pub fn set(&mut self, value: T) {
         self.value = value;
         self.changed = true;
+    }
+
+    pub const fn reset(&mut self) {
+        self.changed = false;
+    }
+}
+
+impl<T> Default for Observable<T>
+where
+    T: Default,
+{
+    fn default() -> Self {
+        Self::new(T::default())
     }
 }
 

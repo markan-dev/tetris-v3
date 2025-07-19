@@ -1,8 +1,18 @@
 use core::time::Duration;
 
-use crate::game::GameState2;
+use crate::game::GameState;
 
-pub trait Ui {
-    fn render(&mut self, state: &GameState2, delta: Duration);
+pub trait Ui<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+>
+{
+    fn render(
+        &mut self,
+        state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        delta: Duration,
+    );
     fn lines_anim_active(&self) -> bool;
 }

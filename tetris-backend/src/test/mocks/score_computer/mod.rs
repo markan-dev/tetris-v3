@@ -17,7 +17,7 @@ impl Default for ScoreComputerMock {
     }
 }
 
-impl<const MAX_SCORED_ACTIONS: usize> ScoreComputer<MAX_SCORED_ACTIONS>
+impl<const MAX_POINTS_C: usize> ScoreComputer<MAX_POINTS_C>
     for ScoreComputerMock
 {
     fn compute(
@@ -25,7 +25,7 @@ impl<const MAX_SCORED_ACTIONS: usize> ScoreComputer<MAX_SCORED_ACTIONS>
         _actions: &[ScoredAction],
         _level: u64,
         _lines: Option<u8>,
-    ) -> ArrayVec<Points, MAX_SCORED_ACTIONS> {
+    ) -> ArrayVec<Points, MAX_POINTS_C> {
         ArrayVec::new()
     }
 }

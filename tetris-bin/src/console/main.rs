@@ -3,10 +3,11 @@ mod keyboard;
 mod matrix_display;
 mod time;
 
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
-use tetris_backend::core::App;
-use tetris_backend::game::{GameComponents, GameOptions};
+use tetris_backend::core::game::GameOptions;
+use tetris_backend::core::{App, TickTimer};
+use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,
     BoardImpl,
@@ -24,6 +25,7 @@ use crate::config::game::{
     CONTROLS,
     GAME_CONFIG,
     LEVEL_COMPUTER,
+    MAX_POINTS_C,
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
 };
@@ -33,10 +35,7 @@ use crate::matrix_display::ConsoleMatrixDisplayImpl;
 use crate::time::ConsoleTimeImpl;
 
 fn main() {
-    let game_options = GameOptions {
-        initial_level: 1,
-        ghost_enabled: true,
-    };
+    let game_options = GameOptions { initial_level: 1 };
 
     let mut keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
     let mut display = ConsoleMatrixDisplayImpl::<64, 64>::new(&COLORS);
@@ -54,6 +53,7 @@ fn main() {
         level_computer: &LEVEL_COMPUTER,
         score_computer: &mut score_computer,
         tick_duration_coputer: &TICK_DURATION_COMPUTER,
+        tick_timer: TickTimer::new(Duration::ZERO),
     };
 
     let mut game: GameImpl<
@@ -62,6 +62,7 @@ fn main() {
         BOARD_X,
         BOARD_Y,
         BLOCK_QUEUE_L,
+        MAX_POINTS_C,
     > = GameImpl::new(&GAME_CONFIG, game_options, components);
     let mut app = App::new(&mut time, &mut keyboard, &mut game, &mut ui);
 

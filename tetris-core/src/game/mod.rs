@@ -1,16 +1,26 @@
+mod options;
 mod state;
 mod stats;
 mod status;
 
 use core::time::Duration;
 
+pub use options::*;
 pub use state::*;
 pub use stats::*;
 pub use status::*;
 
-pub trait Game {
-    fn state(&self) -> &GameState2;
-    fn move_by(&mut self, by: i16);
+pub trait Game<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+>
+{
+    fn state(
+        &self,
+    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    fn move_x(&mut self, by: i16);
     fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);
     fn soft_drop(&mut self);
