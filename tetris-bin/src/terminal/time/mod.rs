@@ -11,11 +11,11 @@ enum TimeError {
 }
 
 #[derive(Debug, Clone)]
-pub struct ConsoleTimeImpl {
+pub struct TerminalTimeImpl {
     last_update_time: SystemTime,
 }
 
-impl ConsoleTimeImpl {
+impl TerminalTimeImpl {
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -24,7 +24,7 @@ impl ConsoleTimeImpl {
     }
 }
 
-impl Time for ConsoleTimeImpl {
+impl Time for TerminalTimeImpl {
     fn elapsed_time(&mut self) -> Duration {
         let new_time = SystemTime::now();
         let time_elapsed = new_time

@@ -12,16 +12,16 @@
 
 ## Running
 
-To run on `esp32`, use the following command:
+To run it on `esp32`, use the following command:
 
 ```bash
 cargo run --release
 ```
 
-To run on `console`, use this command:
+To run it in `terminal`, use this command:
 
 ```bash
-cargo run --bin console --release
+cargo run --bin terminal --release
 ```
 
 ## License

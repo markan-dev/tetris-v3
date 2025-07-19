@@ -15,21 +15,21 @@ use tetris_matrix_ui::crossterm::terminal::{
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct ConsoleEventEmitterImpl<'a> {
+pub struct TerminalEventEmitterImpl<'a> {
     config: &'a EventEmitterConfig,
 }
 
 #[derive(Error, Debug)]
-enum ConsoleEventEmitterError {
+enum TerminalEventEmitterError {
     #[error(transparent)]
     Io(#[from] io::Error),
 }
 
-impl<'a> ConsoleEventEmitterImpl<'a> {
+impl<'a> TerminalEventEmitterImpl<'a> {
     #[must_use]
     pub fn new(config: &'a EventEmitterConfig) -> Self {
         enable_raw_mode()
-            .map_err(ConsoleEventEmitterError::Io)
+            .map_err(TerminalEventEmitterError::Io)
             .unwrap();
         Self { config }
     }
@@ -44,7 +44,7 @@ impl<'a> ConsoleEventEmitterImpl<'a> {
             Event::Resize(..) => {
                 io::stdout()
                     .execute(Clear(ClearType::All))
-                    .map_err(ConsoleEventEmitterError::Io)
+                    .map_err(TerminalEventEmitterError::Io)
                     .unwrap();
             }
             _ => (),
@@ -53,18 +53,18 @@ impl<'a> ConsoleEventEmitterImpl<'a> {
     }
 }
 
-impl Drop for ConsoleEventEmitterImpl<'_> {
+impl Drop for TerminalEventEmitterImpl<'_> {
     fn drop(&mut self) {
         disable_raw_mode()
-            .map_err(ConsoleEventEmitterError::Io)
+            .map_err(TerminalEventEmitterError::Io)
             .unwrap();
     }
 }
 
-impl EventEmitter for ConsoleEventEmitterImpl<'_> {
+impl EventEmitter for TerminalEventEmitterImpl<'_> {
     fn pool(&mut self) -> Option<GameEvent> {
         event::poll(self.config.pool_duration)
-            .map_err(ConsoleEventEmitterError::Io)
+            .map_err(TerminalEventEmitterError::Io)
             .unwrap()
             .then(Self::read_key)?
             .and_then(|key| (self.config.controls)(key))

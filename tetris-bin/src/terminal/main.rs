@@ -30,17 +30,17 @@ use crate::config::game::{
     TICK_DURATION_COMPUTER,
 };
 use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y};
-use crate::event_emitter::ConsoleEventEmitterImpl;
-use crate::matrix_display::ConsoleMatrixDisplayImpl;
-use crate::time::ConsoleTimeImpl;
+use crate::event_emitter::TerminalEventEmitterImpl;
+use crate::matrix_display::TerminalMatrixDisplayImpl;
+use crate::time::TerminalTimeImpl;
 
 fn main() {
     let game_options = GameOptions { initial_level: 1 };
 
-    let mut emitter = ConsoleEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
+    let mut emitter = TerminalEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
     let mut display =
-        ConsoleMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut time = ConsoleTimeImpl::new();
+        TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
+    let mut time = TerminalTimeImpl::new();
     let mut rng = rand::rng();
 
     let mut board = BoardImpl::<BOARD_X, BOARD_Y>::new();

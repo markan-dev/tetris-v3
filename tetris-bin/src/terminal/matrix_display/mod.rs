@@ -13,19 +13,19 @@ use tetris_matrix_ui::crossterm::{Command, ExecutableCommand};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct ConsoleMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
+pub struct TerminalMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
     colors: &'a [Color],
 }
 
 #[derive(Error, Debug)]
-enum ConsoleMatrixDisplayError {
+enum TerminalMatrixDisplayError {
     #[error(transparent)]
     Io(#[from] io::Error),
     #[error("Color with id {0:?} not found")]
     ColorNotFound(ColorId),
 }
 
-impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
+impl<'a, const X: usize, const Y: usize> TerminalMatrixDisplayImpl<'a, X, Y> {
     const PIXEL: &'static str = "●";
     const PIXEL_X: usize = 2;
 
@@ -40,14 +40,14 @@ impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
         self.colors
             .get(id.0 as usize)
             .map(|c| Self::PIXEL.with(*c))
-            .ok_or(ConsoleMatrixDisplayError::ColorNotFound(id))
+            .ok_or(TerminalMatrixDisplayError::ColorNotFound(id))
             .unwrap()
     }
 
     #[must_use]
     fn center_position() -> Vec2U {
         let (x, y) = terminal::size()
-            .map_err(ConsoleMatrixDisplayError::Io)
+            .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
         let centered_x = Self::centered_position(X * Self::PIXEL_X, x);
         let centered_y = Self::centered_position(Y, y);
@@ -61,7 +61,7 @@ impl<'a, const X: usize, const Y: usize> ConsoleMatrixDisplayImpl<'a, X, Y> {
 }
 
 impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
-    for ConsoleMatrixDisplayImpl<'_, X, Y>
+    for TerminalMatrixDisplayImpl<'_, X, Y>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         let centered_position = Self::center_position();
@@ -72,19 +72,19 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
             execute(MoveTo(position.x as u16, position.y as u16));
             for color in row {
                 write!(lock, "{} ", self.colored_pixel(*color))
-                    .map_err(ConsoleMatrixDisplayError::Io)
+                    .map_err(TerminalMatrixDisplayError::Io)
                     .unwrap();
             }
         }
         writeln!(lock, "\r")
-            .map_err(ConsoleMatrixDisplayError::Io)
+            .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
     }
 }
 
 #[cfg(not(debug_assertions))]
 impl<const X: usize, const Y: usize, const N: usize> Drop
-    for ConsoleMatrixDisplayImpl<'_, X, Y, N>
+    for TerminalMatrixDisplayImpl<'_, X, Y, N>
 {
     fn drop(&mut self) {
         execute(Clear(ClearType::All));
@@ -96,6 +96,6 @@ impl<const X: usize, const Y: usize, const N: usize> Drop
 fn execute(command: impl Command) {
     io::stdout()
         .execute(command)
-        .map_err(ConsoleMatrixDisplayError::Io)
+        .map_err(TerminalMatrixDisplayError::Io)
         .unwrap();
 }

@@ -1,6 +1,6 @@
 [[bin]]
-name = "console"
-path = "src/console/main.rs"
+name = "terminal"
+path = "src/terminal/main.rs"
 
 [[bin]]
 name = "esp32"

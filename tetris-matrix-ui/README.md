@@ -2,7 +2,7 @@
 
 ## Overview
 
-**tetris-matrix-ui** is a `UI` implementation for `Tetris` designed for a `64x64 LED matrix` or a `console` (primarily for testing purposes).
+**tetris-matrix-ui** is a `UI` implementation for `Tetris` designed for a `64x64 LED matrix` or a `terminal` (primarily for testing purposes).
 
 > **Warning** This project is currently under development.
 
