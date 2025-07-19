@@ -32,6 +32,7 @@ impl<'a> App<'a> {
             self.ui.render(state, delta_time);
             if let Some(action) = self.keyboard.pool_event() {
                 match (action, &state.status) {
+                    (GameEvent::Quit, _) => break,
                     (GameEvent::Play, GameStatus::Initialized) => {
                         self.game.play();
                     }
@@ -55,7 +56,6 @@ impl<'a> App<'a> {
                             }
                         }
                     }
-                    (GameEvent::Quit, _) => break,
                     _ => (),
                 }
             }
