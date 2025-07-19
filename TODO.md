@@ -1,12 +1,11 @@
-# GameState in GameImpl
+# GameImpl
+
+- remove Board
+- move TickTimer out of components
 
 # MatrixUiImpl
 
 - proc_macro! Observable
-- Observable.reset()
-- Observable::default()
-- struct App -> play()
-- Keyboard -> EventEmitter -> /core
 - CONTROLS: (KeyCode, Event) -> config + match
 - trait EventReader
 - macro_rules!() for2d
@@ -32,7 +31,7 @@
 
 # LedMatrixImpl
 
-# ButtonMatrixKeyboardImpl
+# ButtonMatrixEventEmitterImpl
 
 # Sound
 

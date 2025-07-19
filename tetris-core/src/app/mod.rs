@@ -1,6 +1,6 @@
 use crate::game::{Game, GameStats, GameStatus};
 use crate::ui::Ui;
-use crate::{GameEvent, Keyboard, Time};
+use crate::{EventEmitter, GameEvent, Time};
 
 pub struct App<
     'a,
@@ -10,7 +10,7 @@ pub struct App<
     const MAX_POINTS_C: usize,
 > {
     time: &'a mut dyn Time,
-    keyboard: &'a mut dyn Keyboard,
+    event_emitter: &'a mut dyn EventEmitter,
     game: &'a mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
 }
@@ -26,13 +26,13 @@ impl<
     #[must_use]
     pub fn new(
         time: &'a mut dyn Time,
-        keyboard: &'a mut dyn Keyboard,
+        event_emitter: &'a mut dyn EventEmitter,
         game: &'a mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
         ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> Self {
         Self {
             time,
-            keyboard,
+            event_emitter,
             game,
             ui,
         }
@@ -43,7 +43,7 @@ impl<
             let delta_time = self.time.elapsed_time();
             let state = self.game.state();
             self.ui.render(state, delta_time);
-            if let Some(action) = self.keyboard.pool_event() {
+            if let Some(action) = self.event_emitter.pool() {
                 match (action, state.status.get()) {
                     (GameEvent::Quit, _) => break,
                     (GameEvent::Play, GameStatus::Initialized) => {
@@ -86,7 +86,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::test::mocks::{GameMock, KeyboardMock, TimeMock, UiMock};
+    use crate::test::mocks::{EventEmitterMock, GameMock, TimeMock, UiMock};
 
     #[test_case(
         [
@@ -277,13 +277,12 @@ mod tests {
         expected_called_methods: &[&str],
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
-        let mut keyboard = KeyboardMock::new(input_actions, GameEvent::Quit);
+        let mut emitter = EventEmitterMock::new(input_actions, GameEvent::Quit);
         let mut game = GameMock::<0, 0, 0, 0, 32>::new(end_after);
         let mut ui = UiMock::new();
 
-        let mut controller =
-            App::new(&mut time, &mut keyboard, &mut game, &mut ui);
-        controller.play();
+        let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
+        app.play();
 
         assert_eq!(game.called_methods.as_slice(), expected_called_methods);
     }

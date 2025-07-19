@@ -1,7 +1,7 @@
 use core::time::Duration;
 use std::io;
 
-use tetris_backend::core::{GameEvent, Keyboard};
+use tetris_backend::core::{EventEmitter, GameEvent};
 use tetris_matrix_ui::crossterm::ExecutableCommand;
 use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use tetris_matrix_ui::crossterm::terminal::{
@@ -13,20 +13,22 @@ use tetris_matrix_ui::crossterm::terminal::{
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct ConsoleKeyboardImpl<'a, const N: usize> {
+pub struct ConsoleEventEmitterImpl<'a, const N: usize> {
     controls: &'a [(KeyCode, GameEvent); N],
 }
 
 #[derive(Error, Debug)]
-enum ConsoleKeyboardError {
+enum ConsoleEventEmitterError {
     #[error(transparent)]
     Io(#[from] io::Error),
 }
 
-impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
+impl<'a, const N: usize> ConsoleEventEmitterImpl<'a, N> {
     #[must_use]
     pub fn new(controls: &'a [(KeyCode, GameEvent); N]) -> Self {
-        enable_raw_mode().map_err(ConsoleKeyboardError::Io).unwrap();
+        enable_raw_mode()
+            .map_err(ConsoleEventEmitterError::Io)
+            .unwrap();
         Self { controls }
     }
 
@@ -40,7 +42,7 @@ impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
             Event::Resize(..) => {
                 io::stdout()
                     .execute(Clear(ClearType::All))
-                    .map_err(ConsoleKeyboardError::Io)
+                    .map_err(ConsoleEventEmitterError::Io)
                     .unwrap();
             }
             _ => (),
@@ -49,18 +51,18 @@ impl<'a, const N: usize> ConsoleKeyboardImpl<'a, N> {
     }
 }
 
-impl<const N: usize> Drop for ConsoleKeyboardImpl<'_, N> {
+impl<const N: usize> Drop for ConsoleEventEmitterImpl<'_, N> {
     fn drop(&mut self) {
         disable_raw_mode()
-            .map_err(ConsoleKeyboardError::Io)
+            .map_err(ConsoleEventEmitterError::Io)
             .unwrap();
     }
 }
 
-impl<const N: usize> Keyboard for ConsoleKeyboardImpl<'_, N> {
-    fn pool_event(&mut self) -> Option<GameEvent> {
+impl<const N: usize> EventEmitter for ConsoleEventEmitterImpl<'_, N> {
+    fn pool(&mut self) -> Option<GameEvent> {
         event::poll(Duration::from_millis(8))
-            .map_err(ConsoleKeyboardError::Io)
+            .map_err(ConsoleEventEmitterError::Io)
             .unwrap()
             .then(Self::read_key)?
             .and_then(|key| {

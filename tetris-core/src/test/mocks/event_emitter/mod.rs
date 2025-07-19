@@ -1,13 +1,13 @@
-use crate::{GameEvent, Keyboard};
+use crate::{EventEmitter, GameEvent};
 
 #[derive(Debug, Clone)]
-pub struct KeyboardMock<const N: usize> {
+pub struct EventEmitterMock<const N: usize> {
     input_actions: [GameEvent; N],
     index: usize,
     default_action: GameEvent,
 }
 
-impl<const N: usize> KeyboardMock<N> {
+impl<const N: usize> EventEmitterMock<N> {
     #[must_use]
     pub const fn new(
         input_actions: [GameEvent; N],
@@ -21,8 +21,8 @@ impl<const N: usize> KeyboardMock<N> {
     }
 }
 
-impl<const N: usize> Keyboard for KeyboardMock<N> {
-    fn pool_event(&mut self) -> Option<GameEvent> {
+impl<const N: usize> EventEmitter for EventEmitterMock<N> {
+    fn pool(&mut self) -> Option<GameEvent> {
         let key = self.input_actions.get(self.index);
         if key.is_some() {
             self.index += 1;

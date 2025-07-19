@@ -1,5 +1,5 @@
 mod config;
-mod keyboard;
+mod event_emitter;
 mod matrix_display;
 mod time;
 
@@ -30,14 +30,14 @@ use crate::config::game::{
     TICK_DURATION_COMPUTER,
 };
 use crate::config::ui::COLORS;
-use crate::keyboard::ConsoleKeyboardImpl;
+use crate::event_emitter::ConsoleEventEmitterImpl;
 use crate::matrix_display::ConsoleMatrixDisplayImpl;
 use crate::time::ConsoleTimeImpl;
 
 fn main() {
     let game_options = GameOptions { initial_level: 1 };
 
-    let mut keyboard = ConsoleKeyboardImpl::new(&CONTROLS);
+    let mut emitter = ConsoleEventEmitterImpl::new(&CONTROLS);
     let mut display = ConsoleMatrixDisplayImpl::<64, 64>::new(&COLORS);
     let mut time = ConsoleTimeImpl::new(SystemTime::now);
     let mut rng = rand::rng();
@@ -64,7 +64,7 @@ fn main() {
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
     > = GameImpl::new(&GAME_CONFIG, game_options, components);
-    let mut app = App::new(&mut time, &mut keyboard, &mut game, &mut ui);
+    let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
 
     app.play();
 }
