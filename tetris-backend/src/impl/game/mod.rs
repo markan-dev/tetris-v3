@@ -72,7 +72,7 @@ impl<
     }
 
     fn update_tick_duration(&mut self) {
-        let level = *self.state.level.get();
+        let level = self.state.level.get();
         let tick_duration = (self.cp.tick_duration_coputer)(level);
         self.state.timer.duration = tick_duration;
     }
@@ -108,8 +108,8 @@ impl<
     }
 
     const fn cur_block_points(&self) -> &[Vec2I; BLOCK_CUBE_C] {
-        let id = *self.state.cur_block_id.get();
-        let rotation = *self.state.cur_block_rotation.get();
+        let id = self.state.cur_block_id.get();
+        let rotation = self.state.cur_block_rotation.get();
         self.config.block_points.get(id, rotation)
     }
 
@@ -134,9 +134,9 @@ impl<
     }
 
     fn insert_block(&mut self) {
-        let position = *self.state.cur_block_pos.get();
+        let position = self.state.cur_block_pos.get();
         let block = self.cur_block_points().translated(position);
-        let id = *self.state.cur_block_id.get();
+        let id = self.state.cur_block_id.get();
         self.cp.board.insert_block(&block, id);
     }
 
@@ -144,12 +144,12 @@ impl<
         let line_indices = self.cp.board.collapse_lines();
         let line_count = line_indices.len() as u8;
         self.add_points_for_line_clear(line_count);
-        let mut new_lines = *self.state.lines.get();
+        let mut new_lines = self.state.lines.get();
         new_lines += u64::from(line_count);
         self.state.lines.set(new_lines);
         let initial = self.options.initial_level;
         let level = (self.cp.level_computer)(initial, new_lines);
-        if level != *self.state.level.get() {
+        if level != self.state.level.get() {
             self.state.level.set(level);
             self.update_tick_duration();
         }
@@ -192,22 +192,22 @@ impl<
     }
 
     fn can_move_by(&self, by: Vec2I) -> bool {
-        let position = *self.state.cur_block_pos.get();
+        let position = self.state.cur_block_pos.get();
         let translated = self.cur_block_points().translated(position + by);
         self.cp.board.points_valid(&translated)
     }
 
     fn can_rotate(&self, new_rotation: usize) -> bool {
-        let id = *self.state.cur_block_id.get();
-        let position = *self.state.cur_block_pos.get();
-        let rotated = *self.config.block_points.get(id, new_rotation);
+        let id = self.state.cur_block_id.get();
+        let position = self.state.cur_block_pos.get();
+        let rotated = self.config.block_points.get(id, new_rotation);
         let translated = rotated.translated(position);
         self.cp.board.points_valid(&translated)
     }
 
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        let position = *self.state.cur_block_pos.get() + Vec2I::DOWN;
+        let position = self.state.cur_block_pos.get() + Vec2I::DOWN;
         let points = self.cur_block_points();
         let mut points = points.translated(position);
         while self.cp.board.points_valid(&points) {
@@ -218,7 +218,7 @@ impl<
     }
 
     fn add_points(&mut self, actions: &[ScoredAction], lines: Option<u8>) {
-        let level = *self.state.level.get();
+        let level = self.state.level.get();
         let points = self.cp.score_computer.compute(actions, level, lines);
         let score = self.state.score.get();
         let score_delta = points.iter().map(|p| p.value).sum::<u64>();
@@ -235,7 +235,7 @@ impl<
 
     fn perform_soft_drop(&mut self) {
         if self.can_move_by(Vec2I::DOWN) {
-            let new_position = *self.state.cur_block_pos.get() + Vec2I::DOWN;
+            let new_position = self.state.cur_block_pos.get() + Vec2I::DOWN;
             self.state.cur_block_pos.set(new_position);
         } else {
             self.place_cur_block();
@@ -275,14 +275,14 @@ impl<
     fn move_x(&mut self, by: i16) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
-            let new_position = *self.state.cur_block_pos.get() + shift_vec;
+            let new_position = self.state.cur_block_pos.get() + shift_vec;
             self.state.cur_block_pos.set(new_position);
             self.state.ghost_offset.set(self.hard_drop_distance());
         }
     }
 
     fn rotate(&mut self, by: i16) {
-        let rotation = *self.state.cur_block_rotation.get();
+        let rotation = self.state.cur_block_rotation.get();
         let next_rotation = next_rotation(rotation, by);
         if self.can_rotate(next_rotation) {
             self.state.cur_block_rotation.set(next_rotation);
@@ -296,9 +296,9 @@ impl<
             self.place_cur_block();
         } else {
             let offset = Vec2I::new(0, i16::from(distance));
-            let new_position = *self.state.cur_block_pos.get() + offset;
+            let new_position = self.state.cur_block_pos.get() + offset;
             self.state.cur_block_pos.set(new_position);
-            let new_ghost_offset = *self.state.ghost_offset.get() - distance;
+            let new_ghost_offset = self.state.ghost_offset.get() - distance;
             self.state.ghost_offset.set(new_ghost_offset);
             self.add_points(&[ScoredAction::HardDrop(distance)], None);
             if lock {
@@ -315,9 +315,9 @@ impl<
     }
 
     fn hold(&mut self) {
-        if *self.state.can_hold.get() {
-            let held_id = *self.state.cur_block_id.get();
-            if let Some(held_block_id) = *self.state.hold_block.get() {
+        if self.state.can_hold.get() {
+            let held_id = self.state.cur_block_id.get();
+            if let Some(held_block_id) = self.state.hold_block.get() {
                 self.generate_block(held_block_id);
             } else {
                 self.generate_new_block();
@@ -340,7 +340,7 @@ impl<
     }
 
     fn process(&mut self, delta: Duration) {
-        if *self.state.status.get() == GameStatus::Active {
+        if self.state.status.get() == GameStatus::Active {
             for _ in 0..self.state.timer.tick_count(delta) {
                 self.perform_soft_drop();
             }
@@ -402,10 +402,10 @@ mod tests {
         let expected_pos = Vec2I::new(1, 1);
         let expected_rotation = 0;
         with_game(|game| {
-            assert_eq!(game.state.cur_block_id.get(), &expected_id);
-            assert_eq!(game.state.cur_block_pos.get(), &expected_pos);
-            assert_eq!(game.state.cur_block_rotation.get(), &expected_rotation);
-            assert_eq!(game.state.can_hold.get(), &true);
+            assert_eq!(game.state.cur_block_id.get(), expected_id);
+            assert_eq!(game.state.cur_block_pos.get(), expected_pos);
+            assert_eq!(game.state.cur_block_rotation.get(), expected_rotation);
+            assert_eq!(game.state.can_hold.get(), true);
             assert_eq!(game.cp.board.is_empty(), true);
         });
     }
@@ -418,7 +418,7 @@ mod tests {
         with_game(|game| {
             action(game);
 
-            assert_eq!(game.state.status.get(), &expected);
+            assert_eq!(game.state.status.get(), expected);
         });
     }
 
@@ -434,7 +434,7 @@ mod tests {
 
             let actual_position = game.state.cur_block_pos.get();
 
-            assert_eq!(actual_position, &expected_position);
+            assert_eq!(actual_position, expected_position);
         });
     }
 
@@ -466,7 +466,7 @@ mod tests {
 
             let actual_rotation = game.state.cur_block_rotation.get();
 
-            assert_eq!(actual_rotation, &expected_rotation);
+            assert_eq!(actual_rotation, expected_rotation);
         });
     }
 
@@ -545,9 +545,9 @@ mod tests {
             game.cp.board.insert_block(insert_block, BlockId::default());
             game.hard_drop(lock);
 
-            assert_eq!(game.state.cur_block_id.get(), &expected_id);
-            assert_eq!(game.state.cur_block_pos.get(), &expected_position);
-            assert_eq!(game.state.status.get(), &expected_status);
+            assert_eq!(game.state.cur_block_id.get(), expected_id);
+            assert_eq!(game.state.cur_block_pos.get(), expected_position);
+            assert_eq!(game.state.status.get(), expected_status);
         });
     }
 
@@ -580,8 +580,8 @@ mod tests {
 
             let actual_position = game.state.cur_block_pos.get();
 
-            assert_eq!(actual_position, &expected_position);
-            assert_eq!(game.state.status.get(), &expected_status);
+            assert_eq!(actual_position, expected_position);
+            assert_eq!(game.state.status.get(), expected_status);
         });
     }
 
@@ -598,8 +598,8 @@ mod tests {
 
             let stored_id = game.state.hold_block.get();
 
-            assert_eq!(stored_id, &expected_stored_id);
-            assert_eq!(game.state.cur_block_id.get(), &expected_id);
+            assert_eq!(stored_id, expected_stored_id);
+            assert_eq!(game.state.cur_block_id.get(), expected_id);
         });
     }
 
@@ -634,9 +634,9 @@ mod tests {
             game.play();
             game.process(delta);
 
-            assert_eq!(game.state.cur_block_id.get(), &expected_id);
-            assert_eq!(game.state.cur_block_pos.get(), &expected_position);
-            assert_eq!(game.state.status.get(), &expected_status);
+            assert_eq!(game.state.cur_block_id.get(), expected_id);
+            assert_eq!(game.state.cur_block_pos.get(), expected_position);
+            assert_eq!(game.state.status.get(), expected_status);
         });
     }
 }

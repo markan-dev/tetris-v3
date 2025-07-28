@@ -43,7 +43,7 @@ impl<
     pub fn run(&mut self) -> GameStats {
         loop {
             if let Some(event) = self.event_emitter.pool() {
-                let status = *self.game.state().status.get();
+                let status = self.game.state().status.get();
                 let anim = self.ui.lines_anim_active();
                 let result = Self::handle_event(self.game, status, anim, event);
                 if let ControlFlow::Break(stats) = result {

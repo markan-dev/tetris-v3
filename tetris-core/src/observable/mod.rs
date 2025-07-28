@@ -27,10 +27,6 @@ impl<T> Observable<T> {
         self.changed
     }
 
-    pub const fn get(&self) -> &T {
-        &self.value
-    }
-
     pub fn set(&mut self, value: T) {
         self.value = value;
         self.changed = true;
@@ -38,6 +34,15 @@ impl<T> Observable<T> {
 
     pub const fn reset(&mut self) {
         self.changed = false;
+    }
+}
+
+impl<T> Observable<T>
+where
+    T: Copy,
+{
+    pub const fn get(&self) -> T {
+        self.value
     }
 }
 
