@@ -14,7 +14,7 @@ use tetris_backend::r#impl::{
 };
 use tetris_matrix_ui::MatrixUiImpl;
 
-use crate::config::game::{
+use crate::config::backend::{
     BLOCK_C,
     BLOCK_CUBE_C,
     BLOCK_QUEUE_L,

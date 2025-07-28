@@ -1,2 +1,2 @@
-pub mod game;
+pub mod backend;
 pub mod ui;
