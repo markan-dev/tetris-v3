@@ -27,7 +27,7 @@ use crate::config::backend::{
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
 };
-use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y};
+use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y, UI_WIDGETS};
 use crate::event_emitter::TerminalEventEmitterImpl;
 use crate::matrix_display::TerminalMatrixDisplayImpl;
 use crate::time::TerminalTimeImpl;
@@ -44,7 +44,7 @@ fn main() {
     let mut board = BoardImpl::<BOARD_X, BOARD_Y>::new();
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
-    let mut ui = MatrixUiImpl::new(&mut display);
+    let mut ui = MatrixUiImpl::new(&UI_WIDGETS, &mut display);
 
     let components = GameComponents {
         board: &mut board,

@@ -21,7 +21,7 @@ const fn rotate_points<const N: usize>(
 impl<const CUBE_C: usize, const BLOCK_C: usize> BlockPoints<CUBE_C, BLOCK_C> {
     #[must_use]
     pub const fn new(shapes: &[BlockShape<CUBE_C>; BLOCK_C]) -> Self {
-        let mut points = [[[Vec2I::ZERO; CUBE_C]; ROTATION_C]; BLOCK_C];
+        let mut points = [[[Vec2I::ZERO; _]; _]; _];
         range_for!(i in 0..BLOCK_C => {
             let mut shape_points = shapes[i].points;
             points[i][0] = shape_points;

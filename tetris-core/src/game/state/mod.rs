@@ -48,7 +48,7 @@ impl<
             hold_block: Observable::default(),
             level: Observable::new(level),
             score: Observable::default(),
-            board: Observable::new([[None; BOARD_X]; BOARD_Y]),
+            board: Observable::new([[None; _]; _]),
             cur_block_id: Observable::default(),
             cur_block_pos: Observable::default(),
             cur_block_rotation: Observable::default(),

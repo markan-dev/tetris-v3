@@ -19,7 +19,7 @@ impl<const X: usize, const Y: usize, const C: usize>
     pub const fn new<const FILLED_BMP_S: usize>(
         filled_blocks: &FilledBlockBitmaps<FILLED_BMP_S, C>,
     ) -> Self {
-        let mut bitmaps = [Bitmap::EMPTY; C];
+        let mut bitmaps = [Bitmap::EMPTY; _];
         range_for!(i in 0..C => {
             let block_bitmap = &filled_blocks.get(BlockId(i), 0).bitmap;
             bitmaps[i] = bitmaps[i]

@@ -19,7 +19,7 @@ impl<const X: usize, const Y: usize> BoardImpl<X, Y> {
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            buf: [[None; X]; Y],
+            buf: [[None; _]; _],
         }
     }
 
@@ -138,7 +138,7 @@ mod tests {
             [. .]
             [. .]
         );
-        let expected_points = [[None, None]; 4];
+        let expected_points = [[None, None]; _];
 
         assert_eq!(board.points(), &expected_points);
     }

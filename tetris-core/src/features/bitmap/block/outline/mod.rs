@@ -10,11 +10,11 @@ pub struct BlockOutlineBitmaps<const S: usize, const C: usize> {
 }
 
 impl<const S: usize, const C: usize> BlockOutlineBitmaps<S, C> {
-    const EMPTY_BLOCKS: [Bitmap<S>; ROTATION_C] = [Bitmap::EMPTY; ROTATION_C];
+    const EMPTY_BLOCKS: [Bitmap<S>; ROTATION_C] = [Bitmap::EMPTY; _];
 
     #[must_use]
     pub const fn new(filled_blocks: &FilledBlockBitmaps<S, C>) -> Self {
-        let mut blocks = [Self::EMPTY_BLOCKS; C];
+        let mut blocks = [Self::EMPTY_BLOCKS; _];
         range_for!(i in 0..C => {
             range_for!(rotation in 0..ROTATION_C => {
                 let positioned = filled_blocks.get(BlockId(i), rotation);

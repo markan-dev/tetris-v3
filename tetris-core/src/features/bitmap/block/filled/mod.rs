@@ -12,7 +12,7 @@ pub struct FilledBlockBitmaps<const S: usize, const C: usize> {
 
 impl<const S: usize, const C: usize> FilledBlockBitmaps<S, C> {
     const EMPTY_BLOCKS: [PositionedBitmap<S>; ROTATION_C] =
-        [PositionedBitmap::EMPTY; ROTATION_C];
+        [PositionedBitmap::EMPTY; _];
 
     #[must_use]
     pub const fn new<const CUBE_S: usize, const BLOCK_S: usize>(
@@ -20,7 +20,7 @@ impl<const S: usize, const C: usize> FilledBlockBitmaps<S, C> {
         colors: &[ColorId; C],
         cube_bitmap: &Bitmap<CUBE_S>,
     ) -> Self {
-        let mut bitmaps = [Self::EMPTY_BLOCKS; C];
+        let mut bitmaps = [Self::EMPTY_BLOCKS; _];
         range_for!(i in 0..C => {
             range_for!(rotation in 0..ROTATION_C => {
                 let points = block_points.get(BlockId(i), rotation);

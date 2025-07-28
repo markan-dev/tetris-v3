@@ -369,7 +369,7 @@ mod tests {
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new(POINTS, Vec2I::ZERO);
     const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
-        block_points: BlockPoints::new(&[SHAPE; BLOCK_C]),
+        block_points: BlockPoints::new(&[SHAPE; _]),
 
         initial_block_position: Vec2I::new(1, 1),
     };

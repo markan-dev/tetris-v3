@@ -31,7 +31,7 @@ impl<
     #[must_use]
     pub fn new(end_after: Option<u16>) -> Self {
         let options = GameOptions { initial_level: 1 };
-        let block_queue = [BlockId::default(); BLOCK_QUEUE_L];
+        let block_queue = [BlockId::default(); _];
         Self {
             called_methods: ArrayVec::new_const(),
             end_after,

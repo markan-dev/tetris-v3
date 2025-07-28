@@ -10,7 +10,7 @@ pub struct Buffer<const X: usize, const Y: usize> {
 impl<const X: usize, const Y: usize> Default for Buffer<X, Y> {
     fn default() -> Self {
         Self {
-            buf: [[ColorId::BLACK; X]; Y],
+            buf: [[ColorId::BLACK; _]; _],
             changed: false,
         }
     }

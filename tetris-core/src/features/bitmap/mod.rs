@@ -65,7 +65,7 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const EMPTY: Self = Self {
-        buf: [[None; X]; Y],
+        buf: [[None; _]; _],
         content: RectU::EMPTY,
     };
     const MAX_CONTENT: RectU = RectU::full(Self::SIZE);
@@ -102,7 +102,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
     pub const fn filled_with(color_id: ColorId) -> Self {
         Self {
-            buf: [[Some(color_id); X]; Y],
+            buf: [[Some(color_id); _]; _],
             content: Self::MAX_CONTENT,
         }
     }
