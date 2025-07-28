@@ -83,8 +83,8 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
 }
 
 #[cfg(not(debug_assertions))]
-impl<const X: usize, const Y: usize, const N: usize> Drop
-    for TerminalMatrixDisplayImpl<'_, X, Y, N>
+impl<const X: usize, const Y: usize> Drop
+    for TerminalMatrixDisplayImpl<'_, X, Y>
 {
     fn drop(&mut self) {
         execute(Clear(ClearType::All));
