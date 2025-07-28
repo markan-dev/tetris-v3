@@ -1,3 +1,5 @@
+use core::ops::ControlFlow;
+
 use crate::game::{Game, GameStats, GameStatus};
 use crate::ui::Ui;
 use crate::{EventEmitter, GameEvent, Time};
@@ -43,38 +45,44 @@ impl<
             let delta_time = self.time.elapsed_time();
             let state = self.game.state();
             self.ui.render(state, delta_time);
-            if let Some(action) = self.event_emitter.pool() {
-                match (action, state.status.get()) {
-                    (GameEvent::Quit, _) => break,
-                    (GameEvent::Play, GameStatus::Initialized) => {
-                        self.game.play();
-                    }
-                    (GameEvent::Pause, GameStatus::Active) => {
-                        self.game.pause();
-                    }
-                    (GameEvent::Pause, GameStatus::Paused) => {
-                        self.game.resume();
-                    }
-                    (action, GameStatus::Active)
-                        if !self.ui.lines_anim_active() =>
-                    {
-                        match action {
-                            GameEvent::Move(by) => self.game.move_x(by),
-                            GameEvent::Rotate(by) => self.game.rotate(by),
-                            GameEvent::HardDrop(lock) => {
-                                self.game.hard_drop(lock);
-                            }
-                            GameEvent::SoftDrop => self.game.soft_drop(),
-                            GameEvent::Hold => self.game.hold(),
-                            _ => (),
-                        }
-                    }
-                    _ => (),
+            if let Some(event) = self.event_emitter.pool() {
+                let status = *state.status.get();
+                let anim = self.ui.lines_anim_active();
+                let result = Self::handle_event(self.game, status, anim, event);
+                if let ControlFlow::Break(stats) = result {
+                    break stats;
                 }
             }
             self.game.process(delta_time);
         }
-        GameStats::from(self.game.state())
+    }
+
+    fn handle_event(
+        game: &mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        status: GameStatus,
+        lines_animation_active: bool,
+        action: GameEvent,
+    ) -> ControlFlow<GameStats> {
+        match (action, status) {
+            (GameEvent::Quit, _) => {
+                return ControlFlow::Break(GameStats::from(game.state()));
+            }
+            (GameEvent::Play, GameStatus::Initialized) => game.play(),
+            (GameEvent::Pause, GameStatus::Active) => game.pause(),
+            (GameEvent::Pause, GameStatus::Paused) => game.resume(),
+            (action, GameStatus::Active) if !lines_animation_active => {
+                match action {
+                    GameEvent::Move(by) => game.move_x(by),
+                    GameEvent::Rotate(by) => game.rotate(by),
+                    GameEvent::HardDrop(lock) => game.hard_drop(lock),
+                    GameEvent::SoftDrop => game.soft_drop(),
+                    GameEvent::Hold => game.hold(),
+                    _ => (),
+                }
+            }
+            _ => (),
+        }
+        ControlFlow::Continue(())
     }
 }
 

@@ -1,4 +1,3 @@
-- App.handle_events()
 - render() at the end
 - Remove get_mut
 - move App to tetris-bin
