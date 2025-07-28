@@ -1,4 +1,3 @@
-- remove initialize()
 - tetris-bin config/game -> config/backend
 - App.handle_events()
 - render() at the end

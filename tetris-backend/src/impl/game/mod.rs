@@ -70,13 +70,8 @@ impl<
             state: GameState::new(options.initial_level, block_queue),
             cache: GameCache::default(),
         };
-        game.initialize();
+        game.generate_new_block();
         game
-    }
-
-    fn initialize(&mut self) {
-        self.generate_new_block();
-        self.update_tick_duration();
     }
 
     fn update_tick_duration(&mut self) {
