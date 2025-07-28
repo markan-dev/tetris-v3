@@ -1,4 +1,3 @@
-- move EVENT_EMITTER_CONFIG down
 - remove initialize()
 - tetris-bin config/game -> config/backend
 - App.handle_events()
