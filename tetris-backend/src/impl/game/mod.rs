@@ -82,7 +82,6 @@ impl<
         self.state.cur_block_id.set(id);
         self.state.cur_block_pos.set(position);
         self.state.cur_block_rotation.set(0);
-        self.state.ghost_offset.set(0);
         self.state.ghost_offset.set(self.hard_drop_distance());
         if !is_valid {
             self.state.status.set(GameStatus::Ended);
