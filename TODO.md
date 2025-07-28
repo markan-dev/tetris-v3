@@ -1,4 +1,3 @@
-- render() at the end
 - Remove get_mut
 - move App to tetris-bin
 - TickTimer to State

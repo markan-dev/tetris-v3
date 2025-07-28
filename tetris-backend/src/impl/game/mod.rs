@@ -258,6 +258,10 @@ impl<
         &self.state
     }
 
+    fn reset_state_changes(&mut self) {
+        self.state.reset();
+    }
+
     fn move_x(&mut self, by: i16) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
@@ -324,7 +328,6 @@ impl<
     }
 
     fn process(&mut self, delta: Duration) {
-        self.state.reset();
         if *self.state.status.get() == GameStatus::Active {
             for _ in 0..self.timer.tick_count(delta) {
                 self.perform_soft_drop();

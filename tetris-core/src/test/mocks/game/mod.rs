@@ -70,6 +70,10 @@ impl<
         &self.state
     }
 
+    fn reset_state_changes(&mut self) {
+        self.add_method_name("reset_state_changes()".into());
+    }
+
     fn move_x(&mut self, by: i16) {
         self.add_method_name(format!("move_by({by:?})").into());
     }
