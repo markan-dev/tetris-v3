@@ -1,4 +1,3 @@
-- proc_macro! Vec
 - layers: \[Bitmap]
 - renderers: \[Renderer]
 - DoubleBuf
