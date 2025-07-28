@@ -6,7 +6,7 @@ use tetris_core::block::{BlockId, FallingBlock};
 use tetris_core::constants::ROTATION_C;
 use tetris_core::game::{Game, GameOptions, GameState, GameStatus};
 use tetris_core::utils::Translate;
-use tetris_core::{ScoredAction, TickTimer, Vec2I, utils};
+use tetris_core::{ScoredAction, Vec2I, utils};
 
 use crate::game::{GameCache, GameComponents, GameConfig};
 
@@ -23,7 +23,6 @@ pub struct GameImpl<
     config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
     options: GameOptions,
     cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
-    timer: TickTimer,
     state: GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     cache: GameCache<BLOCK_CUBE_C>,
 }
@@ -60,14 +59,14 @@ impl<
         options: GameOptions,
         cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
     ) -> Self {
+        let level = options.initial_level;
         let block_queue = utils::from_fn(|| cp.blocks_bag.next());
         let tick_duration = (cp.tick_duration_coputer)(options.initial_level);
         let mut game = Self {
             config,
             options,
             cp,
-            timer: TickTimer::new(tick_duration),
-            state: GameState::new(options.initial_level, block_queue),
+            state: GameState::new(level, block_queue, tick_duration),
             cache: GameCache::default(),
         };
         game.generate_new_block();
@@ -77,7 +76,7 @@ impl<
     fn update_tick_duration(&mut self) {
         let level = *self.state.level.get();
         let tick_duration = (self.cp.tick_duration_coputer)(level);
-        self.timer.duration = tick_duration;
+        self.state.timer.duration = tick_duration;
     }
 
     fn generate_block(&mut self, id: BlockId) {
@@ -293,13 +292,13 @@ impl<
                 self.place_falling_block();
             }
         }
-        self.timer.reset();
+        self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
         self.add_points(&[ScoredAction::SoftDrop], None);
         self.perform_soft_drop();
-        self.timer.reset();
+        self.state.timer.reset();
     }
 
     fn hold(&mut self) {
@@ -311,7 +310,7 @@ impl<
                 self.generate_new_block();
             }
             self.state.hold_block.set(Some(held_id));
-            self.timer.reset();
+            self.state.timer.reset();
         }
     }
 
@@ -329,7 +328,7 @@ impl<
 
     fn process(&mut self, delta: Duration) {
         if *self.state.status.get() == GameStatus::Active {
-            for _ in 0..self.timer.tick_count(delta) {
+            for _ in 0..self.state.timer.tick_count(delta) {
                 self.perform_soft_drop();
             }
         }

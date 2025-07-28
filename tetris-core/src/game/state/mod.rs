@@ -1,8 +1,10 @@
+use core::time::Duration;
+
 use arrayvec::ArrayVec;
 
 use crate::block::{BlockId, FallingBlock};
 use crate::game::GameStatus;
-use crate::{Observable, Points};
+use crate::{Observable, Points, TickTimer};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<
@@ -23,6 +25,7 @@ pub struct GameState<
     pub lines: Observable<u64>,
     pub line_indices: Observable<ArrayVec<usize, BOARD_Y>>,
     pub can_hold: Observable<bool>,
+    pub timer: TickTimer,
 }
 
 impl<
@@ -33,7 +36,11 @@ impl<
 > GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
 {
     #[must_use]
-    pub fn new(level: u64, blocks_queue: [BlockId; BLOCK_QUEUE_L]) -> Self {
+    pub fn new(
+        level: u64,
+        blocks_queue: [BlockId; BLOCK_QUEUE_L],
+        tick_duration: Duration,
+    ) -> Self {
         Self {
             status: Observable::default(),
             hold_block: Observable::default(),
@@ -47,6 +54,7 @@ impl<
             lines: Observable::default(),
             line_indices: Observable::default(),
             can_hold: Observable::new(true),
+            timer: TickTimer::new(tick_duration),
         }
     }
 

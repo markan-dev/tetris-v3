@@ -36,7 +36,11 @@ impl<
             called_methods: ArrayVec::new_const(),
             end_after,
             counter: 0,
-            state: GameState::new(options.initial_level, block_queue),
+            state: GameState::new(
+                options.initial_level,
+                block_queue,
+                Duration::ZERO,
+            ),
         }
     }
 
