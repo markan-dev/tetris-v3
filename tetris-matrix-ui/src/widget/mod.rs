@@ -3,6 +3,7 @@ use core::time::Duration;
 use tetris_core::ColorId;
 use tetris_core::game::GameState;
 
+#[derive(Debug, Clone)]
 pub struct Widget<
     const BOARD_X: usize,
     const BOARD_Y: usize,
