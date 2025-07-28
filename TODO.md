@@ -1,5 +1,3 @@
-- Remove get_mut
-
 - remove Board
 
 - proc_macro! Observable

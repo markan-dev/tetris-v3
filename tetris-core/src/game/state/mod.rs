@@ -2,9 +2,9 @@ use core::time::Duration;
 
 use arrayvec::ArrayVec;
 
-use crate::block::{BlockId, FallingBlock};
+use crate::block::BlockId;
 use crate::game::GameStatus;
-use crate::{Observable, Points, TickTimer};
+use crate::{Observable, Points, TickTimer, Vec2I};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<
@@ -16,9 +16,11 @@ pub struct GameState<
     pub status: Observable<GameStatus>,
     pub hold_block: Observable<Option<BlockId>>,
     pub board: Observable<[[Option<BlockId>; BOARD_X]; BOARD_Y]>,
-    pub falling_block: Observable<FallingBlock>,
-    pub ghost_block_offset: Observable<u8>,
-    pub blocks_queue: Observable<[BlockId; BLOCK_QUEUE_L]>,
+    pub cur_block_id: Observable<BlockId>,
+    pub cur_block_pos: Observable<Vec2I>,
+    pub cur_block_rotation: Observable<usize>,
+    pub ghost_offset: Observable<u8>,
+    pub block_queue: Observable<[BlockId; BLOCK_QUEUE_L]>,
     pub points: Observable<ArrayVec<Points, MAX_POINTS_C>>,
     pub score: Observable<u64>,
     pub level: Observable<u64>,
@@ -38,7 +40,7 @@ impl<
     #[must_use]
     pub fn new(
         level: u64,
-        blocks_queue: [BlockId; BLOCK_QUEUE_L],
+        block_queue: [BlockId; BLOCK_QUEUE_L],
         tick_duration: Duration,
     ) -> Self {
         Self {
@@ -47,9 +49,11 @@ impl<
             level: Observable::new(level),
             score: Observable::default(),
             board: Observable::new([[None; BOARD_X]; BOARD_Y]),
-            falling_block: Observable::default(),
-            ghost_block_offset: Observable::default(),
-            blocks_queue: Observable::new(blocks_queue),
+            cur_block_id: Observable::default(),
+            cur_block_pos: Observable::default(),
+            cur_block_rotation: Observable::default(),
+            ghost_offset: Observable::default(),
+            block_queue: Observable::new(block_queue),
             points: Observable::default(),
             lines: Observable::default(),
             line_indices: Observable::default(),
@@ -64,9 +68,11 @@ impl<
         self.level.reset();
         self.score.reset();
         self.board.reset();
-        self.falling_block.reset();
-        self.ghost_block_offset.reset();
-        self.blocks_queue.reset();
+        self.cur_block_id.reset();
+        self.cur_block_pos.reset();
+        self.cur_block_rotation.reset();
+        self.ghost_offset.reset();
+        self.block_queue.reset();
         self.points.reset();
         self.lines.reset();
         self.line_indices.reset();

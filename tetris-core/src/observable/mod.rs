@@ -31,11 +31,6 @@ impl<T> Observable<T> {
         &self.value
     }
 
-    pub const fn get_mut(&mut self) -> &mut T {
-        self.changed = true;
-        &mut self.value
-    }
-
     pub fn set(&mut self, value: T) {
         self.value = value;
         self.changed = true;
@@ -59,6 +54,12 @@ impl<T> Deref for Observable<T> {
     type Target = T;
 
     fn deref(&self) -> &Self::Target {
+        &self.value
+    }
+}
+
+impl<T> AsRef<T> for Observable<T> {
+    fn as_ref(&self) -> &T {
         &self.value
     }
 }
