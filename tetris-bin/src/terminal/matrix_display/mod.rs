@@ -76,7 +76,12 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
                     .unwrap();
             }
         }
+        #[cfg(not(debug_assertions))]
         writeln!(lock, "\r")
+            .map_err(TerminalMatrixDisplayError::Io)
+            .unwrap();
+        #[cfg(debug_assertions)]
+        writeln!(lock, "\r\nDEBUG MODE\r")
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
     }

@@ -93,12 +93,16 @@ impl<
         state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
         delta: Duration,
     ) {
+        let mut changed = false;
         for widget in self.widgets {
             if (widget.trigger)(state) {
                 (widget.render)(&mut self.buf, state, delta);
+                changed = true;
             }
         }
-        self.matrix_display.draw(&self.buf);
+        if changed {
+            self.matrix_display.draw(&self.buf);
+        }
     }
 
     fn lines_anim_active(&self) -> bool {
