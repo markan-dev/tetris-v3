@@ -1,7 +1,3 @@
-- remove Board
-
-- proc_macro! Observable
-
 - proc_macro! Vec
 - layers: \[Bitmap]
 - renderers: \[Renderer]
