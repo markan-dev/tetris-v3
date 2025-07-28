@@ -1,6 +1,6 @@
 - Remove get_mut
 - move App to tetris-bin
-- TickTimer to State
+- TickTimer to GameComponents
 
 - remove Board
 
