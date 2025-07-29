@@ -1,6 +1,4 @@
-- layers: \[Bitmap]
-- renderers: \[Renderer]
-- DoubleBuf
+# Widgets
 
 # Bitmap.with_text()
 
