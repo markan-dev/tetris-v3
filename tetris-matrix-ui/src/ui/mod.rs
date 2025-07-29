@@ -118,13 +118,13 @@ impl<
     ) {
         let mut changed = false;
         for widget in self.widgets {
-            if widget.trigger(state) {
+            if widget.should_render(state) {
                 widget.render(&mut self.buf, state, delta);
                 changed = true;
             }
         }
         for widget in &mut self.stateful_widgets {
-            if widget.trigger(state) {
+            if widget.should_render(state) {
                 widget.render(&mut self.buf, state, delta);
                 changed = true;
             }

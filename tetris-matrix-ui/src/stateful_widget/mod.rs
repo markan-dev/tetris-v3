@@ -12,7 +12,7 @@ pub trait StatefulWidget<
     const DISPLAY_Y: usize,
 >
 {
-    fn trigger(
+    fn should_render(
         &self,
         state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> bool;
