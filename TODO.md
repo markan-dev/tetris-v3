@@ -1,3 +1,9 @@
+# trigger
+
+# timer.update is only mut
+
+# Hashing State
+
 # Widgets
 
 # Bitmap.with_text()
