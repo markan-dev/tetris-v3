@@ -1,5 +1,3 @@
-use core::time::Duration;
-
 use tetris_core::ColorId;
 use tetris_core::game::GameState;
 
@@ -21,6 +19,5 @@ pub trait Widget<
         &self,
         buf: &mut [[ColorId; DISPLAY_X]; DISPLAY_Y],
         state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
-        delta_time: Duration,
     );
 }

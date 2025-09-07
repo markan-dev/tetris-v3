@@ -119,7 +119,7 @@ impl<
         let mut changed = false;
         for widget in self.widgets {
             if widget.should_render(state) {
-                widget.render(&mut self.buf, state, delta);
+                widget.render(&mut self.buf, state);
                 changed = true;
             }
         }
