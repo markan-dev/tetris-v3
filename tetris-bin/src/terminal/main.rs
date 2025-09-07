@@ -1,7 +1,6 @@
 mod config;
 mod event_emitter;
-mod matrix_display;
-mod time;
+mod r#impl;
 
 use tetris_backend::core::App;
 use tetris_backend::core::game::GameOptions;
@@ -12,7 +11,7 @@ use tetris_backend::r#impl::{
     GameImpl,
     ScoreComputerImpl,
 };
-use tetris_matrix_ui::MatrixUiImpl;
+use tetris_matrix_ui::r#impl::MatrixUiImpl;
 
 use crate::config::backend::{
     BLOCK_C,
@@ -28,9 +27,11 @@ use crate::config::backend::{
     TICK_DURATION_COMPUTER,
 };
 use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y};
-use crate::event_emitter::TerminalEventEmitterImpl;
-use crate::matrix_display::TerminalMatrixDisplayImpl;
-use crate::time::TerminalTimeImpl;
+use crate::r#impl::{
+    TerminalEventEmitterImpl,
+    TerminalMatrixDisplayImpl,
+    TerminalTimeImpl,
+};
 
 fn main() {
     let game_options = GameOptions { initial_level: 1 };
