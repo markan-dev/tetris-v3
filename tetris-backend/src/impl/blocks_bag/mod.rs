@@ -36,9 +36,9 @@ impl<const N: usize> BlocksBag for BlocksBagImpl<'_, N> {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use rand::rngs::mock::StepRng;
 
     use super::*;
+    use crate::test::mocks::RngMock;
 
     #[test]
     fn test_next() {
@@ -52,7 +52,7 @@ mod tests {
             BlockId(5),
         ];
 
-        let mut rng = StepRng::new(0, 0);
+        let mut rng = RngMock;
         let mut bag = BlocksBagImpl::<7>::new(&mut rng);
 
         let actual = utils::from_fn(|| bag.next());
