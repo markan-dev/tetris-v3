@@ -1,6 +1,8 @@
 # Hashing State
 
-# Widgets
+# Widgets Config
+
+# Widgets Impls
 
 # Bitmap.with_text()
 
