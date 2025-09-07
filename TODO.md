@@ -1,5 +1,3 @@
-# Hashing State
-
 # Widgets Config
 
 # Widgets Impls
