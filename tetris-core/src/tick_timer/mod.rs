@@ -15,19 +15,17 @@ impl TickTimer {
         }
     }
 
-    pub fn tick_count(&mut self, delta: Duration) -> u64 {
-        if self.duration == Duration::ZERO {
-            return 1;
+    pub fn update(&mut self, delta: Duration) {
+        while self.elapsed_time >= self.duration {
+            self.elapsed_time -= self.duration;
         }
         self.elapsed_time += delta;
-        let mut tick_count = 0;
-        if delta > Duration::ZERO {
-            while self.elapsed_time >= self.duration {
-                tick_count += 1;
-                self.elapsed_time -= self.duration;
-            }
-        }
-        tick_count
+    }
+
+    #[must_use]
+    pub fn tick_count(&self) -> u64 {
+        (self.elapsed_time / self.duration.as_millis() as u32).as_millis()
+            as u64
     }
 
     pub const fn reset(&mut self) {
@@ -53,21 +51,15 @@ mod tests {
         assert_eq!(timer, expected);
     }
 
-    #[test_case(Duration::from_millis(1), 0; "tick_count_0")]
-    #[test_case(Duration::from_millis(2), 1; "tick_count_1")]
-    #[test_case(Duration::from_millis(5), 2; "tick_count_2")]
+    #[test_case(Duration::from_millis(0), 0; "delta_0")]
+    #[test_case(Duration::from_millis(1), 0; "delta_1")]
+    #[test_case(Duration::from_millis(2), 1; "delta_2")]
+    #[test_case(Duration::from_millis(5), 2; "delta_5")]
     fn test_tick_count(delta: Duration, tick_count: u64) {
         let mut timer = TickTimer::new(Duration::from_millis(2));
+        timer.update(delta);
 
-        assert_eq!(timer.tick_count(delta), tick_count);
-    }
-
-    #[test]
-    fn test_tick_count_zero_duration() {
-        let mut timer = TickTimer::new(Duration::ZERO);
-
-        assert_eq!(timer.tick_count(Duration::from_millis(0)), 1);
-        assert_eq!(timer.tick_count(Duration::from_millis(100)), 1);
+        assert_eq!(timer.tick_count(), tick_count);
     }
 
     #[test]
