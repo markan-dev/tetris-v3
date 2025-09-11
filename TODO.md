@@ -1,5 +1,3 @@
-# Widgets Config
-
 # Widgets Impls
 
 # Hash
