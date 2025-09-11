@@ -1,7 +1,7 @@
-use crate::ui::Theme;
+use crate::ui::{Theme, UiSizesConfig};
 
 #[derive(Debug, Clone)]
 pub struct UiConfig {
-    pub cube_size: u8,
+    pub sizes: UiSizesConfig,
     pub theme: Theme,
 }
