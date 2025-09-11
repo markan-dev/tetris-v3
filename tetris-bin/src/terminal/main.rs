@@ -26,7 +26,7 @@ use crate::config::backend::{
     SCORE_COMPUTER_CONFIG,
     TICK_DURATION_COMPUTER,
 };
-use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y};
+use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y, UI_CONFIG};
 use crate::r#impl::{
     TerminalEventEmitterImpl,
     TerminalMatrixDisplayImpl,
@@ -45,7 +45,8 @@ fn main() {
     let stateful_widgets = [];
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut ui = MatrixUiImpl::new(widgets, stateful_widgets, &mut display);
+    let mut ui =
+        MatrixUiImpl::new(&UI_CONFIG, widgets, stateful_widgets, &mut display);
 
     let mut board = BoardImpl::<BOARD_X, BOARD_Y>::new();
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);

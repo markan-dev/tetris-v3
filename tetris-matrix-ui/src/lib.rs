@@ -9,6 +9,8 @@ pub use stateful_widget::*;
 pub use widget::*;
 
 pub mod r#impl;
+pub mod ui;
+
 pub extern crate crossterm;
 
 #[cfg(test)]

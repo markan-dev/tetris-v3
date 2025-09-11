@@ -1,6 +1,8 @@
 use tetris_core::ColorId;
 use tetris_core::game::GameState;
 
+use crate::ui::UiConfig;
+
 pub trait Widget<
     const BOARD_X: usize,
     const BOARD_Y: usize,
@@ -18,6 +20,7 @@ pub trait Widget<
     fn render(
         &self,
         buf: &mut [[ColorId; DISPLAY_X]; DISPLAY_Y],
+        config: &UiConfig,
         state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     );
 }

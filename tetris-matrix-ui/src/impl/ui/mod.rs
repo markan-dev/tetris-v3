@@ -4,6 +4,7 @@ use tetris_core::ColorId;
 use tetris_core::game::GameState;
 use tetris_core::ui::Ui;
 
+use crate::ui::UiConfig;
 use crate::{MatrixDisplay, StatefulWidget, Widget};
 
 pub struct MatrixUiImpl<
@@ -18,6 +19,7 @@ pub struct MatrixUiImpl<
     const STATEFUL_WIDGET_C: usize,
 > {
     buf: [[ColorId; DISPLAY_X]; DISPLAY_Y],
+    config: &'a UiConfig,
     widgets: [&'a dyn Widget<
         BOARD_X,
         BOARD_Y,
@@ -62,6 +64,7 @@ impl<
 {
     #[must_use]
     pub fn new(
+        config: &'a UiConfig,
         widgets: [&'a dyn Widget<
             BOARD_X,
             BOARD_Y,
@@ -82,6 +85,7 @@ impl<
     ) -> Self {
         Self {
             buf: [[ColorId::BLACK; _]; _],
+            config,
             widgets,
             stateful_widgets,
             matrix_display,
@@ -119,13 +123,13 @@ impl<
         let mut changed = false;
         for widget in self.widgets {
             if widget.should_render(state) {
-                widget.render(&mut self.buf, state);
+                widget.render(&mut self.buf, self.config, state);
                 changed = true;
             }
         }
         for widget in &mut self.stateful_widgets {
             if widget.should_render(state) {
-                widget.render(&mut self.buf, state, delta);
+                widget.render(&mut self.buf, self.config, state, delta);
                 changed = true;
             }
         }
