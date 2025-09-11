@@ -1,13 +1,11 @@
+use tetris_core::ColorId;
 use tetris_core::game::GameState;
-use tetris_core::{ColorId, Vec2U};
 
 use crate::Widget;
 use crate::ui::UiConfig;
 
 #[derive(Debug, Clone)]
-pub struct BoardWidget {
-    pub position: Vec2U,
-}
+pub struct BoardWidget;
 
 impl<
     const BOARD_X: usize,
@@ -34,15 +32,16 @@ impl<
     ) {
         let board = &state.board;
         let theme = &config.theme;
-        let cube_size = config.sizes.cube as usize;
+        let cube_size = config.board.cube_size;
+        let position = config.board.position;
 
         for y in 0..BOARD_Y {
             let cube_y = y * cube_size;
             for x in 0..BOARD_X {
                 let color = board[y][x].map_or(theme.background, theme.block);
-                let cube_x = x * cube_size + self.position.x;
+                let cube_x = x * cube_size + position.x;
                 for cube_row in 0..cube_size {
-                    let row_y = cube_y + cube_row + self.position.y;
+                    let row_y = cube_y + cube_row + position.y;
                     buf[row_y][cube_x..cube_x + cube_size].fill(color);
                 }
             }

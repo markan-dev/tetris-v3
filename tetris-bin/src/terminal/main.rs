@@ -2,11 +2,12 @@ mod config;
 mod event_emitter;
 mod r#impl;
 
+use tetris_backend::core::App;
 use tetris_backend::core::game::GameOptions;
-use tetris_backend::core::{App, Vec2U};
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{BlocksBagImpl, GameImpl, ScoreComputerImpl};
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
+use tetris_matrix_ui::r#impl::stateful_widget::FallingBlockWidget;
 use tetris_matrix_ui::r#impl::widget::BoardWidget;
 
 use crate::config::backend::{
@@ -37,14 +38,18 @@ fn main() {
 
     let mut emitter = TerminalEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
 
-    let board = BoardWidget {
-        position: Vec2U::new(15, 0),
-    };
-    let stateful_widgets = [];
+    let board = BoardWidget;
+
+    let mut falling_block = FallingBlockWidget;
+
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut ui =
-        MatrixUiImpl::new(&UI_CONFIG, [&board], stateful_widgets, &mut display);
+    let mut ui = MatrixUiImpl::new(
+        &UI_CONFIG,
+        [&board],
+        [&mut falling_block],
+        &mut display,
+    );
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);

@@ -1,7 +1,7 @@
+mod board;
 mod config;
-mod sizes;
 mod theme;
 
+pub use board::*;
 pub use config::*;
-pub use sizes::*;
 pub use theme::*;
