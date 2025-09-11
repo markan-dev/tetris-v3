@@ -1,5 +1,7 @@
+use tetris_backend::core::ColorId;
+use tetris_backend::core::block::BlockId;
 use tetris_matrix_ui::crossterm::style::Color;
-use tetris_matrix_ui::ui::UiConfig;
+use tetris_matrix_ui::ui::{Theme, UiConfig};
 
 pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
@@ -16,4 +18,21 @@ pub const COLORS: [Color; 9] = [
     Color::White,
 ];
 
-pub const UI_CONFIG: UiConfig = UiConfig {};
+pub const UI_CONFIG: UiConfig = UiConfig {
+    cube_size: 3,
+    theme: Theme {
+        block: |id| match id {
+            BlockId(0) => ColorId(1),
+            BlockId(1) => ColorId(2),
+            BlockId(2) => ColorId(3),
+            BlockId(3) => ColorId(4),
+            BlockId(4) => ColorId(5),
+            BlockId(5) => ColorId(6),
+            BlockId(6) => ColorId(7),
+            BlockId(_) => ColorId(0),
+        },
+        background: ColorId(0),
+        foreground: ColorId(3),
+        highlight: ColorId(4),
+    },
+};
