@@ -1,5 +1,5 @@
 use tetris_core::ColorId;
-use tetris_core::game::GameState;
+use tetris_core::game::{GameState, GameStatus};
 
 use crate::Widget;
 use crate::ui::UiConfig;
@@ -22,6 +22,8 @@ impl<
         state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> bool {
         state.board.changed()
+            || state.status.changed()
+                && state.status.get() == GameStatus::Active
     }
 
     fn render(

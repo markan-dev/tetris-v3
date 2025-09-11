@@ -1,7 +1,7 @@
 use core::time::Duration;
 
 use tetris_core::ColorId;
-use tetris_core::game::GameState;
+use tetris_core::game::{GameState, GameStatus};
 
 use crate::StatefulWidget;
 use crate::ui::UiConfig;
@@ -34,6 +34,8 @@ impl<
             || state.cur_block_pos.changed()
             || state.cur_block_rotation.changed()
             || state.board.changed()
+            || state.status.changed()
+                && state.status.get() == GameStatus::Active
     }
 
     fn render(
