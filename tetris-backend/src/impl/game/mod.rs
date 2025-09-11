@@ -6,7 +6,7 @@ use tetris_core::block::BlockId;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::game::{Game, GameOptions, GameState, GameStatus};
 use tetris_core::utils::Translate;
-use tetris_core::{ScoredAction, Vec2I, utils};
+use tetris_core::{ScoredAction, Vec2I, Vec2U, utils};
 
 use crate::game::{GameComponents, GameConfig};
 
@@ -123,7 +123,7 @@ impl<
             .unwrap_or(0);
         let valid = loop {
             let points = self.cur_block_points().translated(position);
-            let valid = self.cp.board.points_valid(&points);
+            let valid = self.board_points_valid(&points);
             if !valid && min_y + position.y > 0 {
                 position.y -= 1;
             } else {
@@ -137,11 +137,80 @@ impl<
         let position = self.state.cur_block_pos.get();
         let block = self.cur_block_points().translated(position);
         let id = self.state.cur_block_id.get();
-        self.cp.board.insert_block(&block, id);
+        self.insert_into_board(&block, id);
+    }
+
+    fn is_board_empty(&self) -> bool {
+        self.state
+            .board
+            .iter()
+            .all(|r| r.iter().all(Option::is_none))
+    }
+
+    fn board_points_valid(&self, points: &[Vec2I]) -> bool {
+        points.iter().all(|p| {
+            if Vec2U::new(BOARD_X, BOARD_Y).valid_position(*p) {
+                let Vec2U { x, y } = p.as_vec2u();
+                return self.state.board[y][x].is_none();
+            }
+            false
+        })
+    }
+
+    fn insert_into_board(&mut self, points: &[Vec2I], block_id: BlockId) {
+        self.state.board.modify(|board| {
+            for point in points {
+                let Vec2U { x, y } = point.as_vec2u();
+                board[y][x] = Some(block_id);
+            }
+        });
+    }
+
+    fn collapse_board(&mut self) -> ArrayVec<usize, BOARD_Y> {
+        let line_indices = self
+            .state
+            .board
+            .iter()
+            .enumerate()
+            .filter_map(|(i, line)| {
+                line.iter().all(Option::is_some).then_some(i)
+            })
+            .collect::<ArrayVec<_, BOARD_Y>>();
+        self.state.board.modify(|board| {
+            line_indices.iter().for_each(|p| board[*p].fill(None));
+        });
+        self.collapse(&line_indices);
+        line_indices
+    }
+
+    fn collapse(&mut self, line_indices: &[usize]) {
+        if line_indices.is_empty() || BOARD_X == 0 || BOARD_Y == 0 {
+            return;
+        }
+
+        let mut indices = line_indices.iter().rev().peekable();
+        let mut destination_i = *indices.next().unwrap();
+
+        for src_i in (0..destination_i).rev() {
+            if let Some(i) = indices.peek()
+                && src_i == **i
+            {
+                indices.next();
+                continue;
+            }
+            self.state.board.modify(|board| {
+                board[destination_i] = board[src_i];
+                board[src_i].fill(None);
+            });
+            destination_i -= 1;
+        }
+        self.state.board.modify(|board| {
+            board[0].fill(None);
+        });
     }
 
     fn collapse_lines(&mut self) {
-        let line_indices = self.cp.board.collapse_lines();
+        let line_indices = self.collapse_board();
         let line_count = line_indices.len() as u8;
         self.add_points_for_line_clear(line_count);
         let mut new_lines = self.state.lines.get();
@@ -160,7 +229,7 @@ impl<
         if let Some(action) = self.line_clear_scored_action(lines) {
             actions.push(action);
         }
-        if self.cp.board.is_empty() {
+        if self.is_board_empty() {
             actions.push(ScoredAction::PerfectClear);
         }
         self.add_points(&actions, Some(lines));
@@ -194,7 +263,7 @@ impl<
     fn can_move_by(&self, by: Vec2I) -> bool {
         let position = self.state.cur_block_pos.get();
         let translated = self.cur_block_points().translated(position + by);
-        self.cp.board.points_valid(&translated)
+        self.board_points_valid(&translated)
     }
 
     fn can_rotate(&self, new_rotation: usize) -> bool {
@@ -202,7 +271,7 @@ impl<
         let position = self.state.cur_block_pos.get();
         let rotated = self.config.block_points.get(id, new_rotation);
         let translated = rotated.translated(position);
-        self.cp.board.points_valid(&translated)
+        self.board_points_valid(&translated)
     }
 
     fn hard_drop_distance(&self) -> u8 {
@@ -210,7 +279,7 @@ impl<
         let position = self.state.cur_block_pos.get() + Vec2I::DOWN;
         let points = self.cur_block_points();
         let mut points = points.translated(position);
-        while self.cp.board.points_valid(&points) {
+        while self.board_points_valid(&points) {
             distance += 1;
             points = points.translated(Vec2I::DOWN);
         }
@@ -358,7 +427,6 @@ mod tests {
 
     use super::*;
     use crate::game::GameConfig;
-    use crate::r#impl::BoardImpl;
     use crate::test::mocks::{BlocksBagMock, ScoreComputerMock};
 
     const BLOCK_CUBE_C: usize = 2;
@@ -378,14 +446,12 @@ mod tests {
     fn with_game(action: impl FnOnce(&mut TestGame)) {
         let options = GameOptions { initial_level: 1 };
 
-        let mut board = BoardImpl::new();
         let mut bag = BlocksBagMock::new(BLOCK_C);
         let mut level_computer = |_, _| 0;
         let mut score_computer = ScoreComputerMock::new();
         let mut tick_duration_computer = |l| Duration::from_millis(l);
 
         let components = GameComponents {
-            board: &mut board,
             blocks_bag: &mut bag,
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,
@@ -407,7 +473,7 @@ mod tests {
             assert_eq!(game.state.cur_block_pos.get(), expected_pos);
             assert_eq!(game.state.cur_block_rotation.get(), expected_rotation);
             assert_eq!(game.state.can_hold.get(), true);
-            assert_eq!(game.cp.board.is_empty(), true);
+            assert_eq!(game.is_board_empty(), true);
         });
     }
 
@@ -543,7 +609,7 @@ mod tests {
         expected_status: GameStatus,
     ) {
         with_game(|game| {
-            game.cp.board.insert_block(insert_block, BlockId::default());
+            game.insert_into_board(insert_block, BlockId::default());
             game.hard_drop(lock);
 
             assert_eq!(game.state.cur_block_id.get(), expected_id);
@@ -576,7 +642,7 @@ mod tests {
         expected_status: GameStatus,
     ) {
         with_game(|game| {
-            game.cp.board.insert_block(insert_block, BlockId::default());
+            game.insert_into_board(insert_block, BlockId::default());
             game.soft_drop();
 
             let actual_position = game.state.cur_block_pos.get();

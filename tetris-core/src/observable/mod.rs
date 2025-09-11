@@ -32,6 +32,11 @@ impl<T> Observable<T> {
         self.changed = true;
     }
 
+    pub fn modify(&mut self, action: impl Fn(&mut T)) {
+        action(&mut self.value);
+        self.changed = true;
+    }
+
     pub const fn reset(&mut self) {
         self.changed = false;
     }

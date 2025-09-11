@@ -1,7 +1,6 @@
 #![no_std]
 
 mod app;
-mod board;
 mod color_id;
 mod cow;
 mod event;
@@ -16,7 +15,6 @@ mod vec2_i;
 mod vec2_u;
 
 pub use app::*;
-pub use board::*;
 pub use color_id::*;
 pub use cow::*;
 pub use event::*;

@@ -22,8 +22,8 @@ pub trait StatefulWidget<
     fn render(
         &mut self,
         buf: &mut [[ColorId; DISPLAY_X]; DISPLAY_Y],
-        config: &UiConfig,
         state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
         delta_time: Duration,
+        config: &UiConfig,
     );
 }

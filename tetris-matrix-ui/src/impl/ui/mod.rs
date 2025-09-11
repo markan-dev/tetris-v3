@@ -1,5 +1,7 @@
 use core::time::Duration;
 
+extern crate std;
+
 use tetris_core::ColorId;
 use tetris_core::game::GameState;
 use tetris_core::ui::Ui;
@@ -123,13 +125,13 @@ impl<
         let mut changed = false;
         for widget in self.widgets {
             if widget.should_render(state) {
-                widget.render(&mut self.buf, self.config, state);
+                widget.render(&mut self.buf, state, self.config);
                 changed = true;
             }
         }
         for widget in &mut self.stateful_widgets {
             if widget.should_render(state) {
-                widget.render(&mut self.buf, self.config, state, delta);
+                widget.render(&mut self.buf, state, delta, self.config);
                 changed = true;
             }
         }

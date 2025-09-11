@@ -2,16 +2,12 @@ mod config;
 mod event_emitter;
 mod r#impl;
 
-use tetris_backend::core::App;
 use tetris_backend::core::game::GameOptions;
+use tetris_backend::core::{App, Vec2U};
 use tetris_backend::game::GameComponents;
-use tetris_backend::r#impl::{
-    BlocksBagImpl,
-    BoardImpl,
-    GameImpl,
-    ScoreComputerImpl,
-};
+use tetris_backend::r#impl::{BlocksBagImpl, GameImpl, ScoreComputerImpl};
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
+use tetris_matrix_ui::r#impl::widget::BoardWidget;
 
 use crate::config::backend::{
     BLOCK_C,
@@ -41,18 +37,18 @@ fn main() {
 
     let mut emitter = TerminalEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
 
-    let widgets = [];
+    let board = BoardWidget {
+        position: Vec2U::new(15, 0),
+    };
     let stateful_widgets = [];
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
     let mut ui =
-        MatrixUiImpl::new(&UI_CONFIG, widgets, stateful_widgets, &mut display);
+        MatrixUiImpl::new(&UI_CONFIG, [&board], stateful_widgets, &mut display);
 
-    let mut board = BoardImpl::<BOARD_X, BOARD_Y>::new();
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let components = GameComponents {
-        board: &mut board,
         blocks_bag: &mut bag,
         level_computer: &LEVEL_COMPUTER,
         score_computer: &mut score_computer,
