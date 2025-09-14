@@ -20,7 +20,6 @@ pub trait Game<
     fn state(
         &self,
     ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>;
-    fn reset_state_changes(&mut self);
     fn move_x(&mut self, by: i16);
     fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);

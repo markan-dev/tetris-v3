@@ -7,8 +7,6 @@ use tetris_backend::core::game::GameOptions;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{BlocksBagImpl, GameImpl, ScoreComputerImpl};
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
-use tetris_matrix_ui::r#impl::stateful_widget::FallingBlockWidget;
-use tetris_matrix_ui::r#impl::widget::BoardWidget;
 
 use crate::config::backend::{
     BLOCK_C,
@@ -38,18 +36,9 @@ fn main() {
 
     let mut emitter = TerminalEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
 
-    let board = BoardWidget;
-
-    let mut falling_block = FallingBlockWidget;
-
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut ui = MatrixUiImpl::new(
-        &UI_CONFIG,
-        [&board],
-        [&mut falling_block],
-        &mut display,
-    );
+    let mut ui = MatrixUiImpl::new(&UI_CONFIG, &mut display);
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);

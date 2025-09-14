@@ -36,9 +36,9 @@ impl<const N: usize> BlocksBag for BlocksBagImpl<'_, N> {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use tetris_core::test::RngMock;
 
     use super::*;
-    use crate::test::mocks::RngMock;
 
     #[test]
     fn test_next() {

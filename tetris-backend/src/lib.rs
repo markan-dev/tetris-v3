@@ -8,6 +8,3 @@ pub use tetris_core as core;
 
 #[cfg(test)]
 extern crate std;
-
-#[cfg(test)]
-mod test;

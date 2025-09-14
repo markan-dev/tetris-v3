@@ -1,10 +1,13 @@
+extern crate std;
+
+use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
-use std::time::Duration;
 
+use crate::Vec2I;
 use crate::arrayvec::ArrayVec;
-use crate::block::BlockId;
-use crate::game::{Game, GameOptions, GameState, GameStatus};
+use crate::game::{Game, GameState, GameStatus};
+use crate::test::BlocksBagMock;
 
 #[derive(Debug, Clone)]
 pub struct GameMock<
@@ -30,15 +33,15 @@ impl<
 {
     #[must_use]
     pub fn new(end_after: Option<u16>) -> Self {
-        let options = GameOptions { initial_level: 1 };
-        let block_queue = [BlockId::default(); _];
+        let mut blocks_bag = BlocksBagMock::new(0);
         Self {
             called_methods: ArrayVec::new_const(),
             end_after,
             counter: 0,
             state: GameState::new(
-                options.initial_level,
-                block_queue,
+                &mut blocks_bag,
+                Vec2I::ZERO,
+                1,
                 Duration::ZERO,
             ),
         }
@@ -48,7 +51,7 @@ impl<
         self.called_methods.push(name);
         self.counter += 1;
         if self.end_after.is_some_and(|max| self.counter >= max) {
-            self.state.status.set(GameStatus::Ended);
+            self.state.status = GameStatus::Ended;
         }
     }
 }
@@ -74,10 +77,6 @@ impl<
         &self.state
     }
 
-    fn reset_state_changes(&mut self) {
-        self.add_method_name("reset_state_changes()".into());
-    }
-
     fn move_x(&mut self, by: i16) {
         self.add_method_name(format!("move_by({by:?})").into());
     }
@@ -99,17 +98,17 @@ impl<
     }
 
     fn play(&mut self) {
-        self.state.status.set(GameStatus::Active);
+        self.state.status = GameStatus::Active;
         self.add_method_name("play()".into());
     }
 
     fn pause(&mut self) {
-        self.state.status.set(GameStatus::Paused);
+        self.state.status = GameStatus::Paused;
         self.add_method_name("pause()".into());
     }
 
     fn resume(&mut self) {
-        self.state.status.set(GameStatus::Active);
+        self.state.status = GameStatus::Active;
         self.add_method_name("resume()".into());
     }
 

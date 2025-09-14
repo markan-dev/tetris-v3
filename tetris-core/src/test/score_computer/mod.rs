@@ -1,5 +1,6 @@
-use tetris_core::arrayvec::ArrayVec;
-use tetris_core::{Points, ScoreComputer, ScoredAction};
+use arrayvec::ArrayVec;
+
+use crate::{Points, ScoreComputer, ScoredAction};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerMock;

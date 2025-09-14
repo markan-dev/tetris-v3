@@ -1,10 +1,8 @@
 use core::time::Duration;
 
-use arrayvec::ArrayVec;
-
-use crate::block::BlockId;
+use crate::block::{BlockId, BlocksBag};
 use crate::game::GameStatus;
-use crate::{Observable, Points, TickTimer, Vec2I};
+use crate::{TickTimer, Vec2I, utils};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<
@@ -13,20 +11,18 @@ pub struct GameState<
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
 > {
-    pub status: Observable<GameStatus>,
-    pub hold_block: Observable<Option<BlockId>>,
-    pub board: Observable<[[Option<BlockId>; BOARD_X]; BOARD_Y]>,
-    pub cur_block_id: Observable<BlockId>,
-    pub cur_block_pos: Observable<Vec2I>,
-    pub cur_block_rotation: Observable<usize>,
-    pub ghost_offset: Observable<u8>,
-    pub block_queue: Observable<[BlockId; BLOCK_QUEUE_L]>,
-    pub points: Observable<ArrayVec<Points, MAX_POINTS_C>>,
-    pub score: Observable<u64>,
-    pub level: Observable<u64>,
-    pub lines: Observable<u64>,
-    pub line_indices: Observable<ArrayVec<usize, BOARD_Y>>,
-    pub can_hold: Observable<bool>,
+    pub status: GameStatus,
+    pub hold_block: Option<BlockId>,
+    pub board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
+    pub cur_block_id: BlockId,
+    pub cur_block_pos: Vec2I,
+    pub cur_block_rotation: usize,
+    pub ghost_offset: u8,
+    pub block_queue: [BlockId; BLOCK_QUEUE_L],
+    pub score: u64,
+    pub level: u64,
+    pub lines: u64,
+    pub can_hold: bool,
     pub timer: TickTimer,
 }
 
@@ -39,43 +35,25 @@ impl<
 {
     #[must_use]
     pub fn new(
+        blocks_bag: &mut dyn BlocksBag,
+        block_position: Vec2I,
         level: u64,
-        block_queue: [BlockId; BLOCK_QUEUE_L],
         tick_duration: Duration,
     ) -> Self {
         Self {
-            status: Observable::default(),
-            hold_block: Observable::default(),
-            level: Observable::new(level),
-            score: Observable::default(),
-            board: Observable::new([[None; _]; _]),
-            cur_block_id: Observable::default(),
-            cur_block_pos: Observable::default(),
-            cur_block_rotation: Observable::default(),
-            ghost_offset: Observable::default(),
-            block_queue: Observable::new(block_queue),
-            points: Observable::default(),
-            lines: Observable::default(),
-            line_indices: Observable::default(),
-            can_hold: Observable::new(true),
+            status: GameStatus::Initialized,
+            hold_block: None,
+            level,
+            score: 0,
+            board: [[None; _]; _],
+            cur_block_id: blocks_bag.next(),
+            cur_block_pos: block_position,
+            cur_block_rotation: 0,
+            ghost_offset: 0,
+            block_queue: utils::from_fn(|| blocks_bag.next()),
+            lines: 0,
+            can_hold: true,
             timer: TickTimer::new(tick_duration),
         }
-    }
-
-    pub const fn reset(&mut self) {
-        self.status.reset();
-        self.hold_block.reset();
-        self.level.reset();
-        self.score.reset();
-        self.board.reset();
-        self.cur_block_id.reset();
-        self.cur_block_pos.reset();
-        self.cur_block_rotation.reset();
-        self.ghost_offset.reset();
-        self.block_queue.reset();
-        self.points.reset();
-        self.lines.reset();
-        self.line_indices.reset();
-        self.can_hold.reset();
     }
 }

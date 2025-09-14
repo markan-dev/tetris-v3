@@ -1,4 +1,4 @@
-use tetris_core::block::{BlockId, BlocksBag};
+use crate::block::{BlockId, BlocksBag};
 
 #[derive(Debug, Clone)]
 pub struct BlocksBagMock {
@@ -19,7 +19,9 @@ impl BlocksBagMock {
 impl BlocksBag for BlocksBagMock {
     fn next(&mut self) -> BlockId {
         let id = BlockId(self.index);
-        self.index = (self.index + 1) % self.blocks_count;
+        if self.blocks_count > 0 {
+            self.index = (self.index + 1) % self.blocks_count;
+        }
         id
     }
 }

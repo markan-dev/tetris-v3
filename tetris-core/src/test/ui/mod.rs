@@ -1,17 +1,10 @@
-use std::time::Duration;
+use core::time::Duration;
 
 use crate::game::GameState;
 use crate::ui::Ui;
 
 #[derive(Debug, Clone)]
 pub struct UiMock;
-
-impl UiMock {
-    #[must_use]
-    pub const fn new() -> Self {
-        Self
-    }
-}
 
 impl<
     const BOARD_X: usize,

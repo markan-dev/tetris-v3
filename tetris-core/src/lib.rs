@@ -5,7 +5,6 @@ mod color_id;
 mod cow;
 mod event;
 mod event_emitter;
-mod observable;
 mod rect_i;
 mod rect_u;
 mod score_computer;
@@ -19,7 +18,6 @@ pub use color_id::*;
 pub use cow::*;
 pub use event::*;
 pub use event_emitter::*;
-pub use observable::*;
 pub use rect_i::*;
 pub use rect_u::*;
 pub use score_computer::*;
@@ -32,13 +30,8 @@ pub mod block;
 pub mod constants;
 pub mod features;
 pub mod game;
+pub mod test;
 pub mod ui;
 pub mod utils;
 
 pub extern crate arrayvec;
-
-#[cfg(test)]
-extern crate std;
-
-#[cfg(test)]
-mod test;

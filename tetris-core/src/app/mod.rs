@@ -43,7 +43,7 @@ impl<
     pub fn run(&mut self) -> GameStats {
         loop {
             if let Some(event) = self.event_emitter.pool() {
-                let status = self.game.state().status.get();
+                let status = self.game.state().status;
                 let anim = self.ui.lines_anim_active();
                 let result = Self::handle_event(self.game, status, anim, event);
                 if let ControlFlow::Break(stats) = result {
@@ -54,7 +54,6 @@ impl<
             self.game.process(delta_time);
             let state = self.game.state();
             self.ui.render(state, delta_time);
-            self.game.reset_state_changes();
         }
     }
 
@@ -89,13 +88,13 @@ impl<
 
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
+    use core::time::Duration;
 
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
     use super::*;
-    use crate::test::mocks::{EventEmitterMock, GameMock, TimeMock, UiMock};
+    use crate::test::{EventEmitterMock, GameMock, TimeMock, UiMock};
 
     #[test_case(
         [
@@ -133,23 +132,14 @@ mod tests {
         GameStatus::Initialized,
         &[
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
         ];
         "initialized"
     )]
@@ -171,33 +161,23 @@ mod tests {
         &[
             "play()",
             "process(5ms)",
-            "reset_state_changes()",
             "move_by(-1)",
             "process(5ms)",
-            "reset_state_changes()",
             "soft_drop()",
             "process(5ms)",
-            "reset_state_changes()",
             "move_by(1)",
             "process(5ms)",
-            "reset_state_changes()",
             "rotate(1)",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "rotate(-1)",
             "process(5ms)",
-            "reset_state_changes()",
             "hard_drop(false)",
             "process(5ms)",
-            "reset_state_changes()",
             "hard_drop(true)",
             "process(5ms)",
-            "reset_state_changes()",
             "hold()",
             "process(5ms)",
-            "reset_state_changes()",
         ];
         "active"
     )]
@@ -220,28 +200,17 @@ mod tests {
         &[
             "play()",
             "process(5ms)",
-            "reset_state_changes()",
             "pause()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
         ];
         "paused"
     )]
@@ -265,34 +234,22 @@ mod tests {
         &[
             "play()",
             "process(5ms)",
-            "reset_state_changes()",
             "pause()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "resume()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "hard_drop(false)",
             "process(5ms)",
-            "reset_state_changes()",
             "hard_drop(true)",
             "process(5ms)",
-            "reset_state_changes()",
             "hold()",
             "process(5ms)",
-            "reset_state_changes()",
         ];
         "double paused"
     )]
@@ -311,20 +268,13 @@ mod tests {
         &[
             "play()",
             "process(5ms)",
-            "reset_state_changes()",
             "move_by(-1)",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
             "process(5ms)",
-            "reset_state_changes()",
         ];
         "ended"
     )]
@@ -337,7 +287,7 @@ mod tests {
         let mut time = TimeMock::new(Duration::from_millis(5));
         let mut emitter = EventEmitterMock::new(input_actions, GameEvent::Quit);
         let mut game = GameMock::<0, 0, 0, 0, 32>::new(end_after);
-        let mut ui = UiMock::new();
+        let mut ui = UiMock;
 
         let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
         app.run();

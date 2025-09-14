@@ -11,8 +11,9 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-thiserror.workspace = true
 arrayvec.workspace = true
+rand.workspace = true
+thiserror.workspace = true
 
 [features]
 bitmap = []

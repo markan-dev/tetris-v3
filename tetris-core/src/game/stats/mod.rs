@@ -22,8 +22,8 @@ impl<
     for GameStats
 {
     fn from(
-        value: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> Self {
-        Self::new(value.level.get(), value.score.get())
+        Self::new(state.level, state.score)
     }
 }
