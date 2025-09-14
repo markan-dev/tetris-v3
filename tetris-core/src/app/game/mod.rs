@@ -1,11 +1,15 @@
+mod level_computer;
 mod options;
+mod scored_action;
 mod state;
 mod stats;
 mod status;
 
 use core::time::Duration;
 
+pub use level_computer::*;
 pub use options::*;
+pub use scored_action::*;
 pub use state::*;
 pub use stats::*;
 pub use status::*;

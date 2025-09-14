@@ -1,5 +1,3 @@
-# create missing mocks and impls
-
 # Vec2U.as_2d_index()
 
 # 1d buffers

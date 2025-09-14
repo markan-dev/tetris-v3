@@ -1,8 +1,13 @@
 use core::time::Duration;
 
 use tetris_core::app::game::block::BlockId;
-use tetris_core::app::game::score_computer::ScoredAction;
-use tetris_core::app::game::{Game, GameOptions, GameState, GameStatus};
+use tetris_core::app::game::{
+    Game,
+    GameOptions,
+    GameState,
+    GameStatus,
+    ScoredAction,
+};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::math::{Vec2I, Vec2U};
@@ -203,7 +208,7 @@ impl<
         let line_count = line_indices.len() as u8;
         self.add_points_for_line_clear(line_count);
         self.state.lines += u64::from(line_count);
-        let new_level = (self.cp.level_computer)(self.state.lines);
+        let new_level = self.cp.level_computer.compute(line_count);
         if new_level != self.state.level {
             self.state.level = new_level;
             self.update_tick_duration();
@@ -397,7 +402,12 @@ mod tests {
     use test_case::test_case;
     use tetris_core::app::game::block::{BlockPoints, BlockShape};
     use tetris_core::points;
-    use tetris_core::test::{BlocksBagMock, ScoreComputerMock};
+    use tetris_core::test::{
+        BlocksBagMock,
+        LevelComputerMock,
+        ScoreComputerMock,
+        tick_duration_computer_mock,
+    };
 
     use super::*;
     use crate::game::GameConfig;
@@ -423,9 +433,9 @@ mod tests {
         };
 
         let mut bag = BlocksBagMock::new(BLOCK_C);
-        let mut level_computer = |_| 0;
-        let mut score_computer = ScoreComputerMock::new();
-        let mut tick_duration_computer = |l| Duration::from_millis(l);
+        let mut level_computer = LevelComputerMock;
+        let mut score_computer = ScoreComputerMock;
+        let mut tick_duration_computer = tick_duration_computer_mock;
 
         let components = GameComponents {
             blocks_bag: &mut bag,

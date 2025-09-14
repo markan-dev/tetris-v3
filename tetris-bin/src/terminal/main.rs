@@ -5,7 +5,12 @@ mod r#impl;
 use tetris_backend::core::app::App;
 use tetris_backend::core::app::game::GameOptions;
 use tetris_backend::game::GameComponents;
-use tetris_backend::r#impl::{BlocksBagImpl, GameImpl, ScoreComputerImpl};
+use tetris_backend::r#impl::{
+    BlocksBagImpl,
+    GameImpl,
+    LevelComputerImpl,
+    ScoreComputerImpl,
+};
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
 
 use crate::config::backend::{
@@ -28,7 +33,7 @@ use crate::r#impl::{
 };
 
 fn main() {
-    let game_options = GameOptions {
+    let options = GameOptions {
         initial_level: 1,
         ghost_block: true,
     };
@@ -43,7 +48,7 @@ fn main() {
     let mut ui = MatrixUiImpl::new(&UI_CONFIG, &mut display);
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
-    let mut level_computer = |lines| lines / 10 + game_options.initial_level;
+    let mut level_computer = LevelComputerImpl::new(10, options.initial_level);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let components = GameComponents {
         blocks_bag: &mut bag,
@@ -59,7 +64,7 @@ fn main() {
         BOARD_Y,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
-    > = GameImpl::new(&GAME_CONFIG, &game_options, components);
+    > = GameImpl::new(&GAME_CONFIG, &options, components);
 
     let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
 
