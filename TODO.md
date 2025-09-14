@@ -1,5 +1,3 @@
-# Vec2U.as_2d_index()
-
 # 1d buffers
 
 # GameEvents

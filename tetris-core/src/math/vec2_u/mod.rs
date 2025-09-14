@@ -59,6 +59,11 @@ impl Vec2U {
     }
 
     #[must_use]
+    pub const fn as_2d_index(self, width: usize) -> usize {
+        self.y * width + self.y
+    }
+
+    #[must_use]
     pub const fn as_vec2i(self) -> Vec2I {
         Vec2I::new(self.x as i16, self.y as i16)
     }
