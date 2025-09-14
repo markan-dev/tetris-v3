@@ -60,15 +60,6 @@ pub const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
     initial_block_position: Vec2I::new(4, 2),
 };
 
-pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
-    Duration::from_millis(
-        ((level as f64 - 1.0)
-            .mul_add(-0.007, 0.8)
-            .powi(level as i32 - 1)
-            * 1000.0) as u64,
-    )
-};
-
 const LEVEL_APPLIER: fn(u64, u64) -> u64 = |points, level| points * level;
 
 const B2B_APPLIER: fn(u64) -> u64 = |points| points + points / 2;

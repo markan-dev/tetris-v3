@@ -10,6 +10,7 @@ use tetris_backend::r#impl::{
     GameImpl,
     LevelComputerImpl,
     ScoreComputerImpl,
+    tick_duration_computer,
 };
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
 
@@ -23,7 +24,6 @@ use crate::config::backend::{
     GAME_CONFIG,
     MAX_POINTS_C,
     SCORE_COMPUTER_CONFIG,
-    TICK_DURATION_COMPUTER,
 };
 use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y, UI_CONFIG};
 use crate::r#impl::{
@@ -54,7 +54,7 @@ fn main() {
         blocks_bag: &mut bag,
         level_computer: &mut level_computer,
         score_computer: &mut score_computer,
-        tick_duration_coputer: &TICK_DURATION_COMPUTER,
+        tick_duration_coputer: tick_duration_computer,
     };
 
     let mut game: GameImpl<

@@ -13,5 +13,5 @@ pub struct GameComponents<
     pub blocks_bag: &'a mut dyn BlocksBag,
     pub level_computer: &'a mut dyn LevelComputer,
     pub score_computer: &'a mut dyn ScoreComputer<MAX_POINTS_C>,
-    pub tick_duration_coputer: &'a dyn Fn(u64) -> Duration,
+    pub tick_duration_coputer: fn(u64) -> Duration,
 }

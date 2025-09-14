@@ -435,13 +435,12 @@ mod tests {
         let mut bag = BlocksBagMock::new(BLOCK_C);
         let mut level_computer = LevelComputerMock;
         let mut score_computer = ScoreComputerMock;
-        let mut tick_duration_computer = tick_duration_computer_mock;
 
         let components = GameComponents {
             blocks_bag: &mut bag,
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,
-            tick_duration_coputer: &mut tick_duration_computer,
+            tick_duration_coputer: tick_duration_computer_mock,
         };
 
         let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
