@@ -1,6 +1,10 @@
+mod color_id;
+
 use core::time::Duration;
 
-use crate::game::GameState;
+pub use color_id::*;
+
+use crate::app::game::GameState;
 
 pub trait Ui<
     const BOARD_X: usize,

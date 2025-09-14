@@ -4,9 +4,9 @@ use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
 
-use crate::Vec2I;
+use crate::app::game::{Game, GameState, GameStatus};
 use crate::arrayvec::ArrayVec;
-use crate::game::{Game, GameState, GameStatus};
+use crate::math::Vec2I;
 use crate::test::BlocksBagMock;
 
 #[derive(Debug, Clone)]

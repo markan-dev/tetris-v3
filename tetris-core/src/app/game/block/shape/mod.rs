@@ -1,4 +1,4 @@
-use crate::Vec2I;
+use crate::math::Vec2I;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockShape<const POINT_C: usize> {

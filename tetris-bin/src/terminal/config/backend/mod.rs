@@ -1,7 +1,9 @@
 use std::time::Duration;
 
-use tetris_backend::core::block::{BlockPoints, BlockShape};
-use tetris_backend::core::{GameEvent, Vec2I, points};
+use tetris_backend::core::app::event_emitter::InputEvent;
+use tetris_backend::core::app::game::block::{BlockPoints, BlockShape};
+use tetris_backend::core::math::Vec2I;
+use tetris_backend::core::points;
 use tetris_backend::game::GameConfig;
 use tetris_backend::score_computer::{
     BackToBack,
@@ -21,19 +23,19 @@ pub const BLOCK_C: usize = 7;
 pub const MAX_POINTS_C: usize = 4;
 
 pub const EVENT_EMITTER_CONFIG: EventEmitterConfig = EventEmitterConfig {
-    controls: |key_code| {
+    key_events: |key_code| {
         Some(match key_code {
-            KeyCode::Left => GameEvent::Move(-1),
-            KeyCode::Down => GameEvent::SoftDrop,
-            KeyCode::Right => GameEvent::Move(1),
-            KeyCode::Up => GameEvent::Rotate(1),
-            KeyCode::Char('z') => GameEvent::Rotate(-1),
-            KeyCode::Char('x') => GameEvent::HardDrop(false),
-            KeyCode::Char(' ') => GameEvent::HardDrop(true),
-            KeyCode::Char('c') => GameEvent::Hold,
-            KeyCode::Enter => GameEvent::Play,
-            KeyCode::Char('p') => GameEvent::Pause,
-            KeyCode::Esc => GameEvent::Quit,
+            KeyCode::Left => InputEvent::Move(-1),
+            KeyCode::Down => InputEvent::SoftDrop,
+            KeyCode::Right => InputEvent::Move(1),
+            KeyCode::Up => InputEvent::Rotate(1),
+            KeyCode::Char('z') => InputEvent::Rotate(-1),
+            KeyCode::Char('x') => InputEvent::HardDrop(false),
+            KeyCode::Char(' ') => InputEvent::HardDrop(true),
+            KeyCode::Char('c') => InputEvent::Hold,
+            KeyCode::Enter => InputEvent::Play,
+            KeyCode::Char('p') => InputEvent::Pause,
+            KeyCode::Esc => InputEvent::Quit,
             _ => return None,
         })
     },
@@ -66,9 +68,6 @@ pub const TICK_DURATION_COMPUTER: fn(u64) -> Duration = |level| {
             * 1000.0) as u64,
     )
 };
-
-pub const LEVEL_COMPUTER: fn(u64, u64) -> u64 =
-    |initial, lines| lines / 10 + initial;
 
 const LEVEL_APPLIER: fn(u64, u64) -> u64 = |points, level| points * level;
 

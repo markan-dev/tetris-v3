@@ -1,4 +1,4 @@
-use crate::{RectI, Vec2I, Vec2U};
+use crate::math::{RectI, Vec2I, Vec2U};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RectU {

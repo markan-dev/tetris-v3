@@ -1,5 +1,5 @@
-use tetris_core::ColorId;
-use tetris_core::block::BlockId;
+use tetris_core::app::game::block::BlockId;
+use tetris_core::app::ui::ColorId;
 
 #[derive(Debug, Clone)]
 pub struct Theme {

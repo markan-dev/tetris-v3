@@ -1,10 +1,11 @@
+use tetris_backend::core::app::ui::ColorId;
 #[rustfmt::skip]
 #[cfg(not(debug_assertions))]
 use tetris_matrix_ui::crossterm::cursor::Show;
 
 use std::io::{self, Write, stdout};
 
-use tetris_backend::core::{ColorId, Vec2U};
+use tetris_backend::core::math::Vec2U;
 use tetris_matrix_ui::MatrixDisplay;
 use tetris_matrix_ui::crossterm::cursor::{Hide, MoveTo};
 use tetris_matrix_ui::crossterm::style::{Color, StyledContent, Stylize};

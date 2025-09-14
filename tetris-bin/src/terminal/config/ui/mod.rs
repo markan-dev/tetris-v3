@@ -1,5 +1,6 @@
-use tetris_backend::core::block::BlockId;
-use tetris_backend::core::{ColorId, Vec2U};
+use tetris_backend::core::app::game::block::BlockId;
+use tetris_backend::core::app::ui::ColorId;
+use tetris_backend::core::math::Vec2U;
 use tetris_matrix_ui::crossterm::style::Color;
 use tetris_matrix_ui::ui::{Theme, UiBoardConfig, UiConfig};
 
@@ -19,7 +20,6 @@ pub const COLORS: [Color; 9] = [
 ];
 
 pub const UI_CONFIG: UiConfig = UiConfig {
-    ghost_block: true,
     board: UiBoardConfig {
         position: Vec2U::new(15, 0),
         cube_size: 3,

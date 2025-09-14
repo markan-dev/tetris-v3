@@ -1,5 +1,5 @@
 use crate::constants::BORDER_C;
-use crate::{RectI, Vec2I, Vec2U};
+use crate::math::{RectI, Vec2I, Vec2U};
 
 #[derive(Debug, Clone, Copy)]
 pub enum BorderWidth {
@@ -20,10 +20,7 @@ pub enum BorderWidth {
 
 impl BorderWidth {
     #[must_use]
-    pub const fn rectangles(
-        self,
-        content: Vec2U,
-    ) -> [Option<RectI>; BORDER_C] {
+    pub const fn rectangles(self, content: Vec2U) -> [Option<RectI>; BORDER_C] {
         match self {
             Self::Left(width) => {
                 [Some(border_left(content, width)), None, None, None]

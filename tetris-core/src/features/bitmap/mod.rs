@@ -12,6 +12,7 @@ pub mod utils;
 
 use core::fmt::{self, Debug};
 
+use crate::app::ui::ColorId;
 use crate::features::bitmap::font::Font;
 use crate::features::bitmap::options::Location::{self, At};
 use crate::features::bitmap::options::{BorderWidth, FillType};
@@ -20,7 +21,8 @@ use crate::features::bitmap::utils::{
     surrounded,
     text_bitmap_size,
 };
-use crate::{ColorId, RectI, RectU, Vec2U, range_for};
+use crate::math::{RectI, RectU, Vec2U};
+use crate::range_for;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {

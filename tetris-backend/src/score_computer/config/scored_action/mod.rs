@@ -3,7 +3,7 @@ mod level_multiplier;
 
 pub use back_to_back::*;
 pub use level_multiplier::*;
-use tetris_core::Points;
+use tetris_core::app::game::score_computer::Points;
 
 #[derive(Debug, Clone)]
 pub struct ScoredActionConfig {

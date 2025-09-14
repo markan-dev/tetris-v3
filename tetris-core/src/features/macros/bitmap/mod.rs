@@ -10,7 +10,7 @@ macro_rules! bitmap {
         )
     };
     ($id:expr) => {
-        Some($crate::ColorId($id))
+        Some($crate::app::ui::ColorId($id))
     };
     (.) => {
         None

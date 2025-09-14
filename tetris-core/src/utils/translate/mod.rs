@@ -1,4 +1,4 @@
-use crate::Vec2I;
+use crate::math::Vec2I;
 
 pub trait Translate {
     #[must_use]

@@ -1,6 +1,6 @@
 use std::io;
 
-use tetris_backend::core::{EventEmitter, GameEvent};
+use tetris_backend::core::app::event_emitter::{EventEmitter, InputEvent};
 use tetris_matrix_ui::crossterm::ExecutableCommand;
 use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use tetris_matrix_ui::crossterm::terminal::{
@@ -61,11 +61,11 @@ impl Drop for TerminalEventEmitterImpl<'_> {
 }
 
 impl EventEmitter for TerminalEventEmitterImpl<'_> {
-    fn pool(&mut self) -> Option<GameEvent> {
+    fn pool(&mut self) -> Option<InputEvent> {
         event::poll(self.config.pool_duration)
             .map_err(TerminalEventEmitterError::Io)
             .unwrap()
             .then(Self::read_key)?
-            .and_then(|key| (self.config.controls)(key))
+            .and_then(|key| (self.config.key_events)(key))
     }
 }

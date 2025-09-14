@@ -1,5 +1,5 @@
 use crate::features::bitmap::options::Alignment;
-use crate::{Vec2I, Vec2U};
+use crate::math::{Vec2I, Vec2U};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Location {

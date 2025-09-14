@@ -1,8 +1,13 @@
+pub mod event_emitter;
+pub mod game;
+pub mod ui;
+
 use core::ops::ControlFlow;
 
-use crate::game::{Game, GameStats, GameStatus};
-use crate::ui::Ui;
-use crate::{EventEmitter, GameEvent, Time};
+use crate::app::event_emitter::{EventEmitter, InputEvent};
+use crate::app::game::{Game, GameStats, GameStatus};
+use crate::app::ui::Ui;
+use crate::time::Time;
 
 pub struct App<
     'a,
@@ -63,22 +68,22 @@ impl<
         game: &mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
         status: GameStatus,
         lines_animation_active: bool,
-        action: GameEvent,
+        action: InputEvent,
     ) -> ControlFlow<GameStats> {
         match (action, status) {
-            (GameEvent::Quit, _) => {
+            (InputEvent::Quit, _) => {
                 return ControlFlow::Break(GameStats::from(game.state()));
             }
-            (GameEvent::Play, GameStatus::Initialized) => game.play(),
-            (GameEvent::Pause, GameStatus::Active) => game.pause(),
-            (GameEvent::Pause, GameStatus::Paused) => game.resume(),
+            (InputEvent::Play, GameStatus::Initialized) => game.play(),
+            (InputEvent::Pause, GameStatus::Active) => game.pause(),
+            (InputEvent::Pause, GameStatus::Paused) => game.resume(),
             (action, GameStatus::Active) if !lines_animation_active => {
                 match action {
-                    GameEvent::Move(by) => game.move_x(by),
-                    GameEvent::Rotate(by) => game.rotate(by),
-                    GameEvent::HardDrop(lock) => game.hard_drop(lock),
-                    GameEvent::SoftDrop => game.soft_drop(),
-                    GameEvent::Hold => game.hold(),
+                    InputEvent::Move(by) => game.move_x(by),
+                    InputEvent::Rotate(by) => game.rotate(by),
+                    InputEvent::HardDrop(lock) => game.hard_drop(lock),
+                    InputEvent::SoftDrop => game.soft_drop(),
+                    InputEvent::Hold => game.hold(),
                     _ => (),
                 }
             }
@@ -100,17 +105,17 @@ mod tests {
 
     #[test_case(
         [
-            GameEvent::Quit,
-            GameEvent::Move(-1),
-            GameEvent::SoftDrop,
-            GameEvent::Move(1),
-            GameEvent::Rotate(1),
-            GameEvent::Rotate(-1),
-            GameEvent::HardDrop(false),
-           GameEvent::HardDrop(true),
-            GameEvent::Hold,
-            GameEvent::Play,
-            GameEvent::Pause,
+            InputEvent::Quit,
+            InputEvent::Move(-1),
+            InputEvent::SoftDrop,
+            InputEvent::Move(1),
+            InputEvent::Rotate(1),
+            InputEvent::Rotate(-1),
+            InputEvent::HardDrop(false),
+            InputEvent::HardDrop(true),
+            InputEvent::Hold,
+            InputEvent::Play,
+            InputEvent::Pause,
         ],
         None,
         GameStatus::Initialized,
@@ -119,16 +124,16 @@ mod tests {
     )]
     #[test_case(
         [
-            GameEvent::Move(-1),
-            GameEvent::SoftDrop,
-            GameEvent::Move(1),
-            GameEvent::Rotate(1),
-            GameEvent::Rotate(-1),
-            GameEvent::HardDrop(false),
-            GameEvent::HardDrop(true),
-            GameEvent::Hold,
-            GameEvent::Pause,
-            GameEvent::Quit,
+            InputEvent::Move(-1),
+            InputEvent::SoftDrop,
+            InputEvent::Move(1),
+            InputEvent::Rotate(1),
+            InputEvent::Rotate(-1),
+            InputEvent::HardDrop(false),
+            InputEvent::HardDrop(true),
+            InputEvent::Hold,
+            InputEvent::Pause,
+            InputEvent::Quit,
         ],
         None,
         GameStatus::Initialized,
@@ -137,16 +142,16 @@ mod tests {
     )]
     #[test_case(
         [
-            GameEvent::Play,
-            GameEvent::Move(-1),
-            GameEvent::SoftDrop,
-            GameEvent::Move(1),
-            GameEvent::Rotate(1),
-            GameEvent::Play,
-            GameEvent::Rotate(-1),
-            GameEvent::HardDrop(false),
-            GameEvent::HardDrop(true),
-            GameEvent::Hold,
+            InputEvent::Play,
+            InputEvent::Move(-1),
+            InputEvent::SoftDrop,
+            InputEvent::Move(1),
+            InputEvent::Rotate(1),
+            InputEvent::Play,
+            InputEvent::Rotate(-1),
+            InputEvent::HardDrop(false),
+            InputEvent::HardDrop(true),
+            InputEvent::Hold,
         ],
         None,
         GameStatus::Active,
@@ -175,17 +180,17 @@ mod tests {
     )]
     #[test_case(
         [
-            GameEvent::Play,
-            GameEvent::Pause,
-            GameEvent::Play,
-            GameEvent::Move(-1),
-            GameEvent::SoftDrop,
-            GameEvent::Move(1),
-            GameEvent::Rotate(1),
-            GameEvent::Rotate(-1),
-            GameEvent::HardDrop(false),
-            GameEvent::HardDrop(true),
-            GameEvent::Hold,
+            InputEvent::Play,
+            InputEvent::Pause,
+            InputEvent::Play,
+            InputEvent::Move(-1),
+            InputEvent::SoftDrop,
+            InputEvent::Move(1),
+            InputEvent::Rotate(1),
+            InputEvent::Rotate(-1),
+            InputEvent::HardDrop(false),
+            InputEvent::HardDrop(true),
+            InputEvent::Hold,
         ],
         None,
         GameStatus::Paused,
@@ -198,18 +203,18 @@ mod tests {
     )]
     #[test_case(
         [
-            GameEvent::Play,
-            GameEvent::Pause,
-            GameEvent::Move(-1),
-            GameEvent::SoftDrop,
-            GameEvent::Move(1),
-            GameEvent::Rotate(1),
-            GameEvent::Rotate(-1),
-            GameEvent::Pause,
-            GameEvent::Play,
-            GameEvent::HardDrop(false),
-            GameEvent::HardDrop(true),
-            GameEvent::Hold,
+            InputEvent::Play,
+            InputEvent::Pause,
+            InputEvent::Move(-1),
+            InputEvent::SoftDrop,
+            InputEvent::Move(1),
+            InputEvent::Rotate(1),
+            InputEvent::Rotate(-1),
+            InputEvent::Pause,
+            InputEvent::Play,
+            InputEvent::HardDrop(false),
+            InputEvent::HardDrop(true),
+            InputEvent::Hold,
         ],
         None,
         GameStatus::Active,
@@ -231,13 +236,13 @@ mod tests {
     )]
     #[test_case(
         [
-            GameEvent::Play,
-            GameEvent::Move(-1),
-            GameEvent::SoftDrop,
-            GameEvent::Rotate(1),
-            GameEvent::Move(1),
-            GameEvent::HardDrop(true),
-            GameEvent::Hold,
+            InputEvent::Play,
+            InputEvent::Move(-1),
+            InputEvent::SoftDrop,
+            InputEvent::Rotate(1),
+            InputEvent::Move(1),
+            InputEvent::HardDrop(true),
+            InputEvent::Hold,
         ],
         Some(4),
         GameStatus::Ended,
@@ -250,13 +255,13 @@ mod tests {
         "ended"
     )]
     fn test_play<const N: usize>(
-        input_actions: [GameEvent; N],
+        input_events: [InputEvent; N],
         end_after: Option<u16>,
-        _expected_status: GameStatus,
+        expected_status: GameStatus,
         expected_called_methods: &[&str],
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
-        let mut emitter = EventEmitterMock::new(input_actions, GameEvent::Quit);
+        let mut emitter = EventEmitterMock::new(input_events, InputEvent::Quit);
         let mut game = GameMock::<0, 0, 0, 0, 32>::new(end_after);
         let mut ui = UiMock;
 
@@ -264,5 +269,6 @@ mod tests {
         app.run();
 
         assert_eq!(game.called_methods.as_slice(), expected_called_methods);
+        assert_eq!(game.state().status, expected_status);
     }
 }

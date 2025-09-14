@@ -1,7 +1,7 @@
 use core::time::Duration;
 
-use crate::game::GameState;
-use crate::ui::Ui;
+use crate::app::game::GameState;
+use crate::app::ui::Ui;
 
 #[derive(Debug, Clone)]
 pub struct UiMock;

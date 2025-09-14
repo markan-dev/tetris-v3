@@ -1,11 +1,12 @@
 use core::time::Duration;
 
+use tetris_core::app::game::block::BlockId;
+use tetris_core::app::game::score_computer::ScoredAction;
+use tetris_core::app::game::{Game, GameOptions, GameState, GameStatus};
 use tetris_core::arrayvec::ArrayVec;
-use tetris_core::block::BlockId;
 use tetris_core::constants::ROTATION_C;
-use tetris_core::game::{Game, GameOptions, GameState, GameStatus};
+use tetris_core::math::{Vec2I, Vec2U};
 use tetris_core::utils::Translate;
-use tetris_core::{ScoredAction, Vec2I, Vec2U};
 
 use crate::game::{GameComponents, GameConfig};
 
@@ -20,7 +21,6 @@ pub struct GameImpl<
     const MAX_POINTS_C: usize,
 > {
     config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-    options: GameOptions,
     cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
     state: GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
 }
@@ -54,7 +54,7 @@ impl<
     #[must_use]
     pub fn new(
         config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-        options: GameOptions,
+        options: &GameOptions,
         cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
     ) -> Self {
         let state = GameState::new(
@@ -63,12 +63,7 @@ impl<
             options.initial_level,
             (cp.tick_duration_coputer)(options.initial_level),
         );
-        let mut game = Self {
-            config,
-            options,
-            cp,
-            state,
-        };
+        let mut game = Self { config, cp, state };
         game.init();
         game
     }
@@ -208,8 +203,7 @@ impl<
         let line_count = line_indices.len() as u8;
         self.add_points_for_line_clear(line_count);
         self.state.lines += u64::from(line_count);
-        let initial = self.options.initial_level;
-        let new_level = (self.cp.level_computer)(initial, self.state.lines);
+        let new_level = (self.cp.level_computer)(self.state.lines);
         if new_level != self.state.level {
             self.state.level = new_level;
             self.update_tick_duration();
@@ -401,7 +395,7 @@ impl<
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::block::{BlockPoints, BlockShape};
+    use tetris_core::app::game::block::{BlockPoints, BlockShape};
     use tetris_core::points;
     use tetris_core::test::{BlocksBagMock, ScoreComputerMock};
 
@@ -423,10 +417,13 @@ mod tests {
     };
 
     fn with_game(action: impl FnOnce(&mut TestGame)) {
-        let options = GameOptions { initial_level: 1 };
+        let options = GameOptions {
+            initial_level: 1,
+            ghost_block: false,
+        };
 
         let mut bag = BlocksBagMock::new(BLOCK_C);
-        let mut level_computer = |_, _| 0;
+        let mut level_computer = |_| 0;
         let mut score_computer = ScoreComputerMock::new();
         let mut tick_duration_computer = |l| Duration::from_millis(l);
 
@@ -437,7 +434,7 @@ mod tests {
             tick_duration_coputer: &mut tick_duration_computer,
         };
 
-        let mut game = GameImpl::new(&GAME_CONFIG, options, components);
+        let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
 
         action(&mut game);
     }

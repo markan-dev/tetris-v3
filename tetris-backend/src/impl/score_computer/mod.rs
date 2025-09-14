@@ -1,5 +1,10 @@
+use tetris_core::Cow;
+use tetris_core::app::game::score_computer::{
+    Points,
+    ScoreComputer,
+    ScoredAction,
+};
 use tetris_core::arrayvec::ArrayVec;
-use tetris_core::{Cow, Points, ScoreComputer, ScoredAction};
 
 use crate::score_computer::{
     BackToBack,
@@ -180,7 +185,6 @@ impl<const MAX_POINTS_C: usize> ScoreComputer<MAX_POINTS_C>
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::Points;
 
     use super::*;
     use crate::score_computer::LevelMultiplier;

@@ -2,10 +2,11 @@ mod digits_3_5;
 
 pub use digits_3_5::*;
 
+use crate::app::ui::ColorId;
 use crate::constants::DIGIT_C;
 use crate::features::bitmap::Bitmap;
 use crate::features::bitmap::options::FillType;
-use crate::{ColorId, range_for};
+use crate::range_for;
 
 #[derive(Debug, Clone)]
 pub struct DigitBitmaps<const X: usize, const Y: usize> {

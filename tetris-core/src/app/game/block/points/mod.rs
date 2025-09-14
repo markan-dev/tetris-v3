@@ -1,7 +1,8 @@
 use super::BlockShape;
-use crate::block::BlockId;
+use crate::app::game::block::BlockId;
 use crate::constants::ROTATION_C;
-use crate::{Vec2I, range_for};
+use crate::math::Vec2I;
+use crate::range_for;
 
 #[derive(Debug, Clone)]
 pub struct BlockPoints<const CUBE_C: usize, const BLOCK_C: usize> {
@@ -45,7 +46,6 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::block::BlockId;
     use crate::points;
 
     #[test_case(BlockId(1), 0, points![(3, 4)]; "id_1_rotation_0")]

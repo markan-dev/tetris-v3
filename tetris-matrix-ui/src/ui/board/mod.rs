@@ -1,4 +1,4 @@
-use tetris_core::Vec2U;
+use tetris_core::math::Vec2U;
 
 #[derive(Clone, Debug)]
 pub struct UiBoardConfig {

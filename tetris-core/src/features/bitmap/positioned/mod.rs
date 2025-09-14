@@ -1,5 +1,5 @@
-use crate::Vec2I;
 use crate::features::bitmap::Bitmap;
+use crate::math::Vec2I;
 
 #[derive(Debug, Clone)]
 pub struct PositionedBitmap<const X: usize, const Y: usize = X> {

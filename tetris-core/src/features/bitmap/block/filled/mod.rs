@@ -1,9 +1,11 @@
-use crate::block::{BlockId, BlockPoints};
+use crate::app::game::block::{BlockId, BlockPoints};
+use crate::app::ui::ColorId;
 use crate::constants::ROTATION_C;
 use crate::features::bitmap::options::Location::At;
 use crate::features::bitmap::utils::block_offset;
 use crate::features::bitmap::{Bitmap, PositionedBitmap};
-use crate::{ColorId, Vec2I, range_for};
+use crate::math::Vec2I;
+use crate::range_for;
 
 #[derive(Debug, Clone)]
 pub struct FilledBlockBitmaps<const S: usize, const C: usize> {

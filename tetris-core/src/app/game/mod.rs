@@ -10,6 +10,9 @@ pub use state::*;
 pub use stats::*;
 pub use status::*;
 
+pub mod block;
+pub mod score_computer;
+
 pub trait Game<
     const BOARD_X: usize,
     const BOARD_Y: usize,

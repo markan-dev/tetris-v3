@@ -1,4 +1,4 @@
-use crate::block::BlockId;
+use crate::app::game::block::BlockId;
 use crate::constants::ROTATION_C;
 use crate::features::bitmap::block::FilledBlockBitmaps;
 use crate::features::bitmap::{Bitmap, PositionedBitmap};

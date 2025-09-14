@@ -1,8 +1,10 @@
 use core::time::Duration;
 
-use crate::block::{BlockId, BlocksBag};
-use crate::game::GameStatus;
-use crate::{TickTimer, Vec2I, utils};
+use crate::app::game::GameStatus;
+use crate::app::game::block::{BlockId, BlocksBag};
+use crate::math::Vec2I;
+use crate::time::TickTimer;
+use crate::utils;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<

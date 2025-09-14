@@ -1,37 +1,15 @@
 #![no_std]
 
-mod app;
-mod color_id;
 mod cow;
-mod event;
-mod event_emitter;
-mod rect_i;
-mod rect_u;
-mod score_computer;
-mod tick_timer;
-mod time;
-mod vec2_i;
-mod vec2_u;
 
-pub use app::*;
-pub use color_id::*;
 pub use cow::*;
-pub use event::*;
-pub use event_emitter::*;
-pub use rect_i::*;
-pub use rect_u::*;
-pub use score_computer::*;
-pub use tick_timer::*;
-pub use time::*;
-pub use vec2_i::*;
-pub use vec2_u::*;
 
-pub mod block;
+pub mod app;
 pub mod constants;
 pub mod features;
-pub mod game;
+pub mod math;
 pub mod test;
-pub mod ui;
+pub mod time;
 pub mod utils;
 
 pub extern crate arrayvec;

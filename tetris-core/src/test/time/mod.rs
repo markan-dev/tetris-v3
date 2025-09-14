@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use crate::Time;
+use crate::time::Time;
 
 #[derive(Debug, Clone)]
 pub struct TimeMock {

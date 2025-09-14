@@ -1,4 +1,4 @@
-use crate::ColorId;
+use crate::app::ui::ColorId;
 
 #[derive(Debug, Clone, Copy)]
 pub enum FillType {

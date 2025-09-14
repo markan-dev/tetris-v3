@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! points {
     ( $( ($x:expr, $y:expr) ),* ) => {
-        [$( $crate::Vec2I::new($x, $y) ),*]
+        [$( $crate::math::Vec2I::new($x, $y) ),*]
     };
 }
 
@@ -9,7 +9,7 @@ macro_rules! points {
 mod tests {
     use pretty_assertions::assert_eq;
 
-    use crate::Vec2I;
+    use crate::math::Vec2I;
 
     #[test]
     fn test_points() {
