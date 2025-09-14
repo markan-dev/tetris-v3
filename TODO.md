@@ -1,5 +1,3 @@
-# move Game.process if to App
-
 # dir structure
 
 # Vec2U.as_2d_index()

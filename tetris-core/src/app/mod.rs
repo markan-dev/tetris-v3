@@ -45,15 +45,17 @@ impl<
             if let Some(event) = self.event_emitter.pool() {
                 let status = self.game.state().status;
                 let anim = self.ui.lines_anim_active();
-                let result = Self::handle_event(self.game, status, anim, event);
-                if let ControlFlow::Break(stats) = result {
+                if let ControlFlow::Break(stats) =
+                    Self::handle_event(self.game, status, anim, event)
+                {
                     break stats;
                 }
             }
             let delta_time = self.time.elapsed_time();
-            self.game.process(delta_time);
-            let state = self.game.state();
-            self.ui.render(state, delta_time);
+            if self.game.state().status == GameStatus::Active {
+                self.game.process(delta_time);
+            }
+            self.ui.render(self.game.state(), delta_time);
         }
     }
 
@@ -105,7 +107,7 @@ mod tests {
             GameEvent::Rotate(1),
             GameEvent::Rotate(-1),
             GameEvent::HardDrop(false),
-            GameEvent::HardDrop(true),
+           GameEvent::HardDrop(true),
             GameEvent::Hold,
             GameEvent::Play,
             GameEvent::Pause,
@@ -130,17 +132,7 @@ mod tests {
         ],
         None,
         GameStatus::Initialized,
-        &[
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-        ];
+        &[];
         "initialized"
     )]
     #[test_case(
@@ -201,16 +193,6 @@ mod tests {
             "play()",
             "process(5ms)",
             "pause()",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
         ];
         "paused"
     )]
@@ -235,12 +217,6 @@ mod tests {
             "play()",
             "process(5ms)",
             "pause()",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
             "resume()",
             "process(5ms)",
             "process(5ms)",
@@ -269,11 +245,6 @@ mod tests {
             "play()",
             "process(5ms)",
             "move_by(-1)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
-            "process(5ms)",
             "process(5ms)",
         ];
         "ended"
