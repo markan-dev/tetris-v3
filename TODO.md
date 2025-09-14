@@ -2,13 +2,13 @@
 
 # 1d buffers
 
-# UiEvents
+# GameEvents
 
-# Widgets Impls
-
-# Bitmap.with_text()
+# Widgets
 
 # Game Components
+
+# Bitmap.with_text()
 
 # Core Tests
 
