@@ -10,12 +10,19 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
-> Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C> for UiMock
+> Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C> for UiMock
 {
     fn render(
         &mut self,
-        _state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        _state: &GameState<
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            MAX_POINTS_C,
+        >,
         _delta: Duration,
     ) {
     }

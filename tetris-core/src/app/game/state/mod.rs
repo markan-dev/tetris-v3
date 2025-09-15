@@ -1,7 +1,10 @@
 use core::time::Duration;
 
+use arrayvec::ArrayVec;
+
 use crate::app::game::GameStatus;
 use crate::app::game::block::{BlockId, BlocksBag};
+use crate::app::game::score_computer::Points;
 use crate::math::Vec2I;
 use crate::time::TickTimer;
 use crate::utils;
@@ -11,6 +14,7 @@ pub struct GameState<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
 > {
     pub status: GameStatus,
@@ -26,14 +30,17 @@ pub struct GameState<
     pub lines: u64,
     pub can_hold: bool,
     pub timer: TickTimer,
+    pub line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
+    pub points: ArrayVec<Points, MAX_POINTS_C>,
 }
 
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
-> GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+> GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
 {
     #[must_use]
     pub fn new(
@@ -56,6 +63,8 @@ impl<
             lines: 0,
             can_hold: true,
             timer: TickTimer::new(tick_duration),
+            line_indices: ArrayVec::new(),
+            points: ArrayVec::new(),
         }
     }
 }

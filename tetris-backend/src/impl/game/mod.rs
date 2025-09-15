@@ -27,7 +27,8 @@ pub struct GameImpl<
 > {
     config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
     cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
-    state: GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    state:
+        GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
 }
 
 #[must_use]
@@ -307,7 +308,7 @@ impl<
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
-> Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+> Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     for GameImpl<
         '_,
         '_,
@@ -321,7 +322,8 @@ impl<
 {
     fn state(
         &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C> {
+    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+    {
         &self.state
     }
 

@@ -1,3 +1,4 @@
+mod event;
 mod level_computer;
 mod options;
 mod scored_action;
@@ -7,6 +8,7 @@ mod status;
 
 use core::time::Duration;
 
+pub use event::*;
 pub use level_computer::*;
 pub use options::*;
 pub use scored_action::*;
@@ -21,12 +23,13 @@ pub trait Game<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
 >
 {
     fn state(
         &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>;
     fn move_x(&mut self, by: i16);
     fn rotate(&mut self, by: i16);
     fn hard_drop(&mut self, lock: bool);

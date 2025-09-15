@@ -14,28 +14,39 @@ pub struct GameMock<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
     const MAX_METHOD_NAME_C: usize,
 > {
     pub called_methods: ArrayVec<Cow<'static, str>, MAX_METHOD_NAME_C>,
     end_after: Option<u16>,
     counter: u16,
-    state: GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    state:
+        GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
 }
 
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
     const MAX_METHOD_NAME_C: usize,
-> GameMock<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C, MAX_METHOD_NAME_C>
+>
+    GameMock<
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_QUEUE_L,
+        BLOCK_CUBE_C,
+        MAX_POINTS_C,
+        MAX_METHOD_NAME_C,
+    >
 {
     #[must_use]
     pub fn new(end_after: Option<u16>) -> Self {
         let mut blocks_bag = BlocksBagMock::new(0);
         Self {
-            called_methods: ArrayVec::new_const(),
+            called_methods: ArrayVec::new(),
             end_after,
             counter: 0,
             state: GameState::new(
@@ -60,20 +71,23 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
     const MAX_METHOD_NAME_C: usize,
-> Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+> Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     for GameMock<
         BOARD_X,
         BOARD_Y,
         BLOCK_QUEUE_L,
+        BLOCK_CUBE_C,
         MAX_POINTS_C,
         MAX_METHOD_NAME_C,
     >
 {
     fn state(
         &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C> {
+    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+    {
         &self.state
     }
 

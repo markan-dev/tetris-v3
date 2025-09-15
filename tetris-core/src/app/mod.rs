@@ -14,12 +14,19 @@ pub struct App<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
 > {
     time: &'a mut dyn Time,
     event_emitter: &'a mut dyn EventEmitter,
-    game: &'a mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    game: &'a mut dyn Game<
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_QUEUE_L,
+        BLOCK_CUBE_C,
+        MAX_POINTS_C,
+    >,
+    ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
 }
 
 impl<
@@ -27,15 +34,28 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
-> App<'a, BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+> App<'a, BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
 {
     #[must_use]
     pub fn new(
         time: &'a mut dyn Time,
         event_emitter: &'a mut dyn EventEmitter,
-        game: &'a mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
-        ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        game: &'a mut dyn Game<
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            MAX_POINTS_C,
+        >,
+        ui: &'a mut dyn Ui<
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            MAX_POINTS_C,
+        >,
     ) -> Self {
         Self {
             time,
@@ -65,7 +85,13 @@ impl<
     }
 
     fn handle_event(
-        game: &mut dyn Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        game: &mut dyn Game<
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            MAX_POINTS_C,
+        >,
         status: GameStatus,
         lines_animation_active: bool,
         action: InputEvent,
@@ -262,7 +288,7 @@ mod tests {
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
         let mut emitter = EventEmitterMock::new(input_events, InputEvent::Quit);
-        let mut game = GameMock::<0, 0, 0, 0, 32>::new(end_after);
+        let mut game = GameMock::<0, 0, 0, 0, 0, 32>::new(end_after);
         let mut ui = UiMock;
 
         let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);

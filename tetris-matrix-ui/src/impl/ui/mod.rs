@@ -58,10 +58,11 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-> Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>
+> Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     for MatrixUiImpl<
         '_,
         BOARD_X,
@@ -74,7 +75,13 @@ impl<
 {
     fn render(
         &mut self,
-        state: &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, MAX_POINTS_C>,
+        state: &GameState<
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            MAX_POINTS_C,
+        >,
         delta: Duration,
     ) {
         let mut changed = false;
