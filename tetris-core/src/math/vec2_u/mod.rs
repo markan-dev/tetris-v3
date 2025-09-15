@@ -26,6 +26,11 @@ impl Vec2U {
     }
 
     #[must_use]
+    pub const fn from_index(index: usize, width: usize) -> Self {
+        Self::new(index % width, index / width)
+    }
+
+    #[must_use]
     pub const fn sub(self, other: Self) -> Self {
         Self::new(self.x - other.x, self.y - other.y)
     }

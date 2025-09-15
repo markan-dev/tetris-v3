@@ -1,5 +1,3 @@
-# 1d buffers
-
 # GameEvents
 
 # Widgets
