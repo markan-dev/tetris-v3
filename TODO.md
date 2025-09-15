@@ -1,5 +1,3 @@
-fn() -> &dyn Fn()
-
 # 1d buffers
 
 # GameEvents
