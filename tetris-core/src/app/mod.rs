@@ -80,7 +80,11 @@ impl<
             if self.game.state().status == GameStatus::Active {
                 self.game.process(delta_time);
             }
-            self.ui.render(self.game.state(), delta_time);
+            self.ui.render(
+                self.game.state(),
+                self.game.state_change_events(),
+                delta_time,
+            );
         }
     }
 

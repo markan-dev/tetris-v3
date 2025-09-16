@@ -4,7 +4,7 @@ use core::time::Duration;
 
 pub use color_id::*;
 
-use crate::app::game::GameState;
+use crate::app::game::{GameState, GameStateEvent};
 
 pub trait Ui<
     const BOARD_X: usize,
@@ -23,6 +23,7 @@ pub trait Ui<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
+        state_change_events: &[GameStateEvent],
         delta: Duration,
     );
     fn lines_anim_active(&self) -> bool;

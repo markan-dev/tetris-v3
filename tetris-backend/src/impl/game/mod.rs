@@ -5,6 +5,7 @@ use tetris_core::app::game::{
     Game,
     GameOptions,
     GameState,
+    GameStateEvent,
     GameStatus,
     ScoredAction,
 };
@@ -29,6 +30,7 @@ pub struct GameImpl<
     cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
     state:
         GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
+    state_change_events: ArrayVec<GameStateEvent, 15>,
 }
 
 #[must_use]
@@ -69,7 +71,12 @@ impl<
             options.initial_level,
             (cp.tick_duration_coputer)(options.initial_level),
         );
-        let mut game = Self { config, cp, state };
+        let mut game = Self {
+            config,
+            cp,
+            state,
+            state_change_events: ArrayVec::new(),
+        };
         game.init();
         game
     }
@@ -325,6 +332,10 @@ impl<
     ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     {
         &self.state
+    }
+
+    fn state_change_events(&self) -> &[GameStateEvent] {
+        &self.state_change_events
     }
 
     fn move_x(&mut self, by: i16) {

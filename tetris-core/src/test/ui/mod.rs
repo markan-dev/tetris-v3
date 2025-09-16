@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use crate::app::game::GameState;
+use crate::app::game::{GameState, GameStateEvent};
 use crate::app::ui::Ui;
 
 #[derive(Debug, Clone)]
@@ -23,6 +23,7 @@ impl<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
+        _state_change_events: &[GameStateEvent],
         _delta: Duration,
     ) {
     }

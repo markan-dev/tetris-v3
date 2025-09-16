@@ -4,7 +4,7 @@ use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
 
-use crate::app::game::{Game, GameState, GameStatus};
+use crate::app::game::{Game, GameState, GameStateEvent, GameStatus};
 use crate::arrayvec::ArrayVec;
 use crate::math::Vec2I;
 use crate::test::BlocksBagMock;
@@ -89,6 +89,10 @@ impl<
     ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     {
         &self.state
+    }
+
+    fn state_change_events(&self) -> &[GameStateEvent] {
+        &[]
     }
 
     fn move_x(&mut self, by: i16) {

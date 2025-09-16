@@ -2,9 +2,9 @@ use core::time::Duration;
 
 use arrayvec::ArrayVec;
 
+use crate::app::game::GameStatus;
 use crate::app::game::block::{BlockId, BlocksBag};
 use crate::app::game::score_computer::Points;
-use crate::app::game::{GameEvent, GameStatus};
 use crate::math::Vec2I;
 use crate::time::TickTimer;
 use crate::utils;
@@ -32,7 +32,6 @@ pub struct GameState<
     pub timer: TickTimer,
     pub line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     pub points: ArrayVec<Points, MAX_POINTS_C>,
-    pub changed: ArrayVec<GameEvent, 15>,
 }
 
 impl<
@@ -66,7 +65,6 @@ impl<
             timer: TickTimer::new(tick_duration),
             line_indices: ArrayVec::new(),
             points: ArrayVec::new(),
-            changed: ArrayVec::new(),
         }
     }
 }

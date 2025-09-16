@@ -2,7 +2,7 @@ use core::time::Duration;
 
 extern crate std;
 
-use tetris_core::app::game::GameState;
+use tetris_core::app::game::{GameState, GameStateEvent};
 use tetris_core::app::ui::{ColorId, Ui};
 
 use crate::MatrixDisplay;
@@ -82,6 +82,7 @@ impl<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
+        state_change_events: &[GameStateEvent],
         delta: Duration,
     ) {
         let mut changed = false;
