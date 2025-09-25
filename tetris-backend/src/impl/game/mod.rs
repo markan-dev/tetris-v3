@@ -85,6 +85,10 @@ impl<
         self.state.ghost_offset = self.hard_drop_distance();
     }
 
+    fn emit(&mut self, event: GameStateEvent) {
+        self.state_change_events.push(event);
+    }
+
     fn update_tick_duration(&mut self) {
         let level = self.state.level;
         let tick_duration = (self.cp.tick_duration_coputer)(level);
@@ -334,8 +338,8 @@ impl<
         &self.state
     }
 
-    fn state_change_events(&self) -> &[GameStateEvent] {
-        &self.state_change_events
+    fn state_change_events(&mut self) -> ArrayVec<GameStateEvent, 15> {
+        self.state_change_events.take()
     }
 
     fn move_x(&mut self, by: i16) {

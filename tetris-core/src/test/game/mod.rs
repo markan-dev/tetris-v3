@@ -91,8 +91,8 @@ impl<
         &self.state
     }
 
-    fn state_change_events(&self) -> &[GameStateEvent] {
-        &[]
+    fn state_change_events(&mut self) -> ArrayVec<GameStateEvent, 15> {
+        ArrayVec::new()
     }
 
     fn move_x(&mut self, by: i16) {
