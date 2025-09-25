@@ -12,6 +12,8 @@ pub enum GameStateEvent {
     BlockRotated,
     BlockMoved,
     BlockDropped,
+    BlockSoftDropped,
+    BlockHardDropped,
     BlockPlaced,
     LinesCreated,
     PointsScored,
