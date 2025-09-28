@@ -4,7 +4,8 @@ use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
 
-use crate::app::game::{Game, GameState, GameStateEvent, GameStatus};
+use crate::app::game::Game;
+use crate::app::game::state::{GameState, GameStateEvent, GameStatus};
 use crate::arrayvec::ArrayVec;
 use crate::math::Vec2I;
 use crate::test::BlocksBagMock;

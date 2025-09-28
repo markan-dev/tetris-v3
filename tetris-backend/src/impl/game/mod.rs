@@ -1,14 +1,13 @@
 use core::time::Duration;
 
 use tetris_core::app::game::block::BlockId;
-use tetris_core::app::game::{
-    Game,
-    GameOptions,
+use tetris_core::app::game::state::{
+    BlockState,
     GameState,
     GameStateEvent,
     GameStatus,
-    ScoredAction,
 };
+use tetris_core::app::game::{Game, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::math::{Vec2I, Vec2U};
@@ -77,12 +76,12 @@ impl<
             state,
             state_change_events: ArrayVec::new(),
         };
-        game.init();
+        game.refresh_ghost_offset();
         game
     }
 
-    fn init(&mut self) {
-        self.state.ghost_offset = self.hard_drop_distance();
+    fn refresh_ghost_offset(&mut self) {
+        self.state.block.ghost_offset = self.hard_drop_distance();
     }
 
     fn emit(&mut self, event: GameStateEvent) {
@@ -102,10 +101,8 @@ impl<
 
     fn generate_block(&mut self, id: BlockId) {
         let (position, is_valid) = self.initial_position();
-        self.state.cur_block_id = id;
-        self.state.cur_block_pos = position;
-        self.state.cur_block_rotation = 0;
-        self.state.ghost_offset = self.hard_drop_distance();
+        self.state.block =
+            BlockState::new(id, position, self.hard_drop_distance());
         self.emit(GameStateEvent::BlockGenerated);
         if !is_valid {
             self.set_status(GameStatus::Ended);
@@ -125,22 +122,17 @@ impl<
         self.generate_block(id);
     }
 
-    const fn cur_block_points(&self) -> &[Vec2I; BLOCK_CUBE_C] {
-        let id = self.state.cur_block_id;
-        let rotation = self.state.cur_block_rotation;
+    const fn block_points(&self) -> &[Vec2I; BLOCK_CUBE_C] {
+        let id = self.state.block.id;
+        let rotation = self.state.block.rotation;
         self.config.block_points.get(id, rotation)
     }
 
     fn initial_position(&self) -> (Vec2I, bool) {
         let mut position = self.config.initial_block_position;
-        let min_y = self
-            .cur_block_points()
-            .iter()
-            .map(|p| p.y)
-            .min()
-            .unwrap_or(0);
+        let min_y = self.block_points().iter().map(|p| p.y).min().unwrap_or(0);
         let valid = loop {
-            let points = self.cur_block_points().translated(position);
+            let points = self.block_points().translated(position);
             let valid = self.board_points_valid(&points);
             if !valid && min_y + position.y > 0 {
                 position.y -= 1;
@@ -153,8 +145,8 @@ impl<
 
     fn insert_block(&mut self) {
         self.insert_into_board(
-            &self.cur_block_points().translated(self.state.cur_block_pos),
-            self.state.cur_block_id,
+            &self.block_points().translated(self.state.block.position),
+            self.state.block.id,
         );
     }
 
@@ -247,14 +239,14 @@ impl<
     }
 
     fn can_move_by(&self, by: Vec2I) -> bool {
-        let position = self.state.cur_block_pos;
-        let translated = self.cur_block_points().translated(position + by);
+        let position = self.state.block.position;
+        let translated = self.block_points().translated(position + by);
         self.board_points_valid(&translated)
     }
 
     fn can_rotate(&self, new_rotation: usize) -> bool {
-        let id = self.state.cur_block_id;
-        let position = self.state.cur_block_pos;
+        let id = self.state.block.id;
+        let position = self.state.block.position;
         let rotated = self.config.block_points.get(id, new_rotation);
         let translated = rotated.translated(position);
         self.board_points_valid(&translated)
@@ -262,8 +254,8 @@ impl<
 
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        let position = self.state.cur_block_pos + Vec2I::DOWN;
-        let points = self.cur_block_points();
+        let position = self.state.block.position + Vec2I::DOWN;
+        let points = self.block_points();
         let mut points = points.translated(position);
         while self.board_points_valid(&points) {
             distance += 1;
@@ -285,7 +277,7 @@ impl<
         }
     }
 
-    fn place_cur_block(&mut self) -> ArrayVec<ScoredAction, 3> {
+    fn place_block(&mut self) -> ArrayVec<ScoredAction, 3> {
         let scored_actions = [
             (self.is_t_spin(), ScoredAction::TSpin),
             (self.is_mini_t_spin(), ScoredAction::MiniTSpin),
@@ -302,13 +294,12 @@ impl<
     }
 
     fn perform_soft_drop(&mut self) -> (bool, ArrayVec<ScoredAction, 4>) {
-        let mut scored_actions = utils::arr_vec_from([ScoredAction::SoftDrop]);
+        let mut scored_actions = utils::vec([ScoredAction::SoftDrop]);
         let can_drop = self.can_move_by(Vec2I::DOWN);
         if can_drop {
-            self.state.cur_block_pos += Vec2I::DOWN;
-            self.emit(GameStateEvent::SoftDropped);
+            self.state.block.position += Vec2I::DOWN;
         } else {
-            scored_actions.extend(self.place_cur_block());
+            scored_actions.extend(self.place_block());
         }
         (!can_drop, scored_actions)
     }
@@ -347,17 +338,17 @@ impl<
     fn move_x(&mut self, by: i16) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
-            self.state.cur_block_pos += shift_vec;
-            self.state.ghost_offset = self.hard_drop_distance();
+            self.state.block.position += shift_vec;
+            self.refresh_ghost_offset();
             self.emit(GameStateEvent::Moved);
         }
     }
 
     fn rotate(&mut self, by: i16) {
-        let next_rotation = next_rotation(self.state.cur_block_rotation, by);
+        let next_rotation = next_rotation(self.state.block.rotation, by);
         if self.can_rotate(next_rotation) {
-            self.state.cur_block_rotation = next_rotation;
-            self.state.ghost_offset = self.hard_drop_distance();
+            self.state.block.rotation = next_rotation;
+            self.refresh_ghost_offset();
             self.emit(GameStateEvent::Rotated);
         }
     }
@@ -365,24 +356,26 @@ impl<
     fn hard_drop(&mut self, lock: bool) {
         let (placed, scored_actions) = self.perform_hard_drop(lock);
         self.add_points(placed, scored_actions);
+        self.emit(GameStateEvent::HardDropped);
         self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
         let (placed, scored_actions) = self.perform_soft_drop();
         self.add_points(placed, scored_actions);
+        self.emit(GameStateEvent::SoftDropped);
         self.state.timer.reset();
     }
 
     fn hold(&mut self) {
         if self.state.can_hold {
-            let cur_block = self.state.cur_block_id;
+            let block = self.state.block.id;
             if let Some(held_block_id) = self.state.hold_block {
                 self.generate_block(held_block_id);
             } else {
                 self.generate_new_block();
             }
-            self.state.hold_block = Some(cur_block);
+            self.state.hold_block = Some(block);
             self.emit(GameStateEvent::HoldBlockChanged);
             self.state.timer.reset();
         }
@@ -432,15 +425,13 @@ impl<
         lock: bool,
     ) -> (bool, ArrayVec<ScoredAction, 4>) {
         let distance = self.hard_drop_distance();
-        self.state.cur_block_pos += Vec2I::new(0, i16::from(distance));
-        self.state.ghost_offset -= distance;
-        let mut scored_actions =
-            utils::arr_vec_from([ScoredAction::HardDrop(distance)]);
+        self.state.block.position += Vec2I::new(0, i16::from(distance));
+        self.state.block.ghost_offset -= distance;
+        let mut scored_actions = utils::vec([ScoredAction::HardDrop(distance)]);
         let place = distance == 0 || lock;
         if place {
-            scored_actions.extend(self.place_cur_block());
+            scored_actions.extend(self.place_block());
         }
-        self.emit(GameStateEvent::HardDropped);
         (place, scored_actions)
     }
 }
@@ -503,9 +494,9 @@ mod tests {
         let expected_pos = Vec2I::new(1, 1);
         let expected_rotation = 0;
         with_game(|game| {
-            assert_eq!(game.state.cur_block_id, expected_id);
-            assert_eq!(game.state.cur_block_pos, expected_pos);
-            assert_eq!(game.state.cur_block_rotation, expected_rotation);
+            assert_eq!(game.state.block.id, expected_id);
+            assert_eq!(game.state.block.position, expected_pos);
+            assert_eq!(game.state.block.rotation, expected_rotation);
             assert_eq!(game.state.can_hold, true);
             assert_eq!(game.is_board_empty(), true);
         });
@@ -530,10 +521,10 @@ mod tests {
     #[test_case(Vec2I::new(8, 0), 2, Vec2I::new(8, 0); "right_invalid")]
     fn test_move_by(position: Vec2I, by: i16, expected_position: Vec2I) {
         with_game(|game| {
-            game.state.cur_block_pos = position;
+            game.state.block.position = position;
             game.move_x(by);
 
-            let actual_position = game.state.cur_block_pos;
+            let actual_position = game.state.block.position;
 
             assert_eq!(actual_position, expected_position);
         });
@@ -561,11 +552,11 @@ mod tests {
         expected_rotation: usize,
     ) {
         with_game(|game| {
-            game.state.cur_block_pos = position;
-            game.state.cur_block_rotation = rotation;
+            game.state.block.position = position;
+            game.state.block.rotation = rotation;
             game.rotate(by);
 
-            let actual_rotation = game.state.cur_block_rotation;
+            let actual_rotation = game.state.block.rotation;
 
             assert_eq!(actual_rotation, expected_rotation);
         });
@@ -646,8 +637,8 @@ mod tests {
             game.insert_into_board(insert_block, BlockId::default());
             game.hard_drop(lock);
 
-            assert_eq!(game.state.cur_block_id, expected_id);
-            assert_eq!(game.state.cur_block_pos, expected_position);
+            assert_eq!(game.state.block.id, expected_id);
+            assert_eq!(game.state.block.position, expected_position);
             assert_eq!(game.state.status, expected_status);
         });
     }
@@ -679,7 +670,7 @@ mod tests {
             game.insert_into_board(insert_block, BlockId::default());
             game.soft_drop();
 
-            let actual_position = game.state.cur_block_pos;
+            let actual_position = game.state.block.position;
 
             assert_eq!(actual_position, expected_position);
             assert_eq!(game.state.status, expected_status);
@@ -700,7 +691,7 @@ mod tests {
             let stored_id = game.state.hold_block;
 
             assert_eq!(stored_id, expected_stored_id);
-            assert_eq!(game.state.cur_block_id, expected_id);
+            assert_eq!(game.state.block.id, expected_id);
         });
     }
 
@@ -735,8 +726,8 @@ mod tests {
             game.play();
             game.process(delta);
 
-            assert_eq!(game.state.cur_block_id, expected_id);
-            assert_eq!(game.state.cur_block_pos, expected_position);
+            assert_eq!(game.state.block.id, expected_id);
+            assert_eq!(game.state.block.position, expected_position);
             assert_eq!(game.state.status, expected_status);
         });
     }

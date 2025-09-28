@@ -4,7 +4,7 @@ use core::time::Duration;
 
 pub use color_id::*;
 
-use crate::app::game::{GameState, GameStateEvent};
+use crate::app::game::state::{GameState, GameStateEvent};
 
 pub trait Ui<
     const BOARD_X: usize,

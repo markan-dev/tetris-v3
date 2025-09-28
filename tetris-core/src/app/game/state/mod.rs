@@ -1,8 +1,16 @@
 use core::time::Duration;
 
-use arrayvec::ArrayVec;
+mod block;
+mod event;
+mod stats;
+mod status;
 
-use crate::app::game::GameStatus;
+use arrayvec::ArrayVec;
+pub use block::*;
+pub use event::*;
+pub use stats::*;
+pub use status::*;
+
 use crate::app::game::block::{BlockId, BlocksBag};
 use crate::app::game::score_computer::Points;
 use crate::math::Vec2I;
@@ -20,10 +28,7 @@ pub struct GameState<
     pub status: GameStatus,
     pub hold_block: Option<BlockId>,
     pub board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
-    pub cur_block_id: BlockId,
-    pub cur_block_pos: Vec2I,
-    pub cur_block_rotation: usize,
-    pub ghost_offset: u8,
+    pub block: BlockState,
     pub block_queue: [BlockId; BLOCK_QUEUE_L],
     pub score: u64,
     pub level: u64,
@@ -55,10 +60,7 @@ impl<
             level,
             score: 0,
             board: [[None; _]; _],
-            cur_block_id: blocks_bag.next(),
-            cur_block_pos: block_position,
-            cur_block_rotation: 0,
-            ghost_offset: 0,
+            block: BlockState::new(blocks_bag.next(), block_position, 0),
             block_queue: utils::from_fn(|| blocks_bag.next()),
             lines: 0,
             can_hold: true,

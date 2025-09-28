@@ -5,7 +5,8 @@ pub mod ui;
 use core::ops::ControlFlow;
 
 use crate::app::event_emitter::{EventEmitter, InputEvent};
-use crate::app::game::{Game, GameStats, GameStatus};
+use crate::app::game::Game;
+use crate::app::game::state::{GameStats, GameStatus};
 use crate::app::ui::Ui;
 use crate::time::Time;
 

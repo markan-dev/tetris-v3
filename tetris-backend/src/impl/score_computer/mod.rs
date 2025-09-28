@@ -410,7 +410,7 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            utils::arr_vec_from([Points::new("combo", 101)])
+            utils::vec([Points::new("combo", 101)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(0)),
@@ -422,7 +422,7 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            utils::arr_vec_from([Points::new("combo", 101)])
+            utils::vec([Points::new("combo", 101)])
         );
     }
 
@@ -432,30 +432,27 @@ mod tests {
         let level = 1;
         assert_eq!(
             score_computer.compute(
-                utils::arr_vec_from([ScoredAction::MiniTSpin]),
+                utils::vec([ScoredAction::MiniTSpin]),
                 level,
                 None
             ),
-            utils::arr_vec_from([Points::new("mini_t_spin", 101)])
+            utils::vec([Points::new("mini_t_spin", 101)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            utils::arr_vec_from([Points::new("double", 201)])
+            utils::vec([Points::new("double", 201)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
-            utils::arr_vec_from([
-                Points::new("tetris", 801),
-                Points::new("combo", 101)
-            ])
+            utils::vec([Points::new("tetris", 801), Points::new("combo", 101)])
         );
         assert_eq!(
             score_computer.compute(
-                utils::arr_vec_from([ScoredAction::TSpin]),
+                utils::vec([ScoredAction::TSpin]),
                 level,
                 Some(1)
             ),
-            utils::arr_vec_from([
+            utils::vec([
                 Points::new("t_spin_single", 803),
                 Points::new("combo", 151),
                 Points::new("back_to_back", 0)
@@ -463,10 +460,7 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            utils::arr_vec_from([
-                Points::new("single", 101),
-                Points::new("combo", 201)
-            ])
+            utils::vec([Points::new("single", 101), Points::new("combo", 201)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, None),

@@ -1,10 +1,6 @@
 mod level_computer;
 mod options;
 mod scored_action;
-mod state;
-mod state_event;
-mod stats;
-mod status;
 
 use core::time::Duration;
 
@@ -12,13 +8,12 @@ use arrayvec::ArrayVec;
 pub use level_computer::*;
 pub use options::*;
 pub use scored_action::*;
-pub use state::*;
-pub use state_event::*;
-pub use stats::*;
-pub use status::*;
+
+use crate::app::game::state::{GameState, GameStateEvent};
 
 pub mod block;
 pub mod score_computer;
+pub mod state;
 
 pub trait Game<
     const BOARD_X: usize,

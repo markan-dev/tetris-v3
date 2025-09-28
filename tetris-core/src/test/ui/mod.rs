@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use crate::app::game::{GameState, GameStateEvent};
+use crate::app::game::state::{GameState, GameStateEvent};
 use crate::app::ui::Ui;
 
 #[derive(Debug, Clone)]
