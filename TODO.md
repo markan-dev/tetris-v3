@@ -1,8 +1,5 @@
-# ScoreComputer tests
-
 # Add <const N: usize>
 
-- ArrayVec<ScoredAction, 4>
 - ArrayVec<GameStateEvent, 15>
 
 # Widgets

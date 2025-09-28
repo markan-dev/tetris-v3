@@ -10,13 +10,19 @@ use crate::score_computer::{
 };
 
 #[derive(Debug, Clone)]
-pub struct ScoreComputerImpl<'a, const MAX_POINTS_C: usize> {
+pub struct ScoreComputerImpl<
+    'a,
+    const MAX_SCORED_ACTION_C: usize,
+    const MAX_POINTS_C: usize,
+> {
     config: &'a ScoreComputerConfig,
     line_combo: u64,
     back_to_back_combo: u64,
 }
 
-impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
+impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
+    ScoreComputerImpl<'a, MAX_SCORED_ACTION_C, MAX_POINTS_C>
+{
     #[must_use]
     pub const fn new(config: &'a ScoreComputerConfig) -> Self {
         Self {
@@ -61,7 +67,7 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
 
     fn action_configs(
         &self,
-        actions: ArrayVec<ScoredAction, 4>,
+        actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,
         lines: Option<usize>,
         combo_count: u64,
     ) -> ArrayVec<Cow<'a, ScoredActionConfig>, MAX_POINTS_C> {
@@ -141,12 +147,15 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
         ))
     }
 
-    fn hard_drop_action(&self, distance: u8) -> Cow<'a, ScoredActionConfig> {
-        Cow::Owned(
+    fn hard_drop_action(
+        &self,
+        distance: u8,
+    ) -> Option<Cow<'a, ScoredActionConfig>> {
+        (distance > 0).then_some(Cow::Owned(
             self.config
                 .hard_drop
                 .with_multiplied_points(u64::from(distance)),
-        )
+        ))
     }
 
     fn action_config(
@@ -158,20 +167,19 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
             ScoredAction::MiniTSpin => self.mini_t_spin_action(lines),
             ScoredAction::TSpin => self.t_spin_action(lines),
             ScoredAction::SoftDrop => Some(self.soft_drop_action()),
-            ScoredAction::HardDrop(distance) => {
-                Some(self.hard_drop_action(distance))
-            }
+            ScoredAction::HardDrop(distance) => self.hard_drop_action(distance),
             ScoredAction::PerfectClear => self.perfect_clear_action(lines),
         }
     }
 }
 
-impl<const MAX_POINTS_C: usize> ScoreComputer<MAX_POINTS_C>
-    for ScoreComputerImpl<'_, MAX_POINTS_C>
+impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
+    ScoreComputer<MAX_SCORED_ACTION_C, MAX_POINTS_C>
+    for ScoreComputerImpl<'_, MAX_SCORED_ACTION_C, MAX_POINTS_C>
 {
     fn compute(
         &mut self,
-        actions: ArrayVec<ScoredAction, 4>,
+        actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,
         level: u64,
         lines: Option<usize>,
     ) -> ArrayVec<Points, MAX_POINTS_C> {
@@ -341,45 +349,45 @@ mod tests {
     #[test_case(
         Some(1),
         &[
-            Points::new("single", 101),
             Points::new("mini_t_spin_single", 201),
             Points::new("t_spin_single", 801),
             Points::new("soft_drop", 1),
             Points::new("hard_drop", 4),
             Points::new("perfect_clear_single", 901),
+            Points::new("single", 101),
         ];
         "one_line"
     )]
     #[test_case(
         Some(2),
         &[
-            Points::new("double", 201),
             Points::new("mini_t_spin_double", 401),
             Points::new("t_spin_double", 1201),
             Points::new("soft_drop", 1),
             Points::new("hard_drop", 4),
             Points::new("perfect_clear_double", 1501),
+            Points::new("double", 201),
         ];
         "two_lines"
     )]
     #[test_case(
         Some(3),
         &[
-            Points::new("triple", 501),
             Points::new("t_spin_triple", 1601),
             Points::new("soft_drop", 1),
             Points::new("hard_drop", 4),
             Points::new("perfect_clear_triple", 2301),
+            Points::new("triple", 501),
         ];
         "three_lines"
     )]
     #[test_case(
         Some(4),
         &[
-            Points::new("tetris", 801),
             Points::new("soft_drop", 1),
             Points::new("hard_drop", 4),
             Points::new("perfect_clear_tetris", 2801),
+            Points::new("tetris", 801),
         ];
         "tetris"
     )]
@@ -389,20 +397,20 @@ mod tests {
             ScoredAction::MiniTSpin,
             ScoredAction::TSpin,
             ScoredAction::SoftDrop,
-            // ScoredAction::HardDrop(2),
+            ScoredAction::HardDrop(2),
             ScoredAction::PerfectClear,
         ]);
-        let mut score_computer = ScoreComputerImpl::<6>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<5, 6>::new(&CONFIG);
         assert_eq!(&score_computer.compute(actions, level, lines), expected);
     }
 
     #[test]
     fn test_combo() {
-        let mut score_computer = ScoreComputerImpl::<1>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<4, 2>::new(&CONFIG);
         let level = 1;
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(3)),
-            ArrayVec::new()
+            utils::vec([Points::new("triple", 501)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, None),
@@ -410,7 +418,7 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            utils::vec([Points::new("combo", 101)])
+            utils::vec([Points::new("single", 101), Points::new("combo", 101)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(0)),
@@ -418,17 +426,17 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
-            ArrayVec::new()
+            utils::vec([Points::new("tetris", 801)])
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            utils::vec([Points::new("combo", 101)])
+            utils::vec([Points::new("double", 201), Points::new("combo", 101)])
         );
     }
 
     #[test]
     fn test_back_to_back() {
-        let mut score_computer = ScoreComputerImpl::<4>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<4, 4>::new(&CONFIG);
         let level = 1;
         assert_eq!(
             score_computer.compute(
@@ -454,6 +462,7 @@ mod tests {
             ),
             utils::vec([
                 Points::new("t_spin_single", 803),
+                Points::new("single", 101),
                 Points::new("combo", 151),
                 Points::new("back_to_back", 0)
             ])

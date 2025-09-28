@@ -23,6 +23,7 @@ use crate::config::backend::{
     EVENT_EMITTER_CONFIG,
     GAME_CONFIG,
     MAX_POINTS_C,
+    MAX_SCORED_ACTION_C,
     SCORE_COMPUTER_CONFIG,
 };
 use crate::config::ui::{COLORS, DISPLAY_X, DISPLAY_Y, UI_CONFIG};
@@ -63,6 +64,7 @@ fn main() {
         BOARD_X,
         BOARD_Y,
         BLOCK_QUEUE_L,
+        MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
     > = GameImpl::new(&GAME_CONFIG, &options, components);
 

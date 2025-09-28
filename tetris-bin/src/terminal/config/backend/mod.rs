@@ -20,7 +20,8 @@ pub const BOARD_Y: usize = 21;
 pub const BLOCK_QUEUE_L: usize = 3;
 pub const BLOCK_CUBE_C: usize = 4;
 pub const BLOCK_C: usize = 7;
-pub const MAX_POINTS_C: usize = 4;
+pub const MAX_SCORED_ACTION_C: usize = 4;
+pub const MAX_POINTS_C: usize = 5;
 
 pub const EVENT_EMITTER_CONFIG: EventEmitterConfig = EventEmitterConfig {
     key_events: |key_code| {

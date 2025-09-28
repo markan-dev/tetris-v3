@@ -23,10 +23,11 @@ pub struct GameImpl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 > {
     config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-    cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
+    cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_SCORED_ACTION_C, MAX_POINTS_C>,
     state:
         GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
     state_change_events: ArrayVec<GameStateEvent, 15>,
@@ -45,6 +46,7 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 >
     GameImpl<
@@ -55,6 +57,7 @@ impl<
         BOARD_X,
         BOARD_Y,
         BLOCK_QUEUE_L,
+        MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
     >
 {
@@ -62,7 +65,13 @@ impl<
     pub fn new(
         config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
         options: &GameOptions,
-        cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_POINTS_C>,
+        cp: GameComponents<
+            'b,
+            BOARD_X,
+            BOARD_Y,
+            MAX_SCORED_ACTION_C,
+            MAX_POINTS_C,
+        >,
     ) -> Self {
         let state = GameState::new(
             cp.blocks_bag,
@@ -264,7 +273,11 @@ impl<
         distance
     }
 
-    fn add_points(&mut self, placed: bool, actions: ArrayVec<ScoredAction, 4>) {
+    fn add_points(
+        &mut self,
+        placed: bool,
+        actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,
+    ) {
         let points = self.cp.score_computer.compute(
             actions,
             self.state.level,
@@ -293,7 +306,9 @@ impl<
             .collect()
     }
 
-    fn perform_soft_drop(&mut self) -> (bool, ArrayVec<ScoredAction, 4>) {
+    fn perform_soft_drop(
+        &mut self,
+    ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
         let mut scored_actions = utils::vec([ScoredAction::SoftDrop]);
         let can_drop = self.can_move_by(Vec2I::DOWN);
         if can_drop {
@@ -311,6 +326,7 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 > Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     for GameImpl<
@@ -321,6 +337,7 @@ impl<
         BOARD_X,
         BOARD_Y,
         BLOCK_QUEUE_L,
+        MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
     >
 {
@@ -407,6 +424,7 @@ impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
+    const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 >
     GameImpl<
@@ -417,13 +435,14 @@ impl<
         BOARD_X,
         BOARD_Y,
         BLOCK_QUEUE_L,
+        MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
     >
 {
     fn perform_hard_drop(
         &mut self,
         lock: bool,
-    ) -> (bool, ArrayVec<ScoredAction, 4>) {
+    ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
         let distance = self.hard_drop_distance();
         self.state.block.position += Vec2I::new(0, i16::from(distance));
         self.state.block.ghost_offset -= distance;
@@ -455,7 +474,7 @@ mod tests {
     const BLOCK_CUBE_C: usize = 2;
     const BLOCK_C: usize = 7;
     type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, BLOCK_CUBE_C, BLOCK_C, 10, 21, 3, 0>;
+        GameImpl<'a, 'b, BLOCK_CUBE_C, BLOCK_C, 10, 21, 3, 4, 0>;
 
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
