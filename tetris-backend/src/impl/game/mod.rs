@@ -12,7 +12,7 @@ use tetris_core::app::game::{
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::math::{Vec2I, Vec2U};
-use tetris_core::utils::Translate;
+use tetris_core::utils::{self, Translate};
 
 use crate::game::{GameComponents, GameConfig};
 
@@ -89,6 +89,11 @@ impl<
         self.state_change_events.push(event);
     }
 
+    fn set_status(&mut self, status: GameStatus) {
+        self.state.status = status;
+        self.emit(GameStateEvent::StatusChanged);
+    }
+
     fn update_tick_duration(&mut self) {
         let level = self.state.level;
         let tick_duration = (self.cp.tick_duration_coputer)(level);
@@ -101,8 +106,9 @@ impl<
         self.state.cur_block_pos = position;
         self.state.cur_block_rotation = 0;
         self.state.ghost_offset = self.hard_drop_distance();
+        self.emit(GameStateEvent::BlockGenerated);
         if !is_valid {
-            self.state.status = GameStatus::Ended;
+            self.set_status(GameStatus::Ended);
         }
     }
 
@@ -176,7 +182,7 @@ impl<
         }
     }
 
-    fn collapse_board(&mut self) -> ArrayVec<usize, BOARD_Y> {
+    fn collapse_board(&mut self) -> ArrayVec<usize, BLOCK_CUBE_C> {
         let line_indices = self
             .state
             .board
@@ -216,40 +222,17 @@ impl<
     }
 
     fn collapse_lines(&mut self) {
-        let line_indices = self.collapse_board();
-        let line_count = line_indices.len() as u8;
-        self.add_points_for_line_clear(line_count);
-        self.state.lines += u64::from(line_count);
+        self.state.line_indices = self.collapse_board();
+        let line_count = self.state.line_indices.len();
+        if line_count > 0 {
+            self.state.lines += line_count as u64;
+            self.emit(GameStateEvent::LinesChanged);
+        }
         let new_level = self.cp.level_computer.compute(line_count);
         if new_level != self.state.level {
             self.state.level = new_level;
+            self.emit(GameStateEvent::LevelChanged);
             self.update_tick_duration();
-        }
-    }
-
-    fn add_points_for_line_clear(&mut self, lines: u8) {
-        let mut actions = ArrayVec::<_, 2>::new();
-        if let Some(action) = self.line_clear_scored_action(lines) {
-            actions.push(action);
-        }
-        if self.is_board_empty() {
-            actions.push(ScoredAction::PerfectClear);
-        }
-        self.add_points(&actions, Some(lines));
-    }
-
-    const fn line_clear_scored_action(
-        &self,
-        lines: u8,
-    ) -> Option<ScoredAction> {
-        if self.is_t_spin() {
-            Some(ScoredAction::TSpin)
-        } else if self.is_mini_t_spin() {
-            Some(ScoredAction::MiniTSpin)
-        } else if lines > 0 {
-            Some(ScoredAction::LineClear)
-        } else {
-            None
         }
     }
 
@@ -286,29 +269,48 @@ impl<
             distance += 1;
             points = points.translated(Vec2I::DOWN);
         }
-        distance as u8
+        distance
     }
 
-    fn add_points(&mut self, actions: &[ScoredAction], lines: Option<u8>) {
-        let level = self.state.level;
-        let points = self.cp.score_computer.compute(actions, level, lines);
-        let score_delta = points.iter().map(|p| p.value).sum::<u64>();
-        self.state.score += score_delta;
+    fn add_points(&mut self, placed: bool, actions: ArrayVec<ScoredAction, 4>) {
+        let points = self.cp.score_computer.compute(
+            actions,
+            self.state.level,
+            placed.then_some(self.state.line_indices.len()),
+        );
+        if !points.is_empty() {
+            self.state.score += points.iter().map(|p| p.value).sum::<u64>();
+            self.emit(GameStateEvent::ScoreChanged);
+            self.state.points = points;
+        }
     }
 
-    fn place_cur_block(&mut self) {
+    fn place_cur_block(&mut self) -> ArrayVec<ScoredAction, 3> {
+        let scored_actions = [
+            (self.is_t_spin(), ScoredAction::TSpin),
+            (self.is_mini_t_spin(), ScoredAction::MiniTSpin),
+        ]
+        .into_iter();
         self.insert_block();
         self.collapse_lines();
-        self.state.can_hold = true;
         self.generate_new_block();
+        self.state.can_hold = true;
+        scored_actions
+            .chain([(self.is_board_empty(), ScoredAction::PerfectClear)])
+            .filter_map(|(predicate, action)| predicate.then_some(action))
+            .collect()
     }
 
-    fn perform_soft_drop(&mut self) {
-        if self.can_move_by(Vec2I::DOWN) {
+    fn perform_soft_drop(&mut self) -> (bool, ArrayVec<ScoredAction, 4>) {
+        let mut scored_actions = utils::arr_vec_from([ScoredAction::SoftDrop]);
+        let can_drop = self.can_move_by(Vec2I::DOWN);
+        if can_drop {
             self.state.cur_block_pos += Vec2I::DOWN;
+            self.emit(GameStateEvent::SoftDropped);
         } else {
-            self.place_cur_block();
+            scored_actions.extend(self.place_cur_block());
         }
+        (!can_drop, scored_actions)
     }
 }
 
@@ -347,6 +349,7 @@ impl<
         if self.can_move_by(shift_vec) {
             self.state.cur_block_pos += shift_vec;
             self.state.ghost_offset = self.hard_drop_distance();
+            self.emit(GameStateEvent::Moved);
         }
     }
 
@@ -355,28 +358,19 @@ impl<
         if self.can_rotate(next_rotation) {
             self.state.cur_block_rotation = next_rotation;
             self.state.ghost_offset = self.hard_drop_distance();
+            self.emit(GameStateEvent::Rotated);
         }
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        let distance = self.hard_drop_distance();
-        if distance == 0 {
-            self.place_cur_block();
-        } else {
-            let offset = Vec2I::new(0, i16::from(distance));
-            self.state.cur_block_pos += offset;
-            self.state.ghost_offset -= distance;
-            self.add_points(&[ScoredAction::HardDrop(distance)], None);
-            if lock {
-                self.place_cur_block();
-            }
-        }
+        let (placed, scored_actions) = self.perform_hard_drop(lock);
+        self.add_points(placed, scored_actions);
         self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
-        self.add_points(&[ScoredAction::SoftDrop], None);
-        self.perform_soft_drop();
+        let (placed, scored_actions) = self.perform_soft_drop();
+        self.add_points(placed, scored_actions);
         self.state.timer.reset();
     }
 
@@ -389,20 +383,21 @@ impl<
                 self.generate_new_block();
             }
             self.state.hold_block = Some(cur_block);
+            self.emit(GameStateEvent::HoldBlockChanged);
             self.state.timer.reset();
         }
     }
 
     fn play(&mut self) {
-        self.state.status = GameStatus::Active;
+        self.set_status(GameStatus::Active);
     }
 
     fn pause(&mut self) {
-        self.state.status = GameStatus::Paused;
+        self.set_status(GameStatus::Paused);
     }
 
     fn resume(&mut self) {
-        self.state.status = GameStatus::Active;
+        self.set_status(GameStatus::Active);
     }
 
     fn process(&mut self, delta: Duration) {
@@ -410,6 +405,43 @@ impl<
         for _ in 0..self.state.timer.tick_count() {
             self.perform_soft_drop();
         }
+    }
+}
+
+impl<
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+>
+    GameImpl<
+        '_,
+        '_,
+        BLOCK_CUBE_C,
+        BLOCK_C,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_QUEUE_L,
+        MAX_POINTS_C,
+    >
+{
+    fn perform_hard_drop(
+        &mut self,
+        lock: bool,
+    ) -> (bool, ArrayVec<ScoredAction, 4>) {
+        let distance = self.hard_drop_distance();
+        self.state.cur_block_pos += Vec2I::new(0, i16::from(distance));
+        self.state.ghost_offset -= distance;
+        let mut scored_actions =
+            utils::arr_vec_from([ScoredAction::HardDrop(distance)]);
+        let place = distance == 0 || lock;
+        if place {
+            scored_actions.extend(self.place_cur_block());
+        }
+        self.emit(GameStateEvent::HardDropped);
+        (place, scored_actions)
     }
 }
 

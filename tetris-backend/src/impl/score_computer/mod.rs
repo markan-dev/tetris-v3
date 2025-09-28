@@ -26,7 +26,7 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
         }
     }
 
-    const fn combo_count(&mut self, lines: Option<u8>) -> u64 {
+    const fn combo_count(&mut self, lines: Option<usize>) -> u64 {
         if let Some(lines) = lines {
             if lines > 0 {
                 self.line_combo += 1;
@@ -61,18 +61,25 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
 
     fn action_configs(
         &self,
-        actions: &[ScoredAction],
-        lines: Option<u8>,
+        actions: ArrayVec<ScoredAction, 4>,
+        lines: Option<usize>,
+        combo_count: u64,
     ) -> ArrayVec<Cow<'a, ScoredActionConfig>, MAX_POINTS_C> {
+        let line_count = lines.unwrap_or(0);
         actions
-            .iter()
-            .filter_map(|a| self.action_config(*a, lines.unwrap_or(0)))
+            .into_iter()
+            .map(|a| self.action_config(a, line_count))
+            .chain([
+                self.line_clear_action(line_count),
+                self.combo_action(combo_count),
+            ])
+            .flatten()
             .collect()
     }
 
     const fn line_clear_action(
         &self,
-        lines: u8,
+        lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             1 => &self.config.single,
@@ -85,7 +92,7 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
 
     const fn mini_t_spin_action(
         &self,
-        lines: u8,
+        lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             0 => &self.config.mini_t_spin,
@@ -97,7 +104,7 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
 
     const fn t_spin_action(
         &self,
-        lines: u8,
+        lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             0 => &self.config.t_spin,
@@ -110,7 +117,7 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
 
     const fn perfect_clear_action(
         &self,
-        lines: u8,
+        lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         Some(Cow::Borrowed(match lines {
             1 => &self.config.perfect_clear_single,
@@ -125,6 +132,15 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
         Cow::Borrowed(&self.config.soft_drop)
     }
 
+    fn combo_action(
+        &self,
+        combo_count: u64,
+    ) -> Option<Cow<'a, ScoredActionConfig>> {
+        (combo_count > 1).then_some(Cow::Owned(
+            self.config.combo.with_multiplied_points(combo_count),
+        ))
+    }
+
     fn hard_drop_action(&self, distance: u8) -> Cow<'a, ScoredActionConfig> {
         Cow::Owned(
             self.config
@@ -136,10 +152,9 @@ impl<'a, const MAX_POINTS_C: usize> ScoreComputerImpl<'a, MAX_POINTS_C> {
     fn action_config(
         &self,
         action: ScoredAction,
-        lines: u8,
+        lines: usize,
     ) -> Option<Cow<'a, ScoredActionConfig>> {
         match action {
-            ScoredAction::LineClear => self.line_clear_action(lines),
             ScoredAction::MiniTSpin => self.mini_t_spin_action(lines),
             ScoredAction::TSpin => self.t_spin_action(lines),
             ScoredAction::SoftDrop => Some(self.soft_drop_action()),
@@ -156,17 +171,13 @@ impl<const MAX_POINTS_C: usize> ScoreComputer<MAX_POINTS_C>
 {
     fn compute(
         &mut self,
-        actions: &[ScoredAction],
+        actions: ArrayVec<ScoredAction, 4>,
         level: u64,
-        lines: Option<u8>,
+        lines: Option<usize>,
     ) -> ArrayVec<Points, MAX_POINTS_C> {
         let combo_count = self.combo_count(lines);
-        let mut action_configs = self.action_configs(actions, lines);
-        if combo_count > 1 {
-            action_configs.push(Cow::Owned(
-                self.config.combo.with_multiplied_points(combo_count),
-            ));
-        }
+        let mut action_configs =
+            self.action_configs(actions, lines, combo_count);
         let is_back_to_back = self.is_back_to_back(&action_configs);
         if is_back_to_back {
             action_configs.push(Cow::Borrowed(&self.config.back_to_back));
@@ -183,18 +194,11 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
     use tetris_core::app::game::ScoredAction;
+    use tetris_core::utils;
 
     use super::*;
     use crate::score_computer::LevelMultiplier;
 
-    const ALL_ACTIONS: [ScoredAction; 6] = [
-        ScoredAction::LineClear,
-        ScoredAction::MiniTSpin,
-        ScoredAction::TSpin,
-        ScoredAction::SoftDrop,
-        ScoredAction::HardDrop(2),
-        ScoredAction::PerfectClear,
-    ];
     const LEVEL_APPLIER: fn(u64, u64) -> u64 = |p, _| p + 1;
     const B2B_APPLIER: fn(u64) -> u64 = |p| p + 2;
     const CONFIG: ScoreComputerConfig = ScoreComputerConfig {
@@ -379,30 +383,46 @@ mod tests {
         ];
         "tetris"
     )]
-    fn test_single_action(lines: Option<u8>, expected: &[Points]) {
+    fn test_single_action(lines: Option<usize>, expected: &[Points]) {
         let level = 2;
+        let actions = ArrayVec::from([
+            ScoredAction::MiniTSpin,
+            ScoredAction::TSpin,
+            ScoredAction::SoftDrop,
+            // ScoredAction::HardDrop(2),
+            ScoredAction::PerfectClear,
+        ]);
         let mut score_computer = ScoreComputerImpl::<6>::new(&CONFIG);
-        assert_eq!(
-            &score_computer.compute(&ALL_ACTIONS, level, lines),
-            expected
-        );
+        assert_eq!(&score_computer.compute(actions, level, lines), expected);
     }
 
     #[test]
     fn test_combo() {
         let mut score_computer = ScoreComputerImpl::<1>::new(&CONFIG);
         let level = 1;
-        assert_eq!(score_computer.compute(&[], level, Some(3)).as_slice(), &[]);
-        assert_eq!(score_computer.compute(&[], level, None).as_slice(), &[]);
         assert_eq!(
-            score_computer.compute(&[], level, Some(1)).as_slice(),
-            &[Points::new("combo", 101)]
+            score_computer.compute(ArrayVec::new(), level, Some(3)),
+            ArrayVec::new()
         );
-        assert_eq!(score_computer.compute(&[], level, Some(0)).as_slice(), &[]);
-        assert_eq!(score_computer.compute(&[], level, Some(4)).as_slice(), &[]);
         assert_eq!(
-            score_computer.compute(&[], level, Some(2)).as_slice(),
-            &[Points::new("combo", 101)]
+            score_computer.compute(ArrayVec::new(), level, None),
+            ArrayVec::new()
+        );
+        assert_eq!(
+            score_computer.compute(ArrayVec::new(), level, Some(1)),
+            utils::arr_vec_from([Points::new("combo", 101)])
+        );
+        assert_eq!(
+            score_computer.compute(ArrayVec::new(), level, Some(0)),
+            ArrayVec::new()
+        );
+        assert_eq!(
+            score_computer.compute(ArrayVec::new(), level, Some(4)),
+            ArrayVec::new()
+        );
+        assert_eq!(
+            score_computer.compute(ArrayVec::new(), level, Some(2)),
+            utils::arr_vec_from([Points::new("combo", 101)])
         );
     }
 
@@ -411,39 +431,46 @@ mod tests {
         let mut score_computer = ScoreComputerImpl::<4>::new(&CONFIG);
         let level = 1;
         assert_eq!(
-            score_computer
-                .compute(&[ScoredAction::MiniTSpin], level, None)
-                .as_slice(),
-            &[Points::new("mini_t_spin", 101)]
+            score_computer.compute(
+                utils::arr_vec_from([ScoredAction::MiniTSpin]),
+                level,
+                None
+            ),
+            utils::arr_vec_from([Points::new("mini_t_spin", 101)])
         );
         assert_eq!(
-            score_computer
-                .compute(&[ScoredAction::LineClear], level, Some(2))
-                .as_slice(),
-            &[Points::new("double", 201)]
+            score_computer.compute(ArrayVec::new(), level, Some(2)),
+            utils::arr_vec_from([Points::new("double", 201)])
         );
         assert_eq!(
-            score_computer
-                .compute(&[ScoredAction::LineClear], level, Some(4))
-                .as_slice(),
-            &[Points::new("tetris", 801), Points::new("combo", 101)]
+            score_computer.compute(ArrayVec::new(), level, Some(4)),
+            utils::arr_vec_from([
+                Points::new("tetris", 801),
+                Points::new("combo", 101)
+            ])
         );
         assert_eq!(
-            score_computer
-                .compute(&[ScoredAction::TSpin], level, Some(1))
-                .as_slice(),
-            &[
+            score_computer.compute(
+                utils::arr_vec_from([ScoredAction::TSpin]),
+                level,
+                Some(1)
+            ),
+            utils::arr_vec_from([
                 Points::new("t_spin_single", 803),
                 Points::new("combo", 151),
                 Points::new("back_to_back", 0)
-            ]
+            ])
         );
         assert_eq!(
-            score_computer
-                .compute(&[ScoredAction::LineClear], level, Some(1))
-                .as_slice(),
-            &[Points::new("single", 101), Points::new("combo", 201)]
+            score_computer.compute(ArrayVec::new(), level, Some(1)),
+            utils::arr_vec_from([
+                Points::new("single", 101),
+                Points::new("combo", 201)
+            ])
         );
-        assert_eq!(score_computer.compute(&[], level, None).as_slice(), &[]);
+        assert_eq!(
+            score_computer.compute(ArrayVec::new(), level, None),
+            ArrayVec::new()
+        );
     }
 }

@@ -1,6 +1,5 @@
 #[derive(Debug, Clone, Copy)]
 pub enum ScoredAction {
-    LineClear,
     MiniTSpin,
     TSpin,
     SoftDrop,

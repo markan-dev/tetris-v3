@@ -11,9 +11,9 @@ impl<const MAX_POINTS_C: usize> ScoreComputer<MAX_POINTS_C>
 {
     fn compute(
         &mut self,
-        _actions: &[ScoredAction],
+        _actions: ArrayVec<ScoredAction, 4>,
         _level: u64,
-        _lines: Option<u8>,
+        _lines: Option<usize>,
     ) -> ArrayVec<Points, MAX_POINTS_C> {
         ArrayVec::new()
     }
