@@ -1,4 +1,4 @@
-use std::time::Duration;
+use core::time::Duration;
 
 use tetris_backend::core::app::event_emitter::InputEvent;
 use tetris_backend::core::app::game::block::{BlockPoints, BlockShape};

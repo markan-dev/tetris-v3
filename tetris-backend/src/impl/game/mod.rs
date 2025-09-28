@@ -479,9 +479,9 @@ mod tests {
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new(POINTS, Vec2I::ZERO);
+
     const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; _]),
-
         initial_block_position: Vec2I::new(1, 1),
     };
 
@@ -729,11 +729,11 @@ mod tests {
         "delta_50ms"
     )]
     #[test_case(
-        Duration::from_millis(500),
-        BlockId(2),
+        Duration::from_millis(190),
+        BlockId(5),
         Vec2I::new(1, 0),
         GameStatus::Ended;
-        "delta_500ms"
+        "delta_120ms"
     )]
     fn test_process(
         delta: Duration,
