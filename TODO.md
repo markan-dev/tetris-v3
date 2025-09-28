@@ -1,7 +1,3 @@
-# Add <const N: usize>
-
-- ArrayVec<GameStateEvent, 15>
-
 # Widgets
 
 # Game Components
