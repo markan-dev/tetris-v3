@@ -4,6 +4,8 @@ use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
 
+use enumset::EnumSet;
+
 use crate::app::game::Game;
 use crate::app::game::state::{GameState, GameStateEvent, GameStatus};
 use crate::arrayvec::ArrayVec;
@@ -92,8 +94,8 @@ impl<
         &self.state
     }
 
-    fn state_change_events(&mut self) -> ArrayVec<GameStateEvent, 15> {
-        ArrayVec::new()
+    fn state_change_events(&mut self) -> EnumSet<GameStateEvent> {
+        EnumSet::new()
     }
 
     fn move_x(&mut self, by: i16) {

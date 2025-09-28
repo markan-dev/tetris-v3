@@ -1,4 +1,6 @@
-#[derive(Clone, Debug, PartialEq, Eq)]
+use enumset::EnumSetType;
+
+#[derive(Debug, EnumSetType)]
 pub enum GameStateEvent {
     StatusChanged,
     ScoreChanged,

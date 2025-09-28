@@ -15,6 +15,7 @@ repository = "https://codeberg.org/supersas/tetris_v3"
 [workspace.dependencies]
 arrayvec = "0.7"
 crossterm = "0.29"
+enumset = "1.1.10"
 pretty_assertions = "1.4"
 rand = { version = "0.9", default-features = false }
 test-case = "3.3"

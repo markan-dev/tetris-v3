@@ -4,6 +4,7 @@ extern crate std;
 
 use tetris_core::app::game::state::{GameState, GameStateEvent};
 use tetris_core::app::ui::{ColorId, Ui};
+use tetris_core::enumset::EnumSet;
 
 use crate::MatrixDisplay;
 use crate::ui::UiConfig;
@@ -82,7 +83,7 @@ impl<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        state_change_events: &[GameStateEvent],
+        state_change_events: EnumSet<GameStateEvent>,
         delta: Duration,
     ) {
         let mut changed = false;

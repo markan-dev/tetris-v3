@@ -1,5 +1,7 @@
 use core::time::Duration;
 
+use enumset::EnumSet;
+
 use crate::app::game::state::{GameState, GameStateEvent};
 use crate::app::ui::Ui;
 
@@ -23,7 +25,7 @@ impl<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        _state_change_events: &[GameStateEvent],
+        _state_change_events: EnumSet<GameStateEvent>,
         _delta: Duration,
     ) {
     }

@@ -1,3 +1,4 @@
+use core::mem;
 use core::time::Duration;
 
 use tetris_core::app::game::block::BlockId;
@@ -10,6 +11,7 @@ use tetris_core::app::game::state::{
 use tetris_core::app::game::{Game, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
+use tetris_core::enumset::EnumSet;
 use tetris_core::math::{Vec2I, Vec2U};
 use tetris_core::utils::{self, Translate};
 
@@ -30,7 +32,7 @@ pub struct GameImpl<
     cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_SCORED_ACTION_C, MAX_POINTS_C>,
     state:
         GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
-    state_change_events: ArrayVec<GameStateEvent, 15>,
+    state_change_events: EnumSet<GameStateEvent>,
 }
 
 #[must_use]
@@ -83,7 +85,7 @@ impl<
             config,
             cp,
             state,
-            state_change_events: ArrayVec::new(),
+            state_change_events: EnumSet::new(),
         };
         game.refresh_ghost_offset();
         game
@@ -94,7 +96,7 @@ impl<
     }
 
     fn emit(&mut self, event: GameStateEvent) {
-        self.state_change_events.push(event);
+        self.state_change_events.insert(event);
     }
 
     fn set_status(&mut self, status: GameStatus) {
@@ -348,8 +350,8 @@ impl<
         &self.state
     }
 
-    fn state_change_events(&mut self) -> ArrayVec<GameStateEvent, 15> {
-        self.state_change_events.take()
+    fn state_change_events(&mut self) -> EnumSet<GameStateEvent> {
+        mem::take(&mut self.state_change_events)
     }
 
     fn move_x(&mut self, by: i16) {
@@ -413,7 +415,9 @@ impl<
     fn process(&mut self, delta: Duration) {
         self.state.timer.update(delta);
         for _ in 0..self.state.timer.tick_count() {
-            self.perform_soft_drop();
+            if self.state.status != GameStatus::Ended {
+                self.perform_soft_drop();
+            }
         }
     }
 }
@@ -729,11 +733,18 @@ mod tests {
         "delta_50ms"
     )]
     #[test_case(
-        Duration::from_millis(190),
-        BlockId(5),
+        Duration::from_millis(211),
+        BlockId(0),
         Vec2I::new(1, 0),
         GameStatus::Ended;
-        "delta_120ms"
+        "delta_211ms"
+    )]
+    #[test_case(
+        Duration::from_millis(500),
+        BlockId(0),
+        Vec2I::new(1, 0),
+        GameStatus::Ended;
+        "delta_500ms"
     )]
     fn test_process(
         delta: Duration,

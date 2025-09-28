@@ -12,6 +12,7 @@ categories.workspace = true
 
 [dependencies]
 arrayvec.workspace = true
+enumset.workspace = true
 rand.workspace = true
 thiserror.workspace = true
 

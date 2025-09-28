@@ -3,6 +3,7 @@ mod color_id;
 use core::time::Duration;
 
 pub use color_id::*;
+use enumset::EnumSet;
 
 use crate::app::game::state::{GameState, GameStateEvent};
 
@@ -23,7 +24,7 @@ pub trait Ui<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        state_change_events: &[GameStateEvent],
+        state_change_events: EnumSet<GameStateEvent>,
         delta: Duration,
     );
     fn lines_anim_active(&self) -> bool;
