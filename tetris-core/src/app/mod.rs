@@ -82,7 +82,7 @@ impl<
                 self.game.process(delta_time);
             }
             let state_events = self.game.state_change_events();
-            self.ui.render(self.game.state(), state_events, delta_time);
+            self.ui.render(self.game.state(), &state_events, delta_time);
         }
     }
 

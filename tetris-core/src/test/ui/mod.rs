@@ -25,7 +25,7 @@ impl<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        _state_change_events: EnumSet<GameStateEvent>,
+        _state_change_events: &EnumSet<GameStateEvent>,
         _delta: Duration,
     ) {
     }

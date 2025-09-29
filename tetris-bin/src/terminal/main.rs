@@ -46,7 +46,7 @@ fn main() {
 
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut ui = MatrixUiImpl::new(&UI_CONFIG, &mut display);
+    let mut ui = MatrixUiImpl::new(&UI_CONFIG, [], [], &mut display);
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut level_computer = LevelComputerImpl::new(10, options.initial_level);
