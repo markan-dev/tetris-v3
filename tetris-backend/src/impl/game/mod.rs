@@ -105,9 +105,8 @@ impl<
     }
 
     fn update_tick_duration(&mut self) {
-        let level = self.state.level;
-        let tick_duration = (self.cp.tick_duration_coputer)(level);
-        self.state.timer.duration = tick_duration;
+        self.state.timer.duration =
+            (self.cp.tick_duration_coputer)(self.state.level);
     }
 
     fn generate_block(&mut self, id: BlockId) {
@@ -134,9 +133,9 @@ impl<
     }
 
     const fn block_points(&self) -> &[Vec2I; BLOCK_CUBE_C] {
-        let id = self.state.block.id;
-        let rotation = self.state.block.rotation;
-        self.config.block_points.get(id, rotation)
+        self.config
+            .block_points
+            .get(self.state.block.id, self.state.block.rotation)
     }
 
     fn initial_position(&self) -> (Vec2I, bool) {
@@ -250,24 +249,28 @@ impl<
     }
 
     fn can_move_by(&self, by: Vec2I) -> bool {
-        let position = self.state.block.position;
-        let translated = self.block_points().translated(position + by);
-        self.board_points_valid(&translated)
+        self.board_points_valid(
+            &self
+                .block_points()
+                .translated(self.state.block.position + by),
+        )
     }
 
     fn can_rotate(&self, new_rotation: usize) -> bool {
-        let id = self.state.block.id;
-        let position = self.state.block.position;
-        let rotated = self.config.block_points.get(id, new_rotation);
-        let translated = rotated.translated(position);
-        self.board_points_valid(&translated)
+        self.board_points_valid(
+            &self
+                .config
+                .block_points
+                .get(self.state.block.id, new_rotation)
+                .translated(self.state.block.position),
+        )
     }
 
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        let position = self.state.block.position + Vec2I::DOWN;
-        let points = self.block_points();
-        let mut points = points.translated(position);
+        let mut points = self
+            .block_points()
+            .translated(self.state.block.position + Vec2I::DOWN);
         while self.board_points_valid(&points) {
             distance += 1;
             points = points.translated(Vec2I::DOWN);
@@ -388,13 +391,13 @@ impl<
 
     fn hold(&mut self) {
         if self.state.can_hold {
-            let block = self.state.block.id;
+            let previous_block = self.state.block.id;
             if let Some(held_block_id) = self.state.hold_block {
                 self.generate_block(held_block_id);
             } else {
                 self.generate_new_block();
             }
-            self.state.hold_block = Some(block);
+            self.state.hold_block = Some(previous_block);
             self.emit(GameStateEvent::HoldBlockChanged);
             self.state.timer.reset();
         }
