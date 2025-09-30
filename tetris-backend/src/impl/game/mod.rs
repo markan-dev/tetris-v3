@@ -105,14 +105,14 @@ impl<
     }
 
     fn update_tick_duration(&mut self) {
-        self.state.timer.duration =
-            (self.cp.tick_duration_coputer)(self.state.level);
+        let duration = (self.cp.tick_duration_coputer)(self.state.level);
+        self.state.timer.duration = duration;
     }
 
     fn generate_block(&mut self, id: BlockId) {
         let (position, is_valid) = self.initial_position();
-        self.state.block =
-            BlockState::new(id, position, self.hard_drop_distance());
+        let ghost_offset = self.hard_drop_distance();
+        self.state.block = BlockState::new(id, position, ghost_offset);
         self.emit(GameStateEvent::BlockGenerated);
         if !is_valid {
             self.set_status(GameStatus::Ended);
@@ -133,9 +133,9 @@ impl<
     }
 
     const fn block_points(&self) -> &[Vec2I; BLOCK_CUBE_C] {
-        self.config
-            .block_points
-            .get(self.state.block.id, self.state.block.rotation)
+        let id = self.state.block.id;
+        let rotation = self.state.block.rotation;
+        self.config.block_points.get(id, rotation)
     }
 
     fn initial_position(&self) -> (Vec2I, bool) {
@@ -154,27 +154,25 @@ impl<
     }
 
     fn insert_block(&mut self) {
-        self.insert_into_board(
-            &self.block_points().translated(self.state.block.position),
-            self.state.block.id,
-        );
+        let position = self.state.block.position;
+        let points = &self.block_points().translated(position);
+        self.insert_into_board(points, self.state.block.id);
     }
 
     fn is_board_empty(&self) -> bool {
-        self.state
-            .board
-            .iter()
-            .all(|r| r.iter().all(Option::is_none))
+        let is_row_empty = |r: &[_; _]| r.iter().all(Option::is_none);
+        self.state.board.iter().all(is_row_empty)
     }
 
     fn board_points_valid(&self, points: &[Vec2I]) -> bool {
-        points.iter().all(|p| {
+        let f = |p: &Vec2I| {
             if Vec2U::new(BOARD_X, BOARD_Y).valid_position(*p) {
                 let Vec2U { x, y } = p.as_vec2u();
                 return self.state.board[y][x].is_none();
             }
             false
-        })
+        };
+        points.iter().all(f)
     }
 
     fn insert_into_board(&mut self, points: &[Vec2I], block_id: BlockId) {
@@ -185,20 +183,23 @@ impl<
     }
 
     fn collapse_board(&mut self) -> ArrayVec<usize, BLOCK_CUBE_C> {
-        let line_indices = self
-            .state
+        let line_indices = self.line_indices();
+        for index in &line_indices {
+            self.state.board[*index].fill(None);
+        }
+        self.collapse(&line_indices);
+        line_indices
+    }
+
+    fn line_indices(&self) -> ArrayVec<usize, BLOCK_CUBE_C> {
+        self.state
             .board
             .iter()
             .enumerate()
             .filter_map(|(i, line)| {
                 line.iter().all(Option::is_some).then_some(i)
             })
-            .collect::<ArrayVec<_, _>>();
-        for index in &line_indices {
-            self.state.board[*index].fill(None);
-        }
-        self.collapse(&line_indices);
-        line_indices
+            .collect::<ArrayVec<_, _>>()
     }
 
     fn collapse(&mut self, line_indices: &[usize]) {
@@ -249,28 +250,23 @@ impl<
     }
 
     fn can_move_by(&self, by: Vec2I) -> bool {
-        self.board_points_valid(
-            &self
-                .block_points()
-                .translated(self.state.block.position + by),
-        )
+        let position = self.state.block.position + by;
+        let points = &self.block_points().translated(position);
+        self.board_points_valid(points)
     }
 
     fn can_rotate(&self, new_rotation: usize) -> bool {
-        self.board_points_valid(
-            &self
-                .config
-                .block_points
-                .get(self.state.block.id, new_rotation)
-                .translated(self.state.block.position),
-        )
+        let pos = self.state.block.position;
+        let id = self.state.block.id;
+        let block_points = &self.config.block_points;
+        let translated = block_points.get(id, new_rotation).translated(pos);
+        self.board_points_valid(&translated)
     }
 
     fn hard_drop_distance(&self) -> u8 {
         let mut distance = 0;
-        let mut points = self
-            .block_points()
-            .translated(self.state.block.position + Vec2I::DOWN);
+        let position = self.state.block.position + Vec2I::DOWN;
+        let mut points = self.block_points().translated(position);
         while self.board_points_valid(&points) {
             distance += 1;
             points = points.translated(Vec2I::DOWN);
@@ -283,11 +279,9 @@ impl<
         placed: bool,
         actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,
     ) {
-        let points = self.cp.score_computer.compute(
-            actions,
-            self.state.level,
-            placed.then_some(self.state.line_indices.len()),
-        );
+        let level = self.state.level;
+        let lines = placed.then_some(self.state.line_indices.len());
+        let points = self.cp.score_computer.compute(actions, level, lines);
         if !points.is_empty() {
             self.state.score += points.iter().map(|p| p.value).sum::<u64>();
             self.emit(GameStateEvent::ScoreChanged);
@@ -309,6 +303,21 @@ impl<
             .chain([(self.is_board_empty(), ScoredAction::PerfectClear)])
             .filter_map(|(predicate, action)| predicate.then_some(action))
             .collect()
+    }
+
+    fn perform_hard_drop(
+        &mut self,
+        lock: bool,
+    ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
+        let distance = self.hard_drop_distance();
+        self.state.block.position += Vec2I::new(0, i16::from(distance));
+        self.state.block.ghost_offset -= distance;
+        let mut scored_actions = utils::vec([ScoredAction::HardDrop(distance)]);
+        let place = distance == 0 || lock;
+        if place {
+            scored_actions.extend(self.place_block());
+        }
+        (place, scored_actions)
     }
 
     fn perform_soft_drop(
@@ -422,43 +431,6 @@ impl<
                 self.perform_soft_drop();
             }
         }
-    }
-}
-
-impl<
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_C: usize,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_SCORED_ACTION_C: usize,
-    const MAX_POINTS_C: usize,
->
-    GameImpl<
-        '_,
-        '_,
-        BLOCK_CUBE_C,
-        BLOCK_C,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_QUEUE_L,
-        MAX_SCORED_ACTION_C,
-        MAX_POINTS_C,
-    >
-{
-    fn perform_hard_drop(
-        &mut self,
-        lock: bool,
-    ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
-        let distance = self.hard_drop_distance();
-        self.state.block.position += Vec2I::new(0, i16::from(distance));
-        self.state.block.ghost_offset -= distance;
-        let mut scored_actions = utils::vec([ScoredAction::HardDrop(distance)]);
-        let place = distance == 0 || lock;
-        if place {
-            scored_actions.extend(self.place_block());
-        }
-        (place, scored_actions)
     }
 }
 
