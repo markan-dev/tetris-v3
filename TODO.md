@@ -1,23 +1,28 @@
-# Widgets
+## Backend
 
-# Game Components
+#### 1. Extend GameComponents
 
-# Bitmap.with_text()
+#### 2. Remove duplicated logic from Bitmap.with_text() and text_bitmap_size()
 
-# Core Tests
+#### 3. Add tetris-core Tests
 
-# combo and b2b bars
+#### 4. Implement
 
-# points label animation
+- T-spins
+- SRS
 
-# SRS
+---
 
-# T-Spin
+## UI
 
-# LedMatrixImpl
+#### 1. Add Widgets
 
-# ButtonMatrixEventEmitterImpl
+- Combo and B2B bars
+- Points label animation
 
-# Sound
+#### 2. Implement
 
-# High Scores
+- LedMatrix
+- ButtonMatrixEventEmitter
+- SoundSystem
+- High Scores Storage
