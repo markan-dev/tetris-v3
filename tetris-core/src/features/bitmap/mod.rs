@@ -239,18 +239,18 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             .as_rect_i()
             .clamp(Self::MAX_CONTENT.as_rect_i().translated(position.neg()))
             .as_rect_u();
-        let draw_position = position.positive_part().as_vec2u();
+        let start_position = position.positive_part().as_vec2u();
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
                 let offset = Vec2U::new(x, y);
-                let draw_pos = draw_position.translated(offset);
+                let position = start_position.translated(offset);
                 let src = visible.position.translated(offset);
                 if let Some(color_id) = other.buf_at(src) {
-                    *self.buf_at_mut(draw_pos) = Some(*color_id);
+                    *self.buf_at_mut(position) = Some(*color_id);
                 }
             });
         });
-        let drawn_content = RectU::new(draw_position, visible.size);
+        let drawn_content = RectU::new(start_position, visible.size);
         self.content = self.content.merge(drawn_content);
         self
     }

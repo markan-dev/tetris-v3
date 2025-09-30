@@ -16,7 +16,8 @@ impl Alignment {
         match self {
             Self::Start => 0,
             Self::Center => {
-                i16::midpoint(container as i16 - content as i16, ceil as i16)
+                let available_space = container as i16 - content as i16;
+                available_space.midpoint(ceil as i16)
             }
             Self::End => container as i16 - content as i16,
         }
