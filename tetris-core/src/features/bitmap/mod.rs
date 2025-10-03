@@ -47,7 +47,7 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
                 write!(f, "{separator}")?;
                 separator = " ";
                 let position = Vec2U::new(x, y);
-                let visible = self.content.valid_position(position.as_vec2i());
+                let visible = self.content.valid_pos(position.as_vec2i());
                 match (pixel, visible) {
                     (Some(color_id), true) => write!(f, "{}", color_id.0)?,
                     (Some(_), false) => write!(f, "x")?,
@@ -76,7 +76,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     const SIZE: Vec2U = Vec2U::new(X, Y);
 
     #[must_use]
-    pub const fn content_position(&self) -> Vec2U {
+    pub const fn content_pos(&self) -> Vec2U {
         self.content.position
     }
 
@@ -170,21 +170,21 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let chars = text.as_bytes();
         let text_size = text_bitmap_size(chars, font);
 
-        let mut char_position = location.position(Self::SIZE, text_size);
+        let mut char_pos = location.position(Self::SIZE, text_size);
         let mut x_offset = 0;
 
         let font_metrics = font.metrics();
 
         range_for!(i in 0..text.len() => {
-            char_position.x += x_offset as i16;
+            char_pos.x += x_offset as i16;
             x_offset = font_metrics.letter_spacing;
             let c = chars[i] as char;
             if let Some(char_bitmap) = font.get(c) {
                 let char_bitmap = char_bitmap.cloned().colored(color_id);
-                self = self.with(At(char_position), &char_bitmap);
-                char_position.x += char_bitmap.size().x as i16;
+                self = self.with(At(char_pos), &char_bitmap);
+                char_pos.x += char_bitmap.size().x as i16;
             } else {
-                char_position.x += font_metrics.space_width as i16;
+                char_pos.x += font_metrics.space_width as i16;
             }
         });
         self
@@ -241,18 +241,18 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             .as_rect_i()
             .clamp(Self::MAX_CONTENT.as_rect_i().translated(position.neg()))
             .as_rect_u();
-        let start_position = position.positive_part().as_vec2u();
+        let start_pos = position.positive_part().as_vec2u();
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = start_position.translated(offset);
+                let position = start_pos.translated(offset);
                 let src = visible.position.translated(offset);
                 if let Some(color_id) = other.buf_at(src) {
                     *self.buf_at_mut(position) = Some(*color_id);
                 }
             });
         });
-        let drawn_content = RectU::new(start_position, visible.size);
+        let drawn_content = RectU::new(start_pos, visible.size);
         self.content = self.content.merge(drawn_content);
         self
     }
@@ -268,9 +268,9 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Vec2U::new(x, y);
                 let position = self.content.position.translated(offset);
                 if let Some(color_id) = self.buf_at(position) {
-                    let scaled_position = position.scaled(scale).as_vec2i();
+                    let scaled_pos = position.scaled(scale).as_vec2i();
                     let scaled_size = Vec2U::from_scalar(scale);
-                    let location = At(scaled_position);
+                    let location = At(scaled_pos);
                     scaled = scaled.with_rect(location, scaled_size, *color_id);
                 }
             });

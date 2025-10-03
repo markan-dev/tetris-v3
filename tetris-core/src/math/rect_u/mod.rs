@@ -28,9 +28,9 @@ impl RectU {
     }
 
     #[must_use]
-    pub const fn valid_position(&self, position: Vec2I) -> bool {
-        let rect_position = position.sub(self.position.as_vec2i());
-        self.size.valid_position(rect_position)
+    pub const fn valid_pos(&self, position: Vec2I) -> bool {
+        let rect_pos = position.sub(self.position.as_vec2i());
+        self.size.valid_pos(rect_pos)
     }
 
     #[must_use]

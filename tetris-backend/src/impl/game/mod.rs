@@ -72,7 +72,7 @@ impl<
     ) -> Self {
         let state = GameState::new(
             cp.blocks_bag,
-            config.initial_block_position,
+            config.initial_block_pos,
             options.initial_level,
             (cp.tick_duration_coputer)(options.initial_level),
         );
@@ -105,7 +105,7 @@ impl<
     }
 
     fn generate_block(&mut self, id: BlockId) {
-        let (position, is_valid) = self.initial_position();
+        let (position, is_valid) = self.initial_pos();
         self.state.block = BlockState::new(id, position);
         self.refresh_ghost_offset();
         self.emit(GameEvent::GeneratedBlock);
@@ -133,8 +133,8 @@ impl<
         self.config.block_points.get(id, rotation)
     }
 
-    fn initial_position(&self) -> (Vec2I, bool) {
-        let mut position = self.config.initial_block_position;
+    fn initial_pos(&self) -> (Vec2I, bool) {
+        let mut position = self.config.initial_block_pos;
         let min_y = self.block_points().iter().map(|p| p.y).min().unwrap_or(0);
         let valid = loop {
             let points = self.block_points().translated(position);
@@ -161,7 +161,7 @@ impl<
 
     fn board_points_valid(&self, points: &[Vec2I]) -> bool {
         let f = |p: &Vec2I| {
-            if Vec2U::new(BOARD_X, BOARD_Y).valid_position(*p) {
+            if Vec2U::new(BOARD_X, BOARD_Y).valid_pos(*p) {
                 let Vec2U { x, y } = p.as_vec2u();
                 return self.state.board[y][x].is_none();
             }
@@ -456,7 +456,7 @@ mod tests {
 
     const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; _]),
-        initial_block_position: Vec2I::new(1, 1),
+        initial_block_pos: Vec2I::new(1, 1),
     };
 
     fn with_game(action: impl FnOnce(&mut TestGame)) {
@@ -512,14 +512,14 @@ mod tests {
     #[test_case(Vec2I::new(0, 0), -2, Vec2I::new(0, 0); "left_invalid")]
     #[test_case(Vec2I::new(5, 0), 2, Vec2I::new(7, 0); "right_valid")]
     #[test_case(Vec2I::new(8, 0), 2, Vec2I::new(8, 0); "right_invalid")]
-    fn test_move_by(position: Vec2I, by: i16, expected_position: Vec2I) {
+    fn test_move_by(position: Vec2I, by: i16, expected_pos: Vec2I) {
         with_game(|game| {
             game.state.block.position = position;
             game.move_x(by);
 
-            let actual_position = game.state.block.position;
+            let actual_pos = game.state.block.position;
 
-            assert_eq!(actual_position, expected_position);
+            assert_eq!(actual_pos, expected_pos);
         });
     }
 
@@ -623,7 +623,7 @@ mod tests {
         insert_block: &[Vec2I],
         lock: bool,
         expected_id: BlockId,
-        expected_position: Vec2I,
+        expected_pos: Vec2I,
         expected_status: GameStatus,
     ) {
         with_game(|game| {
@@ -631,7 +631,7 @@ mod tests {
             game.hard_drop(lock);
 
             assert_eq!(game.state.block.id, expected_id);
-            assert_eq!(game.state.block.position, expected_position);
+            assert_eq!(game.state.block.position, expected_pos);
             assert_eq!(game.state.status, expected_status);
         });
     }
@@ -656,16 +656,16 @@ mod tests {
     )]
     fn test_soft_drop(
         insert_block: &[Vec2I],
-        expected_position: Vec2I,
+        expected_pos: Vec2I,
         expected_status: GameStatus,
     ) {
         with_game(|game| {
             game.insert_into_board(insert_block, BlockId::default());
             game.soft_drop();
 
-            let actual_position = game.state.block.position;
+            let actual_pos = game.state.block.position;
 
-            assert_eq!(actual_position, expected_position);
+            assert_eq!(actual_pos, expected_pos);
             assert_eq!(game.state.status, expected_status);
         });
     }
@@ -719,7 +719,7 @@ mod tests {
     fn test_process(
         delta: Duration,
         expected_id: BlockId,
-        expected_position: Vec2I,
+        expected_pos: Vec2I,
         expected_status: GameStatus,
     ) {
         with_game(|game| {
@@ -727,7 +727,7 @@ mod tests {
             game.process(delta);
 
             assert_eq!(game.state.block.id, expected_id);
-            assert_eq!(game.state.block.position, expected_position);
+            assert_eq!(game.state.block.position, expected_pos);
             assert_eq!(game.state.status, expected_status);
         });
     }

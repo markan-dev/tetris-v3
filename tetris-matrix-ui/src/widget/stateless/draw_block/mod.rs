@@ -9,7 +9,7 @@ use crate::widget::stateless::StatelessWidget;
 
 pub struct DrawBlockWidget<'a, const BLOCK_C: usize, const BMP_S: usize> {
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BLOCK_C>,
-    board_position: Vec2I,
+    board_pos: Vec2I,
     cube_size: i16,
 }
 
@@ -19,12 +19,12 @@ impl<'a, const BLOCK_C: usize, const BMP_S: usize>
     #[must_use]
     pub const fn new(
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BLOCK_C>,
-        board_position: Vec2I,
+        board_pos: Vec2I,
         cube_size: usize,
     ) -> Self {
         Self {
             bitmaps,
-            board_position,
+            board_pos,
             cube_size: cube_size as i16,
         }
     }
@@ -74,7 +74,7 @@ impl<
     ) {
         let cube_size = self.cube_size;
         let block = &state.block;
-        let board_pos = self.board_position;
+        let board_pos = self.board_pos;
         let bitmap_pos = board_pos + block.position.scaled(cube_size);
         let PositionedBitmap { bitmap, position } =
             self.bitmaps.get(block.id, block.rotation);

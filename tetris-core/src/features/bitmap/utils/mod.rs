@@ -4,23 +4,23 @@ use crate::math::{RectU, Vec2I, Vec2U};
 use crate::range_for;
 
 pub const fn surrounded<T, const X: usize, const Y: usize>(
-    pixel_position: Vec2U,
+    pixel_pos: Vec2U,
     buf: &[[Option<T>; X]; Y],
 ) -> bool {
-    if pixel_position.x == 0
-        || pixel_position.x == X - 1
-        || pixel_position.y == 0
-        || pixel_position.y == Y - 1
+    if pixel_pos.x == 0
+        || pixel_pos.x == X - 1
+        || pixel_pos.y == 0
+        || pixel_pos.y == Y - 1
     {
         return false;
     }
-    let position = pixel_position.sub(Vec2U::ONE);
+    let position = pixel_pos.sub(Vec2U::ONE);
     range_for!(y in 0..3 => {
         range_for!(x in 0..3 => {
             let offset = Vec2U::new(x, y);
-            let neighbour_position = position.translated(offset);
-            if !neighbour_position.eq(pixel_position)
-                && buf[neighbour_position.y][neighbour_position.x].is_none()
+            let neighbour_pos = position.translated(offset);
+            if !neighbour_pos.eq(pixel_pos)
+                && buf[neighbour_pos.y][neighbour_pos.x].is_none()
             {
                 return false;
             }

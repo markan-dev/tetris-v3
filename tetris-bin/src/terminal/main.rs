@@ -5,7 +5,6 @@ mod r#impl;
 use tetris_backend::core::app::App;
 use tetris_backend::core::app::game::GameOptions;
 use tetris_backend::core::app::ui::ColorId;
-use tetris_backend::core::math::Vec2I;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,

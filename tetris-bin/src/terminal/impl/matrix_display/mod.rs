@@ -46,17 +46,17 @@ impl<'a, const X: usize, const Y: usize> TerminalMatrixDisplayImpl<'a, X, Y> {
     }
 
     #[must_use]
-    fn center_position() -> Vec2U {
+    fn center_pos() -> Vec2U {
         let (x, y) = terminal::size()
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
-        let centered_x = Self::centered_position(X * Self::PIXEL_X, x);
-        let centered_y = Self::centered_position(Y, y);
+        let centered_x = Self::centered_pos(X * Self::PIXEL_X, x);
+        let centered_y = Self::centered_pos(Y, y);
         Vec2U::new(centered_x, centered_y)
     }
 
     #[must_use]
-    fn centered_position(size: usize, container_size: u16) -> usize {
+    fn centered_pos(size: usize, container_size: u16) -> usize {
         (i32::from(container_size) - size as i32).max(0) as usize / 2
     }
 }
@@ -65,11 +65,11 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
     for TerminalMatrixDisplayImpl<'_, X, Y>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
-        let centered_position = Self::center_position();
+        let centered_pos = Self::center_pos();
         let mut lock = stdout().lock();
         for (y, row) in pixels.iter().enumerate() {
             let offset = Vec2U::new(0, y);
-            let position = centered_position + offset;
+            let position = centered_pos + offset;
             execute(MoveTo(position.x as u16, position.y as u16));
             for color in row {
                 write!(lock, "{} ", self.colored_pixel(*color))

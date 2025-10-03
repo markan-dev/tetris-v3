@@ -51,7 +51,7 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn valid_position(&self, position: Vec2I) -> bool {
+    pub const fn valid_pos(&self, position: Vec2I) -> bool {
         position.x >= 0
             && position.y >= 0
             && (position.x as usize) < self.x
@@ -154,10 +154,10 @@ mod tests {
     #[test_case(Vec2I::new(10, 12), false)]
     #[test_case(Vec2I::new(0, 0), true)]
     #[test_case(Vec2I::new(3, 4), true)]
-    fn test_valid_position(position: Vec2I, valid: bool) {
+    fn test_valid_pos(position: Vec2I, valid: bool) {
         let vec = Vec2U::new(4, 6);
 
-        assert_eq!(vec.valid_position(position), valid);
+        assert_eq!(vec.valid_pos(position), valid);
     }
 
     #[test]

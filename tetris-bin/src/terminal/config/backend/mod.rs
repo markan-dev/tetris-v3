@@ -58,7 +58,7 @@ pub const BLOCK_POINTS: BlockPoints<BLOCK_CUBE_C, BLOCK_C> =
 
 pub const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
     block_points: BLOCK_POINTS,
-    initial_block_position: Vec2I::new(4, 2),
+    initial_block_pos: Vec2I::new(4, 2),
 };
 
 const LEVEL_APPLIER: fn(u64, u64) -> u64 = |points, level| points * level;

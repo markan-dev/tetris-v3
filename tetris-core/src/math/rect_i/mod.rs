@@ -33,8 +33,8 @@ impl RectI {
     }
 
     #[must_use]
-    pub const fn valid_position(&self, position: Vec2I) -> bool {
-        self.size.valid_position(position.sub(self.position))
+    pub const fn valid_pos(&self, position: Vec2I) -> bool {
+        self.size.valid_pos(position.sub(self.position))
     }
 
     #[must_use]

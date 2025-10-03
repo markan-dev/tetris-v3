@@ -48,7 +48,7 @@ impl<
     #[must_use]
     pub fn new(
         blocks_bag: &mut dyn BlocksBag,
-        block_position: Vec2I,
+        block_pos: Vec2I,
         level: u64,
         tick_duration: Duration,
     ) -> Self {
@@ -58,7 +58,7 @@ impl<
             level,
             score: 0,
             board: [[None; _]; _],
-            block: BlockState::new(blocks_bag.next(), block_position),
+            block: BlockState::new(blocks_bag.next(), block_pos),
             block_queue: utils::from_fn(|| blocks_bag.next()),
             lines: 0,
             can_hold: true,

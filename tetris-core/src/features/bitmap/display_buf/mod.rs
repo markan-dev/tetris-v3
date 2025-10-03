@@ -33,12 +33,12 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
         let size = bitmap.size();
         for y in 0..size.y {
             for x in 0..size.x {
-                let bitmap_position = Vec2U::new(x, y);
-                let buf_position = position + bitmap_position.as_vec2i();
-                if let Some(color_id) = bitmap.at(bitmap_position)
-                    && Self::SIZE.valid_position(buf_position)
+                let bitmap_pos = Vec2U::new(x, y);
+                let buf_pos = position + bitmap_pos.as_vec2i();
+                if let Some(color_id) = bitmap.at(bitmap_pos)
+                    && Self::SIZE.valid_pos(buf_pos)
                 {
-                    let Vec2U { x, y } = buf_position.as_vec2u();
+                    let Vec2U { x, y } = buf_pos.as_vec2u();
                     self.buf[y][x] = *color_id;
                     self.changed = true;
                 }
@@ -51,7 +51,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
             for x in 0..rect.size.x {
                 let offset = Vec2U::new(x, y);
                 let position = rect.position + offset.as_vec2i();
-                if Self::SIZE.valid_position(position) {
+                if Self::SIZE.valid_pos(position) {
                     let Vec2U { x, y } = position.as_vec2u();
                     self.buf[y][x] = color_id;
                     self.changed = true;
