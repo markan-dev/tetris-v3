@@ -85,7 +85,7 @@ impl<
             config,
             cp,
             state,
-            state_change_events: EnumSet::new(),
+            state_change_events: EnumSet::all(),
         };
         game.refresh_ghost_offset();
         game
