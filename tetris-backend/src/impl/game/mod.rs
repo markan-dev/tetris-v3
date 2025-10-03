@@ -111,8 +111,8 @@ impl<
 
     fn generate_block(&mut self, id: BlockId) {
         let (position, is_valid) = self.initial_position();
-        let ghost_offset = self.hard_drop_distance();
-        self.state.block = BlockState::new(id, position, ghost_offset);
+        self.state.block = BlockState::new(id, position);
+        self.refresh_ghost_offset();
         self.emit(GameStateEvent::BlockGenerated);
         if !is_valid {
             self.set_status(GameStatus::Ended);

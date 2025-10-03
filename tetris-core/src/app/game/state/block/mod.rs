@@ -11,11 +11,11 @@ pub struct BlockState {
 
 impl BlockState {
     #[must_use]
-    pub const fn new(id: BlockId, position: Vec2I, ghost_offset: u8) -> Self {
+    pub const fn new(id: BlockId, position: Vec2I) -> Self {
         Self {
             id,
             position,
-            ghost_offset,
+            ghost_offset: 0,
             rotation: 0,
         }
     }
