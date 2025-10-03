@@ -460,10 +460,7 @@ mod tests {
     };
 
     fn with_game(action: impl FnOnce(&mut TestGame)) {
-        let options = GameOptions {
-            initial_level: 1,
-            ghost_block: false,
-        };
+        let options = GameOptions { initial_level: 1 };
 
         let mut bag = BlocksBagMock::new(BLOCK_C);
         let mut level_computer = LevelComputerMock;

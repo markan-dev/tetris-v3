@@ -46,10 +46,7 @@ use crate::r#impl::{
 };
 
 fn main() {
-    let options = GameOptions {
-        initial_level: 1,
-        ghost_block: true,
-    };
+    let options = GameOptions { initial_level: 1 };
 
     let mut rng = rand::rng();
     let mut time = TerminalTimeImpl::new();
