@@ -1,7 +1,5 @@
 use core::time::Duration;
 
-extern crate std;
-
 use tetris_core::app::game::state::{GameState, GameStateEvent};
 use tetris_core::app::ui::{ColorId, Ui};
 use tetris_core::enumset::EnumSet;
