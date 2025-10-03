@@ -26,7 +26,7 @@ impl<const X: usize, const Y: usize, const C: usize>
             bitmaps[i] = bitmaps[i]
                 .cloned()
                 .with(Align(Center), block_bitmap)
-                .filled(FillType::Keep(ColorId::BLACK));
+                .filled(FillType::Fill(ColorId::BLACK));
         });
         Self { bitmaps }
     }

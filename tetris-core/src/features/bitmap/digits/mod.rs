@@ -23,7 +23,7 @@ impl<const X: usize, const Y: usize> DigitBitmaps<X, Y> {
             bitmaps[i] = bitmaps[i]
                 .cloned()
                 .colored(color_id)
-                .filled(FillType::Keep(ColorId::BLACK));
+                .filled(FillType::Fill(ColorId::BLACK));
         });
         Self { bitmaps }
     }

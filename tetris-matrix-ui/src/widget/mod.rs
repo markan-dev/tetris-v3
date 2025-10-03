@@ -1,35 +1,52 @@
-use tetris_core::app::game::state::{GameState, GameStateEvent};
-use tetris_core::app::ui::ColorId;
-use tetris_core::enumset::EnumSet;
+use core::time::Duration;
 
-use crate::ui::UiConfig;
+use tetris_core::app::game::state::GameState;
 
+mod block;
 mod board;
 
+pub use block::*;
 pub use board::*;
+use tetris_core::features::bitmap::DisplayBuf;
 
-pub trait Widget<
+use crate::ui::config::UiConfig;
+
+pub enum Widget<
+    'a,
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
->
-{
-    fn should_render(&self, state: &EnumSet<GameStateEvent>) -> bool;
-
-    fn render(
-        &self,
-        config: &UiConfig,
-        buf: &mut [[ColorId; DISPLAY_X]; DISPLAY_Y],
-        state: &GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_QUEUE_L,
-            BLOCK_CUBE_C,
-            MAX_POINTS_C,
-        >,
-    );
+> {
+    Stateless(
+        &'a dyn Fn(
+            &UiConfig<BLOCK_C>,
+            &GameState<
+                BOARD_X,
+                BOARD_Y,
+                BLOCK_QUEUE_L,
+                BLOCK_CUBE_C,
+                MAX_POINTS_C,
+            >,
+            &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        ),
+    ),
+    Stateful(
+        &'a mut dyn FnMut(
+            &UiConfig<BLOCK_C>,
+            &GameState<
+                BOARD_X,
+                BOARD_Y,
+                BLOCK_QUEUE_L,
+                BLOCK_CUBE_C,
+                MAX_POINTS_C,
+            >,
+            Duration,
+            &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        ),
+    ),
 }

@@ -1,7 +1,7 @@
-mod buffer;
+mod display_buf;
 mod positioned;
 
-pub use buffer::*;
+pub use display_buf::*;
 pub use positioned::*;
 
 pub mod block;
@@ -138,7 +138,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                     });
                 });
             }
-            FillType::Keep(color_id) => {
+            FillType::Fill(color_id) => {
                 range_for!(y in 0..Y => {
                     range_for!(x in 0..X => {
                         let position = Vec2U::new(x, y);

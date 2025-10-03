@@ -1,7 +1,11 @@
-use crate::ui::{Theme, UiBoardConfig};
+mod board;
+mod theme;
+
+pub use board::*;
+pub use theme::*;
 
 #[derive(Debug, Clone)]
-pub struct UiConfig {
+pub struct UiConfig<'a, const BLOCK_C: usize> {
     pub board: UiBoardConfig,
-    pub theme: Theme,
+    pub theme: &'a Theme<BLOCK_C>,
 }

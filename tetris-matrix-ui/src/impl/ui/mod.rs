@@ -1,12 +1,12 @@
 use core::time::Duration;
 
 use tetris_core::app::game::state::{GameState, GameStateEvent};
-use tetris_core::app::ui::{ColorId, Ui};
+use tetris_core::app::ui::Ui;
 use tetris_core::enumset::EnumSet;
+use tetris_core::features::bitmap::DisplayBuf;
 
 use crate::MatrixDisplay;
-use crate::stateful_widget::StatefulWidget;
-use crate::ui::UiConfig;
+use crate::ui::config::UiConfig;
 use crate::widget::Widget;
 
 pub struct MatrixUiImpl<
@@ -15,32 +15,28 @@ pub struct MatrixUiImpl<
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
     const WIDGET_C: usize,
-    const STATEFUL_WIDGET_C: usize,
 > {
-    buf: [[ColorId; DISPLAY_X]; DISPLAY_Y],
-    config: &'a UiConfig,
-    widgets: [&'a dyn Widget<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_QUEUE_L,
-        BLOCK_CUBE_C,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >; WIDGET_C],
-    stateful_widgets: [&'a mut dyn StatefulWidget<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_QUEUE_L,
-        BLOCK_CUBE_C,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >; STATEFUL_WIDGET_C],
+    display_buf: DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+    config: &'a UiConfig<'a, BLOCK_C>,
+    widgets: [(
+        GameStateEvent,
+        Widget<
+            'a,
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            BLOCK_C,
+            MAX_POINTS_C,
+            DISPLAY_X,
+            DISPLAY_Y,
+        >,
+    ); WIDGET_C],
     matrix_display: &'a mut dyn MatrixDisplay<DISPLAY_X, DISPLAY_Y>,
 }
 
@@ -50,11 +46,11 @@ impl<
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
     const WIDGET_C: usize,
-    const STATEFUL_WIDGET_C: usize,
 >
     MatrixUiImpl<
         'a,
@@ -62,41 +58,36 @@ impl<
         BOARD_Y,
         BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_C,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
         WIDGET_C,
-        STATEFUL_WIDGET_C,
     >
 {
     #[must_use]
     pub fn new(
-        config: &'a UiConfig,
-        widgets: [&'a dyn Widget<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_QUEUE_L,
-            BLOCK_CUBE_C,
-            MAX_POINTS_C,
-            DISPLAY_X,
-            DISPLAY_Y,
-        >; WIDGET_C],
-        stateful_widgets: [&'a mut dyn StatefulWidget<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_QUEUE_L,
-            BLOCK_CUBE_C,
-            MAX_POINTS_C,
-            DISPLAY_X,
-            DISPLAY_Y,
-        >; STATEFUL_WIDGET_C],
+        config: &'a UiConfig<BLOCK_C>,
+        widgets: [(
+            GameStateEvent,
+            Widget<
+                'a,
+                BOARD_X,
+                BOARD_Y,
+                BLOCK_QUEUE_L,
+                BLOCK_CUBE_C,
+                BLOCK_C,
+                MAX_POINTS_C,
+                DISPLAY_X,
+                DISPLAY_Y,
+            >,
+        ); WIDGET_C],
         matrix_display: &'a mut dyn MatrixDisplay<DISPLAY_X, DISPLAY_Y>,
     ) -> Self {
         Self {
-            buf: [[ColorId::BLACK; _]; _],
+            display_buf: DisplayBuf::default(),
             config,
             widgets,
-            stateful_widgets,
             matrix_display,
         }
     }
@@ -107,11 +98,11 @@ impl<
     const BOARD_Y: usize,
     const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
     const WIDGET_C: usize,
-    const STATEFUL_WIDGET_C: usize,
 > Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
     for MatrixUiImpl<
         '_,
@@ -119,11 +110,11 @@ impl<
         BOARD_Y,
         BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_C,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
         WIDGET_C,
-        STATEFUL_WIDGET_C,
     >
 {
     fn render(
@@ -138,25 +129,51 @@ impl<
         events: &EnumSet<GameStateEvent>,
         delta: Duration,
     ) {
-        let mut changed = false;
-        for widget in self.widgets {
-            if widget.should_render(events) {
-                widget.render(self.config, &mut self.buf, state);
-                changed = true;
+        for (event, widget) in &mut self.widgets {
+            if events.contains(*event) {
+                let display_buf = &mut self.display_buf;
+                match widget {
+                    Widget::Stateless(widget) => {
+                        widget(self.config, state, display_buf);
+                    }
+                    Widget::Stateful(stateful_widget) => {
+                        stateful_widget(self.config, state, delta, display_buf);
+                    }
+                }
             }
         }
-        for widget in &mut self.stateful_widgets {
-            if widget.should_render(events) {
-                widget.render(self.config, &mut self.buf, state, delta);
-                changed = true;
-            }
-        }
-        if changed {
-            self.matrix_display.draw(&self.buf);
+        if self.display_buf.changed() {
+            self.matrix_display.draw(self.display_buf.buf());
         }
     }
 
     fn lines_anim_active(&self) -> bool {
         false
     }
+}
+
+impl<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+    const WIDGET_C: usize,
+>
+    MatrixUiImpl<
+        '_,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_QUEUE_L,
+        BLOCK_CUBE_C,
+        BLOCK_C,
+        MAX_POINTS_C,
+        DISPLAY_X,
+        DISPLAY_Y,
+        WIDGET_C,
+    >
+{
 }

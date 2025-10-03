@@ -3,22 +3,27 @@ use crate::features::bitmap::Bitmap;
 use crate::math::{RectI, Vec2I, Vec2U};
 
 #[derive(Debug, Clone)]
-pub struct Buffer<const X: usize, const Y: usize> {
+pub struct DisplayBuf<const X: usize, const Y: usize> {
     buf: [[ColorId; X]; Y],
     changed: bool,
 }
 
-impl<const X: usize, const Y: usize> Default for Buffer<X, Y> {
+impl<const X: usize, const Y: usize> Default for DisplayBuf<X, Y> {
     fn default() -> Self {
-        Self {
-            buf: [[ColorId::BLACK; _]; _],
-            changed: false,
-        }
+        Self::new()
     }
 }
 
-impl<const X: usize, const Y: usize> Buffer<X, Y> {
+impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
     const SIZE: Vec2U = Vec2U::new(X, Y);
+
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            buf: [[ColorId::BLACK; X]; Y],
+            changed: true,
+        }
+    }
 
     pub fn draw<const BMP_X: usize, const BMP_Y: usize>(
         &mut self,
