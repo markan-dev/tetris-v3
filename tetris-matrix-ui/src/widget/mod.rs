@@ -4,6 +4,10 @@ use tetris_core::enumset::EnumSet;
 
 use crate::ui::UiConfig;
 
+mod board;
+
+pub use board::*;
+
 pub trait Widget<
     const BOARD_X: usize,
     const BOARD_Y: usize,

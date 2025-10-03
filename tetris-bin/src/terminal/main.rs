@@ -4,6 +4,7 @@ mod r#impl;
 
 use tetris_backend::core::app::App;
 use tetris_backend::core::app::game::GameOptions;
+use tetris_backend::core::math::Vec2U;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,
@@ -13,6 +14,7 @@ use tetris_backend::r#impl::{
     tick_duration_computer,
 };
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
+use tetris_matrix_ui::widget::{BoardWidget, Widget};
 
 use crate::config::backend::{
     BLOCK_C,
@@ -46,7 +48,12 @@ fn main() {
 
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
-    let mut ui = MatrixUiImpl::new(&UI_CONFIG, [], [], &mut display);
+
+    let board_widget = BoardWidget::new(Vec2U::new(1, 2));
+
+    let widgets = [&board_widget] as [&dyn Widget<_, _, _, _, _, _, _>; _];
+
+    let mut ui = MatrixUiImpl::new(&UI_CONFIG, widgets, [], &mut display);
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut level_computer = LevelComputerImpl::new(10, options.initial_level);
