@@ -1,6 +1,8 @@
 mod board;
+mod draw_block;
 
 pub use board::*;
+pub use draw_block::*;
 use tetris_core::app::game::GameEvent;
 use tetris_core::app::game::state::GameState;
 use tetris_core::enumset::EnumSet;

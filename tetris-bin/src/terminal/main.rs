@@ -16,7 +16,7 @@ use tetris_backend::r#impl::{
 };
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
 use tetris_matrix_ui::widget::Widget;
-use tetris_matrix_ui::widget::stateless::BoardWidget;
+use tetris_matrix_ui::widget::stateless::{BoardWidget, DrawBlockWidget};
 
 use crate::config::backend::{
     BLOCK_C,
@@ -30,7 +30,16 @@ use crate::config::backend::{
     MAX_SCORED_ACTION_C,
     SCORE_COMPUTER_CONFIG,
 };
-use crate::config::ui::{BLOCK_COLORS, COLORS, CUBE_BMP, DISPLAY_X, DISPLAY_Y};
+use crate::config::ui::{
+    BLOCK_COLORS,
+    BOARD_POS,
+    COLORS,
+    CUBE_BMP,
+    CUBE_S,
+    DISPLAY_X,
+    DISPLAY_Y,
+    FILLED_BLOCK_BITMAPS,
+};
 use crate::r#impl::{
     TerminalEventEmitterImpl,
     TerminalMatrixDisplayImpl,
@@ -51,14 +60,15 @@ fn main() {
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
 
-    let board_widget = BoardWidget::new(
-        &CUBE_BMP,
-        Vec2I::new(15, 0),
-        &BLOCK_COLORS,
-        ColorId::BLACK,
-    );
+    let board_widget =
+        BoardWidget::new(&CUBE_BMP, BOARD_POS, &BLOCK_COLORS, ColorId::BLACK);
+    let draw_block_widget =
+        DrawBlockWidget::new(&FILLED_BLOCK_BITMAPS, BOARD_POS, CUBE_S);
 
-    let widgets = [Widget::Stateless(&board_widget)];
+    let widgets = [
+        Widget::Stateless(&board_widget),
+        Widget::Stateless(&draw_block_widget),
+    ];
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 

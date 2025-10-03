@@ -5,7 +5,6 @@ mod matrix_display;
 pub use matrix_display::*;
 
 pub mod r#impl;
-pub mod utils;
 pub mod widget;
 
 pub extern crate crossterm;
