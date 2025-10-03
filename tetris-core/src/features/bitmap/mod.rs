@@ -1,8 +1,10 @@
 mod display_buf;
 mod positioned;
+mod positioned_view;
 
 pub use display_buf::*;
 pub use positioned::*;
+pub use positioned_view::*;
 
 pub mod block;
 pub mod digits;

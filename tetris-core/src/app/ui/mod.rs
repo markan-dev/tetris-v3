@@ -25,7 +25,7 @@ pub trait Ui<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        state_change_events: &EnumSet<GameEvent>,
+        game_events: &EnumSet<GameEvent>,
         delta: Duration,
     );
     fn lines_anim_active(&self) -> bool;

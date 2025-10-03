@@ -1,0 +1,84 @@
+use tetris_core::app::game::GameEvent;
+use tetris_core::app::game::block::BlockId;
+use tetris_core::app::game::state::GameState;
+use tetris_core::app::ui::ColorId;
+use tetris_core::enumset::EnumSet;
+use tetris_core::features::bitmap::{Bitmap, DisplayBuf};
+use tetris_core::math::{Vec2I, Vec2U};
+
+use crate::widget::stateless::StatelessWidget;
+
+pub struct BoardWidget<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize> {
+    cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
+    position: Vec2I,
+    block_colors: &'a [ColorId; BLOCK_C],
+    bg: ColorId,
+}
+
+impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
+    BoardWidget<'a, BLOCK_C, CUBE_BMP_S>
+{
+    #[must_use]
+    pub const fn new(
+        cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
+        position: Vec2I,
+        block_colors: &'a [ColorId; BLOCK_C],
+        bg: ColorId,
+    ) -> Self {
+        Self {
+            cube_bitmap,
+            position,
+            block_colors,
+            bg,
+        }
+    }
+}
+
+impl<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_QUEUE_L: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_C: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+    const CUBE_BMP_S: usize,
+>
+    StatelessWidget<
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_QUEUE_L,
+        BLOCK_CUBE_C,
+        MAX_POINTS_C,
+        DISPLAY_X,
+        DISPLAY_Y,
+    > for BoardWidget<'_, BLOCK_C, CUBE_BMP_S>
+{
+    fn should_render(&self, events: &EnumSet<GameEvent>) -> bool {
+        events.contains(GameEvent::LinesChanged)
+    }
+
+    fn render(
+        &self,
+        state: &GameState<
+            BOARD_X,
+            BOARD_Y,
+            BLOCK_QUEUE_L,
+            BLOCK_CUBE_C,
+            MAX_POINTS_C,
+        >,
+        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+    ) {
+        let block_color = |id: BlockId| self.block_colors[id.0];
+
+        for (y, row) in state.board.iter().enumerate() {
+            for (x, cube_color) in row.iter().enumerate() {
+                let color = cube_color.map_or(self.bg, block_color);
+                let scaled = Vec2U::new(x, y).scaled(CUBE_BMP_S);
+                let position = self.position + scaled.as_vec2i();
+                buf.draw(&self.cube_bitmap.clone().colored(color), position);
+            }
+        }
+    }
+}

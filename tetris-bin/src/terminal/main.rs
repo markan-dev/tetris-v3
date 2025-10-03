@@ -3,7 +3,9 @@ mod event_emitter;
 mod r#impl;
 
 use tetris_backend::core::app::App;
-use tetris_backend::core::app::game::{GameEvent, GameOptions};
+use tetris_backend::core::app::game::GameOptions;
+use tetris_backend::core::app::ui::ColorId;
+use tetris_backend::core::math::Vec2I;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,
@@ -13,7 +15,8 @@ use tetris_backend::r#impl::{
     tick_duration_computer,
 };
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
-use tetris_matrix_ui::widget::{Widget, board_widget, create_block_gen_widget};
+use tetris_matrix_ui::widget::Widget;
+use tetris_matrix_ui::widget::stateless::BoardWidget;
 
 use crate::config::backend::{
     BLOCK_C,
@@ -27,14 +30,7 @@ use crate::config::backend::{
     MAX_SCORED_ACTION_C,
     SCORE_COMPUTER_CONFIG,
 };
-use crate::config::ui::{
-    BLOCK_OUTLINE_BITMAPS,
-    COLORS,
-    DISPLAY_X,
-    DISPLAY_Y,
-    FILLED_BLOCK_BITMAPS,
-    UI_CONFIG,
-};
+use crate::config::ui::{BLOCK_COLORS, COLORS, CUBE_BMP, DISPLAY_X, DISPLAY_Y};
 use crate::r#impl::{
     TerminalEventEmitterImpl,
     TerminalMatrixDisplayImpl,
@@ -55,17 +51,16 @@ fn main() {
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
 
-    let block_widget =
-        create_block_gen_widget(&FILLED_BLOCK_BITMAPS, &BLOCK_OUTLINE_BITMAPS);
+    let board_widget = BoardWidget::new(
+        &CUBE_BMP,
+        Vec2I::new(15, 0),
+        &BLOCK_COLORS,
+        ColorId::BLACK,
+    );
 
-    let widgets = [
-        (GameEvent::LinesChanged, Widget::Stateless(&board_widget)),
-        (GameEvent::GeneratedBlock, Widget::Stateless(&block_widget)),
-        (GameEvent::SoftDropped, Widget::Stateless(&block_widget)),
-        (GameEvent::HardDropped, Widget::Stateless(&block_widget)),
-    ];
+    let widgets = [Widget::Stateless(&board_widget)];
 
-    let mut ui = MatrixUiImpl::new(&UI_CONFIG, widgets, &mut display);
+    let mut ui = MatrixUiImpl::new(widgets, &mut display);
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
     let mut level_computer = LevelComputerImpl::new(10, options.initial_level);
