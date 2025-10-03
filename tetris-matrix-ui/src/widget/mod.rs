@@ -1,5 +1,3 @@
-use core::time::Duration;
-
 use tetris_core::app::game::state::{GameState, GameStateEvent};
 use tetris_core::app::ui::ColorId;
 use tetris_core::enumset::EnumSet;
@@ -29,6 +27,5 @@ pub trait Widget<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        delta_time: Duration,
     );
 }

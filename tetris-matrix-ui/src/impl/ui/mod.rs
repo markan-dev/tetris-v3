@@ -143,7 +143,7 @@ impl<
         let mut changed = false;
         for widget in self.widgets {
             if widget.should_render(events) {
-                widget.render(self.config, &mut self.buf, state, delta);
+                widget.render(self.config, &mut self.buf, state);
                 changed = true;
             }
         }
