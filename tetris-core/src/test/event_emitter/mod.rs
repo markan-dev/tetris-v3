@@ -22,7 +22,7 @@ impl<const N: usize> EventEmitterMock<N> {
 }
 
 impl<const N: usize> EventEmitter for EventEmitterMock<N> {
-    fn pool(&mut self) -> Option<InputEvent> {
+    fn read(&mut self) -> Option<InputEvent> {
         let key = self.input_actions.get(self.index);
         if key.is_some() {
             self.index += 1;

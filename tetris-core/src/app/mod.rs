@@ -68,7 +68,7 @@ impl<
 
     pub fn run(&mut self) -> GameStats {
         loop {
-            if let Some(event) = self.event_emitter.pool() {
+            if let Some(event) = self.event_emitter.read() {
                 let status = self.game.state().status;
                 let anim = self.ui.lines_anim_active();
                 if let ControlFlow::Break(stats) =
@@ -81,8 +81,8 @@ impl<
             if self.game.state().status == GameStatus::Active {
                 self.game.process(delta_time);
             }
-            let state_events = self.game.state_change_events();
-            self.ui.render(self.game.state(), &state_events, delta_time);
+            let game_events = self.game.read_events();
+            self.ui.render(self.game.state(), &game_events, delta_time);
         }
     }
 

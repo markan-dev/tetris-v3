@@ -61,7 +61,7 @@ impl Drop for TerminalEventEmitterImpl<'_> {
 }
 
 impl EventEmitter for TerminalEventEmitterImpl<'_> {
-    fn pool(&mut self) -> Option<InputEvent> {
+    fn read(&mut self) -> Option<InputEvent> {
         event::poll(self.config.pool_duration)
             .map_err(TerminalEventEmitterError::Io)
             .unwrap()

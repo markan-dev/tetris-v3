@@ -6,8 +6,8 @@ use std::format;
 
 use enumset::EnumSet;
 
-use crate::app::game::Game;
-use crate::app::game::state::{GameState, GameStateEvent, GameStatus};
+use crate::app::game::state::{GameState, GameStatus};
+use crate::app::game::{Game, GameEvent};
 use crate::arrayvec::ArrayVec;
 use crate::math::Vec2I;
 use crate::test::BlocksBagMock;
@@ -94,7 +94,7 @@ impl<
         &self.state
     }
 
-    fn state_change_events(&mut self) -> EnumSet<GameStateEvent> {
+    fn read_events(&mut self) -> EnumSet<GameEvent> {
         EnumSet::new()
     }
 

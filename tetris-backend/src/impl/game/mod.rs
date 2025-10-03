@@ -2,13 +2,8 @@ use core::mem;
 use core::time::Duration;
 
 use tetris_core::app::game::block::BlockId;
-use tetris_core::app::game::state::{
-    BlockState,
-    GameState,
-    GameStateEvent,
-    GameStatus,
-};
-use tetris_core::app::game::{Game, GameOptions, ScoredAction};
+use tetris_core::app::game::state::{BlockState, GameState, GameStatus};
+use tetris_core::app::game::{Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::enumset::EnumSet;
@@ -32,7 +27,7 @@ pub struct GameImpl<
     cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_SCORED_ACTION_C, MAX_POINTS_C>,
     state:
         GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
-    state_change_events: EnumSet<GameStateEvent>,
+    state_change_events: EnumSet<GameEvent>,
 }
 
 #[must_use]
@@ -95,13 +90,13 @@ impl<
         self.state.block.ghost_offset = self.hard_drop_distance();
     }
 
-    fn emit(&mut self, event: GameStateEvent) {
+    fn emit(&mut self, event: GameEvent) {
         self.state_change_events.insert(event);
     }
 
     fn set_status(&mut self, status: GameStatus) {
         self.state.status = status;
-        self.emit(GameStateEvent::StatusChanged);
+        self.emit(GameEvent::StatusChanged);
     }
 
     fn update_tick_duration(&mut self) {
@@ -113,7 +108,7 @@ impl<
         let (position, is_valid) = self.initial_position();
         self.state.block = BlockState::new(id, position);
         self.refresh_ghost_offset();
-        self.emit(GameStateEvent::BlockGenerated);
+        self.emit(GameEvent::GeneratedBlock);
         if !is_valid {
             self.set_status(GameStatus::Ended);
         }
@@ -229,12 +224,12 @@ impl<
         let line_count = self.state.line_indices.len();
         if line_count > 0 {
             self.state.lines += line_count as u64;
-            self.emit(GameStateEvent::LinesChanged);
+            self.emit(GameEvent::LinesChanged);
         }
         let new_level = self.cp.level_computer.compute(line_count);
         if new_level != self.state.level {
             self.state.level = new_level;
-            self.emit(GameStateEvent::LevelChanged);
+            self.emit(GameEvent::LevelChanged);
             self.update_tick_duration();
         }
     }
@@ -284,7 +279,7 @@ impl<
         let points = self.cp.score_computer.compute(actions, level, lines);
         if !points.is_empty() {
             self.state.score += points.iter().map(|p| p.value).sum::<u64>();
-            self.emit(GameStateEvent::ScoreChanged);
+            self.emit(GameEvent::ScoreChanged);
             self.state.points = points;
         }
     }
@@ -362,7 +357,7 @@ impl<
         &self.state
     }
 
-    fn state_change_events(&mut self) -> EnumSet<GameStateEvent> {
+    fn read_events(&mut self) -> EnumSet<GameEvent> {
         mem::take(&mut self.state_change_events)
     }
 
@@ -371,7 +366,7 @@ impl<
         if self.can_move_by(shift_vec) {
             self.state.block.position += shift_vec;
             self.refresh_ghost_offset();
-            self.emit(GameStateEvent::Moved);
+            self.emit(GameEvent::Moved);
         }
     }
 
@@ -380,21 +375,21 @@ impl<
         if self.can_rotate(next_rotation) {
             self.state.block.rotation = next_rotation;
             self.refresh_ghost_offset();
-            self.emit(GameStateEvent::Rotated);
+            self.emit(GameEvent::Rotated);
         }
     }
 
     fn hard_drop(&mut self, lock: bool) {
         let (placed, scored_actions) = self.perform_hard_drop(lock);
         self.add_points(placed, scored_actions);
-        self.emit(GameStateEvent::HardDropped);
+        self.emit(GameEvent::HardDropped);
         self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
         let (placed, scored_actions) = self.perform_soft_drop();
         self.add_points(placed, scored_actions);
-        self.emit(GameStateEvent::SoftDropped);
+        self.emit(GameEvent::SoftDropped);
         self.state.timer.reset();
     }
 
@@ -407,7 +402,7 @@ impl<
                 self.generate_new_block();
             }
             self.state.hold_block = Some(previous_block);
-            self.emit(GameStateEvent::HoldBlockChanged);
+            self.emit(GameEvent::Held);
             self.state.timer.reset();
         }
     }

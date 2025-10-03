@@ -3,8 +3,7 @@ mod event_emitter;
 mod r#impl;
 
 use tetris_backend::core::app::App;
-use tetris_backend::core::app::game::GameOptions;
-use tetris_backend::core::app::game::state::GameStateEvent;
+use tetris_backend::core::app::game::{GameEvent, GameOptions};
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,
@@ -14,7 +13,7 @@ use tetris_backend::r#impl::{
     tick_duration_computer,
 };
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
-use tetris_matrix_ui::widget::{Widget, board_widget, create_block_widget};
+use tetris_matrix_ui::widget::{Widget, board_widget, create_block_gen_widget};
 
 use crate::config::backend::{
     BLOCK_C,
@@ -57,17 +56,13 @@ fn main() {
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
 
     let block_widget =
-        create_block_widget(&FILLED_BLOCK_BITMAPS, &BLOCK_OUTLINE_BITMAPS);
+        create_block_gen_widget(&FILLED_BLOCK_BITMAPS, &BLOCK_OUTLINE_BITMAPS);
 
     let widgets = [
-        (
-            GameStateEvent::LinesChanged,
-            Widget::Stateless(&board_widget),
-        ),
-        (
-            GameStateEvent::BlockGenerated,
-            Widget::Stateless(&block_widget),
-        ),
+        (GameEvent::LinesChanged, Widget::Stateless(&board_widget)),
+        (GameEvent::GeneratedBlock, Widget::Stateless(&block_widget)),
+        (GameEvent::SoftDropped, Widget::Stateless(&block_widget)),
+        (GameEvent::HardDropped, Widget::Stateless(&block_widget)),
     ];
 
     let mut ui = MatrixUiImpl::new(&UI_CONFIG, widgets, &mut display);

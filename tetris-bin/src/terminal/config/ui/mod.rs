@@ -46,10 +46,8 @@ const CUBE_BMP: Bitmap<CUBE_S> =
     Bitmap::new().filled(FillType::Cover(ColorId::BLACK));
 const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 
-pub const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<
-    { BLOCK_CUBE_C * CUBE_S },
-    BLOCK_C,
-> = FilledBlockBitmaps::new(&BLOCK_POINTS, &THEME.block, &CUBE_BMP);
+pub const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
+    FilledBlockBitmaps::new(&BLOCK_POINTS, &THEME.block, &CUBE_BMP);
 
 pub const BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
     BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS);

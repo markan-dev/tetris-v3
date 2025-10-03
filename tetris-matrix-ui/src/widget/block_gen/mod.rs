@@ -8,7 +8,7 @@ use tetris_core::math::Vec2I;
 
 use crate::ui::config::UiConfig;
 
-pub fn create_block_widget<
+pub const fn create_block_gen_widget<
     'a,
     const BOARD_X: usize,
     const BOARD_Y: usize,

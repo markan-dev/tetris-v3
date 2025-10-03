@@ -1,13 +1,13 @@
 use enumset::EnumSetType;
 
 #[derive(Debug, EnumSetType)]
-pub enum GameStateEvent {
+pub enum GameEvent {
     StatusChanged,
     ScoreChanged,
     LevelChanged,
     LinesChanged,
-    HoldBlockChanged,
-    BlockGenerated,
+    Held,
+    GeneratedBlock,
     Rotated,
     Moved,
     SoftDropped,

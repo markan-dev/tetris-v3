@@ -1,6 +1,7 @@
 use core::time::Duration;
 
-use tetris_core::app::game::state::{GameState, GameStateEvent};
+use tetris_core::app::game::GameEvent;
+use tetris_core::app::game::state::GameState;
 use tetris_core::app::ui::Ui;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::DisplayBuf;
@@ -24,7 +25,7 @@ pub struct MatrixUiImpl<
     display_buf: DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     config: &'a UiConfig<'a, BLOCK_C>,
     widgets: [(
-        GameStateEvent,
+        GameEvent,
         Widget<
             'a,
             BOARD_X,
@@ -69,7 +70,7 @@ impl<
     pub fn new(
         config: &'a UiConfig<BLOCK_C>,
         widgets: [(
-            GameStateEvent,
+            GameEvent,
             Widget<
                 'a,
                 BOARD_X,
@@ -126,7 +127,7 @@ impl<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
-        events: &EnumSet<GameStateEvent>,
+        events: &EnumSet<GameEvent>,
         delta: Duration,
     ) {
         for (event, widget) in &mut self.widgets {

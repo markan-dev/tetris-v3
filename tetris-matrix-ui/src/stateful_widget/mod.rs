@@ -1,6 +1,7 @@
 use core::time::Duration;
 
-use tetris_core::app::game::state::{GameState, GameStateEvent};
+use tetris_core::app::game::GameEvent;
+use tetris_core::app::game::state::GameState;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::DisplayBuf;
 
@@ -17,7 +18,7 @@ pub trait StatefulWidget<
     const DISPLAY_Y: usize,
 >
 {
-    fn should_render(&self, state: &EnumSet<GameStateEvent>) -> bool;
+    fn should_render(&self, state: &EnumSet<GameEvent>) -> bool;
 
     fn render(
         &mut self,

@@ -1,13 +1,11 @@
 use core::time::Duration;
 
 mod block;
-mod event;
 mod stats;
 mod status;
 
 use arrayvec::ArrayVec;
 pub use block::*;
-pub use event::*;
 pub use stats::*;
 pub use status::*;
 

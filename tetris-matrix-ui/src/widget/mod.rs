@@ -2,10 +2,10 @@ use core::time::Duration;
 
 use tetris_core::app::game::state::GameState;
 
-mod block;
+mod block_gen;
 mod board;
 
-pub use block::*;
+pub use block_gen::*;
 pub use board::*;
 use tetris_core::features::bitmap::DisplayBuf;
 
