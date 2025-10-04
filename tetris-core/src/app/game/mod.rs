@@ -1,3 +1,4 @@
+mod board;
 mod event;
 mod level_computer;
 mod options;
@@ -5,6 +6,7 @@ mod scored_action;
 
 use core::time::Duration;
 
+pub use board::*;
 use enumset::EnumSet;
 pub use event::*;
 pub use level_computer::*;

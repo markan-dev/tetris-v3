@@ -7,6 +7,7 @@ use tetris_backend::core::app::game::GameOptions;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlocksBagImpl,
+    BoardImpl,
     GameImpl,
     LevelComputerImpl,
     ScoreComputerImpl,
@@ -74,16 +75,17 @@ fn main() {
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let components = GameComponents {
         blocks_bag: &mut bag,
+        board: &BoardImpl,
         level_computer: &mut level_computer,
         score_computer: &mut score_computer,
         tick_duration_coputer: tick_duration_computer,
     };
 
     let mut game: GameImpl<
-        BLOCK_CUBE_C,
-        BLOCK_C,
         BOARD_X,
         BOARD_Y,
+        BLOCK_C,
+        BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,

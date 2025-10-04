@@ -15,18 +15,25 @@ use crate::game::{GameComponents, GameConfig};
 pub struct GameImpl<
     'a,
     'b,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_C: usize,
     const BOARD_X: usize,
     const BOARD_Y: usize,
+    const BLOCK_C: usize,
+    const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 > {
     config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-    cp: GameComponents<'b, BOARD_X, BOARD_Y, MAX_SCORED_ACTION_C, MAX_POINTS_C>,
+    cp: GameComponents<
+        'b,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_CUBE_C,
+        MAX_SCORED_ACTION_C,
+        MAX_POINTS_C,
+    >,
     state:
-        GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
     events: EnumSet<GameEvent>,
 }
 
@@ -36,10 +43,10 @@ type ScoredActions<const MAX_SCORED_ACTION_C: usize> =
 impl<
     'a,
     'b,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_C: usize,
     const BOARD_X: usize,
     const BOARD_Y: usize,
+    const BLOCK_C: usize,
+    const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
@@ -47,10 +54,10 @@ impl<
     GameImpl<
         'a,
         'b,
-        BLOCK_CUBE_C,
-        BLOCK_C,
         BOARD_X,
         BOARD_Y,
+        BLOCK_C,
+        BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
@@ -64,6 +71,7 @@ impl<
             'b,
             BOARD_X,
             BOARD_Y,
+            BLOCK_CUBE_C,
             MAX_SCORED_ACTION_C,
             MAX_POINTS_C,
         >,
@@ -90,16 +98,16 @@ impl<
         let mut position = self.config.initial_block_pos;
         let points = self.config.block_points.get(id, 0);
         let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
-        let is_valid = loop {
+        let valid = loop {
             let points = points.translated(position);
-            let is_valid = self.state.board.points_valid(&points);
-            if !is_valid && (min_y + position.y > 0) {
+            let valid = self.cp.board.points_valid(&self.state.board, &points);
+            if !valid && (min_y + position.y > 0) {
                 position.y -= 1;
             } else {
-                break is_valid;
+                break valid;
             }
         };
-        if !is_valid {
+        if !valid {
             self.set_status(GameStatus::Ended);
         }
         self.state.block = Block::new(id, position, 0);
@@ -194,7 +202,7 @@ impl<
             ..self.state.block
         };
         let points = self.block_points(&moved_block);
-        self.state.board.points_valid(&points)
+        self.cp.board.points_valid(&self.state.board, &points)
     }
 
     #[must_use]
@@ -204,7 +212,7 @@ impl<
             ..self.state.block
         };
         let points = self.block_points(&rotated_block);
-        self.state.board.points_valid(&points)
+        self.cp.board.points_valid(&self.state.board, &points)
     }
 
     #[must_use]
@@ -215,7 +223,7 @@ impl<
         };
         let mut points = self.block_points(&block);
         let mut distance = 0;
-        while self.state.board.points_valid(&points) {
+        while self.cp.board.points_valid(&self.state.board, &points) {
             distance += 1;
             points = points.translated(Vec2I::DOWN);
         }
@@ -236,7 +244,8 @@ impl<
     fn place_block(&mut self) {
         let block = &self.state.block;
         let points = self.block_points(block);
-        self.state.line_indices = self.state.board.insert(points, block.id);
+        let buf = &mut self.state.board;
+        self.state.line_indices = self.cp.board.insert(buf, points, block.id);
         let line_count = self.state.line_indices.len();
         self.set_lines(self.state.lines + line_count as u64);
         let level = self.cp.level_computer.compute(line_count);
@@ -267,14 +276,14 @@ impl<
     const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
-> Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+> Game<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
     for GameImpl<
         '_,
         '_,
-        BLOCK_CUBE_C,
-        BLOCK_C,
         BOARD_X,
         BOARD_Y,
+        BLOCK_C,
+        BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
@@ -282,7 +291,7 @@ impl<
 {
     fn state(
         &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
     {
         &self.state
     }
@@ -370,6 +379,7 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
     use tetris_core::app::game::block::{BlockPoints, BlockShape};
+    use tetris_core::math::Vec2U;
     use tetris_core::points;
     use tetris_core::test::{
         BlocksBagMock,
@@ -380,11 +390,12 @@ mod tests {
 
     use super::*;
     use crate::game::GameConfig;
+    use crate::r#impl::BoardImpl;
 
     const BLOCK_CUBE_C: usize = 2;
     const BLOCK_C: usize = 7;
     type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, BLOCK_CUBE_C, BLOCK_C, 10, 21, 3, 4, 0>;
+        GameImpl<'a, 'b, 10, 21, BLOCK_C, BLOCK_CUBE_C, 3, 4, 0>;
 
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
@@ -407,6 +418,7 @@ mod tests {
 
         let components = GameComponents {
             blocks_bag: &mut bag,
+            board: &BoardImpl,
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,
             tick_duration_coputer: tick_duration_computer_mock,
@@ -430,7 +442,7 @@ mod tests {
                 assert_eq!(game.state.block.position, expected_pos);
                 assert_eq!(game.state.block.rotation, expected_rotation);
                 assert_eq!(game.state.can_hold, true);
-                assert_eq!(game.state.board.is_empty(), true);
+                assert_eq!(game.cp.board.is_empty(&game.state.board), true);
             },
         );
     }
@@ -572,7 +584,10 @@ mod tests {
     ) {
         with_game(
             |game| {
-                game.state.board.insert(points, BlockId::default());
+                for point in points {
+                    let Vec2U { x, y } = point.as_vec2u();
+                    game.state.board[y][x] = Some(BlockId::default());
+                }
             },
             |game| {
                 game.hard_drop(lock);
@@ -608,7 +623,10 @@ mod tests {
     ) {
         with_game(
             |game| {
-                game.state.board.insert(points, BlockId::default());
+                for point in points {
+                    let Vec2U { x, y } = point.as_vec2u();
+                    game.state.board[y][x] = Some(BlockId::default());
+                }
             },
             |game| {
                 game.soft_drop();

@@ -2,14 +2,12 @@ use core::time::Duration;
 
 mod block;
 mod block_queue;
-mod board;
 mod stats;
 mod status;
 
 use arrayvec::ArrayVec;
 pub use block::*;
 pub use block_queue::*;
-pub use board::*;
 pub use stats::*;
 pub use status::*;
 
@@ -21,13 +19,13 @@ use crate::time::TickTimer;
 pub struct GameState<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
 > {
     pub status: GameStatus,
     pub hold_block: Option<BlockId>,
-    pub board: Board<BOARD_X, BOARD_Y>,
+    pub board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
     pub block: Block,
     pub hard_drop_distance: i16,
     pub block_queue: BlockQueue<BLOCK_QUEUE_L>,
@@ -43,10 +41,10 @@ pub struct GameState<
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
-> GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+> GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
 {
     #[must_use]
     pub fn new(
@@ -60,7 +58,7 @@ impl<
             hold_block: None,
             level,
             score: 0,
-            board: Board::new(),
+            board: [[None; _]; _],
             block,
             hard_drop_distance: 0,
             block_queue,

@@ -1,10 +1,12 @@
 mod blocks_bag;
+mod board;
 mod game;
 mod level_computer;
 mod score_computer;
 mod tick_duration_computer;
 
 pub use blocks_bag::*;
+pub use board::*;
 pub use game::*;
 pub use level_computer::*;
 pub use score_computer::*;
