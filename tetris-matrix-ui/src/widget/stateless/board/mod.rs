@@ -72,7 +72,7 @@ impl<
     ) {
         let block_color = |id: BlockId| self.block_colors[id.0];
 
-        for (y, row) in state.board.iter().enumerate() {
+        for (y, row) in state.board.buf().iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {
                 let color = cube_color.map_or(self.bg, block_color);
                 let scaled = Vec2U::new(x, y).scaled(CUBE_BMP_S);

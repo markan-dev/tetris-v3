@@ -6,10 +6,9 @@ use std::format;
 
 use enumset::EnumSet;
 
-use crate::app::game::state::{GameState, GameStatus};
+use crate::app::game::state::{BlockState, GameState, GameStatus};
 use crate::app::game::{Game, GameEvent};
 use crate::arrayvec::ArrayVec;
-use crate::math::Vec2I;
 use crate::test::BlocksBagMock;
 
 #[derive(Debug, Clone)]
@@ -54,7 +53,7 @@ impl<
             counter: 0,
             state: GameState::new(
                 &mut blocks_bag,
-                Vec2I::ZERO,
+                BlockState::default(),
                 1,
                 Duration::ZERO,
             ),

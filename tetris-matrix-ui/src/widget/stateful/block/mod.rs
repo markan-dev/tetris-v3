@@ -19,7 +19,7 @@ pub struct BlockWidget<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize> {
     board_pos: Vec2I,
     cube_size: i16,
     bg: ColorId,
-    previous_state: Option<BlockState>,
+    cache: Option<(BlockState, i16)>,
 }
 
 impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
@@ -37,7 +37,7 @@ impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
             board_pos,
             cube_size: cube_size as i16,
             bg,
-            previous_state: None,
+            cache: None,
         }
     }
 
@@ -98,7 +98,7 @@ impl<
         _delta: Duration,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        if let Some(prev_block) = self.previous_state.take() {
+        if let Some((prev_block, hard_drop_distance)) = self.cache.take() {
             let PositionedBitmapView { bitmap, position } =
                 self.block_bitmap(&prev_block);
             if !events
@@ -110,7 +110,7 @@ impl<
             if events.contains(GameEvent::HardDropped)
                 && !events.contains(GameEvent::LinesChanged)
             {
-                let ghost_offset = prev_block.ghost_offset * self.cube_size;
+                let ghost_offset = hard_drop_distance * self.cube_size;
                 let ghost_pos = position + Vec2I::new(0, ghost_offset);
                 buf.draw(bitmap, ghost_pos);
             }
@@ -119,6 +119,6 @@ impl<
         let PositionedBitmapView { bitmap, position } =
             self.block_bitmap(cur_block);
         buf.draw(bitmap, position);
-        self.previous_state = Some(cur_block.clone());
+        self.cache = Some((cur_block.clone(), state.hard_drop_distance));
     }
 }

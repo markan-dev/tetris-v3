@@ -25,6 +25,7 @@
           buildInputs = [
             toolchain
           ];
+          RUST_BACKTRACE = 1;
         };
       }
     );
