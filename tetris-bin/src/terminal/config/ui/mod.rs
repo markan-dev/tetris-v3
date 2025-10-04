@@ -35,6 +35,7 @@ pub const BLOCK_COLORS: [ColorId; BLOCK_C] = [
 pub const BOARD_POS: Vec2I = Vec2I::new(15, 0);
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
+pub const BG_COLOR: ColorId = ColorId::BLACK;
 
 pub const CUBE_BMP: Bitmap<CUBE_S> =
     Bitmap::new().filled(FillType::Cover(ColorId::BLACK));

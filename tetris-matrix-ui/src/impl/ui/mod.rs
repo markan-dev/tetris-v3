@@ -123,7 +123,7 @@ impl<
                 }
                 Widget::Stateful(widget) => {
                     if widget.should_render(events) {
-                        widget.render(state, delta, display_buf);
+                        widget.render(state, events, delta, display_buf);
                     }
                 }
             }

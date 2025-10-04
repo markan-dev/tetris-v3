@@ -6,7 +6,14 @@
 
 #### 3. Add tetris-core Tests
 
-#### 4. Implement
+#### 4. Upgrade GameImpl Tests
+
+- more step-like simulations
+- ghost offset
+- state
+- events
+
+#### 5. Implement
 
 - T-spins
 - SRS

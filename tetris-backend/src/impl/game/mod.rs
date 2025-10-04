@@ -258,7 +258,7 @@ impl<
         self.board_points_valid(&translated)
     }
 
-    fn hard_drop_distance(&self) -> u8 {
+    fn hard_drop_distance(&self) -> i16 {
         let mut distance = 0;
         let position = self.state.block.position + Vec2I::DOWN;
         let mut points = self.block_points().translated(position);
@@ -304,10 +304,12 @@ impl<
         &mut self,
         lock: bool,
     ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
+        self.emit(GameEvent::HardDropped);
         let distance = self.hard_drop_distance();
-        self.state.block.position += Vec2I::new(0, i16::from(distance));
+        self.state.block.position += Vec2I::new(0, distance);
         self.state.block.ghost_offset -= distance;
-        let mut scored_actions = utils::vec([ScoredAction::HardDrop(distance)]);
+        let mut scored_actions =
+            utils::vec([ScoredAction::HardDrop(distance as u8)]);
         let place = distance == 0 || lock;
         if place {
             scored_actions.extend(self.place_block());
@@ -318,10 +320,12 @@ impl<
     fn perform_soft_drop(
         &mut self,
     ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
+        self.emit(GameEvent::SoftDropped);
         let mut scored_actions = utils::vec([ScoredAction::SoftDrop]);
         let can_drop = self.can_move_by(Vec2I::DOWN);
         if can_drop {
             self.state.block.position += Vec2I::DOWN;
+            self.state.block.ghost_offset -= 1;
         } else {
             scored_actions.extend(self.place_block());
         }
@@ -382,14 +386,12 @@ impl<
     fn hard_drop(&mut self, lock: bool) {
         let (placed, scored_actions) = self.perform_hard_drop(lock);
         self.add_points(placed, scored_actions);
-        self.emit(GameEvent::HardDropped);
         self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
         let (placed, scored_actions) = self.perform_soft_drop();
         self.add_points(placed, scored_actions);
-        self.emit(GameEvent::SoftDropped);
         self.state.timer.reset();
     }
 
@@ -403,6 +405,7 @@ impl<
             }
             self.state.hold_block = Some(previous_block);
             self.emit(GameEvent::Held);
+            self.state.can_hold = false;
             self.state.timer.reset();
         }
     }

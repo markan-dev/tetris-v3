@@ -1,5 +1,8 @@
+mod block;
+
 use core::time::Duration;
 
+pub use block::*;
 use tetris_core::app::game::GameEvent;
 use tetris_core::app::game::state::GameState;
 use tetris_core::enumset::EnumSet;
@@ -26,6 +29,7 @@ pub trait StatefulWidget<
             BLOCK_CUBE_C,
             MAX_POINTS_C,
         >,
+        events: &EnumSet<GameEvent>,
         delta: Duration,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     );

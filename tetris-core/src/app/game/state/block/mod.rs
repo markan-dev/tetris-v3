@@ -6,7 +6,7 @@ pub struct BlockState {
     pub id: BlockId,
     pub position: Vec2I,
     pub rotation: usize,
-    pub ghost_offset: u8,
+    pub ghost_offset: i16,
 }
 
 impl BlockState {
