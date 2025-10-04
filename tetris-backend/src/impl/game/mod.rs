@@ -178,9 +178,8 @@ impl<
     }
 
     fn generate_random_block(&mut self) {
-        let random_id = self.cp.blocks_bag.next();
-        let id = self.state.block_queue.shift(random_id);
-        self.generate_block(id);
+        let random_id = self.state.block_queue.shift(self.cp.blocks_bag);
+        self.generate_block(random_id);
     }
 
     #[must_use]

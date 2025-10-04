@@ -8,18 +8,18 @@ pub struct BlockQueue<const N: usize> {
 
 impl<const N: usize> BlockQueue<N> {
     #[must_use]
-    pub fn new(blocks_bag: &mut dyn BlocksBag) -> Self {
+    pub fn new(bag: &mut dyn BlocksBag) -> Self {
         Self {
-            buf: utils::from_fn(|| blocks_bag.next()),
+            buf: utils::from_fn(|| bag.next()),
         }
     }
 
-    pub fn shift(&mut self, new: BlockId) -> BlockId {
+    pub fn shift(&mut self, bag: &mut dyn BlocksBag) -> BlockId {
         if N == 0 {
-            return new;
+            return bag.next();
         }
         let next = self.buf[0];
-        self.buf[0] = new;
+        self.buf[0] = bag.next();
         self.buf.rotate_left(1);
         next
     }
