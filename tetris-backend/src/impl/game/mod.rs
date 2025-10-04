@@ -237,13 +237,12 @@ impl<
         self.emit(GameEvent::HardDropped);
         let distance = self.state.hard_drop_distance;
         self.state.block.position += Vec2I::new(0, distance);
+        self.state.hard_drop_distance -= distance;
         let mut scored_actions =
             utils::vec([ScoredAction::HardDrop(distance as u8)]);
         let place = distance == 0 || lock;
         if place {
             scored_actions.extend(self.place_block());
-        } else {
-            self.state.hard_drop_distance = 0;
         }
         (place, scored_actions)
     }
@@ -329,8 +328,10 @@ impl<
     fn hold(&mut self) {
         if self.state.can_hold {
             let previous_block = self.state.block.id;
-            if let Some(held_block_id) = self.state.hold_block {
-                self.generate_block(held_block_id);
+            if let Some(held_id) = self.state.hold_block {
+                let (block, hard_drop_distance) = self.generate_block(held_id);
+                self.state.block = block;
+                self.state.hard_drop_distance = hard_drop_distance;
             } else {
                 let (block, hard_drop_distance) = self.generate_new_block();
                 self.state.block = block;
