@@ -6,7 +6,8 @@ use std::format;
 
 use enumset::EnumSet;
 
-use crate::app::game::state::{BlockQueue, Block, GameState, GameStatus};
+use crate::app::game::block::{Block, BlockQueue};
+use crate::app::game::state::{GameState, GameStatus};
 use crate::app::game::{Game, GameEvent};
 use crate::arrayvec::ArrayVec;
 use crate::test::BlocksBagMock;

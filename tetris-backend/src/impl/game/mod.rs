@@ -1,8 +1,8 @@
 use core::mem;
 use core::time::Duration;
 
-use tetris_core::app::game::block::BlockId;
-use tetris_core::app::game::state::{Block, BlockQueue, GameState, GameStatus};
+use tetris_core::app::game::block::{Block, BlockId, BlockQueue};
+use tetris_core::app::game::state::{GameState, GameStatus};
 use tetris_core::app::game::{Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;

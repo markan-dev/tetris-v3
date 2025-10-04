@@ -1,17 +1,13 @@
 use core::time::Duration;
 
-mod block;
-mod block_queue;
 mod stats;
 mod status;
 
 use arrayvec::ArrayVec;
-pub use block::*;
-pub use block_queue::*;
 pub use stats::*;
 pub use status::*;
 
-use crate::app::game::block::BlockId;
+use crate::app::game::block::{Block, BlockId, BlockQueue};
 use crate::app::game::score_computer::Points;
 use crate::time::TickTimer;
 

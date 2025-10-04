@@ -1,7 +1,8 @@
 use core::time::Duration;
 
 use tetris_core::app::game::GameEvent;
-use tetris_core::app::game::state::{Block, GameState};
+use tetris_core::app::game::block::Block;
+use tetris_core::app::game::state::GameState;
 use tetris_core::app::ui::ColorId;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::block::FilledBlockBitmaps;
