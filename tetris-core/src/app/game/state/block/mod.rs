@@ -2,13 +2,13 @@ use crate::app::game::block::BlockId;
 use crate::math::Vec2I;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct BlockState {
+pub struct Block {
     pub id: BlockId,
     pub position: Vec2I,
     pub rotation: usize,
 }
 
-impl BlockState {
+impl Block {
     #[must_use]
     pub const fn new(id: BlockId, position: Vec2I, rotation: usize) -> Self {
         Self {

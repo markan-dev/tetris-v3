@@ -1,20 +1,21 @@
 use core::time::Duration;
 
 mod block;
+mod block_queue;
 mod board;
 mod stats;
 mod status;
 
 use arrayvec::ArrayVec;
 pub use block::*;
+pub use block_queue::*;
 pub use board::*;
 pub use stats::*;
 pub use status::*;
 
-use crate::app::game::block::{BlockId, BlocksBag};
+use crate::app::game::block::BlockId;
 use crate::app::game::score_computer::Points;
 use crate::time::TickTimer;
-use crate::utils;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<
@@ -27,9 +28,9 @@ pub struct GameState<
     pub status: GameStatus,
     pub hold_block: Option<BlockId>,
     pub board: Board<BOARD_X, BOARD_Y>,
-    pub block: BlockState,
+    pub block: Block,
     pub hard_drop_distance: i16,
-    pub block_queue: [BlockId; BLOCK_QUEUE_L],
+    pub block_queue: BlockQueue<BLOCK_QUEUE_L>,
     pub score: u64,
     pub level: u64,
     pub lines: u64,
@@ -49,8 +50,8 @@ impl<
 {
     #[must_use]
     pub fn new(
-        blocks_bag: &mut dyn BlocksBag,
-        block: BlockState,
+        block: Block,
+        block_queue: BlockQueue<BLOCK_QUEUE_L>,
         level: u64,
         tick_duration: Duration,
     ) -> Self {
@@ -62,7 +63,7 @@ impl<
             board: Board::new(),
             block,
             hard_drop_distance: 0,
-            block_queue: utils::from_fn(|| blocks_bag.next()),
+            block_queue,
             lines: 0,
             can_hold: true,
             timer: TickTimer::new(tick_duration),

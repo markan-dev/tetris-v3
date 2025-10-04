@@ -6,7 +6,7 @@ use std::format;
 
 use enumset::EnumSet;
 
-use crate::app::game::state::{BlockState, GameState, GameStatus};
+use crate::app::game::state::{BlockQueue, Block, GameState, GameStatus};
 use crate::app::game::{Game, GameEvent};
 use crate::arrayvec::ArrayVec;
 use crate::test::BlocksBagMock;
@@ -47,13 +47,14 @@ impl<
     #[must_use]
     pub fn new(end_after: Option<u16>) -> Self {
         let mut blocks_bag = BlocksBagMock::new(0);
+        let block_queue = BlockQueue::new(&mut blocks_bag);
         Self {
             called_methods: ArrayVec::new(),
             end_after,
             counter: 0,
             state: GameState::new(
-                &mut blocks_bag,
-                BlockState::default(),
+                Block::default(),
+                block_queue,
                 1,
                 Duration::ZERO,
             ),

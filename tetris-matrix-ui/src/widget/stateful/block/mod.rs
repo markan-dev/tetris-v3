@@ -1,7 +1,7 @@
 use core::time::Duration;
 
 use tetris_core::app::game::GameEvent;
-use tetris_core::app::game::state::{BlockState, GameState};
+use tetris_core::app::game::state::{Block, GameState};
 use tetris_core::app::ui::ColorId;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::block::FilledBlockBitmaps;
@@ -19,7 +19,7 @@ pub struct BlockWidget<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize> {
     board_pos: Vec2I,
     cube_size: i16,
     bg: ColorId,
-    cache: Option<(BlockState, i16)>,
+    cache: Option<(Block, i16)>,
 }
 
 impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
@@ -43,7 +43,7 @@ impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
 
     fn block_bitmap(
         &self,
-        state: &BlockState,
+        state: &Block,
     ) -> PositionedBitmapView<'a, CUBE_BMP_S> {
         let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
         let PositionedBitmap { bitmap, position } =

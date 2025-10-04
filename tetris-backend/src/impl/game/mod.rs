@@ -2,7 +2,7 @@ use core::mem;
 use core::time::Duration;
 
 use tetris_core::app::game::block::BlockId;
-use tetris_core::app::game::state::{BlockState, GameState, GameStatus};
+use tetris_core::app::game::state::{Block, BlockQueue, GameState, GameStatus};
 use tetris_core::app::game::{Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
@@ -30,10 +30,8 @@ pub struct GameImpl<
     events: EnumSet<GameEvent>,
 }
 
-#[must_use]
-const fn next_rotation(initial_rotation: usize, by: i16) -> usize {
-    ((initial_rotation + ROTATION_C) as i16 + by) as usize % ROTATION_C
-}
+type ScoredActions<const MAX_SCORED_ACTION_C: usize> =
+    ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>;
 
 impl<
     'a,
@@ -70,14 +68,15 @@ impl<
             MAX_POINTS_C,
         >,
     ) -> Self {
-        let block =
-            BlockState::new(cp.blocks_bag.next(), config.initial_block_pos, 0);
-        let state = GameState::new(
-            cp.blocks_bag,
-            block,
-            options.initial_level,
-            (cp.tick_duration_coputer)(options.initial_level),
-        );
+        let id = cp.blocks_bag.next();
+        let position = config.initial_block_pos;
+        let block = Block::new(id, position, 0);
+
+        let block_queue = BlockQueue::new(cp.blocks_bag);
+        let level = options.initial_level;
+        let tick_duration = (cp.tick_duration_coputer)(options.initial_level);
+        let state = GameState::new(block, block_queue, level, tick_duration);
+
         Self {
             config,
             cp,
@@ -86,63 +85,25 @@ impl<
         }
     }
 
-    fn refresh_hard_drop_distance(&mut self) {
-        let block = &self.state.block;
-        self.state.hard_drop_distance = self.hard_drop_distance(block);
-    }
-
-    fn emit(&mut self, event: GameEvent) {
-        self.events.insert(event);
-    }
-
-    fn set_status(&mut self, status: GameStatus) {
-        self.state.status = status;
-        self.emit(GameEvent::StatusChanged);
-    }
-
-    fn update_tick_duration(&mut self) {
-        let duration = (self.cp.tick_duration_coputer)(self.state.level);
-        self.state.timer.duration = duration;
-    }
-
-    fn generate_block(&mut self, id: BlockId) -> (BlockState, i16) {
-        let (position, is_valid) = self.initial_pos(id);
-        self.emit(GameEvent::GeneratedBlock);
-        if !is_valid {
-            self.set_status(GameStatus::Ended);
-        }
-        let block = BlockState::new(id, position, 0);
-        let hard_drop_distance = self.hard_drop_distance(&block);
-        (block, hard_drop_distance)
-    }
-
-    fn generate_new_block(&mut self) -> (BlockState, i16) {
-        let new_id = self.cp.blocks_bag.next();
-        let id = if BLOCK_QUEUE_L == 0 {
-            new_id
-        } else {
-            let next = self.state.block_queue[0];
-            self.state.block_queue[0] = new_id;
-            self.state.block_queue.rotate_left(1);
-            next
-        };
-        self.generate_block(id)
-    }
-
-    fn initial_pos(&self, id: BlockId) -> (Vec2I, bool) {
+    fn generate_block(&mut self, id: BlockId) {
+        self.events.insert(GameEvent::GeneratedBlock);
         let mut position = self.config.initial_block_pos;
         let points = self.config.block_points.get(id, 0);
         let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
-        let valid = loop {
+        let is_valid = loop {
             let points = points.translated(position);
-            let valid = self.state.board.points_valid(&points);
-            if !valid && (min_y + position.y > 0) {
+            let is_valid = self.state.board.points_valid(&points);
+            if !is_valid && (min_y + position.y > 0) {
                 position.y -= 1;
             } else {
-                break valid;
+                break is_valid;
             }
         };
-        (position, valid)
+        if !is_valid {
+            self.set_status(GameStatus::Ended);
+        }
+        self.state.block = Block::new(id, position, 0);
+        self.state.hard_drop_distance = self.max_drop_distance();
     }
 
     #[allow(clippy::unused_self)]
@@ -155,27 +116,105 @@ impl<
         false
     }
 
-    fn can_move_by(&self, by: Vec2I) -> bool {
-        let block = &self.state.block;
+    fn set_status(&mut self, status: GameStatus) {
+        self.events.insert(GameEvent::StatusChanged);
+        self.state.status = status;
+    }
+
+    fn set_rotation(&mut self, rotation: usize) {
+        self.events.insert(GameEvent::Rotated);
+        self.state.block.rotation = rotation;
+        self.state.hard_drop_distance = self.max_drop_distance();
+    }
+
+    fn set_hold_block(&mut self, id: BlockId) -> Option<BlockId> {
+        self.events.insert(GameEvent::Held);
+        let held_id = self.state.hold_block;
+        self.state.hold_block = Some(id);
+        self.state.can_hold = false;
+        held_id
+    }
+
+    fn set_level(&mut self, level: u64) {
+        if level != self.state.level {
+            self.events.insert(GameEvent::LevelChanged);
+            self.state.level = level;
+            let duration = (self.cp.tick_duration_coputer)(level);
+            self.state.timer.duration = duration;
+        }
+    }
+
+    fn set_lines(&mut self, lines: u64) {
+        if lines != self.state.lines {
+            self.events.insert(GameEvent::LinesChanged);
+            self.state.lines = lines;
+        }
+    }
+
+    fn set_points(
+        &mut self,
+        mut actions: ScoredActions<MAX_SCORED_ACTION_C>,
+        placed: bool,
+    ) {
+        if placed {
+            actions.extend(self.scored_actions_for_lines());
+        }
+        let level = self.state.level;
+        let lines = placed.then_some(self.state.line_indices.len());
+        let points = self.cp.score_computer.compute(actions, level, lines);
+        if !points.is_empty() {
+            self.events.insert(GameEvent::ScoreChanged);
+            self.state.score += points.iter().map(|p| p.value).sum::<u64>();
+            self.state.points = points;
+        }
+    }
+
+    fn generate_random_block(&mut self) {
+        let random_id = self.cp.blocks_bag.next();
+        let id = self.state.block_queue.shift(random_id);
+        self.generate_block(id);
+    }
+
+    #[must_use]
+    const fn next_rotation(&self, by: i16) -> usize {
+        let rotation = self.state.block.rotation;
+        ((rotation + ROTATION_C) as i16 + by) as usize % ROTATION_C
+    }
+
+    #[must_use]
+    fn block_points(&self, block: &Block) -> [Vec2I; BLOCK_CUBE_C] {
         let points = self.config.block_points.get(block.id, block.rotation);
-        let position = block.position + by;
-        let points = points.translated(position);
+        points.translated(block.position)
+    }
+
+    #[must_use]
+    fn can_move_by(&self, by: Vec2I) -> bool {
+        let moved_block = Block {
+            position: self.state.block.position + by,
+            ..self.state.block
+        };
+        let points = self.block_points(&moved_block);
         self.state.board.points_valid(&points)
     }
 
+    #[must_use]
     fn can_rotate(&self, new_rotation: usize) -> bool {
-        let pos = self.state.block.position;
-        let id = self.state.block.id;
-        let points = &self.config.block_points.get(id, new_rotation);
-        let translated = points.translated(pos);
-        self.state.board.points_valid(&translated)
+        let rotated_block = Block {
+            rotation: new_rotation,
+            ..self.state.block
+        };
+        let points = self.block_points(&rotated_block);
+        self.state.board.points_valid(&points)
     }
 
-    fn hard_drop_distance(&self, block: &BlockState) -> i16 {
+    #[must_use]
+    fn max_drop_distance(&self) -> i16 {
+        let block = Block {
+            position: self.state.block.position + Vec2I::DOWN,
+            ..self.state.block
+        };
+        let mut points = self.block_points(&block);
         let mut distance = 0;
-        let position = block.position + Vec2I::DOWN;
-        let points = self.config.block_points.get(block.id, block.rotation);
-        let mut points = points.translated(position);
         while self.state.board.points_valid(&points) {
             distance += 1;
             points = points.translated(Vec2I::DOWN);
@@ -183,83 +222,40 @@ impl<
         distance
     }
 
-    fn add_points(
-        &mut self,
-        placed: bool,
-        actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,
-    ) {
-        let level = self.state.level;
-        let lines = placed.then_some(self.state.line_indices.len());
-        let points = self.cp.score_computer.compute(actions, level, lines);
-        if !points.is_empty() {
-            self.state.score += points.iter().map(|p| p.value).sum::<u64>();
-            self.emit(GameEvent::ScoreChanged);
-            self.state.points = points;
-        }
-    }
-
-    fn place_block(&mut self) -> ArrayVec<ScoredAction, 3> {
-        let scored_actions = [
+    fn scored_actions_for_lines(&self) -> ScoredActions<MAX_SCORED_ACTION_C> {
+        [
             (self.is_t_spin(), ScoredAction::TSpin),
             (self.is_mini_t_spin(), ScoredAction::MiniTSpin),
+            (self.state.board.is_empty(), ScoredAction::PerfectClear),
         ]
-        .into_iter();
+        .into_iter()
+        .filter_map(|(predicate, action)| predicate.then_some(action))
+        .collect()
+    }
+
+    fn place_block(&mut self) {
         let block = &self.state.block;
-        let points = self.config.block_points.get(block.id, block.rotation);
-        let translated = points.translated(block.position);
-        let line_indices = self.state.board.insert(translated, block.id);
-        let line_count = line_indices.len();
-        self.state.line_indices = line_indices;
-        if line_count > 0 {
-            self.state.lines += line_count as u64;
-            self.emit(GameEvent::LinesChanged);
-        }
-        let new_level = self.cp.level_computer.compute(line_count);
-        if new_level != self.state.level {
-            self.state.level = new_level;
-            self.emit(GameEvent::LevelChanged);
-            self.update_tick_duration();
-        }
-        let (block, hard_drop_distance) = self.generate_new_block();
-        self.state.block = block;
-        self.state.hard_drop_distance = hard_drop_distance;
+        let points = self.block_points(block);
+        self.state.line_indices = self.state.board.insert(points, block.id);
+        let line_count = self.state.line_indices.len();
+        self.set_lines(self.state.lines + line_count as u64);
+        let level = self.cp.level_computer.compute(line_count);
+        self.set_level(level);
+        self.generate_random_block();
         self.state.can_hold = true;
-        scored_actions
-            .chain([(self.state.board.is_empty(), ScoredAction::PerfectClear)])
-            .filter_map(|(predicate, action)| predicate.then_some(action))
-            .collect()
     }
 
-    fn perform_hard_drop(
-        &mut self,
-        lock: bool,
-    ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
-        self.emit(GameEvent::HardDropped);
-        let distance = self.state.hard_drop_distance;
-        self.state.block.position += Vec2I::new(0, distance);
-        self.state.hard_drop_distance -= distance;
-        let mut scored_actions =
-            utils::vec([ScoredAction::HardDrop(distance as u8)]);
-        let place = distance == 0 || lock;
-        if place {
-            scored_actions.extend(self.place_block());
-        }
-        (place, scored_actions)
-    }
-
-    fn perform_soft_drop(
-        &mut self,
-    ) -> (bool, ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>) {
-        self.emit(GameEvent::SoftDropped);
-        let mut scored_actions = utils::vec([ScoredAction::SoftDrop]);
+    #[must_use]
+    fn perform_soft_drop(&mut self) -> bool {
+        self.events.insert(GameEvent::SoftDropped);
         let can_drop = self.can_move_by(Vec2I::DOWN);
         if can_drop {
             self.state.block.position += Vec2I::DOWN;
             self.state.hard_drop_distance -= 1;
         } else {
-            scored_actions.extend(self.place_block());
+            self.place_block();
         }
-        (!can_drop, scored_actions)
+        !can_drop
     }
 }
 
@@ -298,56 +294,57 @@ impl<
     fn move_x(&mut self, by: i16) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
+            self.events.insert(GameEvent::Moved);
             self.state.block.position += shift_vec;
-            self.refresh_hard_drop_distance();
-            self.emit(GameEvent::Moved);
+            self.state.hard_drop_distance = self.max_drop_distance();
         }
     }
 
     fn rotate(&mut self, by: i16) {
-        let next_rotation = next_rotation(self.state.block.rotation, by);
+        let next_rotation = self.next_rotation(by);
         if self.can_rotate(next_rotation) {
-            self.state.block.rotation = next_rotation;
-            self.refresh_hard_drop_distance();
-            self.emit(GameEvent::Rotated);
+            self.set_rotation(next_rotation);
         }
     }
 
     fn hard_drop(&mut self, lock: bool) {
-        let (placed, scored_actions) = self.perform_hard_drop(lock);
-        self.add_points(placed, scored_actions);
+        self.events.insert(GameEvent::HardDropped);
+        let distance = self.state.hard_drop_distance;
+        self.state.block.position += Vec2I::new(0, distance);
+        let should_place = distance == 0 || lock;
+        if should_place {
+            self.place_block();
+        } else {
+            self.state.hard_drop_distance = 0;
+        }
+        let scored_action = ScoredAction::HardDrop(distance as u8);
+        self.set_points(utils::vec([scored_action]), should_place);
         self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
-        let (placed, scored_actions) = self.perform_soft_drop();
-        self.add_points(placed, scored_actions);
+        let placed = self.perform_soft_drop();
+        self.set_points(utils::vec([ScoredAction::SoftDrop]), placed);
         self.state.timer.reset();
     }
 
     fn hold(&mut self) {
         if self.state.can_hold {
-            let previous_block = self.state.block.id;
-            if let Some(held_id) = self.state.hold_block {
-                let (block, hard_drop_distance) = self.generate_block(held_id);
-                self.state.block = block;
-                self.state.hard_drop_distance = hard_drop_distance;
+            let id = self.state.block.id;
+            let held_block = self.set_hold_block(id);
+            if let Some(id) = held_block {
+                self.generate_block(id);
             } else {
-                let (block, hard_drop_distance) = self.generate_new_block();
-                self.state.block = block;
-                self.state.hard_drop_distance = hard_drop_distance;
+                self.generate_random_block();
             }
-            self.state.hold_block = Some(previous_block);
-            self.emit(GameEvent::Held);
-            self.state.can_hold = false;
             self.state.timer.reset();
         }
     }
 
     fn play(&mut self) {
         self.set_status(GameStatus::Active);
-        self.refresh_hard_drop_distance();
         self.events = EnumSet::all();
+        self.state.hard_drop_distance = self.max_drop_distance();
     }
 
     fn pause(&mut self) {
@@ -362,7 +359,7 @@ impl<
         self.state.timer.update(delta);
         for _ in 0..self.state.timer.tick_count() {
             if self.state.status != GameStatus::Ended {
-                self.perform_soft_drop();
+                let _ = self.perform_soft_drop();
             }
         }
     }
