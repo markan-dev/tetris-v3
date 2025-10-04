@@ -2,6 +2,9 @@
 
 #### 1. Extend GameComponents
 
+- Board
+- BlockQueue
+
 #### 2. Remove duplicated logic from Bitmap.with_text() and text_bitmap_size()
 
 #### 3. Add tetris-core Tests
@@ -22,14 +25,25 @@
 
 ## UI
 
-#### 1. Add Widgets
+#### 1. Create Widgets
 
-- Combo and B2B bars
-- Points label animation
+- Background
+- Modal
+- Score
+- Level
+- Lines Bar
+- Combo Bar
+- Back To Back Bar
+- Block Queue
+- Points
 
 #### 2. Implement
 
 - LedMatrix
 - ButtonMatrixEventEmitter
-- SoundSystem
+
+#### 3. Add
+
+- Sounds
+- Music
 - High Scores Storage
