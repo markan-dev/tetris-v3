@@ -13,7 +13,7 @@ pub use level_computer::*;
 pub use options::*;
 pub use scored_action::*;
 
-use crate::app::game::state::GameState;
+use crate::game::state::GameState;
 
 pub mod block;
 pub mod score_computer;

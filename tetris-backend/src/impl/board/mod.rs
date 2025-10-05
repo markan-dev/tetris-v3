@@ -1,6 +1,6 @@
-use tetris_core::app::game::Board;
-use tetris_core::app::game::block::BlockId;
 use tetris_core::arrayvec::ArrayVec;
+use tetris_core::game::Board;
+use tetris_core::game::block::BlockId;
 use tetris_core::math::{Vec2I, Vec2U};
 
 #[derive(Clone, Debug)]

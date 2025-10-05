@@ -1,6 +1,6 @@
 use rand::RngCore;
 use rand::prelude::SliceRandom;
-use tetris_core::app::game::block::{BlockBag, BlockId};
+use tetris_core::game::block::{BlockBag, BlockId};
 use tetris_core::utils;
 
 pub struct BlocksBagImpl<'a, const N: usize> {
@@ -34,7 +34,7 @@ impl<const N: usize> BlockBag for BlocksBagImpl<'_, N> {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use tetris_core::app::game::block::BlockId;
+    use tetris_core::game::block::BlockId;
     use tetris_core::test::RngMock;
 
     use super::*;

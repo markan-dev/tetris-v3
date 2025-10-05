@@ -1,4 +1,4 @@
-use tetris_backend::core::app::ui::ColorId;
+use tetris_backend::core::ui::ColorId;
 #[rustfmt::skip]
 #[cfg(not(debug_assertions))]
 use tetris_matrix_ui::crossterm::cursor::Show;

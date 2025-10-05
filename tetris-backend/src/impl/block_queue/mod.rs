@@ -1,4 +1,4 @@
-use tetris_core::app::game::block::{BlockBag, BlockId, BlockQueue};
+use tetris_core::game::block::{BlockBag, BlockId, BlockQueue};
 
 #[derive(Clone, Debug)]
 pub struct BlockQueueImpl<const N: usize>;

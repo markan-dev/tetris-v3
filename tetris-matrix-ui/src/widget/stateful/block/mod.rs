@@ -1,9 +1,5 @@
 use core::time::Duration;
 
-use tetris_core::app::game::GameEvent;
-use tetris_core::app::game::block::Block;
-use tetris_core::app::game::state::GameState;
-use tetris_core::app::ui::ColorId;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::block::FilledBlockBitmaps;
 use tetris_core::features::bitmap::{
@@ -11,7 +7,11 @@ use tetris_core::features::bitmap::{
     PositionedBitmap,
     PositionedBitmapView,
 };
+use tetris_core::game::GameEvent;
+use tetris_core::game::block::Block;
+use tetris_core::game::state::GameState;
 use tetris_core::math::Vec2I;
+use tetris_core::ui::ColorId;
 
 use crate::widget::stateful::StatefulWidget;
 

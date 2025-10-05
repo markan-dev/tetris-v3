@@ -1,6 +1,6 @@
 use super::BlockShape;
-use crate::app::game::block::BlockId;
 use crate::constants::ROTATION_C;
+use crate::game::block::BlockId;
 use crate::math::Vec2I;
 use crate::range_for;
 

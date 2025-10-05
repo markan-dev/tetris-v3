@@ -1,7 +1,7 @@
 use arrayvec::ArrayVec;
 
-use crate::app::game::ScoredAction;
-use crate::app::game::score_computer::{Points, ScoreComputer};
+use crate::game::ScoredAction;
+use crate::game::score_computer::{Points, ScoreComputer};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerMock;

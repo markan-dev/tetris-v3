@@ -1,12 +1,12 @@
 use core::mem;
 use core::time::Duration;
 
-use tetris_core::app::game::block::{Block, BlockId};
-use tetris_core::app::game::state::{GameState, GameStatus};
-use tetris_core::app::game::{Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::enumset::EnumSet;
+use tetris_core::game::block::{Block, BlockId};
+use tetris_core::game::state::{GameState, GameStatus};
+use tetris_core::game::{Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::math::Vec2I;
 use tetris_core::utils::{self, Translate};
 
@@ -380,7 +380,7 @@ impl<
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::app::game::block::{BlockPoints, BlockShape};
+    use tetris_core::game::block::{BlockPoints, BlockShape};
     use tetris_core::math::Vec2U;
     use tetris_core::points;
     use tetris_core::test::{

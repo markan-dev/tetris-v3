@@ -1,8 +1,8 @@
 use core::time::Duration;
 
-use tetris_core::app::game::block::{BlockBag, BlockQueue};
-use tetris_core::app::game::score_computer::ScoreComputer;
-use tetris_core::app::game::{Board, LevelComputer};
+use tetris_core::game::block::{BlockBag, BlockQueue};
+use tetris_core::game::score_computer::ScoreComputer;
+use tetris_core::game::{Board, LevelComputer};
 
 pub struct GameComponents<
     'a,

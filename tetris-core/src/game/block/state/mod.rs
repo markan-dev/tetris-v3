@@ -1,4 +1,4 @@
-use crate::app::game::block::BlockId;
+use crate::game::block::BlockId;
 use crate::math::Vec2I;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

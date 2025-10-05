@@ -1,14 +1,10 @@
-pub mod event_emitter;
-pub mod game;
-pub mod ui;
-
 use core::ops::ControlFlow;
 
-use crate::app::event_emitter::{EventEmitter, InputEvent};
-use crate::app::game::Game;
-use crate::app::game::state::{GameStats, GameStatus};
-use crate::app::ui::Ui;
+use crate::event_emitter::{EventEmitter, InputEvent};
+use crate::game::Game;
+use crate::game::state::{GameStats, GameStatus};
 use crate::time::Time;
+use crate::ui::Ui;
 
 pub struct App<
     'a,

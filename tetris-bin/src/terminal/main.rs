@@ -2,8 +2,8 @@ mod config;
 mod event_emitter;
 mod r#impl;
 
-use tetris_backend::core::app::App;
-use tetris_backend::core::app::game::GameOptions;
+use tetris_backend::core::App;
+use tetris_backend::core::game::GameOptions;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
     BlockQueueImpl,

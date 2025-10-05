@@ -6,10 +6,10 @@ use std::format;
 
 use enumset::EnumSet;
 
-use crate::app::game::block::{Block, BlockBag};
-use crate::app::game::state::{GameState, GameStatus};
-use crate::app::game::{Game, GameEvent};
 use crate::arrayvec::ArrayVec;
+use crate::game::block::{Block, BlockBag};
+use crate::game::state::{GameState, GameStatus};
+use crate::game::{Game, GameEvent};
 use crate::test::BlocksBagMock;
 use crate::utils;
 

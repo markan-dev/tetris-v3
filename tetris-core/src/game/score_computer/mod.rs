@@ -3,7 +3,7 @@ mod points;
 use arrayvec::ArrayVec;
 pub use points::*;
 
-use crate::app::game::ScoredAction;
+use crate::game::ScoredAction;
 
 pub trait ScoreComputer<
     const MAX_SCORED_ACTION_C: usize,

@@ -1,4 +1,4 @@
-use crate::app::game::GameState;
+use crate::game::GameState;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameStats {

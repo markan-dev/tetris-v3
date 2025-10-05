@@ -1,10 +1,10 @@
-use tetris_core::app::game::GameEvent;
-use tetris_core::app::game::block::BlockId;
-use tetris_core::app::game::state::GameState;
-use tetris_core::app::ui::ColorId;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::{Bitmap, DisplayBuf};
+use tetris_core::game::GameEvent;
+use tetris_core::game::block::BlockId;
+use tetris_core::game::state::GameState;
 use tetris_core::math::{Vec2I, Vec2U};
+use tetris_core::ui::ColorId;
 
 use crate::widget::stateless::StatelessWidget;
 

@@ -1,11 +1,11 @@
-use crate::app::game::block::BlockId;
-use crate::app::ui::ColorId;
 use crate::features::bitmap::Bitmap;
 use crate::features::bitmap::block::FilledBlockBitmaps;
 use crate::features::bitmap::options::Alignment::Center;
 use crate::features::bitmap::options::FillType;
 use crate::features::bitmap::options::Location::Align;
+use crate::game::block::BlockId;
 use crate::range_for;
+use crate::ui::ColorId;
 
 #[derive(Debug, Clone)]
 pub struct CenteredBlockBitmaps<const X: usize, const Y: usize, const C: usize>

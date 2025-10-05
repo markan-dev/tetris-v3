@@ -1,4 +1,4 @@
-use tetris_core::app::game::LevelComputer;
+use tetris_core::game::LevelComputer;
 
 pub struct LevelComputerImpl {
     interval: u8,

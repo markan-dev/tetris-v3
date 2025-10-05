@@ -16,12 +16,12 @@ pub mod utils;
 
 use core::fmt::{self, Debug};
 
-use crate::app::ui::ColorId;
 use crate::features::bitmap::options::Location::{self, At};
 use crate::features::bitmap::options::{BorderWidth, FillType};
 use crate::features::bitmap::utils::{buf_content, surrounded, text_width};
 use crate::math::{RectI, RectU, Vec2U};
 use crate::range_for;
+use crate::ui::ColorId;
 use crate::utils::max_i16;
 
 #[derive(Clone, PartialEq, Eq)]

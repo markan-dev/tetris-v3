@@ -7,8 +7,8 @@ use arrayvec::ArrayVec;
 pub use stats::*;
 pub use status::*;
 
-use crate::app::game::block::{Block, BlockId};
-use crate::app::game::score_computer::Points;
+use crate::game::block::{Block, BlockId};
+use crate::game::score_computer::Points;
 use crate::time::TickTimer;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

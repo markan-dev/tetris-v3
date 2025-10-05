@@ -1,7 +1,7 @@
-use crate::app::game::block::BlockId;
 use crate::constants::ROTATION_C;
 use crate::features::bitmap::block::FilledBlockBitmaps;
 use crate::features::bitmap::{Bitmap, PositionedBitmap};
+use crate::game::block::BlockId;
 use crate::range_for;
 
 #[derive(Debug, Clone)]

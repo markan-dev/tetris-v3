@@ -1,4 +1,4 @@
-use crate::app::game::block::{BlockBag, BlockId};
+use crate::game::block::{BlockBag, BlockId};
 
 pub trait BlockQueue<const N: usize> {
     #[must_use]

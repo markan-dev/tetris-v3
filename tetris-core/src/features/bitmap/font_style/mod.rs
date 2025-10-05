@@ -1,5 +1,5 @@
-use crate::app::ui::ColorId;
 use crate::features::bitmap::font::Font;
+use crate::ui::ColorId;
 
 #[derive(Clone, Debug)]
 pub struct FontStyle<

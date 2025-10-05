@@ -1,4 +1,4 @@
-use crate::app::event_emitter::{EventEmitter, InputEvent};
+use crate::event_emitter::{EventEmitter, InputEvent};
 
 #[derive(Debug, Clone)]
 pub struct EventEmitterMock<const N: usize> {

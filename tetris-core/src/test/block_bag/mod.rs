@@ -1,4 +1,4 @@
-use crate::app::game::block::{BlockBag, BlockId};
+use crate::game::block::{BlockBag, BlockId};
 
 #[derive(Debug, Clone)]
 pub struct BlocksBagMock {

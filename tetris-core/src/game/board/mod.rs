@@ -1,6 +1,6 @@
 use arrayvec::ArrayVec;
 
-use crate::app::game::block::BlockId;
+use crate::game::block::BlockId;
 use crate::math::Vec2I;
 
 pub trait Board<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize> {

@@ -1,6 +1,6 @@
 use std::io;
 
-use tetris_backend::core::app::event_emitter::{EventEmitter, InputEvent};
+use tetris_backend::core::event_emitter::{EventEmitter, InputEvent};
 use tetris_matrix_ui::crossterm::ExecutableCommand;
 use tetris_matrix_ui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
 use tetris_matrix_ui::crossterm::terminal::{

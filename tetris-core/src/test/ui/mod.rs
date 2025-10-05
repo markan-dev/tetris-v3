@@ -2,9 +2,9 @@ use core::time::Duration;
 
 use enumset::EnumSet;
 
-use crate::app::game::GameEvent;
-use crate::app::game::state::GameState;
-use crate::app::ui::Ui;
+use crate::game::GameEvent;
+use crate::game::state::GameState;
+use crate::ui::Ui;
 
 #[derive(Debug, Clone)]
 pub struct UiMock;

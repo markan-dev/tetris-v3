@@ -1,6 +1,6 @@
-use crate::app::ui::ColorId;
 use crate::features::bitmap::Bitmap;
 use crate::math::{RectI, Vec2I, Vec2U};
+use crate::ui::ColorId;
 
 #[derive(Debug, Clone)]
 pub struct DisplayBuf<const X: usize, const Y: usize> {

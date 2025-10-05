@@ -1,7 +1,7 @@
 use core::time::Duration;
 
-use tetris_backend::core::app::event_emitter::InputEvent;
-use tetris_backend::core::app::game::block::{BlockPoints, BlockShape};
+use tetris_backend::core::event_emitter::InputEvent;
+use tetris_backend::core::game::block::{BlockPoints, BlockShape};
 use tetris_backend::core::math::Vec2I;
 use tetris_backend::core::points;
 use tetris_backend::game::GameConfig;

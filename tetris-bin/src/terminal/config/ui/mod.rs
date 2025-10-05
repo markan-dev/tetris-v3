@@ -1,8 +1,8 @@
-use tetris_backend::core::app::ui::ColorId;
 use tetris_backend::core::features::bitmap::Bitmap;
 use tetris_backend::core::features::bitmap::block::FilledBlockBitmaps;
 use tetris_backend::core::features::bitmap::options::FillType;
 use tetris_backend::core::math::Vec2I;
+use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::crossterm::style::Color;
 
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};

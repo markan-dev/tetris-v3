@@ -1,10 +1,10 @@
 mod board;
 
 pub use board::*;
-use tetris_core::app::game::GameEvent;
-use tetris_core::app::game::state::GameState;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::DisplayBuf;
+use tetris_core::game::GameEvent;
+use tetris_core::game::state::GameState;
 
 pub trait StatelessWidget<
     const BOARD_X: usize,
