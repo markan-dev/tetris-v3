@@ -1,3 +1,4 @@
 pub trait LevelComputer {
-    fn compute(&mut self, lines: usize) -> u64;
+    #[must_use]
+    fn compute(&mut self, lines: u64) -> u64;
 }

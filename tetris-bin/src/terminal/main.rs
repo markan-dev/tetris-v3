@@ -12,7 +12,7 @@ use tetris_backend::r#impl::{
     GameImpl,
     LevelComputerImpl,
     ScoreComputerImpl,
-    tick_duration_computer,
+    TickDurationComputerImpl,
 };
 use tetris_matrix_ui::r#impl::MatrixUiImpl;
 use tetris_matrix_ui::widget::Widget;
@@ -72,7 +72,7 @@ fn main() {
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 
     let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
-    let mut level_computer = LevelComputerImpl::new(10, options.initial_level);
+    let mut level_computer = LevelComputerImpl::new(options.initial_level, 10);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let components = GameComponents {
         block_bag: &mut bag,
@@ -80,7 +80,7 @@ fn main() {
         board: &BoardImpl,
         level_computer: &mut level_computer,
         score_computer: &mut score_computer,
-        tick_duration_coputer: tick_duration_computer,
+        tick_duration_coputer: &TickDurationComputerImpl,
     };
 
     let mut game: GameImpl<

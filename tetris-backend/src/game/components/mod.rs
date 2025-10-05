@@ -1,8 +1,6 @@
-use core::time::Duration;
-
 use tetris_core::game::block::{BlockBag, BlockQueue};
 use tetris_core::game::score_computer::ScoreComputer;
-use tetris_core::game::{Board, LevelComputer};
+use tetris_core::game::{Board, LevelComputer, TickDurationComputer};
 
 pub struct GameComponents<
     'a,
@@ -18,5 +16,5 @@ pub struct GameComponents<
     pub board: &'a dyn Board<BOARD_X, BOARD_Y, BLOCK_CUBE_C>,
     pub level_computer: &'a mut dyn LevelComputer,
     pub score_computer: &'a mut dyn ScoreComputer<MAX_SCORED_ACTION_C, MAX_POINTS_C>,
-    pub tick_duration_coputer: fn(u64) -> Duration,
+    pub tick_duration_coputer: &'a dyn TickDurationComputer,
 }

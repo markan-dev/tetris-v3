@@ -1,23 +1,22 @@
 use tetris_core::game::LevelComputer;
 
 pub struct LevelComputerImpl {
-    interval: u8,
-    lines: u64,
+    initial_level: u64,
+    interval: u64,
 }
 
 impl LevelComputerImpl {
     #[must_use]
-    pub fn new(per: u8, initial_level: u64) -> Self {
+    pub const fn new(initial_level: u64, interval: u64) -> Self {
         Self {
-            interval: per,
-            lines: initial_level * u64::from(per),
+            initial_level,
+            interval,
         }
     }
 }
 
 impl LevelComputer for LevelComputerImpl {
-    fn compute(&mut self, line_count: usize) -> u64 {
-        self.lines += line_count as u64;
-        self.lines / u64::from(self.interval)
+    fn compute(&mut self, lines: u64) -> u64 {
+        self.initial_level + lines / self.interval
     }
 }

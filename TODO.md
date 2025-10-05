@@ -1,9 +1,8 @@
 ## Backend
 
-#### 1. Upgrade tetris-backend Tests
+#### 1. Upgrade GameImpl Tests
 
-- more step-like simulations
-- ghost offset
+- simulation
 - state
 - events
 

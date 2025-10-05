@@ -3,6 +3,7 @@ mod event;
 mod level_computer;
 mod options;
 mod scored_action;
+mod tick_duration_computer;
 
 use core::time::Duration;
 
@@ -12,6 +13,7 @@ pub use event::*;
 pub use level_computer::*;
 pub use options::*;
 pub use scored_action::*;
+pub use tick_duration_computer::*;
 
 use crate::game::state::GameState;
 

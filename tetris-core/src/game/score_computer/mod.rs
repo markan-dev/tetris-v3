@@ -10,6 +10,7 @@ pub trait ScoreComputer<
     const MAX_POINTS_C: usize,
 >
 {
+    #[must_use]
     fn compute(
         &mut self,
         scored_actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,

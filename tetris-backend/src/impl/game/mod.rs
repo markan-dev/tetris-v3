@@ -84,7 +84,7 @@ impl<
 
         let block_queue = utils::from_fn(|| cp.block_bag.next());
         let level = options.initial_level;
-        let tick_duration = (cp.tick_duration_coputer)(options.initial_level);
+        let tick_duration = cp.tick_duration_coputer.compute(level);
         let state = GameState::new(block, block_queue, level, tick_duration);
 
         Self {
@@ -149,7 +149,7 @@ impl<
         if level != self.state.level {
             self.events.insert(GameEvent::LevelChanged);
             self.state.level = level;
-            let duration = (self.cp.tick_duration_coputer)(level);
+            let duration = self.cp.tick_duration_coputer.compute(level);
             self.state.timer.duration = duration;
         }
     }
@@ -249,8 +249,9 @@ impl<
         let buf = &mut self.state.board;
         self.state.line_indices = self.cp.board.insert(buf, points, block.id);
         let line_count = self.state.line_indices.len();
-        self.set_lines(self.state.lines + line_count as u64);
-        let level = self.cp.level_computer.compute(line_count);
+        let lines = self.state.lines + line_count as u64;
+        self.set_lines(lines);
+        let level = self.cp.level_computer.compute(lines);
         self.set_level(level);
         self.generate_random_block();
         self.state.can_hold = true;
@@ -387,7 +388,7 @@ mod tests {
         BlocksBagMock,
         LevelComputerMock,
         ScoreComputerMock,
-        tick_duration_computer_mock,
+        TickDurationComputerMock,
     };
 
     use super::*;
@@ -424,7 +425,7 @@ mod tests {
             board: &BoardImpl,
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,
-            tick_duration_coputer: tick_duration_computer_mock,
+            tick_duration_coputer: &TickDurationComputerMock,
         };
 
         let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
