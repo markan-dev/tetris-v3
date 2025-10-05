@@ -1,17 +1,13 @@
 ## Backend
 
-#### 1. Remove duplicated logic from Bitmap.with_text() and text_bitmap_size()
-
-#### 2. Add tetris-core Tests
-
-#### 3. Upgrade GameImpl Tests
+#### 1. Upgrade tetris-backend Tests
 
 - more step-like simulations
 - ghost offset
 - state
 - events
 
-#### 5. Implement
+#### 2. Implement
 
 - T-spins
 - SRS

@@ -78,11 +78,11 @@ impl<
             MAX_POINTS_C,
         >,
     ) -> Self {
-        let id = cp.blocks_bag.next();
+        let id = cp.block_bag.next();
         let position = config.initial_block_pos;
         let block = Block::new(id, position, 0);
 
-        let block_queue = utils::from_fn(|| cp.blocks_bag.next());
+        let block_queue = utils::from_fn(|| cp.block_bag.next());
         let level = options.initial_level;
         let tick_duration = (cp.tick_duration_coputer)(options.initial_level);
         let state = GameState::new(block, block_queue, level, tick_duration);
@@ -181,7 +181,7 @@ impl<
 
     fn generate_random_block(&mut self) {
         let buf = &mut self.state.block_queue;
-        let random_id = self.cp.block_queue.shift(buf, self.cp.blocks_bag);
+        let random_id = self.cp.block_queue.shift(buf, self.cp.block_bag);
         self.generate_block(random_id);
     }
 
@@ -380,11 +380,7 @@ impl<
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::app::game::block::{
-        BlockPoints,
-        BlockQueueImpl,
-        BlockShape,
-    };
+    use tetris_core::app::game::block::{BlockPoints, BlockShape};
     use tetris_core::math::Vec2U;
     use tetris_core::points;
     use tetris_core::test::{
@@ -396,7 +392,7 @@ mod tests {
 
     use super::*;
     use crate::game::GameConfig;
-    use crate::r#impl::BoardImpl;
+    use crate::r#impl::{BlockQueueImpl, BoardImpl};
 
     const BLOCK_CUBE_C: usize = 2;
     const BLOCK_C: usize = 7;
@@ -423,7 +419,7 @@ mod tests {
         let mut score_computer = ScoreComputerMock;
 
         let components = GameComponents {
-            blocks_bag: &mut bag,
+            block_bag: &mut bag,
             block_queue: &BlockQueueImpl,
             board: &BoardImpl,
             level_computer: &mut level_computer,

@@ -30,35 +30,24 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn text_bitmap_size<
+pub const fn text_width<
     const CHAR_X: usize,
     const CHAR_Y: usize,
     const N: usize,
 >(
     chars: &[u8],
     font: &Font<CHAR_X, CHAR_Y, N>,
-) -> Vec2U {
-    if chars.is_empty() {
-        return Vec2U::ZERO;
-    }
-
+) -> usize {
     let mut width = 0;
-    let mut x_offset = 0;
-
-    let font_metrics = font.metrics();
 
     range_for!(i in 0..chars.len() => {
-        width += x_offset;
-        x_offset = font_metrics.letter_spacing as usize;
         let c = chars[i] as char;
         if let Some(letter) = font.get(c) {
             width += letter.size().x;
-        } else {
-            width += font_metrics.space_width as usize;
         }
     });
 
-    Vec2U::new(width, CHAR_Y)
+    width
 }
 
 #[must_use]

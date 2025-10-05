@@ -1,6 +1,6 @@
 use rand::RngCore;
 use rand::prelude::SliceRandom;
-use tetris_core::app::game::block::{BlockId, BlocksBag};
+use tetris_core::app::game::block::{BlockBag, BlockId};
 use tetris_core::utils;
 
 pub struct BlocksBagImpl<'a, const N: usize> {
@@ -12,17 +12,15 @@ pub struct BlocksBagImpl<'a, const N: usize> {
 impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     #[must_use]
     pub fn new(rng: &'a mut dyn RngCore) -> Self {
-        let mut i = 0;
-        let ids = utils::from_fn(move || {
-            let elem = i;
-            i += 1;
-            elem
-        });
-        Self { rng, ids, index: 0 }
+        Self {
+            rng,
+            ids: utils::indices(),
+            index: 0,
+        }
     }
 }
 
-impl<const N: usize> BlocksBag for BlocksBagImpl<'_, N> {
+impl<const N: usize> BlockBag for BlocksBagImpl<'_, N> {
     fn next(&mut self) -> BlockId {
         if self.index == 0 {
             self.ids.shuffle(&mut self.rng);

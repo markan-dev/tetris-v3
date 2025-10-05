@@ -28,5 +28,5 @@ pub trait Ui<
         game_events: &EnumSet<GameEvent>,
         delta: Duration,
     );
-    fn lines_anim_active(&self) -> bool;
+    fn blocking_animation(&self) -> bool;
 }

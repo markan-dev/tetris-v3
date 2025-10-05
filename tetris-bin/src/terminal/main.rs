@@ -4,9 +4,9 @@ mod r#impl;
 
 use tetris_backend::core::app::App;
 use tetris_backend::core::app::game::GameOptions;
-use tetris_backend::core::app::game::block::BlockQueueImpl;
 use tetris_backend::game::GameComponents;
 use tetris_backend::r#impl::{
+    BlockQueueImpl,
     BlocksBagImpl,
     BoardImpl,
     GameImpl,
@@ -75,7 +75,7 @@ fn main() {
     let mut level_computer = LevelComputerImpl::new(10, options.initial_level);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let components = GameComponents {
-        blocks_bag: &mut bag,
+        block_bag: &mut bag,
         block_queue: &BlockQueueImpl,
         board: &BoardImpl,
         level_computer: &mut level_computer,

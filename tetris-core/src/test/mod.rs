@@ -1,4 +1,4 @@
-mod blocks_bag;
+mod block_bag;
 mod event_emitter;
 mod game;
 mod level_computer;
@@ -8,7 +8,7 @@ mod tick_duration_computer;
 mod time;
 mod ui;
 
-pub use blocks_bag::*;
+pub use block_bag::*;
 pub use event_emitter::*;
 pub use game::*;
 pub use level_computer::*;

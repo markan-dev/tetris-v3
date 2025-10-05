@@ -1,4 +1,4 @@
-use crate::app::game::block::{BlockId, BlocksBag};
+use crate::app::game::block::{BlockBag, BlockId};
 
 #[derive(Debug, Clone)]
 pub struct BlocksBagMock {
@@ -16,7 +16,7 @@ impl BlocksBagMock {
     }
 }
 
-impl BlocksBag for BlocksBagMock {
+impl BlockBag for BlocksBagMock {
     fn next(&mut self) -> BlockId {
         let id = BlockId(self.index);
         if self.blocks_count > 0 {

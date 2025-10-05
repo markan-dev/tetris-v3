@@ -1,61 +1,55 @@
 use crate::bitmap;
-use crate::features::bitmap::font::{Font, FontMetrics};
+use crate::features::bitmap::font::Font;
 
-pub const FONT_3_5: Font<3, 5, 5> = Font::new(
-    FontMetrics {
-        letter_spacing: 1,
-        space_width: 1,
-    },
-    [
-        (
-            'L',
-            bitmap!(
-                [0 . .]
-                [0 . .]
-                [0 . .]
-                [0 . .]
-                [0 0 0]
-            ),
+pub const FONT_3_5: Font<3, 5, 5> = Font::new([
+    (
+        'L',
+        bitmap!(
+            [0 . .]
+            [0 . .]
+            [0 . .]
+            [0 . .]
+            [0 0 0]
         ),
-        (
-            'V',
-            bitmap!(
-                [0 . 0]
-                [0 . 0]
-                [0 . 0]
-                [0 . 0]
-                [. 0 .]
-            ),
+    ),
+    (
+        'V',
+        bitmap!(
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [. 0 .]
         ),
-        (
-            'S',
-            bitmap!(
-                [0 0 0]
-                [0 . .]
-                [0 0 0]
-                [. . 0]
-                [0 0 0]
-            ),
+    ),
+    (
+        'S',
+        bitmap!(
+            [0 0 0]
+            [0 . .]
+            [0 0 0]
+            [. . 0]
+            [0 0 0]
         ),
-        (
-            'C',
-            bitmap!(
-                [0 0 0]
-                [0 . .]
-                [0 . .]
-                [0 . .]
-                [0 0 0]
-            ),
+    ),
+    (
+        'C',
+        bitmap!(
+            [0 0 0]
+            [0 . .]
+            [0 . .]
+            [0 . .]
+            [0 0 0]
         ),
-        (
-            'O',
-            bitmap!(
-                [0 0 0]
-                [0 . 0]
-                [0 . 0]
-                [0 . 0]
-                [0 0 0]
-            ),
+    ),
+    (
+        'O',
+        bitmap!(
+            [0 0 0]
+            [0 . 0]
+            [0 . 0]
+            [0 . 0]
+            [0 0 0]
         ),
-    ],
-);
+    ),
+]);

@@ -70,7 +70,7 @@ impl<
         loop {
             if let Some(event) = self.event_emitter.read() {
                 let status = self.game.state().status;
-                let anim = self.ui.lines_anim_active();
+                let anim = self.ui.blocking_animation();
                 if let ControlFlow::Break(stats) =
                     Self::handle_event(self.game, status, anim, event)
                 {

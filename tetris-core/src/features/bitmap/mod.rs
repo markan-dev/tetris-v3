@@ -1,8 +1,10 @@
 mod display_buf;
+mod font_style;
 mod positioned;
 mod positioned_view;
 
 pub use display_buf::*;
+pub use font_style::*;
 pub use positioned::*;
 pub use positioned_view::*;
 
@@ -15,16 +17,12 @@ pub mod utils;
 use core::fmt::{self, Debug};
 
 use crate::app::ui::ColorId;
-use crate::features::bitmap::font::Font;
 use crate::features::bitmap::options::Location::{self, At};
 use crate::features::bitmap::options::{BorderWidth, FillType};
-use crate::features::bitmap::utils::{
-    buf_content,
-    surrounded,
-    text_bitmap_size,
-};
+use crate::features::bitmap::utils::{buf_content, surrounded, text_width};
 use crate::math::{RectI, RectU, Vec2U};
 use crate::range_for;
+use crate::utils::max_i16;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -164,27 +162,22 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         mut self,
         location: Location,
         text: &str,
-        font: &Font<CHAR_X, CHAR_Y, N>,
-        color_id: ColorId,
+        style: &FontStyle<CHAR_X, CHAR_Y, N>,
     ) -> Self {
         let chars = text.as_bytes();
-        let text_size = text_bitmap_size(chars, font);
+        let spacing_count = max_i16(text.len() as i16 - 1, 0) as usize;
+        let spacing_width = spacing_count * style.letter_spacing;
+        let text_width = text_width(chars, style.font) + spacing_width;
+        let text_size = Vec2U::new(text_width, CHAR_Y);
 
         let mut char_pos = location.position(Self::SIZE, text_size);
-        let mut x_offset = 0;
-
-        let font_metrics = font.metrics();
 
         range_for!(i in 0..text.len() => {
-            char_pos.x += x_offset as i16;
-            x_offset = font_metrics.letter_spacing;
             let c = chars[i] as char;
-            if let Some(char_bitmap) = font.get(c) {
-                let char_bitmap = char_bitmap.cloned().colored(color_id);
-                self = self.with(At(char_pos), &char_bitmap);
-                char_pos.x += char_bitmap.size().x as i16;
-            } else {
-                char_pos.x += font_metrics.space_width as i16;
+            if let Some(bitmap) = style.font.get(c) {
+                let colored = bitmap.cloned().colored(style.color);
+                self = self.with(At(char_pos), &colored);
+                char_pos.x += (bitmap.size().x + style.letter_spacing) as i16;
             }
         });
         self
