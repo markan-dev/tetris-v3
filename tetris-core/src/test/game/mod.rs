@@ -10,7 +10,7 @@ use crate::arrayvec::ArrayVec;
 use crate::game::block::{Block, BlockBag};
 use crate::game::state::{GameState, GameStatus};
 use crate::game::{Game, GameEvent};
-use crate::test::BlocksBagMock;
+use crate::test::BlockBagMock;
 use crate::utils;
 
 #[derive(Debug, Clone)]
@@ -48,8 +48,8 @@ impl<
 {
     #[must_use]
     pub fn new(end_after: Option<u16>) -> Self {
-        let mut blocks_bag = BlocksBagMock::new(0);
-        let block_queue = utils::from_fn(|| blocks_bag.next());
+        let mut block_bag = BlockBagMock::new(0);
+        let block_queue = utils::from_fn(|| block_bag.next());
         Self {
             called_methods: ArrayVec::new(),
             end_after,

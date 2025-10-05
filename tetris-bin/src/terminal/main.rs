@@ -1,23 +1,26 @@
 mod config;
-mod event_emitter;
-mod r#impl;
+mod matrix_display;
+mod time;
 
+pub use matrix_display::*;
+
+pub mod event_emitter;
 use tetris_backend::core::App;
 use tetris_backend::core::game::GameOptions;
-use tetris_backend::game::GameComponents;
-use tetris_backend::r#impl::{
+use tetris_backend::game::{GameComponents, GameImpl};
+use tetris_backend::score_computer::ScoreComputerImpl;
+use tetris_backend::{
+    BlockBagImpl,
     BlockQueueImpl,
-    BlocksBagImpl,
     BoardImpl,
-    GameImpl,
     LevelComputerImpl,
-    ScoreComputerImpl,
     TickDurationComputerImpl,
 };
-use tetris_matrix_ui::r#impl::MatrixUiImpl;
+use tetris_matrix_ui::MatrixUiImpl;
 use tetris_matrix_ui::widget::Widget;
 use tetris_matrix_ui::widget::stateful::BlockWidget;
 use tetris_matrix_ui::widget::stateless::BoardWidget;
+pub use time::*;
 
 use crate::config::backend::{
     BLOCK_C,
@@ -42,11 +45,8 @@ use crate::config::ui::{
     DISPLAY_Y,
     FILLED_BLOCK_BITMAPS,
 };
-use crate::r#impl::{
-    TerminalEventEmitterImpl,
-    TerminalMatrixDisplayImpl,
-    TerminalTimeImpl,
-};
+use crate::event_emitter::TerminalEventEmitterImpl;
+use crate::{TerminalMatrixDisplayImpl, TerminalTimeImpl};
 
 fn main() {
     let options = GameOptions { initial_level: 1 };
@@ -71,11 +71,11 @@ fn main() {
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 
-    let mut bag = BlocksBagImpl::<BLOCK_C>::new(&mut rng);
+    let mut block_bag = BlockBagImpl::<BLOCK_C>::new(&mut rng);
     let mut level_computer = LevelComputerImpl::new(options.initial_level, 10);
     let mut score_computer = ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
     let components = GameComponents {
-        block_bag: &mut bag,
+        block_bag: &mut block_bag,
         block_queue: &BlockQueueImpl,
         board: &BoardImpl,
         level_computer: &mut level_computer,

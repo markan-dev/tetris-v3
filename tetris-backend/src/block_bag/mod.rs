@@ -3,13 +3,13 @@ use rand::prelude::SliceRandom;
 use tetris_core::game::block::{BlockBag, BlockId};
 use tetris_core::utils;
 
-pub struct BlocksBagImpl<'a, const N: usize> {
+pub struct BlockBagImpl<'a, const N: usize> {
     rng: &'a mut dyn RngCore,
     ids: [usize; N],
     index: usize,
 }
 
-impl<'a, const N: usize> BlocksBagImpl<'a, N> {
+impl<'a, const N: usize> BlockBagImpl<'a, N> {
     #[must_use]
     pub fn new(rng: &'a mut dyn RngCore) -> Self {
         Self {
@@ -20,7 +20,7 @@ impl<'a, const N: usize> BlocksBagImpl<'a, N> {
     }
 }
 
-impl<const N: usize> BlockBag for BlocksBagImpl<'_, N> {
+impl<const N: usize> BlockBag for BlockBagImpl<'_, N> {
     fn next(&mut self) -> BlockId {
         if self.index == 0 {
             self.ids.shuffle(&mut self.rng);
@@ -52,9 +52,9 @@ mod tests {
         ];
 
         let mut rng = RngMock;
-        let mut bag = BlocksBagImpl::<7>::new(&mut rng);
+        let mut block_bag = BlockBagImpl::<7>::new(&mut rng);
 
-        let actual = utils::from_fn(|| bag.next());
+        let actual = utils::from_fn(|| block_bag.next());
 
         assert_eq!(actual, expected);
     }

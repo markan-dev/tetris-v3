@@ -1,12 +1,12 @@
 use crate::game::block::{BlockBag, BlockId};
 
 #[derive(Debug, Clone)]
-pub struct BlocksBagMock {
+pub struct BlockBagMock {
     index: usize,
     blocks_count: usize,
 }
 
-impl BlocksBagMock {
+impl BlockBagMock {
     #[must_use]
     pub const fn new(blocks_count: usize) -> Self {
         Self {
@@ -16,7 +16,7 @@ impl BlocksBagMock {
     }
 }
 
-impl BlockBag for BlocksBagMock {
+impl BlockBag for BlockBagMock {
     fn next(&mut self) -> BlockId {
         let id = BlockId(self.index);
         if self.blocks_count > 0 {

@@ -64,3 +64,25 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         line_indices
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use pretty_assertions::assert_eq;
+
+    use super::*;
+
+    #[test]
+    fn test_is_empty() {
+        todo!()
+    }
+
+    #[test]
+    fn test_points_valid() {
+        todo!()
+    }
+
+    #[test]
+    fn test_insert() {
+        todo!()
+    }
+}

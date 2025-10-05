@@ -20,3 +20,15 @@ impl LevelComputer for LevelComputerImpl {
         self.initial_level + lines / self.interval
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use pretty_assertions::assert_eq;
+
+    use super::*;
+
+    #[test]
+    fn test_compute() {
+        todo!()
+    }
+}
