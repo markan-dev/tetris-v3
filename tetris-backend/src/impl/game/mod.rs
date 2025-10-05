@@ -1,7 +1,7 @@
 use core::mem;
 use core::time::Duration;
 
-use tetris_core::app::game::block::{Block, BlockId, BlockQueue};
+use tetris_core::app::game::block::{Block, BlockId};
 use tetris_core::app::game::state::{GameState, GameStatus};
 use tetris_core::app::game::{Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::arrayvec::ArrayVec;
@@ -29,6 +29,7 @@ pub struct GameImpl<
         BOARD_X,
         BOARD_Y,
         BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
     >,
@@ -72,6 +73,7 @@ impl<
             BOARD_X,
             BOARD_Y,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_SCORED_ACTION_C,
             MAX_POINTS_C,
         >,
@@ -80,7 +82,7 @@ impl<
         let position = config.initial_block_pos;
         let block = Block::new(id, position, 0);
 
-        let block_queue = BlockQueue::new(cp.blocks_bag);
+        let block_queue = utils::from_fn(|| cp.blocks_bag.next());
         let level = options.initial_level;
         let tick_duration = (cp.tick_duration_coputer)(options.initial_level);
         let state = GameState::new(block, block_queue, level, tick_duration);
@@ -178,7 +180,8 @@ impl<
     }
 
     fn generate_random_block(&mut self) {
-        let random_id = self.state.block_queue.shift(self.cp.blocks_bag);
+        let buf = &mut self.state.block_queue;
+        let random_id = self.cp.block_queue.shift(buf, self.cp.blocks_bag);
         self.generate_block(random_id);
     }
 
@@ -377,7 +380,11 @@ impl<
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::app::game::block::{BlockPoints, BlockShape};
+    use tetris_core::app::game::block::{
+        BlockPoints,
+        BlockQueueImpl,
+        BlockShape,
+    };
     use tetris_core::math::Vec2U;
     use tetris_core::points;
     use tetris_core::test::{
@@ -417,6 +424,7 @@ mod tests {
 
         let components = GameComponents {
             blocks_bag: &mut bag,
+            block_queue: &BlockQueueImpl,
             board: &BoardImpl,
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,

@@ -1,26 +1,26 @@
 use crate::app::game::block::{BlockId, BlocksBag};
-use crate::utils;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BlockQueue<const N: usize> {
-    buf: [BlockId; N],
+pub trait BlockQueue<const N: usize> {
+    #[must_use]
+    fn shift(&self, buf: &mut [BlockId; N], bag: &mut dyn BlocksBag)
+    -> BlockId;
 }
 
-impl<const N: usize> BlockQueue<N> {
-    #[must_use]
-    pub fn new(bag: &mut dyn BlocksBag) -> Self {
-        Self {
-            buf: utils::from_fn(|| bag.next()),
-        }
-    }
+#[derive(Clone, Debug)]
+pub struct BlockQueueImpl<const N: usize>;
 
-    pub fn shift(&mut self, bag: &mut dyn BlocksBag) -> BlockId {
+impl<const N: usize> BlockQueue<N> for BlockQueueImpl<N> {
+    fn shift(
+        &self,
+        buf: &mut [BlockId; N],
+        bag: &mut dyn BlocksBag,
+    ) -> BlockId {
         if N == 0 {
             return bag.next();
         }
-        let next = self.buf[0];
-        self.buf[0] = bag.next();
-        self.buf.rotate_left(1);
+        let next = buf[0];
+        buf[0] = bag.next();
+        buf.rotate_left(1);
         next
     }
 }

@@ -7,7 +7,7 @@ use arrayvec::ArrayVec;
 pub use stats::*;
 pub use status::*;
 
-use crate::app::game::block::{Block, BlockId, BlockQueue};
+use crate::app::game::block::{Block, BlockId};
 use crate::app::game::score_computer::Points;
 use crate::time::TickTimer;
 
@@ -24,7 +24,7 @@ pub struct GameState<
     pub board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
     pub block: Block,
     pub hard_drop_distance: i16,
-    pub block_queue: BlockQueue<BLOCK_QUEUE_L>,
+    pub block_queue: [BlockId; BLOCK_QUEUE_L],
     pub score: u64,
     pub level: u64,
     pub lines: u64,
@@ -45,7 +45,7 @@ impl<
     #[must_use]
     pub fn new(
         block: Block,
-        block_queue: BlockQueue<BLOCK_QUEUE_L>,
+        block_queue: [BlockId; BLOCK_QUEUE_L],
         level: u64,
         tick_duration: Duration,
     ) -> Self {

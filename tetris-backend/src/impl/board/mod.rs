@@ -3,7 +3,7 @@ use tetris_core::app::game::block::BlockId;
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::math::{Vec2I, Vec2U};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct BoardImpl;
 
 impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>

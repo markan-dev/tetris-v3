@@ -1,15 +1,10 @@
 ## Backend
 
-#### 1. Extend GameComponents
+#### 1. Remove duplicated logic from Bitmap.with_text() and text_bitmap_size()
 
-- Board
-- BlockQueue
+#### 2. Add tetris-core Tests
 
-#### 2. Remove duplicated logic from Bitmap.with_text() and text_bitmap_size()
-
-#### 3. Add tetris-core Tests
-
-#### 4. Upgrade GameImpl Tests
+#### 3. Upgrade GameImpl Tests
 
 - more step-like simulations
 - ghost offset

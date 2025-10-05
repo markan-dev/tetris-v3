@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use tetris_core::app::game::block::BlocksBag;
+use tetris_core::app::game::block::{BlockQueue, BlocksBag};
 use tetris_core::app::game::score_computer::ScoreComputer;
 use tetris_core::app::game::{Board, LevelComputer};
 
@@ -9,10 +9,12 @@ pub struct GameComponents<
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 > {
     pub blocks_bag: &'a mut dyn BlocksBag,
+    pub block_queue: &'a dyn BlockQueue<BLOCK_QUEUE_L>,
     pub board: &'a dyn Board<BOARD_X, BOARD_Y, BLOCK_CUBE_C>,
     pub level_computer: &'a mut dyn LevelComputer,
     pub score_computer: &'a mut dyn ScoreComputer<MAX_SCORED_ACTION_C, MAX_POINTS_C>,
