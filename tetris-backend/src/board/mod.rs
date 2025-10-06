@@ -32,7 +32,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         buf: &mut [[Option<BlockId>; X]; Y],
         points: [Vec2I; BLOCK_CUBE_C],
         id: BlockId,
-    ) -> tetris_core::arrayvec::ArrayVec<usize, BLOCK_CUBE_C> {
+    ) -> ArrayVec<usize, BLOCK_CUBE_C> {
         for point in points {
             let Vec2U { x, y } = point.as_vec2u();
             buf[y][x] = Some(id);
