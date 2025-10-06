@@ -2,11 +2,9 @@
 
 #### 1. Upgrade GameImpl Tests
 
-- simulation
-- state
-- events
+#### 2. Macro Tests
 
-#### 2. Implement
+#### 3. Implement
 
 - T-spins
 - SRS

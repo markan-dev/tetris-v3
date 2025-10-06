@@ -9,6 +9,7 @@ pub struct BlockPoints<const CUBE_C: usize, const BLOCK_C: usize> {
     points: [[[Vec2I; CUBE_C]; ROTATION_C]; BLOCK_C],
 }
 
+#[must_use]
 const fn rotate_points<const N: usize>(
     mut points: [Vec2I; N],
     offset: Vec2I,

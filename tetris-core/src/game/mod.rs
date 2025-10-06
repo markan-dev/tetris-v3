@@ -29,9 +29,11 @@ pub trait Game<
     const MAX_POINTS_C: usize,
 >
 {
+    #[must_use]
     fn state(
         &self,
     ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>;
+    #[must_use]
     fn read_events(&mut self) -> EnumSet<GameEvent>;
     fn move_x(&mut self, by: i16);
     fn rotate(&mut self, by: i16);

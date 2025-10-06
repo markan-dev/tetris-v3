@@ -35,6 +35,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         Self { bitmaps }
     }
 
+    #[must_use]
     const fn block_bitmap<const CUBE_S: usize>(
         points: &[Vec2I],
         cube: &Bitmap<CUBE_S>,

@@ -60,6 +60,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
         }
     }
 
+    #[must_use]
     pub const fn changed(&mut self) -> bool {
         let changed = self.changed;
         self.changed = false;

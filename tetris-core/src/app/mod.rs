@@ -62,6 +62,7 @@ impl<
         }
     }
 
+    #[must_use]
     pub fn run(&mut self) -> GameStats {
         loop {
             if let Some(event) = self.event_emitter.read() {

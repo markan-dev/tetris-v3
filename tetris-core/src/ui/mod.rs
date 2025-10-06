@@ -28,5 +28,7 @@ pub trait Ui<
         game_events: &EnumSet<GameEvent>,
         delta: Duration,
     );
+
+    #[must_use]
     fn blocking_animation(&self) -> bool;
 }

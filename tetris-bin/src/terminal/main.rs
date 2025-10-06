@@ -95,5 +95,5 @@ fn main() {
 
     let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
 
-    app.run();
+    let _ = app.run();
 }

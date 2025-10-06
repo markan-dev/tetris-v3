@@ -643,63 +643,42 @@ mod tests {
         );
     }
 
-    #[test_case(true, BlockId(1), Some(BlockId(0)); "can_store")]
-    #[test_case(false, BlockId(0), None; "store_blocked")]
-    fn test_hold(
-        can_hold: bool,
-        expected_id: BlockId,
-        expected_stored_id: Option<BlockId>,
-    ) {
+    #[test]
+    fn test_hold() {
         with_game(
+            |_| {},
             |game| {
-                game.state.can_hold = can_hold;
-            },
-            |game| {
+                let _ = game.read_events();
+                assert_eq!(game.state.block.id, BlockId(0));
+                assert_eq!(game.state.hold_block, None);
+                assert!(!game.read_events().contains(GameEvent::Held));
+
                 game.hold();
-                assert_eq!(game.state.hold_block, expected_stored_id);
-                assert_eq!(game.state.block.id, expected_id);
+                assert_eq!(game.state.block.id, BlockId(1));
+                assert_eq!(game.state.hold_block, Some(BlockId(0)));
+                assert!(game.read_events().contains(GameEvent::Held));
+
+                game.hold();
+                assert_eq!(game.state.block.id, BlockId(1));
+                assert_eq!(game.state.hold_block, Some(BlockId(0)));
+                assert!(!game.read_events().contains(GameEvent::Held));
+
+                game.hard_drop(true);
+                game.hold();
+                assert_eq!(game.state.block.id, BlockId(0));
+                assert_eq!(game.state.hold_block, Some(BlockId(2)));
+                assert!(game.read_events().contains(GameEvent::Held));
             },
         );
     }
 
-    #[test_case(
-        Duration::from_millis(5),
-        BlockId(0),
-        Vec2I::new(1, 6),
-        GameStatus::Active;
-        "delta_5ms"
-    )]
-    #[test_case(
-        Duration::from_millis(50),
-        BlockId(2),
-        Vec2I::new(1, 12),
-        GameStatus::Active;
-        "delta_50ms"
-    )]
-    #[test_case(
-        Duration::from_millis(211),
-        BlockId(0),
-        Vec2I::new(1, 0),
-        GameStatus::Ended;
-        "delta_211ms"
-    )]
-    #[test_case(
-        Duration::from_millis(500),
-        BlockId(0),
-        Vec2I::new(1, 0),
-        GameStatus::Ended;
-        "delta_500ms"
-    )]
-    fn test_process(
-        delta: Duration,
-        expected_id: BlockId,
-        expected_pos: Vec2I,
-        expected_status: GameStatus,
-    ) {
+    #[test]
+    fn test_process() {
         with_game(
             |_| {},
             |game| {
-                game.process(delta);
+                let _ = game.read_events();
+                game.process(Duration::ZERO);
 
                 assert_eq!(game.state.block.id, expected_id);
                 assert_eq!(game.state.block.position, expected_pos);

@@ -3,6 +3,7 @@ use crate::math::{RectU, Vec2I, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
 
+#[must_use]
 pub const fn surrounded<T, const X: usize, const Y: usize>(
     pixel_pos: Vec2U,
     buf: &[[Option<T>; X]; Y],

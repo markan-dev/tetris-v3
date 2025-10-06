@@ -1,5 +1,6 @@
 use arrayvec::ArrayVec;
 
+#[must_use]
 pub fn vec<T, const C: usize>(
     items: impl IntoIterator<Item = T>,
 ) -> ArrayVec<T, C> {
