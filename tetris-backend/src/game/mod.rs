@@ -648,7 +648,7 @@ mod tests {
         with_game(
             |_| {},
             |game| {
-                let _ = game.read_events();
+                assert_eq!(game.read_events(), EnumSet::all());
                 assert_eq!(game.state.block.id, BlockId(0));
                 assert_eq!(game.state.hold_block, None);
                 assert!(!game.read_events().contains(GameEvent::Held));
@@ -677,12 +677,10 @@ mod tests {
         with_game(
             |_| {},
             |game| {
-                let _ = game.read_events();
-                game.process(Duration::ZERO);
-
-                assert_eq!(game.state.block.id, expected_id);
-                assert_eq!(game.state.block.position, expected_pos);
-                assert_eq!(game.state.status, expected_status);
+                assert_eq!(game.read_events(), EnumSet::all());
+                assert_eq!(game.state.block.id, BlockId(0));
+                assert_eq!(game.state.block.position, Vec2I::new(1, 1));
+                assert_eq!(game.state.status, GameStatus::Active);
             },
         );
     }

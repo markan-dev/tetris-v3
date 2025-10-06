@@ -291,7 +291,7 @@ mod tests {
         let mut ui = UiMock;
 
         let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
-        app.run();
+        let _ = app.run();
 
         assert_eq!(game.called_methods.as_slice(), expected_called_methods);
         assert_eq!(game.state().status, expected_status);
