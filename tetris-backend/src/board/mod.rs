@@ -69,7 +69,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::{board, points, utils};
+    use tetris_core::{board, points};
 
     use super::*;
 
