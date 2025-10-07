@@ -1,15 +1,4 @@
-## Backend
-
-#### 1. Implement
-
-- T-spins
-- SRS
-
----
-
-## UI
-
-#### 1. Create Widgets
+#### 1. Create UI Widgets
 
 - Background
 - Modal
@@ -21,13 +10,15 @@
 - Block Queue
 - Points
 
-#### 2. Implement
+#### 2. Implement Features
 
-- LedMatrix
-- ButtonMatrixEventEmitter
+- T-spins
+- SRS
 
 #### 3. Add
 
+- LedMatrixDisplayImpl
+- ButtonMatrixEventEmitterImpl
 - Tests
 - Sounds
 - Music
