@@ -2,8 +2,6 @@
 
 #### 1. Upgrade GameImpl Tests
 
-#### 2. Macro Tests
-
 #### 3. Implement
 
 - T-spins

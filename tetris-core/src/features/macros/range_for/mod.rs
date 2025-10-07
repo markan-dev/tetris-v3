@@ -9,3 +9,17 @@ macro_rules! range_for {
         }
     };
 }
+
+#[cfg(test)]
+mod tests {
+    use pretty_assertions::assert_eq;
+
+    #[test]
+    fn test_board() {
+        let mut expected = 0;
+        range_for!(i in 0..2 => {
+            assert_eq!(i, expected);
+            expected += 1;
+        });
+    }
+}
