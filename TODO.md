@@ -1,8 +1,6 @@
 ## Backend
 
-#### 1. Upgrade GameImpl Tests
-
-#### 3. Implement
+#### 1. Implement
 
 - T-spins
 - SRS

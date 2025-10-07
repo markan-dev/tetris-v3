@@ -393,6 +393,7 @@ mod tests {
         ScoreComputerMock,
         TickDurationComputerMock,
     };
+    use tetris_core::time::TickTimer;
 
     use super::*;
     use crate::game::GameConfig;
@@ -416,10 +417,11 @@ mod tests {
         setup: impl FnOnce(&mut TestGame),
         action: impl FnOnce(&mut TestGame),
     ) {
-        let options = GameOptions { initial_level: 1 };
+        let initial_level = 1;
+        let options = GameOptions { initial_level };
 
         let mut block_bag = BlockBagMock::new(BLOCK_C);
-        let mut level_computer = LevelComputerMock;
+        let mut level_computer = LevelComputerMock::new(initial_level);
         let mut score_computer = ScoreComputerMock;
 
         let components = GameComponents {
@@ -439,72 +441,251 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let expected_id = BlockId(0);
-        let expected_pos = Vec2I::new(1, 1);
-        let expected_rotation = 0;
         with_game(
             |_| {},
             |game| {
-                assert_eq!(game.state.block.id, expected_id);
-                assert_eq!(game.state.block.position, expected_pos);
-                assert_eq!(game.state.block.rotation, expected_rotation);
-                assert_eq!(game.state.can_hold, true);
-                assert_eq!(game.cp.board.is_empty(&game.state.board), true);
+                let expected_state = GameState {
+                    status: GameStatus::Active,
+                    hold_block: None,
+                    board: [[None; _]; _],
+                    block: Block::new(BlockId(0), Vec2I::new(1, 1), 0),
+                    hard_drop_distance: 19,
+                    block_queue: [BlockId(1), BlockId(2), BlockId(3)],
+                    score: 0,
+                    level: 1,
+                    lines: 0,
+                    can_hold: true,
+                    timer: TickTimer::new(Duration::from_millis(1)),
+                    line_indices: ArrayVec::new(),
+                    points: ArrayVec::new(),
+                };
+
+                assert_eq!(game.state, expected_state);
+                assert_eq!(game.read_events(), EnumSet::all());
             },
         );
     }
 
-    #[test_case(|_| {}, GameStatus::Initialized; "initial")]
-    #[test_case(|game| game.play(), GameStatus::Active; "play")]
-    #[test_case(|game| game.pause(), GameStatus::Paused; "pause")]
-    #[test_case(|game| game.resume(), GameStatus::Active; "resume")]
-    fn test_status(action: impl Fn(&mut TestGame), expected: GameStatus) {
+    #[test_case(
+        |_| {},
+        GameStatus::Initialized,
+        EnumSet::new();
+        "initial"
+    )]
+    #[test_case(
+        |game| game.play(),
+        GameStatus::Active,
+        EnumSet::all();
+        "play"
+    )]
+    #[test_case(
+        |game| game.pause(),
+        GameStatus::Paused,
+        EnumSet::only(GameEvent::StatusChanged);
+        "pause"
+    )]
+    #[test_case(
+        |game| game.resume(),
+        GameStatus::Active,
+        EnumSet::only(GameEvent::StatusChanged);
+        "resume"
+    )]
+    fn test_status_change(
+        action: impl Fn(&mut TestGame),
+        expected_status: GameStatus,
+        expected_events: EnumSet<GameEvent>,
+    ) {
         with_game(
             |game| {
                 action(game);
-                assert_eq!(game.state.status, expected);
+                assert_eq!(game.state.status, expected_status);
+                assert_eq!(game.read_events(), expected_events);
             },
             |_| {},
         );
     }
 
-    #[test_case(Vec2I::ZERO, 0, Vec2I::ZERO; "zero")]
-    #[test_case(Vec2I::new(5, 0), -2, Vec2I::new(3, 0); "left_valid")]
-    #[test_case(Vec2I::new(0, 0), -2, Vec2I::new(0, 0); "left_invalid")]
-    #[test_case(Vec2I::new(5, 0), 2, Vec2I::new(7, 0); "right_valid")]
-    #[test_case(Vec2I::new(8, 0), 2, Vec2I::new(8, 0); "right_invalid")]
-    fn test_move_by(position: Vec2I, by: i16, expected_pos: Vec2I) {
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        Vec2I::ZERO,
+        EnumSet::only(GameEvent::Moved);
+        "zero"
+    )]
+    #[test_case(
+        Vec2I::new(5, 0),
+        -2,
+        Vec2I::new(3, 0),
+        EnumSet::only(GameEvent::Moved);
+        "left_valid"
+    )]
+    #[test_case(
+        Vec2I::new(0, 0),
+        -2,
+        Vec2I::new(0, 0),
+        EnumSet::new();
+        "left_invalid"
+    )]
+    #[test_case(
+        Vec2I::new(5, 0),
+        2,
+        Vec2I::new(7, 0),
+        EnumSet::only(GameEvent::Moved);
+        "right_valid"
+    )]
+    #[test_case(
+        Vec2I::new(8, 0),
+        2,
+        Vec2I::new(8, 0),
+        EnumSet::new();
+        "right_invalid"
+    )]
+    fn test_move_by(
+        position: Vec2I,
+        by: i16,
+        expected_pos: Vec2I,
+        expected_events: EnumSet<GameEvent>,
+    ) {
         with_game(
             |game| {
                 game.state.block.position = position;
             },
             |game| {
+                let _ = game.read_events();
+
                 game.move_x(by);
                 assert_eq!(game.state.block.position, expected_pos);
+                assert_eq!(game.read_events(), expected_events);
             },
         );
     }
 
-    #[test_case(Vec2I::ZERO, 0, 0, 0; "zero")]
-    #[test_case(Vec2I::new(5, 10), 0, 1, 1; "right_1_valid")]
-    #[test_case(Vec2I::new(5, 10), 0, 2, 2; "right_2_valid")]
-    #[test_case(Vec2I::new(5, 10), 0, 3, 3; "right_3_valid")]
-    #[test_case(Vec2I::ZERO, 1, 1, 1; "right_1_invalid")]
-    #[test_case(Vec2I::ZERO, 0, 2, 0; "right_2_invalid")]
-    #[test_case(Vec2I::new(9, 0), 1, 3, 1; "right_3_invalid")]
-    #[test_case(Vec2I::ZERO, 0, 4, 0; "right_overflow")]
-    #[test_case(Vec2I::new(5, 10), 0, -1, 3; "left_1_valid")]
-    #[test_case(Vec2I::new(5, 10), 0, -2, 2; "left_2_valid")]
-    #[test_case(Vec2I::new(5, 10), 0, -3, 1; "left_3_valid")]
-    #[test_case(Vec2I::ZERO, 0, -1, 0; "left_1_invalid")]
-    #[test_case(Vec2I::ZERO, 0, -2, 0; "left_2_invalid")]
-    #[test_case(Vec2I::new(0, 20), 0, -3, 0; "left_3_invalid")]
-    #[test_case(Vec2I::ZERO, 0, -4, 0; "left_overflow")]
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        0,
+        0,
+        EnumSet::only(GameEvent::Rotated);
+        "zero"
+    )]
+    #[test_case(
+        Vec2I::new(5, 10),
+        0,
+        1,
+        1,
+        EnumSet::only(GameEvent::Rotated);
+        "right_1_valid"
+    )]
+    #[test_case(
+        Vec2I::new(5, 10),
+        0,
+        2,
+        2,
+        EnumSet::only(GameEvent::Rotated);
+        "right_2_valid"
+    )]
+    #[test_case(
+        Vec2I::new(5, 10),
+        0,
+        3,
+        3,
+        EnumSet::only(GameEvent::Rotated);
+        "right_3_valid"
+    )]
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        4,
+        0,
+        EnumSet::only(GameEvent::Rotated);
+        "right_4_valid"
+    )]
+    #[test_case(
+        Vec2I::ZERO,
+        1,
+        1,
+        1,
+        EnumSet::new();
+        "right_1_invalid"
+    )]
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        2,
+        0,
+        EnumSet::new();
+        "right_2_invalid"
+    )]
+    #[test_case(
+        Vec2I::new(9, 0),
+        1,
+        3,
+        1,
+        EnumSet::new();
+        "right_3_invalid"
+    )]
+    #[test_case(
+        Vec2I::new(5, 10),
+        0,
+        -1,
+        3,
+        EnumSet::only(GameEvent::Rotated);
+        "left_1_valid"
+    )]
+    #[test_case(
+        Vec2I::new(5, 10),
+        0,
+        -2,
+        2,
+        EnumSet::only(GameEvent::Rotated);
+        "left_2_valid"
+    )]
+    #[test_case(
+        Vec2I::new(5, 10),
+        0,
+        -3,
+        1,
+        EnumSet::only(GameEvent::Rotated);
+        "left_3_valid"
+    )]
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        -4,
+        0,
+        EnumSet::only(GameEvent::Rotated);
+        "left_4_valid"
+    )]
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        -1,
+        0,
+        EnumSet::new();
+        "left_1_invalid"
+    )]
+    #[test_case(
+        Vec2I::ZERO,
+        0,
+        -2,
+        0,
+        EnumSet::new();
+        "left_2_invalid"
+    )]
+    #[test_case(
+        Vec2I::new(0, 20),
+        0,
+        -3,
+        0,
+        EnumSet::new();
+        "left_3_invalid"
+    )]
     fn test_rotate(
         position: Vec2I,
         rotation: usize,
         by: i16,
         expected_rotation: usize,
+        expected_events: EnumSet<GameEvent>,
     ) {
         with_game(
             |game| {
@@ -512,8 +693,11 @@ mod tests {
                 game.state.block.rotation = rotation;
             },
             |game| {
+                let _ = game.read_events();
+
                 game.rotate(by);
                 assert_eq!(game.state.block.rotation, expected_rotation);
+                assert_eq!(game.read_events(), expected_events);
             },
         );
     }
@@ -523,7 +707,8 @@ mod tests {
         true,
         BlockId(1),
         Vec2I::new(1, 1),
-        GameStatus::Active;
+        GameStatus::Active,
+        GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "locked_empty"
     )]
     #[test_case(
@@ -531,7 +716,8 @@ mod tests {
         true,
         BlockId(1),
         Vec2I::new(1, 1),
-        GameStatus::Active;
+        GameStatus::Active,
+        GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "locked_center"
     )]
     #[test_case(
@@ -539,7 +725,8 @@ mod tests {
         true,
         BlockId(1),
         Vec2I::new(1, 0),
-        GameStatus::Active;
+        GameStatus::Active,
+        GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "locked_top"
     )]
     #[test_case(
@@ -547,7 +734,10 @@ mod tests {
         true,
         BlockId(1),
         Vec2I::new(1, 0),
-        GameStatus::Ended;
+        GameStatus::Ended,
+        GameEvent::HardDropped
+            | GameEvent::GeneratedBlock
+            | GameEvent::StatusChanged;
         "locked_game_end"
     )]
     #[test_case(
@@ -555,7 +745,8 @@ mod tests {
         false,
         BlockId(0),
         Vec2I::new(1, 20),
-        GameStatus::Active;
+        GameStatus::Active,
+        EnumSet::only(GameEvent::HardDropped);
         "empty"
     )]
     #[test_case(
@@ -563,7 +754,8 @@ mod tests {
         false,
         BlockId(0),
         Vec2I::new(1, 10),
-        GameStatus::Active;
+        GameStatus::Active,
+        EnumSet::only(GameEvent::HardDropped);
         "center"
     )]
     #[test_case(
@@ -571,7 +763,8 @@ mod tests {
         false,
         BlockId(1),
         Vec2I::new(1, 0),
-        GameStatus::Active;
+        GameStatus::Active,
+        GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "new_block"
     )]
     #[test_case(
@@ -579,7 +772,10 @@ mod tests {
         false,
         BlockId(1),
         Vec2I::new(1, 0),
-        GameStatus::Ended;
+        GameStatus::Ended,
+        GameEvent::HardDropped
+            | GameEvent::GeneratedBlock
+            | GameEvent::StatusChanged;
         "game_end"
     )]
     fn test_hard_drop<const N: usize>(
@@ -588,6 +784,7 @@ mod tests {
         expected_id: BlockId,
         expected_pos: Vec2I,
         expected_status: GameStatus,
+        expected_events: EnumSet<GameEvent>,
     ) {
         with_game(
             |game| {
@@ -597,36 +794,49 @@ mod tests {
                 }
             },
             |game| {
+                let _ = game.read_events();
+
                 game.hard_drop(lock);
                 assert_eq!(game.state.block.id, expected_id);
                 assert_eq!(game.state.block.position, expected_pos);
                 assert_eq!(game.state.status, expected_status);
+                assert_eq!(game.read_events(), expected_events);
             },
         );
     }
 
     #[test_case(
         [],
+        BlockId(0),
         Vec2I::new(1, 2),
-        GameStatus::Active;
+        GameStatus::Active,
+        EnumSet::only(GameEvent::SoftDropped);
         "empty"
     )]
     #[test_case(
         [Vec2I::new(1, 2)],
+        BlockId(1),
         Vec2I::new(1, 0),
-        GameStatus::Active;
+        GameStatus::Active,
+        GameEvent::SoftDropped | GameEvent::GeneratedBlock;
         "new_block"
     )]
     #[test_case(
         [Vec2I::new(1, 0), Vec2I::new(1, 2)],
+        BlockId(1),
         Vec2I::new(1, 0),
-        GameStatus::Ended;
+        GameStatus::Ended,
+        GameEvent::SoftDropped
+            | GameEvent::GeneratedBlock
+            | GameEvent::StatusChanged;
         "game_end"
     )]
     fn test_soft_drop<const N: usize>(
         points: [Vec2I; N],
+        expected_id: BlockId,
         expected_pos: Vec2I,
         expected_status: GameStatus,
+        expected_events: EnumSet<GameEvent>,
     ) {
         with_game(
             |game| {
@@ -636,9 +846,13 @@ mod tests {
                 }
             },
             |game| {
+                let _ = game.read_events();
+
                 game.soft_drop();
+                assert_eq!(game.state.block.id, expected_id);
                 assert_eq!(game.state.block.position, expected_pos);
                 assert_eq!(game.state.status, expected_status);
+                assert_eq!(game.read_events(), expected_events);
             },
         );
     }
@@ -648,39 +862,80 @@ mod tests {
         with_game(
             |_| {},
             |game| {
-                assert_eq!(game.read_events(), EnumSet::all());
-                assert_eq!(game.state.block.id, BlockId(0));
-                assert_eq!(game.state.hold_block, None);
-                assert!(!game.read_events().contains(GameEvent::Held));
+                let _ = game.read_events();
+                let hold_events = GameEvent::Held | GameEvent::GeneratedBlock;
 
                 game.hold();
                 assert_eq!(game.state.block.id, BlockId(1));
                 assert_eq!(game.state.hold_block, Some(BlockId(0)));
-                assert!(game.read_events().contains(GameEvent::Held));
+                assert_eq!(game.read_events(), hold_events);
 
                 game.hold();
                 assert_eq!(game.state.block.id, BlockId(1));
                 assert_eq!(game.state.hold_block, Some(BlockId(0)));
-                assert!(!game.read_events().contains(GameEvent::Held));
+                assert_eq!(game.read_events(), EnumSet::new());
 
                 game.hard_drop(true);
+                let _ = game.read_events();
                 game.hold();
                 assert_eq!(game.state.block.id, BlockId(0));
                 assert_eq!(game.state.hold_block, Some(BlockId(2)));
-                assert!(game.read_events().contains(GameEvent::Held));
+                assert_eq!(game.read_events(), hold_events);
             },
         );
     }
 
-    #[test]
-    fn test_process() {
+    #[test_case(
+        Duration::ZERO,
+        BlockId(0),
+        Vec2I::new(1, 1),
+        GameStatus::Active,
+        EnumSet::new();
+        "delta_0ms"
+    )]
+    #[test_case(
+        Duration::from_millis(1),
+        BlockId(0),
+        Vec2I::new(1, 2),
+        GameStatus::Active,
+        EnumSet::only(GameEvent::SoftDropped);
+        "delta_1ms"
+    )]
+    #[test_case(
+        Duration::from_millis(20),
+        BlockId(1),
+        Vec2I::new(1, 1),
+        GameStatus::Active,
+        GameEvent::SoftDropped | GameEvent::GeneratedBlock;
+        "delta_20ms"
+    )]
+    #[test_case(
+        Duration::from_millis(212),
+        BlockId(0),
+        Vec2I::new(1, 0),
+        GameStatus::Ended,
+        GameEvent::SoftDropped
+            | GameEvent::GeneratedBlock
+            | GameEvent::StatusChanged;
+        "delta_200ms"
+    )]
+    fn test_process(
+        delta: Duration,
+        expected_id: BlockId,
+        expected_pos: Vec2I,
+        expected_status: GameStatus,
+        expected_events: EnumSet<GameEvent>,
+    ) {
         with_game(
             |_| {},
             |game| {
-                assert_eq!(game.read_events(), EnumSet::all());
-                assert_eq!(game.state.block.id, BlockId(0));
-                assert_eq!(game.state.block.position, Vec2I::new(1, 1));
-                assert_eq!(game.state.status, GameStatus::Active);
+                let _ = game.read_events();
+                game.process(delta);
+
+                assert_eq!(game.state.block.id, expected_id);
+                assert_eq!(game.state.block.position, expected_pos);
+                assert_eq!(game.state.status, expected_status);
+                assert_eq!(game.read_events(), expected_events);
             },
         );
     }
