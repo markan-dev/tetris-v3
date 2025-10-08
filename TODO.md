@@ -1,3 +1,9 @@
+#### 0. Tests
+
+- Score
+- Level
+- Lines
+
 #### 1. Create UI Widgets
 
 - Background
