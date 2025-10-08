@@ -7,11 +7,9 @@ use std::format;
 use enumset::EnumSet;
 
 use crate::arrayvec::ArrayVec;
-use crate::game::block::{Block, BlockBag};
+use crate::game::block::{Block, BlockId};
 use crate::game::state::{GameState, GameStatus};
 use crate::game::{Game, GameEvent};
-use crate::test::BlockBagMock;
-use crate::utils;
 
 #[derive(Debug, Clone)]
 pub struct GameMock<
@@ -48,15 +46,13 @@ impl<
 {
     #[must_use]
     pub fn new(end_after: Option<u16>) -> Self {
-        let mut block_bag = BlockBagMock::new(0);
-        let block_queue = utils::from_fn(|| block_bag.next());
         Self {
             called_methods: ArrayVec::new(),
             end_after,
             counter: 0,
             state: GameState::new(
                 Block::default(),
-                block_queue,
+                [BlockId::default(); _],
                 1,
                 Duration::ZERO,
             ),
