@@ -222,11 +222,8 @@ impl<
 
     #[must_use]
     fn max_drop_distance(&self) -> i16 {
-        let block = Block {
-            position: self.state.block.position + Vec2I::DOWN,
-            ..self.state.block
-        };
-        let mut points = self.block_points(&block);
+        let block = &self.state.block;
+        let mut points = self.block_points(block).translated(Vec2I::DOWN);
         let mut distance = 0;
         while self.cp.board.points_valid(&self.state.board, &points) {
             distance += 1;
@@ -402,7 +399,7 @@ mod tests {
     const BLOCK_CUBE_C: usize = 2;
     const BLOCK_C: usize = 7;
     type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, 10, 21, BLOCK_C, BLOCK_CUBE_C, 3, 4, 0>;
+        GameImpl<'a, 'b, 6, 6, BLOCK_C, BLOCK_CUBE_C, 3, 4, 0>;
 
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
@@ -410,7 +407,7 @@ mod tests {
 
     const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; _]),
-        initial_block_pos: Vec2I::new(1, 1),
+        initial_block_pos: Vec2I::new(2, 1),
     };
 
     fn with_game(
@@ -448,8 +445,8 @@ mod tests {
                     status: GameStatus::Active,
                     hold_block: None,
                     board: [[None; _]; _],
-                    block: Block::new(BlockId(0), Vec2I::new(1, 1), 0),
-                    hard_drop_distance: 19,
+                    block: Block::new(BlockId(0), Vec2I::new(2, 1), 0),
+                    hard_drop_distance: 4,
                     block_queue: [BlockId(1), BlockId(2), BlockId(3)],
                     score: 0,
                     level: 1,
@@ -506,50 +503,42 @@ mod tests {
     }
 
     #[test_case(
-        Vec2I::ZERO,
         0,
-        Vec2I::ZERO,
+        Vec2I::new(2, 1),
         EnumSet::only(GameEvent::Moved);
         "zero"
     )]
     #[test_case(
-        Vec2I::new(5, 0),
         -2,
-        Vec2I::new(3, 0),
+        Vec2I::new(0, 1),
         EnumSet::only(GameEvent::Moved);
         "left_valid"
     )]
     #[test_case(
-        Vec2I::new(0, 0),
-        -2,
-        Vec2I::new(0, 0),
+        -3,
+        Vec2I::new(2, 1),
         EnumSet::new();
         "left_invalid"
     )]
     #[test_case(
-        Vec2I::new(5, 0),
         2,
-        Vec2I::new(7, 0),
+        Vec2I::new(4, 1),
         EnumSet::only(GameEvent::Moved);
         "right_valid"
     )]
     #[test_case(
-        Vec2I::new(8, 0),
-        2,
-        Vec2I::new(8, 0),
+        3,
+        Vec2I::new(2, 1),
         EnumSet::new();
         "right_invalid"
     )]
     fn test_move_by(
-        position: Vec2I,
         by: i16,
         expected_pos: Vec2I,
         expected_events: EnumSet<GameEvent>,
     ) {
         with_game(
-            |game| {
-                game.state.block.position = position;
-            },
+            |_| {},
             |game| {
                 let _ = game.read_events();
 
@@ -569,7 +558,7 @@ mod tests {
         "zero"
     )]
     #[test_case(
-        Vec2I::new(5, 10),
+        Vec2I::new(2, 1),
         0,
         1,
         1,
@@ -577,7 +566,7 @@ mod tests {
         "right_1_valid"
     )]
     #[test_case(
-        Vec2I::new(5, 10),
+        Vec2I::new(2, 1),
         0,
         2,
         2,
@@ -585,7 +574,7 @@ mod tests {
         "right_2_valid"
     )]
     #[test_case(
-        Vec2I::new(5, 10),
+        Vec2I::new(2, 1),
         0,
         3,
         3,
@@ -617,7 +606,7 @@ mod tests {
         "right_2_invalid"
     )]
     #[test_case(
-        Vec2I::new(9, 0),
+        Vec2I::new(5, 0),
         1,
         3,
         1,
@@ -625,7 +614,7 @@ mod tests {
         "right_3_invalid"
     )]
     #[test_case(
-        Vec2I::new(5, 10),
+        Vec2I::new(2, 1),
         0,
         -1,
         3,
@@ -633,7 +622,7 @@ mod tests {
         "left_1_valid"
     )]
     #[test_case(
-        Vec2I::new(5, 10),
+        Vec2I::new(2, 1),
         0,
         -2,
         2,
@@ -641,7 +630,7 @@ mod tests {
         "left_2_valid"
     )]
     #[test_case(
-        Vec2I::new(5, 10),
+        Vec2I::new(2, 1),
         0,
         -3,
         1,
@@ -673,7 +662,7 @@ mod tests {
         "left_2_invalid"
     )]
     #[test_case(
-        Vec2I::new(0, 20),
+        Vec2I::new(0, 5),
         0,
         -3,
         0,
@@ -706,34 +695,34 @@ mod tests {
         [],
         true,
         BlockId(1),
-        Vec2I::new(1, 1),
+        Vec2I::new(2, 1),
         GameStatus::Active,
         GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "locked_empty"
     )]
     #[test_case(
-        [Vec2I::new(1, 11)],
+        [Vec2I::new(2, 4)],
         true,
         BlockId(1),
-        Vec2I::new(1, 1),
+        Vec2I::new(2, 1),
         GameStatus::Active,
         GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "locked_center"
     )]
     #[test_case(
-        [Vec2I::new(1, 2)],
+        [Vec2I::new(2, 1)],
         true,
         BlockId(1),
-        Vec2I::new(1, 0),
+        Vec2I::new(2, 0),
         GameStatus::Active,
         GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "locked_top"
     )]
     #[test_case(
-        [Vec2I::new(1, 1), Vec2I::new(1, 0)],
+        [Vec2I::new(2, 0), Vec2I::new(2, 2)],
         true,
         BlockId(1),
-        Vec2I::new(1, 0),
+        Vec2I::new(2, 0),
         GameStatus::Ended,
         GameEvent::HardDropped
             | GameEvent::GeneratedBlock
@@ -744,34 +733,34 @@ mod tests {
         [],
         false,
         BlockId(0),
-        Vec2I::new(1, 20),
+        Vec2I::new(2, 5),
         GameStatus::Active,
         EnumSet::only(GameEvent::HardDropped);
         "empty"
     )]
     #[test_case(
-        [Vec2I::new(1, 11)],
+        [Vec2I::new(2, 4)],
         false,
         BlockId(0),
-        Vec2I::new(1, 10),
+        Vec2I::new(2, 3),
         GameStatus::Active,
         EnumSet::only(GameEvent::HardDropped);
         "center"
     )]
     #[test_case(
-        [Vec2I::new(1, 2)],
+        [Vec2I::new(2, 2)],
         false,
         BlockId(1),
-        Vec2I::new(1, 0),
+        Vec2I::new(2, 0),
         GameStatus::Active,
         GameEvent::HardDropped | GameEvent::GeneratedBlock;
         "new_block"
     )]
     #[test_case(
-        [Vec2I::new(1, 0), Vec2I::new(1, 2)],
+        [Vec2I::new(2, 0), Vec2I::new(2, 2)],
         false,
         BlockId(1),
-        Vec2I::new(1, 0),
+        Vec2I::new(2, 0),
         GameStatus::Ended,
         GameEvent::HardDropped
             | GameEvent::GeneratedBlock
@@ -808,23 +797,23 @@ mod tests {
     #[test_case(
         [],
         BlockId(0),
-        Vec2I::new(1, 2),
+        Vec2I::new(2, 2),
         GameStatus::Active,
         EnumSet::only(GameEvent::SoftDropped);
         "empty"
     )]
     #[test_case(
-        [Vec2I::new(1, 2)],
+        [Vec2I::new(2, 2)],
         BlockId(1),
-        Vec2I::new(1, 0),
+        Vec2I::new(2, 0),
         GameStatus::Active,
         GameEvent::SoftDropped | GameEvent::GeneratedBlock;
         "new_block"
     )]
     #[test_case(
-        [Vec2I::new(1, 0), Vec2I::new(1, 2)],
+        [Vec2I::new(2, 0), Vec2I::new(2, 2)],
         BlockId(1),
-        Vec2I::new(1, 0),
+        Vec2I::new(2, 0),
         GameStatus::Ended,
         GameEvent::SoftDropped
             | GameEvent::GeneratedBlock
@@ -888,7 +877,7 @@ mod tests {
     #[test_case(
         Duration::ZERO,
         BlockId(0),
-        Vec2I::new(1, 1),
+        Vec2I::new(2, 1),
         GameStatus::Active,
         EnumSet::new();
         "delta_0ms"
@@ -896,28 +885,20 @@ mod tests {
     #[test_case(
         Duration::from_millis(1),
         BlockId(0),
-        Vec2I::new(1, 2),
+        Vec2I::new(2, 2),
         GameStatus::Active,
         EnumSet::only(GameEvent::SoftDropped);
         "delta_1ms"
     )]
     #[test_case(
-        Duration::from_millis(20),
-        BlockId(1),
-        Vec2I::new(1, 1),
-        GameStatus::Active,
-        GameEvent::SoftDropped | GameEvent::GeneratedBlock;
-        "delta_20ms"
-    )]
-    #[test_case(
-        Duration::from_millis(212),
-        BlockId(0),
-        Vec2I::new(1, 0),
+        Duration::from_millis(16),
+        BlockId(6),
+        Vec2I::new(2, 0),
         GameStatus::Ended,
         GameEvent::SoftDropped
             | GameEvent::GeneratedBlock
             | GameEvent::StatusChanged;
-        "delta_200ms"
+        "delta_16ms"
     )]
     fn test_process(
         delta: Duration,
