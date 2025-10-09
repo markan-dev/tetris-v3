@@ -1,6 +1,5 @@
 #### 0. test\_...\_drop
 
-- game.state.points
 - game.state.lines
 - game.state.level
 
