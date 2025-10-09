@@ -866,6 +866,7 @@ mod tests {
 
                 game.hard_drop(true);
                 let _ = game.read_events();
+
                 game.hold();
                 assert_eq!(game.state.block.id, BlockId(0));
                 assert_eq!(game.state.hold_block, Some(BlockId(2)));
