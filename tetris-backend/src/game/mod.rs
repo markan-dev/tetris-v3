@@ -383,8 +383,6 @@ mod tests {
     use test_case::test_case;
     use tetris_core::game::block::{BlockPoints, BlockShape};
     use tetris_core::game::score_computer::Points;
-    use tetris_core::math::Vec2U;
-    use tetris_core::points;
     use tetris_core::test::{
         BlockBagMock,
         LevelComputerMock,
@@ -392,20 +390,34 @@ mod tests {
         TickDurationComputerMock,
     };
     use tetris_core::time::TickTimer;
+    use tetris_core::{board, points};
 
     use super::*;
     use crate::game::GameConfig;
     use crate::{BlockQueueImpl, BoardImpl};
 
+    const BOARD_X: usize = 6;
+    const BOARD_Y: usize = 6;
     const BLOCK_CUBE_C: usize = 2;
     const MAX_POINTS_C: usize = 4;
+    const MAX_SCORED_ACTION_C: usize = 4;
+    const BLOCK_QUEUE_L: usize = 3;
     const BLOCK_C: usize = 7;
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new(POINTS, Vec2I::ZERO);
 
-    type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, 6, 6, BLOCK_C, BLOCK_CUBE_C, 3, 4, MAX_POINTS_C>;
+    type TestGame<'a, 'b> = GameImpl<
+        'a,
+        'b,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_C,
+        BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
+        MAX_SCORED_ACTION_C,
+        MAX_POINTS_C,
+    >;
 
     const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
         block_points: BlockPoints::new(&[SHAPE; _]),
@@ -466,28 +478,32 @@ mod tests {
     }
 
     #[test_case(
-        |_| {}, (
+        |_| {},
+        (
             GameStatus::Initialized,
             EnumSet::new()
         );
         "initial"
     )]
     #[test_case(
-        |game| game.play(), (
+        |game| game.play(),
+        (
             GameStatus::Active,
             EnumSet::all()
         );
         "play"
     )]
     #[test_case(
-        |game| game.pause(), (
+        |game| game.pause(),
+        (
             GameStatus::Paused,
             EnumSet::only(GameEvent::StatusChanged)
         );
         "pause"
     )]
     #[test_case(
-        |game| game.resume(), (
+        |game| game.resume(),
+        (
             GameStatus::Active,
             EnumSet::only(GameEvent::StatusChanged)
         );
@@ -508,38 +524,28 @@ mod tests {
     }
 
     #[test_case(
-        0, (
-            Vec2I::new(2, 1),
-            EnumSet::only(GameEvent::Moved)
-        );
+        0,
+        (Vec2I::new(2, 1), EnumSet::only(GameEvent::Moved));
         "zero"
     )]
     #[test_case(
-        -2, (
-            Vec2I::new(0, 1),
-            EnumSet::only(GameEvent::Moved)
-        );
+        -2,
+        (Vec2I::new(0, 1), EnumSet::only(GameEvent::Moved));
         "left_valid"
     )]
     #[test_case(
-        -3, (
-            Vec2I::new(2, 1),
-            EnumSet::new()
-        );
+        -3,
+        (Vec2I::new(2, 1), EnumSet::new());
         "left_invalid"
     )]
     #[test_case(
-        2, (
-            Vec2I::new(4, 1),
-            EnumSet::only(GameEvent::Moved)
-        );
+        2,
+        (Vec2I::new(4, 1), EnumSet::only(GameEvent::Moved));
         "right_valid"
     )]
     #[test_case(
-        3, (
-            Vec2I::new(2, 1),
-            EnumSet::new()
-        );
+        3,
+        (Vec2I::new(2, 1), EnumSet::new());
         "right_invalid"
     )]
     fn test_move_by(by: i16, expected: (Vec2I, EnumSet<GameEvent>)) {
@@ -681,11 +687,22 @@ mod tests {
     }
 
     #[test_case(
-        [],
-        true, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        true,
+        (
             BlockId(1),
             Vec2I::new(2, 1),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
                 | GameEvent::ScoreChanged
@@ -694,11 +711,22 @@ mod tests {
         "locked_empty"
     )]
     #[test_case(
-        [Vec2I::new(2, 4)],
-        true, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        true,
+        (
             BlockId(1),
             Vec2I::new(2, 1),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
                 | GameEvent::ScoreChanged
@@ -707,11 +735,22 @@ mod tests {
         "locked_center"
     )]
     #[test_case(
-        [Vec2I::new(2, 1)],
-        true, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        true,
+        (
             BlockId(1),
             Vec2I::new(2, 0),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
                 | GameEvent::ScoreChanged
@@ -720,11 +759,22 @@ mod tests {
         "locked_top"
     )]
     #[test_case(
-        [Vec2I::new(2, 0), Vec2I::new(2, 2)],
-        true, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        true,
+        (
             BlockId(1),
             Vec2I::new(2, 0),
             GameStatus::Ended,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
                 | GameEvent::GeneratedBlock
@@ -734,33 +784,66 @@ mod tests {
         "locked_game_end"
     )]
     #[test_case(
-        [],
-        false, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        false,
+        (
             BlockId(0),
             Vec2I::new(2, 5),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1)],
             GameEvent::HardDropped | GameEvent::ScoreChanged
         );
         "empty"
     )]
     #[test_case(
-        [Vec2I::new(2, 4)],
-        false, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        false,
+        (
             BlockId(0),
             Vec2I::new(2, 3),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1)],
             GameEvent::HardDropped | GameEvent::ScoreChanged
         );
         "center"
     )]
     #[test_case(
-        [Vec2I::new(2, 2)],
-        false, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        false,
+        (
             BlockId(1),
             Vec2I::new(2, 0),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
                 | GameEvent::ScoreChanged
@@ -769,11 +852,22 @@ mod tests {
         "new_block"
     )]
     #[test_case(
-        [Vec2I::new(2, 0), Vec2I::new(2, 2)],
-        false, (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        false,
+        (
             BlockId(1),
             Vec2I::new(2, 0),
             GameStatus::Ended,
+            1,
+            0,
+            0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
                 | GameEvent::ScoreChanged
@@ -782,18 +876,22 @@ mod tests {
         );
         "game_end"
     )]
-    fn test_hard_drop<const N: usize>(
-        points: [Vec2I; N],
+    fn test_hard_drop(
+        board: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
         lock: bool,
-        expected: (BlockId, Vec2I, GameStatus, &[Points], EnumSet<GameEvent>),
+        expected: (
+            BlockId,
+            Vec2I,
+            GameStatus,
+            u64,
+            u64,
+            u64,
+            &[Points],
+            EnumSet<GameEvent>,
+        ),
     ) {
         with_game(
-            |game| {
-                for point in points {
-                    let Vec2U { x, y } = point.as_vec2u();
-                    game.state.board[y][x] = Some(BlockId::default());
-                }
-            },
+            |game| game.state.board = *board,
             |game| {
                 let _ = game.read_events();
 
@@ -801,27 +899,52 @@ mod tests {
                 assert_eq!(game.state.block.id, expected.0);
                 assert_eq!(game.state.block.position, expected.1);
                 assert_eq!(game.state.status, expected.2);
-                assert_eq!(&game.state.points, expected.3);
-                assert_eq!(game.read_events(), expected.4);
+                assert_eq!(game.state.level, expected.3);
+                assert_eq!(game.state.score, expected.4);
+                assert_eq!(game.state.lines, expected.5);
+                assert_eq!(&game.state.points, expected.6);
+                assert_eq!(game.read_events(), expected.7);
             },
         );
     }
 
     #[test_case(
-        [], (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        (
             BlockId(0),
             Vec2I::new(2, 2),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("SoftDrop", 1)],
             GameEvent::SoftDropped | GameEvent::ScoreChanged
         );
         "empty"
     )]
     #[test_case(
-        [Vec2I::new(2, 2)], (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        (
             BlockId(1),
             Vec2I::new(2, 0),
             GameStatus::Active,
+            1,
+            0,
+            0,
             &[Points::new("SoftDrop", 1), Points::new("Lines", 0)],
             GameEvent::SoftDropped
                 | GameEvent::ScoreChanged
@@ -830,10 +953,21 @@ mod tests {
         "new_block"
     )]
     #[test_case(
-        [Vec2I::new(2, 0), Vec2I::new(2, 2)], (
+        &board![
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+            [. . . . . .]
+        ],
+        (
             BlockId(1),
             Vec2I::new(2, 0),
             GameStatus::Ended,
+            1,
+            0,
+            0,
             &[Points::new("SoftDrop", 1), Points::new("Lines", 0)],
             GameEvent::SoftDropped
                 | GameEvent::ScoreChanged
@@ -842,17 +976,21 @@ mod tests {
         );
         "game_end"
     )]
-    fn test_soft_drop<const N: usize>(
-        points: [Vec2I; N],
-        expected: (BlockId, Vec2I, GameStatus, &[Points], EnumSet<GameEvent>),
+    fn test_soft_drop(
+        board: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
+        expected: (
+            BlockId,
+            Vec2I,
+            GameStatus,
+            u64,
+            u64,
+            u64,
+            &[Points],
+            EnumSet<GameEvent>,
+        ),
     ) {
         with_game(
-            |game| {
-                for point in points {
-                    let Vec2U { x, y } = point.as_vec2u();
-                    game.state.board[y][x] = Some(BlockId::default());
-                }
-            },
+            |game| game.state.board = *board,
             |game| {
                 let _ = game.read_events();
 
@@ -860,8 +998,11 @@ mod tests {
                 assert_eq!(game.state.block.id, expected.0);
                 assert_eq!(game.state.block.position, expected.1);
                 assert_eq!(game.state.status, expected.2);
-                assert_eq!(&game.state.points, expected.3);
-                assert_eq!(game.read_events(), expected.4);
+                assert_eq!(game.state.level, expected.3);
+                assert_eq!(game.state.score, expected.4);
+                assert_eq!(game.state.lines, expected.5);
+                assert_eq!(&game.state.points, expected.6);
+                assert_eq!(game.read_events(), expected.7);
             },
         );
     }
@@ -896,7 +1037,8 @@ mod tests {
     }
 
     #[test_case(
-        Duration::ZERO, (
+        Duration::ZERO,
+        (
             BlockId(0),
             Vec2I::new(2, 1),
             GameStatus::Active,
@@ -905,7 +1047,8 @@ mod tests {
         "delta_0ms"
     )]
     #[test_case(
-        Duration::from_millis(1), (
+        Duration::from_millis(1),
+        (
             BlockId(0),
             Vec2I::new(2, 2),
             GameStatus::Active,
@@ -914,7 +1057,8 @@ mod tests {
         "delta_1ms"
     )]
     #[test_case(
-        Duration::from_millis(16), (
+        Duration::from_millis(16),
+        (
             BlockId(6),
             Vec2I::new(2, 0),
             GameStatus::Ended,

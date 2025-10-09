@@ -1,7 +1,4 @@
-#### 0. test\_...\_drop
-
-- game.state.lines
-- game.state.level
+#### 0. GameImpl tests
 
 #### 1. Create UI Widgets
 
