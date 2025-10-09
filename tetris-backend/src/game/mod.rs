@@ -399,7 +399,7 @@ mod tests {
     const BLOCK_CUBE_C: usize = 2;
     const BLOCK_C: usize = 7;
     type TestGame<'a, 'b> =
-        GameImpl<'a, 'b, 6, 6, BLOCK_C, BLOCK_CUBE_C, 3, 4, 0>;
+        GameImpl<'a, 'b, 6, 6, BLOCK_C, BLOCK_CUBE_C, 3, 4, 4>;
 
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
@@ -697,7 +697,9 @@ mod tests {
         BlockId(1),
         Vec2I::new(2, 1),
         GameStatus::Active,
-        GameEvent::HardDropped | GameEvent::GeneratedBlock;
+        GameEvent::HardDropped
+            | GameEvent::ScoreChanged
+            | GameEvent::GeneratedBlock;
         "locked_empty"
     )]
     #[test_case(
@@ -706,7 +708,9 @@ mod tests {
         BlockId(1),
         Vec2I::new(2, 1),
         GameStatus::Active,
-        GameEvent::HardDropped | GameEvent::GeneratedBlock;
+        GameEvent::HardDropped
+            | GameEvent::ScoreChanged
+            | GameEvent::GeneratedBlock;
         "locked_center"
     )]
     #[test_case(
@@ -715,7 +719,9 @@ mod tests {
         BlockId(1),
         Vec2I::new(2, 0),
         GameStatus::Active,
-        GameEvent::HardDropped | GameEvent::GeneratedBlock;
+        GameEvent::HardDropped
+            | GameEvent::ScoreChanged
+            | GameEvent::GeneratedBlock;
         "locked_top"
     )]
     #[test_case(
@@ -726,6 +732,7 @@ mod tests {
         GameStatus::Ended,
         GameEvent::HardDropped
             | GameEvent::GeneratedBlock
+            | GameEvent::ScoreChanged
             | GameEvent::StatusChanged;
         "locked_game_end"
     )]
@@ -735,7 +742,7 @@ mod tests {
         BlockId(0),
         Vec2I::new(2, 5),
         GameStatus::Active,
-        EnumSet::only(GameEvent::HardDropped);
+        GameEvent::HardDropped | GameEvent::ScoreChanged;
         "empty"
     )]
     #[test_case(
@@ -744,7 +751,7 @@ mod tests {
         BlockId(0),
         Vec2I::new(2, 3),
         GameStatus::Active,
-        EnumSet::only(GameEvent::HardDropped);
+        GameEvent::HardDropped | GameEvent::ScoreChanged;
         "center"
     )]
     #[test_case(
@@ -753,7 +760,9 @@ mod tests {
         BlockId(1),
         Vec2I::new(2, 0),
         GameStatus::Active,
-        GameEvent::HardDropped | GameEvent::GeneratedBlock;
+        GameEvent::HardDropped
+            | GameEvent::ScoreChanged
+            | GameEvent::GeneratedBlock;
         "new_block"
     )]
     #[test_case(
@@ -763,6 +772,7 @@ mod tests {
         Vec2I::new(2, 0),
         GameStatus::Ended,
         GameEvent::HardDropped
+            | GameEvent::ScoreChanged
             | GameEvent::GeneratedBlock
             | GameEvent::StatusChanged;
         "game_end"
@@ -799,7 +809,7 @@ mod tests {
         BlockId(0),
         Vec2I::new(2, 2),
         GameStatus::Active,
-        EnumSet::only(GameEvent::SoftDropped);
+        GameEvent::SoftDropped | GameEvent::ScoreChanged;
         "empty"
     )]
     #[test_case(
@@ -807,7 +817,9 @@ mod tests {
         BlockId(1),
         Vec2I::new(2, 0),
         GameStatus::Active,
-        GameEvent::SoftDropped | GameEvent::GeneratedBlock;
+        GameEvent::SoftDropped
+            | GameEvent::ScoreChanged
+            | GameEvent::GeneratedBlock;
         "new_block"
     )]
     #[test_case(
@@ -816,6 +828,7 @@ mod tests {
         Vec2I::new(2, 0),
         GameStatus::Ended,
         GameEvent::SoftDropped
+            | GameEvent::ScoreChanged
             | GameEvent::GeneratedBlock
             | GameEvent::StatusChanged;
         "game_end"
