@@ -1,8 +1,8 @@
-#### 0. Tests
+#### 0. test\_...\_drop
 
-- Score
-- Level
-- Lines
+- game.state.points
+- game.state.lines
+- game.state.level
 
 #### 1. Create UI Widgets
 
