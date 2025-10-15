@@ -14,6 +14,7 @@
 
 #### 2. Implement Features
 
+- Double buffering
 - T-spins
 - SRS
 
