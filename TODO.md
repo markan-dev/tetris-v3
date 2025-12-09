@@ -1,28 +1,23 @@
-#### 0. GameImpl tests
+# TODO
 
-#### 1. Create UI Widgets
-
-- Background
-- Modal
-- Score
-- Level
-- Lines Bar
-- Combo Bar
-- Back To Back Bar
-- Block Queue
-- Points
-
-#### 2. Implement Features
-
-- Double buffering
-- T-spins
-- SRS
-
-#### 3. Add
-
-- LedMatrixDisplayImpl
-- ButtonMatrixEventEmitterImpl
-- Tests
-- Sounds
-- Music
-- High Scores Storage
+- Create UI Widgets
+  - Background
+  - Modal
+  - Score
+  - Level
+  - Lines Bar
+  - Combo Bar
+  - Back To Back Bar
+  - Block Queue
+  - Points
+- Implement Features
+  - Double buffering
+  - Move Reset Lock Delay
+  - SRS
+  - T-spins
+- Add
+  - LedMatrixDisplayImpl
+  - ButtonMatrixEventEmitterImpl
+  - Sounds
+  - Music
+  - High Scores Storage
