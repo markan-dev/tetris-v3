@@ -2,10 +2,13 @@
 
 ## Overview
 
-**tetris_v3** is a collection of `Rust` packages designed for creating a `Tetris` game.
+**tetris_v3** is a collection of `Rust` packages
+designed for creating a `Tetris` game.
 
-> **Warning** This project is currently under development.
+> [!WARNING]
+> This project is currently under development.
 
 ## License
 
-This project is licensed under the `MIT` License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the `MIT` License.
+See the [LICENSE](LICENSE) file for details.
