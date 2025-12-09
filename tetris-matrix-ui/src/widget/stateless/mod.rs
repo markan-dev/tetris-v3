@@ -1,6 +1,10 @@
+mod background;
 mod board;
+mod status;
 
+pub use background::*;
 pub use board::*;
+pub use status::*;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::DisplayBuf;
 use tetris_core::game::GameEvent;

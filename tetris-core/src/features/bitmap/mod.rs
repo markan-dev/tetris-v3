@@ -18,7 +18,7 @@ use core::fmt::{self, Debug};
 
 use crate::features::bitmap::options::Location::{self, At};
 use crate::features::bitmap::options::{BorderWidth, FillType};
-use crate::features::bitmap::utils::{buf_content, surrounded, text_width};
+use crate::features::bitmap::utils::{buf_content, chars_width, surrounded};
 use crate::math::{RectI, RectU, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
@@ -167,7 +167,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let chars = text.as_bytes();
         let spacing_count = max_i16(text.len() as i16 - 1, 0) as usize;
         let spacing_width = spacing_count * style.letter_spacing;
-        let text_width = text_width(chars, style.font) + spacing_width;
+        let text_width = chars_width(chars, style) + spacing_width;
         let text_size = Vec2U::new(text_width, CHAR_Y);
 
         let mut char_pos = location.position(Self::SIZE, text_size);
@@ -178,6 +178,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let colored = bitmap.cloned().colored(style.color);
                 self = self.with(At(char_pos), &colored);
                 char_pos.x += (bitmap.size().x + style.letter_spacing) as i16;
+            } else if c == ' ' {
+                char_pos.x += (CHAR_X - style.letter_spacing) as i16;
             }
         });
         self

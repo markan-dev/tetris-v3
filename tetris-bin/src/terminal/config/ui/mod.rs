@@ -1,7 +1,14 @@
-use tetris_backend::core::features::bitmap::Bitmap;
 use tetris_backend::core::features::bitmap::block::FilledBlockBitmaps;
-use tetris_backend::core::features::bitmap::options::FillType;
-use tetris_backend::core::math::Vec2I;
+use tetris_backend::core::features::bitmap::font::{FONT_3_5, FONT_5_7};
+use tetris_backend::core::features::bitmap::options::{
+    Alignment,
+    BorderWidth,
+    FillType,
+    Location,
+};
+use tetris_backend::core::features::bitmap::{Bitmap, FontStyle};
+use tetris_backend::core::game::state::GameStatus;
+use tetris_backend::core::math::{Vec2I, Vec2U};
 use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::crossterm::style::Color;
 
@@ -32,7 +39,7 @@ pub const BLOCK_COLORS: [ColorId; BLOCK_C] = [
     ColorId(7),
 ];
 
-pub const BOARD_POS: Vec2I = Vec2I::new(15, 0);
+pub const BOARD_POS: Vec2I = Vec2I::new(17, 0);
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: ColorId = ColorId::BLACK;
@@ -42,3 +49,127 @@ pub const CUBE_BMP: Bitmap<CUBE_S> =
 
 pub const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
     FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_BMP);
+
+const BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
+    font: &FONT_3_5,
+    letter_spacing: 1,
+    color: ColorId(3),
+};
+
+pub const BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::At(Vec2I::new(0, 0)),
+        Vec2U::new(1, 64),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(16, 0)),
+        Vec2U::new(1, 64),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(47, 0)),
+        Vec2U::new(1, 64),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(63, 0)),
+        Vec2U::new(1, 64),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(0, 63)),
+        Vec2U::new(64, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(1, 0)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(1, 11)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(1, 21)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(1, 31)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(48, 0)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(48, 31)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_rect(
+        Location::At(Vec2I::new(48, 41)),
+        Vec2U::new(15, 1),
+        ColorId(8),
+    )
+    .with_text(Location::At(Vec2I::new(50, 34)), "SCO", &BG_FONT_STYLE)
+    .with_text(Location::At(Vec2I::new(3, 14)), "LVL", &BG_FONT_STYLE);
+
+const MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
+    font: &FONT_5_7,
+    letter_spacing: 1,
+    color: ColorId(3),
+};
+
+const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::Align(Alignment::Center),
+        Vec2U::new(55, 11),
+        ColorId::BLACK,
+    )
+    .with_text(
+        Location::Align(Alignment::Center),
+        "TETRIS V3",
+        &MODAL_FONT_STYLE,
+    )
+    .with_border(BorderWidth::All(1), ColorId(8));
+
+const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::Align(Alignment::Center),
+        Vec2U::new(41, 11),
+        ColorId::BLACK,
+    )
+    .with_text(
+        Location::Align(Alignment::Center),
+        "PAUSED",
+        &MODAL_FONT_STYLE,
+    )
+    .with_border(BorderWidth::All(1), ColorId(8));
+
+const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::Align(Alignment::Center),
+        Vec2U::new(57, 11),
+        ColorId::BLACK,
+    )
+    .with_text(
+        Location::Align(Alignment::Center),
+        "GAME OVER",
+        &MODAL_FONT_STYLE,
+    )
+    .with_border(BorderWidth::All(1), ColorId(8));
+
+pub const STATUS_MODALS: fn(
+    GameStatus,
+) -> &'static Bitmap<DISPLAY_X, DISPLAY_Y> = |status| match status {
+    GameStatus::Initialized => &INITIALIZED_MODAL,
+    GameStatus::Active => &Bitmap::EMPTY,
+    GameStatus::Paused => &PAUSED_MODAL,
+    GameStatus::Ended => &ENDED_MODAL,
+};

@@ -56,7 +56,7 @@ impl<
     > for BoardWidget<'_, BLOCK_C, CUBE_BMP_S>
 {
     fn should_render(&self, events: &EnumSet<GameEvent>) -> bool {
-        events.contains(GameEvent::LinesChanged)
+        !events.is_disjoint(GameEvent::LinesChanged | GameEvent::StatusChanged)
     }
 
     fn render(

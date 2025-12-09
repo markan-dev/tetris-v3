@@ -1,4 +1,4 @@
-use crate::features::bitmap::font::Font;
+use crate::features::bitmap::FontStyle;
 use crate::math::{RectU, Vec2I, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
@@ -31,20 +31,22 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn text_width<
+pub const fn chars_width<
     const CHAR_X: usize,
     const CHAR_Y: usize,
     const N: usize,
 >(
     chars: &[u8],
-    font: &Font<CHAR_X, CHAR_Y, N>,
+    style: &FontStyle<CHAR_X, CHAR_Y, N>,
 ) -> usize {
     let mut width = 0;
 
     range_for!(i in 0..chars.len() => {
         let c = chars[i] as char;
-        if let Some(letter) = font.get(c) {
+        if let Some(letter) = style.font.get(c) {
             width += letter.size().x;
+        } else if c == ' ' {
+            width += CHAR_X - 2 * style.letter_spacing;
         }
     });
 

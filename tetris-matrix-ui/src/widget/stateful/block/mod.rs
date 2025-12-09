@@ -76,14 +76,15 @@ impl<
     > for BlockWidget<'_, BLOCK_C, CUBE_BMP_S>
 {
     fn should_render(&self, events: &EnumSet<GameEvent>) -> bool {
-        !(*events
-            & (GameEvent::GeneratedBlock
+        !events.is_disjoint(
+            GameEvent::GeneratedBlock
                 | GameEvent::HardDropped
                 | GameEvent::SoftDropped
                 | GameEvent::Moved
                 | GameEvent::Rotated
-                | GameEvent::Held))
-            .is_empty()
+                | GameEvent::Held
+                | GameEvent::StatusChanged,
+        )
     }
 
     fn render(
