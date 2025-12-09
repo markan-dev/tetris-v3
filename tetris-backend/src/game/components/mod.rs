@@ -16,5 +16,5 @@ pub struct GameComponents<
     pub board: &'a dyn Board<BOARD_X, BOARD_Y, BLOCK_CUBE_C>,
     pub level_computer: &'a mut dyn LevelComputer,
     pub score_computer: &'a mut dyn ScoreComputer<MAX_SCORED_ACTION_C, MAX_POINTS_C>,
-    pub tick_duration_coputer: &'a dyn TickDurationComputer,
+    pub tick_duration_computer: &'a dyn TickDurationComputer,
 }

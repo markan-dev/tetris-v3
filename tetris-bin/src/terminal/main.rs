@@ -80,7 +80,7 @@ fn main() {
         board: &BoardImpl,
         level_computer: &mut level_computer,
         score_computer: &mut score_computer,
-        tick_duration_coputer: &TickDurationComputerImpl,
+        tick_duration_computer: &TickDurationComputerImpl,
     };
 
     let mut game: GameImpl<

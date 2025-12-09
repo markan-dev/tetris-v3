@@ -87,7 +87,7 @@ impl<
 
         let block_queue = utils::from_fn(|| cp.block_bag.next());
         let level = options.initial_level;
-        let tick_duration = cp.tick_duration_coputer.compute(level);
+        let tick_duration = cp.tick_duration_computer.compute(level);
         let state = GameState::new(block, block_queue, level, tick_duration);
 
         Self {
@@ -152,7 +152,7 @@ impl<
         if level != self.state.level {
             self.events.insert(GameEvent::LevelChanged);
             self.state.level = level;
-            let duration = self.cp.tick_duration_coputer.compute(level);
+            let duration = self.cp.tick_duration_computer.compute(level);
             self.state.timer.duration = duration;
         }
     }
@@ -441,7 +441,7 @@ mod tests {
             board: &BoardImpl,
             level_computer: &mut level_computer,
             score_computer: &mut score_computer,
-            tick_duration_coputer: &TickDurationComputerMock,
+            tick_duration_computer: &TickDurationComputerMock,
         };
 
         let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
@@ -701,7 +701,7 @@ mod tests {
             Vec2I::new(2, 1),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
@@ -715,7 +715,7 @@ mod tests {
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
         ],
@@ -725,7 +725,7 @@ mod tests {
             Vec2I::new(2, 1),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
@@ -738,7 +738,7 @@ mod tests {
         &board![
             [. . . . . .]
             [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
@@ -749,7 +749,7 @@ mod tests {
             Vec2I::new(2, 0),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
@@ -760,9 +760,9 @@ mod tests {
     )]
     #[test_case(
         &board![
+            [. . 1 . . .]
             [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
@@ -773,7 +773,7 @@ mod tests {
             Vec2I::new(2, 0),
             GameStatus::Ended,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
@@ -798,7 +798,7 @@ mod tests {
             Vec2I::new(2, 5),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1)],
             GameEvent::HardDropped | GameEvent::ScoreChanged
@@ -810,17 +810,17 @@ mod tests {
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
         ],
         false,
         (
             BlockId(0),
-            Vec2I::new(2, 3),
+            Vec2I::new(2, 2),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1)],
             GameEvent::HardDropped | GameEvent::ScoreChanged
@@ -831,7 +831,7 @@ mod tests {
         &board![
             [. . . . . .]
             [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
@@ -842,7 +842,7 @@ mod tests {
             Vec2I::new(2, 0),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
@@ -853,9 +853,9 @@ mod tests {
     )]
     #[test_case(
         &board![
+            [. . 1 . . .]
             [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
@@ -866,12 +866,12 @@ mod tests {
             Vec2I::new(2, 0),
             GameStatus::Ended,
             1,
-            0,
+            1,
             0,
             &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
             GameEvent::HardDropped
-                | GameEvent::ScoreChanged
                 | GameEvent::GeneratedBlock
+                | GameEvent::ScoreChanged
                 | GameEvent::StatusChanged
         );
         "game_end"
@@ -922,7 +922,7 @@ mod tests {
             Vec2I::new(2, 2),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("SoftDrop", 1)],
             GameEvent::SoftDropped | GameEvent::ScoreChanged
@@ -933,7 +933,7 @@ mod tests {
         &board![
             [. . . . . .]
             [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
@@ -943,7 +943,7 @@ mod tests {
             Vec2I::new(2, 0),
             GameStatus::Active,
             1,
-            0,
+            1,
             0,
             &[Points::new("SoftDrop", 1), Points::new("Lines", 0)],
             GameEvent::SoftDropped
@@ -954,9 +954,9 @@ mod tests {
     )]
     #[test_case(
         &board![
+            [. . 1 . . .]
             [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
+            [. . 1 1 . .]
             [. . . . . .]
             [. . . . . .]
             [. . . . . .]
@@ -966,7 +966,7 @@ mod tests {
             Vec2I::new(2, 0),
             GameStatus::Ended,
             1,
-            0,
+            1,
             0,
             &[Points::new("SoftDrop", 1), Points::new("Lines", 0)],
             GameEvent::SoftDropped
