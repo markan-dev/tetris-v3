@@ -26,17 +26,17 @@ pub const MAX_POINTS_C: usize = 5;
 pub const EVENT_EMITTER_CONFIG: EventEmitterConfig = EventEmitterConfig {
     key_events: |key_code| {
         Some(match key_code {
-            KeyCode::Left => InputEvent::Move(-1),
-            KeyCode::Down => InputEvent::SoftDrop,
-            KeyCode::Right => InputEvent::Move(1),
-            KeyCode::Up => InputEvent::Rotate(1),
+            KeyCode::Char('h') => InputEvent::Move(-1),
+            KeyCode::Char('j') => InputEvent::SoftDrop,
+            KeyCode::Char('l') => InputEvent::Move(1),
+            KeyCode::Char('k') => InputEvent::Rotate(1),
             KeyCode::Char('z') => InputEvent::Rotate(-1),
             KeyCode::Char('x') => InputEvent::HardDrop(false),
             KeyCode::Char(' ') => InputEvent::HardDrop(true),
             KeyCode::Char('c') => InputEvent::Hold,
-            KeyCode::Enter => InputEvent::Play,
+            KeyCode::Char('s') => InputEvent::Play,
             KeyCode::Char('p') => InputEvent::Pause,
-            KeyCode::Esc => InputEvent::Quit,
+            KeyCode::Char('q') => InputEvent::Quit,
             _ => return None,
         })
     },
