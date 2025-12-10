@@ -21,7 +21,9 @@ use tetris_matrix_ui::widget::Widget;
 use tetris_matrix_ui::widget::stateful::BlockWidget;
 use tetris_matrix_ui::widget::stateless::{
     BackgroundWidget,
+    BlockQueueWidget,
     BoardWidget,
+    HoldBlockWidget,
     StatusWidget,
 };
 pub use time::*;
@@ -41,14 +43,17 @@ use crate::config::backend::{
 use crate::config::ui::{
     BG_COLOR,
     BLOCK_COLORS,
+    BLOCK_QUEUE_POS,
     BOARD_POS,
     BORDER_BITMAP,
+    CENTERED_BLOCK_BITMAPS,
     COLORS,
     CUBE_BMP,
     CUBE_S,
     DISPLAY_X,
     DISPLAY_Y,
     FILLED_BLOCK_BITMAPS,
+    HOLD_BLOCK_POS,
     STATUS_MODALS,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
@@ -66,16 +71,22 @@ fn main() {
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
 
     let bg_widget = BackgroundWidget::new(&BORDER_BITMAP);
-    let status_widget = StatusWidget::new(STATUS_MODALS);
+    let hold_block_widget =
+        HoldBlockWidget::new(HOLD_BLOCK_POS, &CENTERED_BLOCK_BITMAPS);
     let board_widget =
         BoardWidget::new(&CUBE_BMP, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
     let mut block_widget =
         BlockWidget::new(&FILLED_BLOCK_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
+    let block_queue_widget =
+        BlockQueueWidget::new(BLOCK_QUEUE_POS, &CENTERED_BLOCK_BITMAPS);
+    let status_widget = StatusWidget::new(STATUS_MODALS);
 
     let widgets = [
         Widget::Stateless(&bg_widget),
+        Widget::Stateless(&hold_block_widget),
         Widget::Stateless(&board_widget),
         Widget::Stateful(&mut block_widget),
+        Widget::Stateless(&block_queue_widget),
         Widget::Stateless(&status_widget),
     ];
 

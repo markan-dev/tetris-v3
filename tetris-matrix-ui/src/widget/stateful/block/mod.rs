@@ -15,20 +15,18 @@ use tetris_core::ui::ColorId;
 
 use crate::widget::stateful::StatefulWidget;
 
-pub struct BlockWidget<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize> {
-    bitmaps: &'a FilledBlockBitmaps<CUBE_BMP_S, BLOCK_C>,
+pub struct BlockWidget<'a, const BMP_S: usize, const BMP_C: usize> {
+    bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     board_pos: Vec2I,
     cube_size: i16,
     bg: ColorId,
     cache: Option<(Block, i16)>,
 }
 
-impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
-    BlockWidget<'a, BLOCK_C, CUBE_BMP_S>
-{
+impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
     #[must_use]
     pub const fn new(
-        bitmaps: &'a FilledBlockBitmaps<CUBE_BMP_S, BLOCK_C>,
+        bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
         board_pos: Vec2I,
         cube_size: usize,
         bg: ColorId,
@@ -42,10 +40,7 @@ impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
         }
     }
 
-    fn block_bitmap(
-        &self,
-        state: &Block,
-    ) -> PositionedBitmapView<'a, CUBE_BMP_S> {
+    fn block_bitmap(&self, state: &Block) -> PositionedBitmapView<'a, BMP_S> {
         let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
         let PositionedBitmap { bitmap, position } =
             self.bitmaps.get(state.id, state.rotation);
@@ -63,7 +58,7 @@ impl<
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-    const CUBE_BMP_S: usize,
+    const BMP_S: usize,
 >
     StatefulWidget<
         BOARD_X,
@@ -73,7 +68,7 @@ impl<
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
-    > for BlockWidget<'_, BLOCK_C, CUBE_BMP_S>
+    > for BlockWidget<'_, BMP_S, BLOCK_C>
 {
     fn should_render(&self, events: &EnumSet<GameEvent>) -> bool {
         !events.is_disjoint(

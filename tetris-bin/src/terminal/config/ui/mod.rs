@@ -1,4 +1,7 @@
-use tetris_backend::core::features::bitmap::block::FilledBlockBitmaps;
+use tetris_backend::core::features::bitmap::block::{
+    CenteredBlockBitmaps,
+    FilledBlockBitmaps,
+};
 use tetris_backend::core::features::bitmap::font::{FONT_3_5, FONT_5_7};
 use tetris_backend::core::features::bitmap::options::{
     Alignment,
@@ -13,9 +16,6 @@ use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::crossterm::style::Color;
 
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
-
-pub const DISPLAY_X: usize = 64;
-pub const DISPLAY_Y: usize = 64;
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -39,16 +39,31 @@ pub const BLOCK_COLORS: [ColorId; BLOCK_C] = [
     ColorId(7),
 ];
 
+pub const DISPLAY_X: usize = 64;
+pub const DISPLAY_Y: usize = 64;
+
 pub const BOARD_POS: Vec2I = Vec2I::new(17, 0);
+pub const HOLD_BLOCK_POS: Vec2I = Vec2I::new(1, 1);
+pub const BLOCK_QUEUE_POS: Vec2I = Vec2I::new(48, 1);
+
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: ColorId = ColorId::BLACK;
+
+const HOLD_BLOCK_BMP_X: usize = 15;
+const HOLD_BLOCK_BMP_Y: usize = 10;
 
 pub const CUBE_BMP: Bitmap<CUBE_S> =
     Bitmap::new().filled(FillType::Cover(ColorId::BLACK));
 
 pub const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
     FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_BMP);
+
+pub const CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
+    HOLD_BLOCK_BMP_X,
+    HOLD_BLOCK_BMP_Y,
+    BLOCK_C,
+> = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
 const BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
     font: &FONT_3_5,
@@ -57,6 +72,7 @@ const BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
 };
 
 pub const BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .filled(FillType::Cover(ColorId(0)))
     .with_rect(
         Location::At(Vec2I::new(0, 0)),
         Vec2U::new(1, 64),

@@ -1,9 +1,13 @@
 mod background;
+mod block_queue;
 mod board;
+mod hold_block;
 mod status;
 
 pub use background::*;
+pub use block_queue::*;
 pub use board::*;
+pub use hold_block::*;
 pub use status::*;
 use tetris_core::enumset::EnumSet;
 use tetris_core::features::bitmap::DisplayBuf;
