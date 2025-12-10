@@ -94,7 +94,7 @@ impl<
             config,
             cp,
             state,
-            events: EnumSet::new(),
+            events: EnumSet::all(),
         }
     }
 
@@ -355,7 +355,6 @@ impl<
 
     fn play(&mut self) {
         self.set_status(GameStatus::Active);
-        self.events = EnumSet::all();
         self.state.hard_drop_distance = self.max_drop_distance();
     }
 
