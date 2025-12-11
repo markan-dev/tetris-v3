@@ -51,9 +51,11 @@ impl<
             end_after,
             counter: 0,
             state: GameState::new(
+                [[None; _]; _],
                 Block::default(),
                 [BlockId::default(); _],
                 1,
+                0,
                 Duration::ZERO,
             ),
         }

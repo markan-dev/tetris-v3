@@ -23,7 +23,7 @@ pub struct GameState<
     pub hold_block: Option<BlockId>,
     pub board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
     pub block: Block,
-    pub hard_drop_distance: i16,
+    pub drop_distance: i16,
     pub block_queue: [BlockId; BLOCK_QUEUE_L],
     pub score: u64,
     pub level: u64,
@@ -44,9 +44,11 @@ impl<
 {
     #[must_use]
     pub fn new(
+        board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
         block: Block,
         block_queue: [BlockId; BLOCK_QUEUE_L],
         level: u64,
+        drop_distance: i16,
         tick_duration: Duration,
     ) -> Self {
         Self {
@@ -54,9 +56,9 @@ impl<
             hold_block: None,
             level,
             score: 0,
-            board: [[None; _]; _],
+            board,
             block,
-            hard_drop_distance: 0,
+            drop_distance,
             block_queue,
             lines: 0,
             can_hold: true,

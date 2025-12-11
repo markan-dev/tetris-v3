@@ -11,9 +11,37 @@ use tetris_core::constants::ROTATION_C;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::block::{Block, BlockId};
 use tetris_core::game::state::{GameState, GameStatus};
-use tetris_core::game::{Game, GameEvent, GameOptions, ScoredAction};
+use tetris_core::game::{Board, Game, GameEvent, GameOptions, ScoredAction};
 use tetris_core::math::Vec2I;
 use tetris_core::utils::{self, Translate};
+
+#[must_use]
+fn block_points<const BLOCK_CUBE_C: usize, const BLOCK_C: usize>(
+    config: &GameConfig<BLOCK_CUBE_C, BLOCK_C>,
+    block: &Block,
+) -> [Vec2I; BLOCK_CUBE_C] {
+    let points = config.block_points.get(block.id, block.rotation);
+    points.translated(block.position)
+}
+
+#[must_use]
+fn drop_distance<
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+>(
+    board: &dyn Board<BOARD_X, BOARD_Y, BLOCK_CUBE_C>,
+    buf: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
+    points: [Vec2I; BLOCK_CUBE_C],
+) -> i16 {
+    let mut points = points.translated(Vec2I::DOWN);
+    let mut distance = 0;
+    while board.points_valid(buf, &points) {
+        distance += 1;
+        points = points.translated(Vec2I::DOWN);
+    }
+    distance
+}
 
 pub struct GameImpl<
     'a,
@@ -85,11 +113,20 @@ impl<
         let position = config.initial_block_pos;
         let block = Block::new(id, position, 0);
 
+        let board_buf = [[None; _]; _];
         let block_queue = utils::from_fn(|| cp.block_bag.next());
         let level = options.initial_level;
+        let points = block_points(config, &block);
+        let drop_distance = drop_distance(cp.board, &board_buf, points);
         let tick_duration = cp.tick_duration_computer.compute(level);
-        let state = GameState::new(block, block_queue, level, tick_duration);
-
+        let state = GameState::new(
+            board_buf,
+            block,
+            block_queue,
+            level,
+            drop_distance,
+            tick_duration,
+        );
         Self {
             config,
             cp,
@@ -116,7 +153,13 @@ impl<
             self.set_status(GameStatus::Ended);
         }
         self.state.block = Block::new(id, position, 0);
-        self.state.hard_drop_distance = self.max_drop_distance();
+        self.refresh_drop_distance();
+    }
+
+    fn refresh_drop_distance(&mut self) {
+        let points = block_points(self.config, &self.state.block);
+        self.state.drop_distance =
+            drop_distance(self.cp.board, &self.state.board, points);
     }
 
     #[allow(clippy::unused_self)]
@@ -137,7 +180,7 @@ impl<
     fn set_rotation(&mut self, rotation: usize) {
         self.events.insert(GameEvent::Rotated);
         self.state.block.rotation = rotation;
-        self.state.hard_drop_distance = self.max_drop_distance();
+        self.refresh_drop_distance();
     }
 
     fn set_hold_block(&mut self, id: BlockId) -> Option<BlockId> {
@@ -195,18 +238,12 @@ impl<
     }
 
     #[must_use]
-    fn block_points(&self, block: &Block) -> [Vec2I; BLOCK_CUBE_C] {
-        let points = self.config.block_points.get(block.id, block.rotation);
-        points.translated(block.position)
-    }
-
-    #[must_use]
     fn can_move_by(&self, by: Vec2I) -> bool {
         let moved_block = Block {
             position: self.state.block.position + by,
             ..self.state.block
         };
-        let points = self.block_points(&moved_block);
+        let points = block_points(self.config, &moved_block);
         self.cp.board.points_valid(&self.state.board, &points)
     }
 
@@ -216,20 +253,8 @@ impl<
             rotation: new_rotation,
             ..self.state.block
         };
-        let points = self.block_points(&rotated_block);
+        let points = block_points(self.config, &rotated_block);
         self.cp.board.points_valid(&self.state.board, &points)
-    }
-
-    #[must_use]
-    fn max_drop_distance(&self) -> i16 {
-        let block = &self.state.block;
-        let mut points = self.block_points(block).translated(Vec2I::DOWN);
-        let mut distance = 0;
-        while self.cp.board.points_valid(&self.state.board, &points) {
-            distance += 1;
-            points = points.translated(Vec2I::DOWN);
-        }
-        distance
     }
 
     fn scored_actions_for_lines(&self) -> ScoredActions<MAX_SCORED_ACTION_C> {
@@ -245,7 +270,7 @@ impl<
 
     fn place_block(&mut self) {
         let block = &self.state.block;
-        let points = self.block_points(block);
+        let points = block_points(self.config, block);
         let buf = &mut self.state.board;
         self.state.line_indices = self.cp.board.insert(buf, points, block.id);
         let line_count = self.state.line_indices.len();
@@ -263,7 +288,7 @@ impl<
         let can_drop = self.can_move_by(Vec2I::DOWN);
         if can_drop {
             self.state.block.position += Vec2I::DOWN;
-            self.state.hard_drop_distance -= 1;
+            self.state.drop_distance -= 1;
         } else {
             self.place_block();
         }
@@ -308,7 +333,7 @@ impl<
         if self.can_move_by(shift_vec) {
             self.events.insert(GameEvent::Moved);
             self.state.block.position += shift_vec;
-            self.state.hard_drop_distance = self.max_drop_distance();
+            self.refresh_drop_distance();
         }
     }
 
@@ -321,13 +346,13 @@ impl<
 
     fn hard_drop(&mut self, lock: bool) {
         self.events.insert(GameEvent::HardDropped);
-        let distance = self.state.hard_drop_distance;
+        let distance = self.state.drop_distance;
         self.state.block.position += Vec2I::new(0, distance);
         let should_place = distance == 0 || lock;
         if should_place {
             self.place_block();
         } else {
-            self.state.hard_drop_distance = 0;
+            self.state.drop_distance = 0;
         }
         let scored_action = ScoredAction::HardDrop(distance as u8);
         self.set_points(utils::vec([scored_action]), should_place);
@@ -355,7 +380,6 @@ impl<
 
     fn play(&mut self) {
         self.set_status(GameStatus::Active);
-        self.state.hard_drop_distance = self.max_drop_distance();
     }
 
     fn pause(&mut self) {
@@ -423,10 +447,7 @@ mod tests {
         initial_block_pos: Vec2I::new(2, 1),
     };
 
-    fn with_game(
-        setup: impl FnOnce(&mut TestGame),
-        action: impl FnOnce(&mut TestGame),
-    ) {
+    fn with_game(action: impl FnOnce(&mut TestGame)) {
         let initial_level = 1;
         let options = GameOptions { initial_level };
 
@@ -444,36 +465,31 @@ mod tests {
         };
 
         let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
-        setup(&mut game);
-        game.play();
+        let _ = game.read_events();
         action(&mut game);
     }
 
     #[test]
     fn test_new() {
-        with_game(
-            |_| {},
-            |game| {
-                let expected = GameState {
-                    status: GameStatus::Active,
-                    hold_block: None,
-                    board: [[None; _]; _],
-                    block: Block::new(BlockId(0), Vec2I::new(2, 1), 0),
-                    hard_drop_distance: 4,
-                    block_queue: [BlockId(1), BlockId(2), BlockId(3)],
-                    score: 0,
-                    level: 1,
-                    lines: 0,
-                    can_hold: true,
-                    timer: TickTimer::new(Duration::from_millis(1)),
-                    line_indices: ArrayVec::new(),
-                    points: ArrayVec::new(),
-                };
+        with_game(|game| {
+            let expected = GameState {
+                status: GameStatus::Initialized,
+                hold_block: None,
+                board: [[None; _]; _],
+                block: Block::new(BlockId(0), Vec2I::new(2, 1), 0),
+                drop_distance: 4,
+                block_queue: [BlockId(1), BlockId(2), BlockId(3)],
+                score: 0,
+                level: 1,
+                lines: 0,
+                can_hold: true,
+                timer: TickTimer::new(Duration::from_millis(1)),
+                line_indices: ArrayVec::new(),
+                points: ArrayVec::new(),
+            };
 
-                assert_eq!(game.state, expected);
-                assert_eq!(game.read_events(), EnumSet::all());
-            },
-        );
+            assert_eq!(game.state, expected);
+        });
     }
 
     #[test_case(
@@ -488,7 +504,7 @@ mod tests {
         |game| game.play(),
         (
             GameStatus::Active,
-            EnumSet::all()
+            EnumSet::only(GameEvent::StatusChanged)
         );
         "play"
     )]
@@ -512,14 +528,12 @@ mod tests {
         action: impl Fn(&mut TestGame),
         expected: (GameStatus, EnumSet<GameEvent>),
     ) {
-        with_game(
-            |game| {
-                action(game);
-                assert_eq!(game.state.status, expected.0);
-                assert_eq!(game.read_events(), expected.1);
-            },
-            |_| {},
-        );
+        with_game(|game| {
+            action(game);
+
+            assert_eq!(game.state.status, expected.0);
+            assert_eq!(game.read_events(), expected.1);
+        });
     }
 
     #[test_case(
@@ -548,16 +562,12 @@ mod tests {
         "right_invalid"
     )]
     fn test_move_by(by: i16, expected: (Vec2I, EnumSet<GameEvent>)) {
-        with_game(
-            |_| {},
-            |game| {
-                let _ = game.read_events();
+        with_game(|game| {
+            game.move_x(by);
 
-                game.move_x(by);
-                assert_eq!(game.state.block.position, expected.0);
-                assert_eq!(game.read_events(), expected.1);
-            },
-        );
+            assert_eq!(game.state.block.position, expected.0);
+            assert_eq!(game.read_events(), expected.1);
+        });
     }
 
     #[test_case(
@@ -670,19 +680,14 @@ mod tests {
         by: i16,
         expected: (usize, EnumSet<GameEvent>),
     ) {
-        with_game(
-            |game| {
-                game.state.block.position = position;
-                game.state.block.rotation = rotation;
-            },
-            |game| {
-                let _ = game.read_events();
+        with_game(|game| {
+            game.state.block.position = position;
+            game.state.block.rotation = rotation;
+            game.rotate(by);
 
-                game.rotate(by);
-                assert_eq!(game.state.block.rotation, expected.0);
-                assert_eq!(game.read_events(), expected.1);
-            },
-        );
+            assert_eq!(game.state.block.rotation, expected.0);
+            assert_eq!(game.read_events(), expected.1);
+        });
     }
 
     #[test_case(
@@ -698,7 +703,7 @@ mod tests {
         (
             BlockId(1),
             Vec2I::new(2, 1),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -722,7 +727,7 @@ mod tests {
         (
             BlockId(1),
             Vec2I::new(2, 1),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -746,7 +751,7 @@ mod tests {
         (
             BlockId(1),
             Vec2I::new(2, 0),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -795,7 +800,7 @@ mod tests {
         (
             BlockId(0),
             Vec2I::new(2, 5),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -817,7 +822,7 @@ mod tests {
         (
             BlockId(0),
             Vec2I::new(2, 2),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -839,7 +844,7 @@ mod tests {
         (
             BlockId(1),
             Vec2I::new(2, 0),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -889,22 +894,20 @@ mod tests {
             EnumSet<GameEvent>,
         ),
     ) {
-        with_game(
-            |game| game.state.board = *board,
-            |game| {
-                let _ = game.read_events();
+        with_game(|game| {
+            game.state.board = *board;
+            game.refresh_drop_distance();
+            game.hard_drop(lock);
 
-                game.hard_drop(lock);
-                assert_eq!(game.state.block.id, expected.0);
-                assert_eq!(game.state.block.position, expected.1);
-                assert_eq!(game.state.status, expected.2);
-                assert_eq!(game.state.level, expected.3);
-                assert_eq!(game.state.score, expected.4);
-                assert_eq!(game.state.lines, expected.5);
-                assert_eq!(&game.state.points, expected.6);
-                assert_eq!(game.read_events(), expected.7);
-            },
-        );
+            assert_eq!(game.state.block.id, expected.0);
+            assert_eq!(game.state.block.position, expected.1);
+            assert_eq!(game.state.status, expected.2);
+            assert_eq!(game.state.level, expected.3);
+            assert_eq!(game.state.score, expected.4);
+            assert_eq!(game.state.lines, expected.5);
+            assert_eq!(&game.state.points, expected.6);
+            assert_eq!(game.read_events(), expected.7);
+        });
     }
 
     #[test_case(
@@ -919,7 +922,7 @@ mod tests {
         (
             BlockId(0),
             Vec2I::new(2, 2),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -940,7 +943,7 @@ mod tests {
         (
             BlockId(1),
             Vec2I::new(2, 0),
-            GameStatus::Active,
+            GameStatus::Initialized,
             1,
             1,
             0,
@@ -988,51 +991,45 @@ mod tests {
             EnumSet<GameEvent>,
         ),
     ) {
-        with_game(
-            |game| game.state.board = *board,
-            |game| {
-                let _ = game.read_events();
+        with_game(|game| {
+            game.state.board = *board;
+            game.refresh_drop_distance();
+            game.soft_drop();
 
-                game.soft_drop();
-                assert_eq!(game.state.block.id, expected.0);
-                assert_eq!(game.state.block.position, expected.1);
-                assert_eq!(game.state.status, expected.2);
-                assert_eq!(game.state.level, expected.3);
-                assert_eq!(game.state.score, expected.4);
-                assert_eq!(game.state.lines, expected.5);
-                assert_eq!(&game.state.points, expected.6);
-                assert_eq!(game.read_events(), expected.7);
-            },
-        );
+            assert_eq!(game.state.block.id, expected.0);
+            assert_eq!(game.state.block.position, expected.1);
+            assert_eq!(game.state.status, expected.2);
+            assert_eq!(game.state.level, expected.3);
+            assert_eq!(game.state.score, expected.4);
+            assert_eq!(game.state.lines, expected.5);
+            assert_eq!(&game.state.points, expected.6);
+            assert_eq!(game.read_events(), expected.7);
+        });
     }
 
     #[test]
     fn test_hold() {
-        with_game(
-            |_| {},
-            |game| {
-                let _ = game.read_events();
-                let hold_events = GameEvent::Held | GameEvent::GeneratedBlock;
+        with_game(|game| {
+            let hold_events = GameEvent::Held | GameEvent::GeneratedBlock;
 
-                game.hold();
-                assert_eq!(game.state.block.id, BlockId(1));
-                assert_eq!(game.state.hold_block, Some(BlockId(0)));
-                assert_eq!(game.read_events(), hold_events);
+            game.hold();
+            assert_eq!(game.state.block.id, BlockId(1));
+            assert_eq!(game.state.hold_block, Some(BlockId(0)));
+            assert_eq!(game.read_events(), hold_events);
 
-                game.hold();
-                assert_eq!(game.state.block.id, BlockId(1));
-                assert_eq!(game.state.hold_block, Some(BlockId(0)));
-                assert_eq!(game.read_events(), EnumSet::new());
+            game.hold();
+            assert_eq!(game.state.block.id, BlockId(1));
+            assert_eq!(game.state.hold_block, Some(BlockId(0)));
+            assert_eq!(game.read_events(), EnumSet::new());
 
-                game.hard_drop(true);
-                let _ = game.read_events();
+            game.hard_drop(true);
+            let _ = game.read_events();
 
-                game.hold();
-                assert_eq!(game.state.block.id, BlockId(0));
-                assert_eq!(game.state.hold_block, Some(BlockId(2)));
-                assert_eq!(game.read_events(), hold_events);
-            },
-        );
+            game.hold();
+            assert_eq!(game.state.block.id, BlockId(0));
+            assert_eq!(game.state.hold_block, Some(BlockId(2)));
+            assert_eq!(game.read_events(), hold_events);
+        });
     }
 
     #[test_case(
@@ -1040,7 +1037,7 @@ mod tests {
         (
             BlockId(0),
             Vec2I::new(2, 1),
-            GameStatus::Active,
+            GameStatus::Initialized,
             EnumSet::new()
         );
         "delta_0ms"
@@ -1050,7 +1047,7 @@ mod tests {
         (
             BlockId(0),
             Vec2I::new(2, 2),
-            GameStatus::Active,
+            GameStatus::Initialized,
             EnumSet::only(GameEvent::SoftDropped)
         );
         "delta_1ms"
@@ -1071,17 +1068,13 @@ mod tests {
         delta: Duration,
         expected: (BlockId, Vec2I, GameStatus, EnumSet<GameEvent>),
     ) {
-        with_game(
-            |_| {},
-            |game| {
-                let _ = game.read_events();
-                game.process(delta);
+        with_game(|game| {
+            game.process(delta);
 
-                assert_eq!(game.state.block.id, expected.0);
-                assert_eq!(game.state.block.position, expected.1);
-                assert_eq!(game.state.status, expected.2);
-                assert_eq!(game.read_events(), expected.3);
-            },
-        );
+            assert_eq!(game.state.block.id, expected.0);
+            assert_eq!(game.state.block.position, expected.1);
+            assert_eq!(game.state.status, expected.2);
+            assert_eq!(game.read_events(), expected.3);
+        });
     }
 }

@@ -95,7 +95,7 @@ impl<
         _delta: Duration,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        if let Some((prev_block, hard_drop_distance)) = self.cache.take() {
+        if let Some((prev_block, drop_distance)) = self.cache.take() {
             let PositionedBitmapView { bitmap, position } =
                 self.block_bitmap(&prev_block);
             if !events
@@ -107,7 +107,7 @@ impl<
             if events.contains(GameEvent::HardDropped)
                 && !events.contains(GameEvent::LinesChanged)
             {
-                let ghost_offset = hard_drop_distance * self.cube_size;
+                let ghost_offset = drop_distance * self.cube_size;
                 let ghost_pos = position + Vec2I::new(0, ghost_offset);
                 buf.draw(bitmap, ghost_pos);
             }
@@ -116,6 +116,6 @@ impl<
         let PositionedBitmapView { bitmap, position } =
             self.block_bitmap(cur_block);
         buf.draw(bitmap, position);
-        self.cache = Some((cur_block.clone(), state.hard_drop_distance));
+        self.cache = Some((cur_block.clone(), state.drop_distance));
     }
 }
