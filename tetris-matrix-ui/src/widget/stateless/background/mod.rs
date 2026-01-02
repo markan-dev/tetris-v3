@@ -22,8 +22,8 @@ impl<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize>
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
@@ -31,8 +31,8 @@ impl<
     StatelessWidget<
         BOARD_X,
         BOARD_Y,
-        BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
@@ -50,8 +50,8 @@ impl<
         _state: &GameState<
             BOARD_X,
             BOARD_Y,
-            BLOCK_QUEUE_L,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,

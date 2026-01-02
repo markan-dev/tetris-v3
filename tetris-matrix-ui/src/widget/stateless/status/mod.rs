@@ -4,16 +4,16 @@ use tetris_core::game::state::{GameState, GameStatus};
 
 use crate::widget::stateless::StatelessWidget;
 
-pub struct StatusWidget<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize> {
-    modals: fn(GameStatus) -> &'a Bitmap<DISPLAY_X, DISPLAY_Y>,
+pub struct StatusWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
+    modals: fn(GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y>,
 }
 
-impl<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize>
-    StatusWidget<'a, DISPLAY_X, DISPLAY_Y>
+impl<const DISPLAY_X: usize, const DISPLAY_Y: usize>
+    StatusWidget<DISPLAY_X, DISPLAY_Y>
 {
     #[must_use]
     pub const fn new(
-        modals: fn(GameStatus) -> &'a Bitmap<DISPLAY_X, DISPLAY_Y>,
+        modals: fn(GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) -> Self {
         Self { modals }
     }
@@ -22,8 +22,8 @@ impl<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize>
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
@@ -31,12 +31,12 @@ impl<
     StatelessWidget<
         BOARD_X,
         BOARD_Y,
-        BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
-    > for StatusWidget<'_, DISPLAY_X, DISPLAY_Y>
+    > for StatusWidget<DISPLAY_X, DISPLAY_Y>
 {
     fn should_render(
         &self,
@@ -50,13 +50,13 @@ impl<
         state: &GameState<
             BOARD_X,
             BOARD_Y,
-            BLOCK_QUEUE_L,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
         let bitmap = (self.modals)(state.status);
-        buf.draw(bitmap, bitmap.content_pos().as_vec2i());
+        buf.draw(&bitmap, bitmap.content_pos().as_vec2i());
     }
 }

@@ -1,74 +1,92 @@
 use core::time::Duration;
 
 use tetris_core::enumset::EnumSet;
-use tetris_core::features::bitmap::block::FilledBlockBitmaps;
-use tetris_core::features::bitmap::{
-    DisplayBuf,
-    PositionedBitmap,
-    PositionedBitmapView,
-};
+use tetris_core::features::bitmap::DisplayBuf;
 use tetris_core::game::GameEvent;
-use tetris_core::game::block::Block;
+use tetris_core::game::block::{Block, BlockPoints};
 use tetris_core::game::state::GameState;
-use tetris_core::math::Vec2I;
+use tetris_core::math::{RectI, Vec2I, Vec2U};
 use tetris_core::ui::ColorId;
 
 use crate::widget::stateful::StatefulWidget;
 
-pub struct BlockWidget<'a, const BMP_S: usize, const BMP_C: usize> {
-    bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
+pub struct BlockWidget<
+    'a,
+    const CUBE_C: usize,
+    const BLOCK_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+> {
+    block_points: &'a BlockPoints<CUBE_C, BLOCK_C>,
+    block_colors: &'a [ColorId; BLOCK_C],
     board_pos: Vec2I,
-    cube_size: i16,
+    cube_size: usize,
     bg: ColorId,
     cache: Option<(Block, i16)>,
 }
 
-impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
+impl<
+    'a,
+    const CUBE_C: usize,
+    const BLOCK_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+> BlockWidget<'a, CUBE_C, BLOCK_C, DISPLAY_X, DISPLAY_Y>
+{
     #[must_use]
     pub const fn new(
-        bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
+        block_points: &'a BlockPoints<CUBE_C, BLOCK_C>,
+        block_colors: &'a [ColorId; BLOCK_C],
         board_pos: Vec2I,
         cube_size: usize,
         bg: ColorId,
     ) -> Self {
         Self {
-            bitmaps,
+            block_points,
+            block_colors,
             board_pos,
-            cube_size: cube_size as i16,
+            cube_size,
             bg,
             cache: None,
         }
     }
 
-    fn block_bitmap(&self, state: &Block) -> PositionedBitmapView<'a, BMP_S> {
-        let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
-        let PositionedBitmap { bitmap, position } =
-            self.bitmaps.get(state.id, state.rotation);
-        let block_pos = bitmap_pos + *position;
-        PositionedBitmapView::new(bitmap, block_pos)
+    fn draw_block(
+        &self,
+        block: &Block,
+        color: ColorId,
+        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+    ) {
+        let block_pos =
+            self.board_pos + block.position.scaled(self.cube_size as i16);
+        let points = self.block_points.get(block.id, block.rotation);
+        for point in points {
+            let cube_pos = block_pos + point.scaled(self.cube_size as i16);
+            let cube = RectI::new(cube_pos, Vec2U::from_scalar(self.cube_size));
+            buf.draw_rect(cube, color);
+        }
     }
 }
 
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-    const BMP_S: usize,
 >
     StatefulWidget<
         BOARD_X,
         BOARD_Y,
-        BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
-    > for BlockWidget<'_, BMP_S, BLOCK_C>
+    > for BlockWidget<'_, BLOCK_CUBE_C, BLOCK_C, DISPLAY_X, DISPLAY_Y>
 {
     fn should_render(&self, events: &EnumSet<GameEvent>) -> bool {
         !events.is_disjoint(
@@ -87,35 +105,31 @@ impl<
         state: &GameState<
             BOARD_X,
             BOARD_Y,
-            BLOCK_QUEUE_L,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
         events: &EnumSet<GameEvent>,
         _delta: Duration,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        if let Some((prev_block, drop_distance)) = self.cache.take() {
-            let PositionedBitmapView { bitmap, position } =
-                self.block_bitmap(&prev_block);
+        if let Some((prev, drop_distance)) = self.cache.take() {
             if !events
                 .is_superset(GameEvent::SoftDropped | GameEvent::GeneratedBlock)
             {
-                let colored = bitmap.cloned().colored(self.bg);
-                buf.draw(&colored, position);
+                self.draw_block(&prev, self.bg, buf);
             }
             if events.contains(GameEvent::HardDropped)
                 && !events.contains(GameEvent::LinesChanged)
             {
-                let ghost_offset = drop_distance * self.cube_size;
-                let ghost_pos = position + Vec2I::new(0, ghost_offset);
-                buf.draw(bitmap, ghost_pos);
+                let position = prev.position + Vec2I::new(0, drop_distance);
+                let placed = Block { position, ..prev };
+                let prev_color = self.block_colors[prev.id.0];
+                self.draw_block(&placed, prev_color, buf);
             }
         }
-        let cur_block = &state.block;
-        let PositionedBitmapView { bitmap, position } =
-            self.block_bitmap(cur_block);
-        buf.draw(bitmap, position);
-        self.cache = Some((cur_block.clone(), state.drop_distance));
+        let color = self.block_colors[state.block.id.0];
+        self.draw_block(&state.block, color, buf);
+        self.cache = Some((state.block.clone(), state.drop_distance));
     }
 }

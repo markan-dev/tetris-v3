@@ -1,7 +1,3 @@
-use tetris_backend::core::features::bitmap::block::{
-    CenteredBlockBitmaps,
-    FilledBlockBitmaps,
-};
 use tetris_backend::core::features::bitmap::font::{FONT_3_5, FONT_5_7};
 use tetris_backend::core::features::bitmap::options::{
     Alignment,
@@ -15,7 +11,7 @@ use tetris_backend::core::math::{Vec2I, Vec2U};
 use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::crossterm::style::Color;
 
-use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
+use crate::config::backend::BLOCK_C;
 
 pub const COLORS: [Color; 9] = [
     Color::Black,
@@ -47,23 +43,9 @@ pub const HOLD_BLOCK_POS: Vec2I = Vec2I::new(1, 1);
 pub const BLOCK_QUEUE_POS: Vec2I = Vec2I::new(48, 1);
 
 pub const CUBE_S: usize = 3;
-pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: ColorId = ColorId::BLACK;
 
-const HOLD_BLOCK_BMP_X: usize = 15;
-const HOLD_BLOCK_BMP_Y: usize = 10;
-
-pub const CUBE_BMP: Bitmap<CUBE_S> =
-    Bitmap::new().filled(FillType::Cover(ColorId::BLACK));
-
-pub const FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
-    FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_BMP);
-
-pub const CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
-    HOLD_BLOCK_BMP_X,
-    HOLD_BLOCK_BMP_Y,
-    BLOCK_C,
-> = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
+pub const BLOCK_DISPLAY_SIZE: Vec2U = Vec2U::new(15, 10);
 
 const BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
     font: &FONT_3_5,
@@ -142,50 +124,43 @@ const MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
     color: ColorId(3),
 };
 
-const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .with_rect(
-        Location::Align(Alignment::Center),
-        Vec2U::new(55, 11),
-        ColorId::BLACK,
-    )
-    .with_text(
-        Location::Align(Alignment::Center),
-        "TETRIS V3",
-        &MODAL_FONT_STYLE,
-    )
-    .with_border(BorderWidth::All(1), ColorId(8));
-
-const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .with_rect(
-        Location::Align(Alignment::Center),
-        Vec2U::new(41, 11),
-        ColorId::BLACK,
-    )
-    .with_text(
-        Location::Align(Alignment::Center),
-        "PAUSED",
-        &MODAL_FONT_STYLE,
-    )
-    .with_border(BorderWidth::All(1), ColorId(8));
-
-const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .with_rect(
-        Location::Align(Alignment::Center),
-        Vec2U::new(57, 11),
-        ColorId::BLACK,
-    )
-    .with_text(
-        Location::Align(Alignment::Center),
-        "GAME OVER",
-        &MODAL_FONT_STYLE,
-    )
-    .with_border(BorderWidth::All(1), ColorId(8));
-
-pub const STATUS_MODALS: fn(
-    GameStatus,
-) -> &'static Bitmap<DISPLAY_X, DISPLAY_Y> = |status| match status {
-    GameStatus::Initialized => &INITIALIZED_MODAL,
-    GameStatus::Active => &Bitmap::EMPTY,
-    GameStatus::Paused => &PAUSED_MODAL,
-    GameStatus::Ended => &ENDED_MODAL,
-};
+pub const STATUS_MODALS: fn(GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y> =
+    |status| match status {
+        GameStatus::Initialized => Bitmap::new()
+            .with_rect(
+                Location::Align(Alignment::Center),
+                Vec2U::new(55, 11),
+                ColorId::BLACK,
+            )
+            .with_text(
+                Location::Align(Alignment::Center),
+                "TETRIS V3",
+                &MODAL_FONT_STYLE,
+            )
+            .with_border(BorderWidth::All(1), ColorId(8)),
+        GameStatus::Active => Bitmap::EMPTY,
+        GameStatus::Paused => Bitmap::new()
+            .with_rect(
+                Location::Align(Alignment::Center),
+                Vec2U::new(41, 11),
+                ColorId::BLACK,
+            )
+            .with_text(
+                Location::Align(Alignment::Center),
+                "PAUSED",
+                &MODAL_FONT_STYLE,
+            )
+            .with_border(BorderWidth::All(1), ColorId(8)),
+        GameStatus::Ended => Bitmap::new()
+            .with_rect(
+                Location::Align(Alignment::Center),
+                Vec2U::new(57, 11),
+                ColorId::BLACK,
+            )
+            .with_text(
+                Location::Align(Alignment::Center),
+                "GAME OVER",
+                &MODAL_FONT_STYLE,
+            )
+            .with_border(BorderWidth::All(1), ColorId(8)),
+    };

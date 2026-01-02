@@ -10,8 +10,8 @@ pub struct App<
     'a,
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
 > {
     time: &'a mut dyn Time,
@@ -19,21 +19,21 @@ pub struct App<
     game: &'a mut dyn Game<
         BOARD_X,
         BOARD_Y,
-        BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
         MAX_POINTS_C,
     >,
-    ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
+    ui: &'a mut dyn Ui<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
 }
 
 impl<
     'a,
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
-> App<'a, BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+> App<'a, BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
 {
     #[must_use]
     pub fn new(
@@ -42,15 +42,15 @@ impl<
         game: &'a mut dyn Game<
             BOARD_X,
             BOARD_Y,
-            BLOCK_QUEUE_L,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
         ui: &'a mut dyn Ui<
             BOARD_X,
             BOARD_Y,
-            BLOCK_QUEUE_L,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
     ) -> Self {
@@ -87,8 +87,8 @@ impl<
         game: &mut dyn Game<
             BOARD_X,
             BOARD_Y,
-            BLOCK_QUEUE_L,
             BLOCK_CUBE_C,
+            BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
         status: GameStatus,

@@ -8,7 +8,6 @@ pub use font_style::*;
 pub use positioned::*;
 pub use positioned_view::*;
 
-pub mod block;
 pub mod digits;
 pub mod font;
 pub mod options;

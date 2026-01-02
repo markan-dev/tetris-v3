@@ -15,8 +15,8 @@ use crate::game::{Game, GameEvent};
 pub struct GameMock<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
     const MAX_METHOD_NAME_C: usize,
 > {
@@ -24,7 +24,7 @@ pub struct GameMock<
     end_after: Option<u16>,
     counter: u16,
     state:
-        GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>,
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
 }
 
 impl<
@@ -73,23 +73,23 @@ impl<
 impl<
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
     const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
     const MAX_METHOD_NAME_C: usize,
-> Game<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+> Game<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
     for GameMock<
         BOARD_X,
         BOARD_Y,
-        BLOCK_QUEUE_L,
         BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
         MAX_POINTS_C,
         MAX_METHOD_NAME_C,
     >
 {
     fn state(
         &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_QUEUE_L, BLOCK_CUBE_C, MAX_POINTS_C>
+    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
     {
         &self.state
     }

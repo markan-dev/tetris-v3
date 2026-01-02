@@ -31,6 +31,7 @@ pub use time::*;
 use crate::config::backend::{
     BLOCK_C,
     BLOCK_CUBE_C,
+    BLOCK_POINTS,
     BLOCK_QUEUE_L,
     BOARD_X,
     BOARD_Y,
@@ -46,13 +47,10 @@ use crate::config::ui::{
     BLOCK_QUEUE_POS,
     BOARD_POS,
     BORDER_BITMAP,
-    CENTERED_BLOCK_BITMAPS,
     COLORS,
-    CUBE_BMP,
     CUBE_S,
     DISPLAY_X,
     DISPLAY_Y,
-    FILLED_BLOCK_BITMAPS,
     HOLD_BLOCK_POS,
     STATUS_MODALS,
 };
@@ -72,13 +70,18 @@ fn main() {
 
     let bg_widget = BackgroundWidget::new(&BORDER_BITMAP);
     let hold_block_widget =
-        HoldBlockWidget::new(HOLD_BLOCK_POS, &CENTERED_BLOCK_BITMAPS);
+        HoldBlockWidget::new(&BLOCK_POINTS, &BLOCK_COLORS, HOLD_BLOCK_POS);
     let board_widget =
-        BoardWidget::new(&CUBE_BMP, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
-    let mut block_widget =
-        BlockWidget::new(&FILLED_BLOCK_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
+        BoardWidget::new(CUBE_S, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
+    let mut block_widget = BlockWidget::new(
+        &BLOCK_POINTS,
+        &BLOCK_COLORS,
+        BOARD_POS,
+        CUBE_S,
+        BG_COLOR,
+    );
     let block_queue_widget =
-        BlockQueueWidget::new(BLOCK_QUEUE_POS, &CENTERED_BLOCK_BITMAPS);
+        BlockQueueWidget::new(&BLOCK_POINTS, &BLOCK_COLORS, BLOCK_QUEUE_POS);
     let status_widget = StatusWidget::new(STATUS_MODALS);
 
     let widgets = [
@@ -107,8 +110,8 @@ fn main() {
     let mut game: GameImpl<
         BOARD_X,
         BOARD_Y,
-        BLOCK_C,
         BLOCK_CUBE_C,
+        BLOCK_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
