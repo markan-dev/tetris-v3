@@ -1,30 +1,25 @@
 use tetris_core::features::bitmap::DisplayBuf;
 use tetris_core::game::GameEvent;
-use tetris_core::game::block::BlockPoints;
 use tetris_core::game::state::GameState;
 use tetris_core::math::Vec2I;
-use tetris_core::ui::ColorId;
 
+use crate::widget::block_renderer::BlockRenderer;
 use crate::widget::stateless::StatelessWidget;
 
-pub struct BlockQueueWidget<'a, const CUBE_C: usize, const BLOCK_C: usize> {
-    block_points: &'a BlockPoints<CUBE_C, BLOCK_C>,
-    block_colors: &'a [ColorId; BLOCK_C],
+pub struct BlockQueueWidget<'a, const BMP_X: usize, const BMP_Y: usize> {
+    block_renderer: &'a dyn BlockRenderer<BMP_X, BMP_Y>,
     position: Vec2I,
 }
 
-impl<'a, const CUBE_C: usize, const BLOCK_C: usize>
-    BlockQueueWidget<'a, CUBE_C, BLOCK_C>
+impl<'a, const BMP_X: usize, const BMP_Y: usize>
+    BlockQueueWidget<'a, BMP_X, BMP_Y>
 {
-    #[must_use]
-    pub const fn new(
-        block_points: &'a BlockPoints<CUBE_C, BLOCK_C>,
-        block_colors: &'a [ColorId; BLOCK_C],
+    pub fn new(
+        block_renderer: &'a dyn BlockRenderer<BMP_X, BMP_Y>,
         position: Vec2I,
     ) -> Self {
         Self {
-            block_points,
-            block_colors,
+            block_renderer,
             position,
         }
     }
@@ -35,10 +30,11 @@ impl<
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
-    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
+    const BMP_X: usize,
+    const BMP_Y: usize,
 >
     StatelessWidget<
         BOARD_X,
@@ -48,7 +44,7 @@ impl<
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
-    > for BlockQueueWidget<'_, BLOCK_CUBE_C, BLOCK_C>
+    > for BlockQueueWidget<'_, BMP_X, BMP_Y>
 {
     fn should_render(
         &self,
@@ -67,8 +63,13 @@ impl<
             BLOCK_QUEUE_L,
             MAX_POINTS_C,
         >,
-        _buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        for _id in state.block_queue {}
+        let mut position = self.position;
+        for id in state.block_queue {
+            let bitmap = self.block_renderer.render(id);
+            buf.draw(&bitmap, position);
+            position.y += BMP_Y as i16;
+        }
     }
 }

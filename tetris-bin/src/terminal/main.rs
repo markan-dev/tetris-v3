@@ -18,6 +18,7 @@ use tetris_backend::{
 };
 use tetris_matrix_ui::MatrixUiImpl;
 use tetris_matrix_ui::widget::Widget;
+use tetris_matrix_ui::widget::block_renderer::CenteredBlockRendererImpl;
 use tetris_matrix_ui::widget::stateful::BlockWidget;
 use tetris_matrix_ui::widget::stateless::{
     BackgroundWidget,
@@ -43,6 +44,8 @@ use crate::config::backend::{
 };
 use crate::config::ui::{
     BG_COLOR,
+    BLOCK_BMP_X,
+    BLOCK_BMP_Y,
     BLOCK_COLORS,
     BLOCK_QUEUE_POS,
     BOARD_POS,
@@ -69,8 +72,16 @@ fn main() {
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
 
     let bg_widget = BackgroundWidget::new(&BORDER_BITMAP);
-    let hold_block_widget =
-        HoldBlockWidget::new(&BLOCK_POINTS, &BLOCK_COLORS, HOLD_BLOCK_POS);
+    let block_renderer = CenteredBlockRendererImpl::new(
+        &BLOCK_POINTS,
+        &BLOCK_COLORS,
+        CUBE_S,
+        BG_COLOR,
+    );
+    let hold_block_widget = HoldBlockWidget::<BLOCK_BMP_X, BLOCK_BMP_Y>::new(
+        &block_renderer,
+        HOLD_BLOCK_POS,
+    );
     let board_widget =
         BoardWidget::new(CUBE_S, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
     let mut block_widget = BlockWidget::new(
@@ -80,8 +91,10 @@ fn main() {
         CUBE_S,
         BG_COLOR,
     );
-    let block_queue_widget =
-        BlockQueueWidget::new(&BLOCK_POINTS, &BLOCK_COLORS, BLOCK_QUEUE_POS);
+    let block_queue_widget = BlockQueueWidget::<BLOCK_BMP_X, BLOCK_BMP_Y>::new(
+        &block_renderer,
+        BLOCK_QUEUE_POS,
+    );
     let status_widget = StatusWidget::new(STATUS_MODALS);
 
     let widgets = [

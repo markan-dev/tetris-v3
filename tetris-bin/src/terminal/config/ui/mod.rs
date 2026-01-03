@@ -45,7 +45,8 @@ pub const BLOCK_QUEUE_POS: Vec2I = Vec2I::new(48, 1);
 pub const CUBE_S: usize = 3;
 pub const BG_COLOR: ColorId = ColorId::BLACK;
 
-pub const BLOCK_DISPLAY_SIZE: Vec2U = Vec2U::new(15, 10);
+pub const BLOCK_BMP_X: usize = 15;
+pub const BLOCK_BMP_Y: usize = 10;
 
 const BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
     font: &FONT_3_5,
