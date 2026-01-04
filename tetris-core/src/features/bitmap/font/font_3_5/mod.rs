@@ -1,7 +1,7 @@
 use crate::bitmap;
 use crate::features::bitmap::font::Font;
 
-pub const FONT_3_5: Font<3, 5, 5> = Font::new([
+pub static FONT_3_5: Font<3, 5, 5> = Font::new([
     (
         'L',
         bitmap!(

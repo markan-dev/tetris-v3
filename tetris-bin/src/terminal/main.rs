@@ -7,7 +7,7 @@ pub use matrix_display::*;
 pub mod event_emitter;
 use tetris_backend::core::App;
 use tetris_backend::core::game::GameOptions;
-use tetris_backend::game::{GameComponents, GameImpl};
+use tetris_backend::game::{GameComponents, GameConfig, GameImpl};
 use tetris_backend::score_computer::ScoreComputerImpl;
 use tetris_backend::{
     BlockBagImpl,
@@ -36,11 +36,12 @@ use crate::config::backend::{
     BLOCK_QUEUE_L,
     BOARD_X,
     BOARD_Y,
-    EVENT_EMITTER_CONFIG,
-    GAME_CONFIG,
+    INITIAL_BLOCK_POSITION,
     MAX_POINTS_C,
     MAX_SCORED_ACTION_C,
+    POOL_DURATION,
     SCORE_COMPUTER_CONFIG,
+    key_events,
 };
 use crate::config::ui::{
     BG_COLOR,
@@ -55,9 +56,9 @@ use crate::config::ui::{
     DISPLAY_X,
     DISPLAY_Y,
     HOLD_BLOCK_POS,
-    STATUS_MODALS,
+    status_modals,
 };
-use crate::event_emitter::TerminalEventEmitterImpl;
+use crate::event_emitter::{EventEmitterConfig, TerminalEventEmitterImpl};
 use crate::{TerminalMatrixDisplayImpl, TerminalTimeImpl};
 
 fn main() {
@@ -66,7 +67,11 @@ fn main() {
     let mut rng = rand::rng();
     let mut time = TerminalTimeImpl::new();
 
-    let mut emitter = TerminalEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
+    let emitter_config = EventEmitterConfig {
+        key_events,
+        pool_duration: POOL_DURATION,
+    };
+    let mut emitter = TerminalEventEmitterImpl::new(emitter_config);
 
     let mut display =
         TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
@@ -95,7 +100,7 @@ fn main() {
         &block_renderer,
         BLOCK_QUEUE_POS,
     );
-    let status_widget = StatusWidget::new(STATUS_MODALS);
+    let status_widget = StatusWidget::new(status_modals);
 
     let widgets = [
         Widget::Stateless(&bg_widget),
@@ -119,7 +124,10 @@ fn main() {
         score_computer: &mut score_computer,
         tick_duration_computer: &TickDurationComputerImpl,
     };
-
+    let config = GameConfig {
+        block_points: &BLOCK_POINTS,
+        initial_block_pos: INITIAL_BLOCK_POSITION,
+    };
     let mut game: GameImpl<
         BOARD_X,
         BOARD_Y,
@@ -128,7 +136,7 @@ fn main() {
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
-    > = GameImpl::new(&GAME_CONFIG, &options, components);
+    > = GameImpl::new(config, &options, components);
 
     let mut app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
 

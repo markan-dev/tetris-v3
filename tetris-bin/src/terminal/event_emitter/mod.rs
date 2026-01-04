@@ -15,8 +15,8 @@ use tetris_matrix_ui::crossterm::terminal::{
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct TerminalEventEmitterImpl<'a> {
-    config: &'a EventEmitterConfig,
+pub struct TerminalEventEmitterImpl {
+    config: EventEmitterConfig,
 }
 
 #[derive(Error, Debug)]
@@ -25,9 +25,9 @@ enum TerminalEventEmitterError {
     Io(#[from] io::Error),
 }
 
-impl<'a> TerminalEventEmitterImpl<'a> {
+impl TerminalEventEmitterImpl {
     #[must_use]
-    pub fn new(config: &'a EventEmitterConfig) -> Self {
+    pub fn new(config: EventEmitterConfig) -> Self {
         enable_raw_mode()
             .map_err(TerminalEventEmitterError::Io)
             .unwrap();
@@ -53,7 +53,7 @@ impl<'a> TerminalEventEmitterImpl<'a> {
     }
 }
 
-impl Drop for TerminalEventEmitterImpl<'_> {
+impl Drop for TerminalEventEmitterImpl {
     fn drop(&mut self) {
         disable_raw_mode()
             .map_err(TerminalEventEmitterError::Io)
@@ -61,7 +61,7 @@ impl Drop for TerminalEventEmitterImpl<'_> {
     }
 }
 
-impl EventEmitter for TerminalEventEmitterImpl<'_> {
+impl EventEmitter for TerminalEventEmitterImpl {
     fn read(&mut self) -> Option<InputEvent> {
         event::poll(self.config.pool_duration)
             .map_err(TerminalEventEmitterError::Io)

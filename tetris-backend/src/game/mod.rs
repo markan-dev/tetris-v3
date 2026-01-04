@@ -17,7 +17,7 @@ use tetris_core::utils::{self, Translate};
 
 #[must_use]
 fn block_points<const BLOCK_CUBE_C: usize, const BLOCK_C: usize>(
-    config: &GameConfig<BLOCK_CUBE_C, BLOCK_C>,
+    config: &GameConfig<'_, BLOCK_CUBE_C, BLOCK_C>,
     block: &Block,
 ) -> [Vec2I; BLOCK_CUBE_C] {
     let points = config.block_points.get(block.id, block.rotation);
@@ -54,7 +54,7 @@ pub struct GameImpl<
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 > {
-    config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
+    config: GameConfig<'a, BLOCK_CUBE_C, BLOCK_C>,
     cp: GameComponents<
         'b,
         BOARD_X,
@@ -97,7 +97,7 @@ impl<
 {
     #[must_use]
     pub fn new(
-        config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
+        config: GameConfig<'a, BLOCK_CUBE_C, BLOCK_C>,
         options: &GameOptions,
         cp: GameComponents<
             'b,
@@ -116,7 +116,7 @@ impl<
         let board_buf = [[None; _]; _];
         let block_queue = utils::from_fn(|| cp.block_bag.next());
         let level = options.initial_level;
-        let points = block_points(config, &block);
+        let points = block_points(&config, &block);
         let drop_distance = drop_distance(cp.board, &board_buf, points);
         let tick_duration = cp.tick_duration_computer.compute(level);
         let state = GameState::new(
@@ -157,7 +157,7 @@ impl<
     }
 
     fn refresh_drop_distance(&mut self) {
-        let points = block_points(self.config, &self.state.block);
+        let points = block_points(&self.config, &self.state.block);
         self.state.drop_distance =
             drop_distance(self.cp.board, &self.state.board, points);
     }
@@ -243,7 +243,7 @@ impl<
             position: self.state.block.position + by,
             ..self.state.block
         };
-        let points = block_points(self.config, &moved_block);
+        let points = block_points(&self.config, &moved_block);
         self.cp.board.points_valid(&self.state.board, &points)
     }
 
@@ -253,7 +253,7 @@ impl<
             rotation: new_rotation,
             ..self.state.block
         };
-        let points = block_points(self.config, &rotated_block);
+        let points = block_points(&self.config, &rotated_block);
         self.cp.board.points_valid(&self.state.board, &points)
     }
 
@@ -270,7 +270,7 @@ impl<
 
     fn place_block(&mut self) {
         let block = &self.state.block;
-        let points = block_points(self.config, block);
+        let points = block_points(&self.config, block);
         let buf = &mut self.state.board;
         self.state.line_indices = self.cp.board.insert(buf, points, block.id);
         let line_count = self.state.line_indices.len();
@@ -442,11 +442,6 @@ mod tests {
         MAX_POINTS_C,
     >;
 
-    const GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
-        block_points: BlockPoints::new(&[SHAPE; _]),
-        initial_block_pos: Vec2I::new(2, 1),
-    };
-
     fn with_game(action: impl FnOnce(&mut TestGame)) {
         let initial_level = 1;
         let options = GameOptions { initial_level };
@@ -463,8 +458,11 @@ mod tests {
             score_computer: &mut score_computer,
             tick_duration_computer: &TickDurationComputerMock,
         };
-
-        let mut game = GameImpl::new(&GAME_CONFIG, &options, components);
+        let config = GameConfig {
+            block_points: &BlockPoints::new(&[SHAPE; _]),
+            initial_block_pos: Vec2I::new(2, 1),
+        };
+        let mut game = GameImpl::new(config, &options, components);
         let _ = game.read_events();
         action(&mut game);
     }

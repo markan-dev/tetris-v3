@@ -13,7 +13,7 @@ use tetris_matrix_ui::crossterm::style::Color;
 
 use crate::config::backend::BLOCK_C;
 
-pub const COLORS: [Color; 9] = [
+pub static COLORS: [Color; 9] = [
     Color::Black,
     Color::Cyan,
     Color::Yellow,
@@ -25,7 +25,7 @@ pub const COLORS: [Color; 9] = [
     Color::White,
 ];
 
-pub const BLOCK_COLORS: [ColorId; BLOCK_C] = [
+pub static BLOCK_COLORS: [ColorId; BLOCK_C] = [
     ColorId(1),
     ColorId(2),
     ColorId(3),
@@ -48,13 +48,13 @@ pub const BG_COLOR: ColorId = ColorId::BLACK;
 pub const BLOCK_BMP_X: usize = 15;
 pub const BLOCK_BMP_Y: usize = 10;
 
-const BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
+static BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
     font: &FONT_3_5,
     letter_spacing: 1,
     color: ColorId(3),
 };
 
-pub const BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .filled(FillType::Cover(ColorId(0)))
     .with_rect(
         Location::At(Vec2I::new(0, 0)),
@@ -119,14 +119,14 @@ pub const BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_text(Location::At(Vec2I::new(50, 34)), "SCO", &BG_FONT_STYLE)
     .with_text(Location::At(Vec2I::new(3, 14)), "LVL", &BG_FONT_STYLE);
 
-const MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
+static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
     font: &FONT_5_7,
     letter_spacing: 1,
     color: ColorId(3),
 };
 
-pub const STATUS_MODALS: fn(GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y> =
-    |status| match status {
+pub fn status_modals(status: GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y> {
+    match status {
         GameStatus::Initialized => Bitmap::new()
             .with_rect(
                 Location::Align(Alignment::Center),
@@ -164,4 +164,5 @@ pub const STATUS_MODALS: fn(GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y> =
                 &MODAL_FONT_STYLE,
             )
             .with_border(BorderWidth::All(1), ColorId(8)),
-    };
+    }
+}
