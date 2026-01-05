@@ -3,7 +3,6 @@ use crate::widget::stateless::StatelessWidget;
 
 pub mod stateful;
 pub mod stateless;
-pub mod block_renderer;
 
 pub enum Widget<
     'a,

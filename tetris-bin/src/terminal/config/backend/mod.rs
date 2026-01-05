@@ -12,6 +12,8 @@ use tetris_backend::score_computer::{
 };
 use tetris_matrix_ui::crossterm::event::KeyCode;
 
+use crate::event_emitter::EventEmitterConfig;
+
 pub const BOARD_X: usize = 10;
 pub const BOARD_Y: usize = 21;
 pub const BLOCK_QUEUE_L: usize = 3;
@@ -21,9 +23,10 @@ pub const MAX_SCORED_ACTION_C: usize = 4;
 pub const MAX_POINTS_C: usize = 5;
 
 pub const INITIAL_BLOCK_POSITION: Vec2I = Vec2I::new(4, 2);
-pub const POOL_DURATION: Duration = Duration::from_millis(8);
 
-pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
+const POOL_DURATION: Duration = Duration::from_millis(8);
+
+const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
     Some(match key_code {
         KeyCode::Char('h') => InputEvent::Move(-1),
         KeyCode::Char('j') => InputEvent::SoftDrop,
@@ -39,6 +42,11 @@ pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
         _ => return None,
     })
 }
+
+pub static EVENT_EMITTER_CONFIG: EventEmitterConfig = EventEmitterConfig {
+    key_events,
+    pool_duration: POOL_DURATION,
+};
 
 static BLOCK_SHAPES: [BlockShape<BLOCK_CUBE_C>; BLOCK_C] = [
     BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2I::RIGHT),

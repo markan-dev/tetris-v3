@@ -17,7 +17,7 @@ use tetris_core::utils::{self, Translate};
 
 #[must_use]
 fn block_points<const BLOCK_CUBE_C: usize, const BLOCK_C: usize>(
-    config: &GameConfig<'_, BLOCK_CUBE_C, BLOCK_C>,
+    config: &GameConfig<BLOCK_CUBE_C, BLOCK_C>,
     block: &Block,
 ) -> [Vec2I; BLOCK_CUBE_C] {
     let points = config.block_points.get(block.id, block.rotation);
@@ -48,8 +48,8 @@ pub struct GameImpl<
     'b,
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
     const BLOCK_C: usize,
+    const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
@@ -77,8 +77,8 @@ impl<
     'b,
     const BOARD_X: usize,
     const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
     const BLOCK_C: usize,
+    const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
@@ -88,8 +88,8 @@ impl<
         'b,
         BOARD_X,
         BOARD_Y,
-        BLOCK_CUBE_C,
         BLOCK_C,
+        BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
@@ -310,8 +310,8 @@ impl<
         '_,
         BOARD_X,
         BOARD_Y,
-        BLOCK_CUBE_C,
         BLOCK_C,
+        BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
@@ -422,10 +422,10 @@ mod tests {
     const BOARD_X: usize = 6;
     const BOARD_Y: usize = 6;
     const BLOCK_CUBE_C: usize = 2;
-    const BLOCK_C: usize = 7;
     const MAX_POINTS_C: usize = 4;
     const MAX_SCORED_ACTION_C: usize = 4;
     const BLOCK_QUEUE_L: usize = 3;
+    const BLOCK_C: usize = 7;
     const POINTS: [Vec2I; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new(POINTS, Vec2I::ZERO);
@@ -435,8 +435,8 @@ mod tests {
         'b,
         BOARD_X,
         BOARD_Y,
-        BLOCK_CUBE_C,
         BLOCK_C,
+        BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_SCORED_ACTION_C,
         MAX_POINTS_C,
@@ -458,6 +458,7 @@ mod tests {
             score_computer: &mut score_computer,
             tick_duration_computer: &TickDurationComputerMock,
         };
+
         let config = GameConfig {
             block_points: &BlockPoints::new(&[SHAPE; _]),
             initial_block_pos: Vec2I::new(2, 1),
