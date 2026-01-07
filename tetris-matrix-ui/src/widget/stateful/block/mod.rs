@@ -1,12 +1,11 @@
 use core::time::Duration;
 
 use tetris_core::enumset::EnumSet;
-use tetris_core::features::bitmap::block::FilledBlockBitmaps;
-use tetris_core::features::bitmap::{
-    DisplayBuf,
+use tetris_core::features::ui::bitmap::{
     PositionedBitmap,
     PositionedBitmapView,
 };
+use tetris_core::features::ui::{DisplayBuf, FilledBlockBitmaps};
 use tetris_core::game::GameEvent;
 use tetris_core::game::block::Block;
 use tetris_core::game::state::GameState;

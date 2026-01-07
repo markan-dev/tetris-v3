@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! bitmap {
     ( $( [$( $id:tt )+] )* ) => {
-        $crate::features::bitmap::Bitmap::from_buf(
+        $crate::features::ui::bitmap::Bitmap::from_buf(
             [$(
                 [$(
                     bitmap!($id)
@@ -21,7 +21,7 @@ macro_rules! bitmap {
 mod tests {
     use pretty_assertions::assert_eq;
 
-    use crate::features::bitmap::Bitmap;
+    use crate::features::ui::bitmap::Bitmap;
     use crate::ui::ColorId;
 
     #[test]

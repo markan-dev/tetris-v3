@@ -6,23 +6,10 @@ path = "src/terminal/main.rs"
 name = "esp32"
 path = "src/esp32/main.rs"
 
-[package]
-name = "tetris-bin"
-description = "Tetris game for 64x64 LED Matrix"
-version = "0.1.0"
-default-run = "esp32"
-edition.workspace = true
-authors.workspace = true
-repository.workspace = true
-readme.workspace = true
-license.workspace = true
-keywords.workspace = true
-categories.workspace = true
-
 [dependencies]
+rand = {workspace = true, default-features = true}
 tetris-backend.path = "../tetris-backend"
 tetris-matrix-ui.path = "../tetris-matrix-ui"
-rand = { workspace = true, default-features = true }
 thiserror.workspace = true
 
 [dev-dependencies]
@@ -31,3 +18,16 @@ test-case.workspace = true
 
 [lints]
 workspace = true
+
+[package]
+name = "tetris-bin"
+description = "Tetris game for 64x64 LED Matrix"
+version = "0.1.0"
+default-run = "esp32"
+authors.workspace = true
+categories.workspace = true
+edition.workspace = true
+keywords.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true

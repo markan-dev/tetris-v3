@@ -1,4 +1,5 @@
-use tetris_core::features::bitmap::{Bitmap, DisplayBuf};
+use tetris_core::features::ui::DisplayBuf;
+use tetris_core::features::ui::bitmap::Bitmap;
 use tetris_core::game::GameEvent;
 use tetris_core::game::state::{GameState, GameStatus};
 

@@ -28,6 +28,7 @@ use tetris_matrix_ui::widget::stateless::{
 };
 pub use time::*;
 
+use crate::TerminalTimeImpl;
 use crate::config::backend::{
     BLOCK_C,
     BLOCK_CUBE_C,
@@ -48,6 +49,7 @@ use crate::config::ui::{
     BOARD_POS,
     BORDER_BITMAP,
     CENTERED_BLOCK_BITMAPS,
+    COLOR_C,
     COLORS,
     CUBE_BMP,
     CUBE_S,
@@ -58,7 +60,6 @@ use crate::config::ui::{
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
-use crate::{TerminalMatrixDisplayImpl, TerminalTimeImpl};
 
 fn main() {
     let mut time = TerminalTimeImpl::new();
@@ -121,7 +122,9 @@ fn main() {
     ];
 
     let mut display =
-        TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new(&COLORS);
+        TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y, COLOR_C>::new(
+            &COLORS,
+        );
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 

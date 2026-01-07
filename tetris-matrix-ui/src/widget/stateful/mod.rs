@@ -4,7 +4,7 @@ use core::time::Duration;
 
 pub use block::*;
 use tetris_core::enumset::EnumSet;
-use tetris_core::features::bitmap::DisplayBuf;
+use tetris_core::features::ui::DisplayBuf;
 use tetris_core::game::GameEvent;
 use tetris_core::game::state::GameState;
 

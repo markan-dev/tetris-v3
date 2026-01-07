@@ -1,3 +1,6 @@
+mod colors;
+
+pub use colors::*;
 use tetris_backend::core::ui::ColorId;
 #[rustfmt::skip]
 #[cfg(not(debug_assertions))]
@@ -8,41 +11,42 @@ use std::io::{self, Write, stdout};
 use tetris_backend::core::math::Vec2U;
 use tetris_matrix_ui::MatrixDisplay;
 use tetris_matrix_ui::crossterm::cursor::{Hide, MoveTo};
-use tetris_matrix_ui::crossterm::style::{Color, StyledContent, Stylize};
+use tetris_matrix_ui::crossterm::style::{StyledContent, Stylize};
 use tetris_matrix_ui::crossterm::terminal::{self, Clear, ClearType};
 use tetris_matrix_ui::crossterm::{Command, ExecutableCommand};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct TerminalMatrixDisplayImpl<'a, const X: usize, const Y: usize> {
-    colors: &'a [Color],
+pub struct TerminalMatrixDisplayImpl<
+    'a,
+    const X: usize,
+    const Y: usize,
+    const COLOR_C: usize,
+> {
+    colors: &'a Colors<COLOR_C>,
 }
 
 #[derive(Error, Debug)]
 enum TerminalMatrixDisplayError {
     #[error(transparent)]
     Io(#[from] io::Error),
-    #[error("Color with id {0:?} not found")]
-    ColorNotFound(ColorId),
 }
 
-impl<'a, const X: usize, const Y: usize> TerminalMatrixDisplayImpl<'a, X, Y> {
+impl<'a, const X: usize, const Y: usize, const COLOR_C: usize>
+    TerminalMatrixDisplayImpl<'a, X, Y, COLOR_C>
+{
     const PIXEL: &'static str = "●";
     const PIXEL_X: usize = 2;
 
     #[must_use]
-    pub fn new(colors: &'a [Color]) -> Self {
+    pub fn new(colors: &'a Colors<COLOR_C>) -> Self {
         execute(Clear(ClearType::All));
         execute(Hide);
         Self { colors }
     }
 
     fn colored_pixel(&self, id: ColorId) -> StyledContent<&str> {
-        self.colors
-            .get(id.0 as usize)
-            .map(|c| Self::PIXEL.with(*c))
-            .ok_or(TerminalMatrixDisplayError::ColorNotFound(id))
-            .unwrap()
+        Self::PIXEL.with(self.colors.get(id))
     }
 
     #[must_use]
@@ -61,8 +65,8 @@ impl<'a, const X: usize, const Y: usize> TerminalMatrixDisplayImpl<'a, X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
-    for TerminalMatrixDisplayImpl<'_, X, Y>
+impl<const X: usize, const Y: usize, const COLOR_C: usize> MatrixDisplay<X, Y>
+    for TerminalMatrixDisplayImpl<'_, X, Y, COLOR_C>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         let centered_pos = Self::center_pos();

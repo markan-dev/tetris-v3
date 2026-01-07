@@ -1,4 +1,4 @@
-#[cfg(any(feature = "bitmap", test))]
-pub mod bitmap;
+#[cfg(any(feature = "ui", test))]
+pub mod ui;
 
 mod macros;

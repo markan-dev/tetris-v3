@@ -1,5 +1,4 @@
-use tetris_core::features::bitmap::DisplayBuf;
-use tetris_core::features::bitmap::block::CenteredBlockBitmaps;
+use tetris_core::features::ui::{CenteredBlockBitmaps, DisplayBuf};
 use tetris_core::game::GameEvent;
 use tetris_core::game::state::GameState;
 use tetris_core::math::Vec2I;

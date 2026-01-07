@@ -1,46 +1,28 @@
-use tetris_backend::core::features::bitmap::block::{
-    CenteredBlockBitmaps,
-    FilledBlockBitmaps,
-};
-use tetris_backend::core::features::bitmap::font::{FONT_3_5, FONT_5_7};
-use tetris_backend::core::features::bitmap::options::{
+use tetris_backend::core::features::ui::bitmap::Bitmap;
+use tetris_backend::core::features::ui::bitmap::options::{
     Alignment,
     BorderWidth,
     FillType,
     Location,
 };
-use tetris_backend::core::features::bitmap::{Bitmap, FontStyle};
+use tetris_backend::core::features::ui::font::{FONT_3_5, FONT_5_7};
+use tetris_backend::core::features::ui::{
+    BlockColors,
+    CenteredBlockBitmaps,
+    FilledBlockBitmaps,
+    FontStyle,
+};
 use tetris_backend::core::game::state::GameStatus;
 use tetris_backend::core::math::{Vec2I, Vec2U};
 use tetris_backend::core::ui::ColorId;
 use tetris_matrix_ui::crossterm::style::Color;
 
+use crate::Colors;
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
-
-pub static COLORS: [Color; 9] = [
-    Color::Black,
-    Color::Cyan,
-    Color::Yellow,
-    Color::Red,
-    Color::Green,
-    Color::Magenta,
-    Color::DarkBlue,
-    Color::DarkYellow,
-    Color::White,
-];
-
-pub static BLOCK_COLORS: [ColorId; BLOCK_C] = [
-    ColorId(1),
-    ColorId(2),
-    ColorId(3),
-    ColorId(4),
-    ColorId(5),
-    ColorId(6),
-    ColorId(7),
-];
 
 pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
+pub const COLOR_C: usize = 9;
 
 pub const BOARD_POS: Vec2I = Vec2I::new(17, 0);
 pub const HOLD_BLOCK_POS: Vec2I = Vec2I::new(1, 1);
@@ -52,6 +34,28 @@ pub const BG_COLOR: ColorId = ColorId::BLACK;
 
 const HOLD_BLOCK_BMP_X: usize = 15;
 const HOLD_BLOCK_BMP_Y: usize = 10;
+
+pub static COLORS: Colors<COLOR_C> = Colors::new([
+    Color::Black,
+    Color::Cyan,
+    Color::Yellow,
+    Color::Red,
+    Color::Green,
+    Color::Magenta,
+    Color::DarkBlue,
+    Color::DarkYellow,
+    Color::White,
+]);
+
+pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
+    ColorId(1),
+    ColorId(2),
+    ColorId(3),
+    ColorId(4),
+    ColorId(5),
+    ColorId(6),
+    ColorId(7),
+]);
 
 pub static CUBE_BMP: Bitmap<CUBE_S> =
     Bitmap::new().filled(FillType::Cover(ColorId::BLACK));

@@ -1,5 +1,6 @@
 use tetris_core::enumset::EnumSet;
-use tetris_core::features::bitmap::{Bitmap, DisplayBuf};
+use tetris_core::features::ui::bitmap::Bitmap;
+use tetris_core::features::ui::{BlockColors, DisplayBuf};
 use tetris_core::game::GameEvent;
 use tetris_core::game::block::BlockId;
 use tetris_core::game::state::GameState;
@@ -11,7 +12,7 @@ use crate::widget::stateless::StatelessWidget;
 pub struct BoardWidget<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize> {
     cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
     position: Vec2I,
-    block_colors: &'a [ColorId; BLOCK_C],
+    block_colors: &'a BlockColors<BLOCK_C>,
     bg: ColorId,
 }
 
@@ -22,7 +23,7 @@ impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
     pub const fn new(
         cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
         position: Vec2I,
-        block_colors: &'a [ColorId; BLOCK_C],
+        block_colors: &'a BlockColors<BLOCK_C>,
         bg: ColorId,
     ) -> Self {
         Self {
@@ -70,7 +71,7 @@ impl<
         >,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        let block_color = |id: BlockId| self.block_colors[id.0];
+        let block_color = |id: BlockId| self.block_colors.get(id);
 
         for (y, row) in state.board.iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {

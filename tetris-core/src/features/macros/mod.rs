@@ -1,4 +1,4 @@
-#[cfg(any(feature = "bitmap", test))]
+#[cfg(any(feature = "ui", test))]
 mod bitmap;
 mod board;
 mod points;
