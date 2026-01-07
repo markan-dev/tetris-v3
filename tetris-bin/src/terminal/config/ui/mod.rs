@@ -142,46 +142,52 @@ static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
     color: ColorId(3),
 };
 
-pub const fn status_modals(status: GameStatus) -> Bitmap<DISPLAY_X, DISPLAY_Y> {
+const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::Align(Alignment::Center),
+        Vec2U::new(55, 11),
+        ColorId::BLACK,
+    )
+    .with_text(
+        Location::Align(Alignment::Center),
+        "TETRIS V3",
+        &MODAL_FONT_STYLE,
+    )
+    .with_border(BorderWidth::All(1), ColorId(8));
+
+const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::Align(Alignment::Center),
+        Vec2U::new(41, 11),
+        ColorId::BLACK,
+    )
+    .with_text(
+        Location::Align(Alignment::Center),
+        "PAUSED",
+        &MODAL_FONT_STYLE,
+    )
+    .with_border(BorderWidth::All(1), ColorId(8));
+
+const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+    .with_rect(
+        Location::Align(Alignment::Center),
+        Vec2U::new(57, 11),
+        ColorId::BLACK,
+    )
+    .with_text(
+        Location::Align(Alignment::Center),
+        "GAME OVER",
+        &MODAL_FONT_STYLE,
+    )
+    .with_border(BorderWidth::All(1), ColorId(8));
+
+pub const fn status_modals(
+    status: GameStatus,
+) -> &'static Bitmap<DISPLAY_X, DISPLAY_Y> {
     match status {
-        GameStatus::Initialized => Bitmap::new()
-            .with_rect(
-                Location::Align(Alignment::Center),
-                Vec2U::new(55, 11),
-                ColorId::BLACK,
-            )
-            .with_text(
-                Location::Align(Alignment::Center),
-                "TETRIS V3",
-                &MODAL_FONT_STYLE,
-            )
-            .with_border(BorderWidth::All(1), ColorId(8)),
-
-        GameStatus::Active => Bitmap::EMPTY,
-        GameStatus::Paused => Bitmap::new()
-            .with_rect(
-                Location::Align(Alignment::Center),
-                Vec2U::new(41, 11),
-                ColorId::BLACK,
-            )
-            .with_text(
-                Location::Align(Alignment::Center),
-                "PAUSED",
-                &MODAL_FONT_STYLE,
-            )
-            .with_border(BorderWidth::All(1), ColorId(8)),
-
-        GameStatus::Ended => Bitmap::new()
-            .with_rect(
-                Location::Align(Alignment::Center),
-                Vec2U::new(57, 11),
-                ColorId::BLACK,
-            )
-            .with_text(
-                Location::Align(Alignment::Center),
-                "GAME OVER",
-                &MODAL_FONT_STYLE,
-            )
-            .with_border(BorderWidth::All(1), ColorId(8)),
+        GameStatus::Initialized => &INITIALIZED_MODAL,
+        GameStatus::Active => &Bitmap::EMPTY,
+        GameStatus::Paused => &PAUSED_MODAL,
+        GameStatus::Ended => &ENDED_MODAL,
     }
 }
