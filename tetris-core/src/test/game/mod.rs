@@ -7,9 +7,9 @@ use std::format;
 use enumset::EnumSet;
 
 use crate::arrayvec::ArrayVec;
+use crate::game::Game;
 use crate::game::block::{Block, BlockId};
-use crate::game::state::{GameState, GameStatus};
-use crate::game::{Game, GameEvent};
+use crate::game::state::{GameEvent, GameState, GameStatus};
 
 #[derive(Debug, Clone)]
 pub struct GameMock<

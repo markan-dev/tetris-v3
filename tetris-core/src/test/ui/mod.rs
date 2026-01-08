@@ -2,8 +2,7 @@ use core::time::Duration;
 
 use enumset::EnumSet;
 
-use crate::game::GameEvent;
-use crate::game::state::GameState;
+use crate::game::state::{GameEvent, GameState};
 use crate::ui::Ui;
 
 #[derive(Debug, Clone)]

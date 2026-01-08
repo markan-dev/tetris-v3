@@ -1,20 +1,20 @@
-use tetris_backend::core::features::ui::bitmap::Bitmap;
-use tetris_backend::core::features::ui::bitmap::options::{
+use tetris_backend::core::game::state::GameStatus;
+use tetris_backend::core::math::{Vec2I, Vec2U};
+use tetris_backend::core::ui::ColorId;
+use tetris_backend::core::ui::bitmap::Bitmap;
+use tetris_backend::core::ui::bitmap::options::{
     Alignment,
     BorderWidth,
     FillType,
     Location,
 };
-use tetris_backend::core::features::ui::font::{FONT_3_5, FONT_5_7};
-use tetris_backend::core::features::ui::{
+use tetris_backend::core::ui::block_bitmaps::{
     BlockColors,
     CenteredBlockBitmaps,
     FilledBlockBitmaps,
-    FontStyle,
 };
-use tetris_backend::core::game::state::GameStatus;
-use tetris_backend::core::math::{Vec2I, Vec2U};
-use tetris_backend::core::ui::ColorId;
+use tetris_backend::core::ui::font::FontStyle;
+use tetris_backend::core::ui::font::chars::{CHARS_3_5, CHARS_5_7};
 use tetris_matrix_ui::crossterm::style::Color;
 
 use crate::Colors;
@@ -70,7 +70,7 @@ pub static CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
 > = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
 static BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
-    font: &FONT_3_5,
+    chars: &CHARS_3_5,
     letter_spacing: 1,
     color: ColorId(3),
 };
@@ -141,7 +141,7 @@ pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_text(Location::At(Vec2I::new(3, 14)), "LVL", &BG_FONT_STYLE);
 
 static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
-    font: &FONT_5_7,
+    chars: &CHARS_5_7,
     letter_spacing: 1,
     color: ColorId(3),
 };

@@ -1,13 +1,11 @@
 use core::time::Duration;
 
 use tetris_core::enumset::EnumSet;
-use tetris_core::features::ui::DisplayBuf;
-use tetris_core::game::GameEvent;
-use tetris_core::game::state::GameState;
-use tetris_core::ui::Ui;
+use tetris_core::game::state::{GameEvent, GameState};
+use tetris_core::ui::{DisplayBuf, Ui};
 
 use crate::MatrixDisplay;
-use crate::widget::Widget;
+use crate::widgets::Widget;
 
 pub struct MatrixUiImpl<
     'a,

@@ -1,4 +1,4 @@
-use tetris_core::game::LevelComputer;
+use tetris_core::game::computers::LevelComputer;
 
 pub struct LevelComputerImpl {
     initial_level: u64,

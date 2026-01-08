@@ -17,9 +17,9 @@ use tetris_backend::{
     TickDurationComputerImpl,
 };
 use tetris_matrix_ui::MatrixUiImpl;
-use tetris_matrix_ui::widget::Widget;
-use tetris_matrix_ui::widget::stateful::BlockWidget;
-use tetris_matrix_ui::widget::stateless::{
+use tetris_matrix_ui::widgets::Widget;
+use tetris_matrix_ui::widgets::stateful::BlockWidget;
+use tetris_matrix_ui::widgets::stateless::{
     BackgroundWidget,
     BlockQueueWidget,
     BoardWidget,

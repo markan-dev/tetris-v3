@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use tetris_core::game::TickDurationComputer;
+use tetris_core::game::computers::TickDurationComputer;
 
 pub struct TickDurationComputerImpl;
 

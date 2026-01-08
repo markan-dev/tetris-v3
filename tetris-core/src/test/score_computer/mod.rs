@@ -2,8 +2,11 @@ use core::iter;
 
 use arrayvec::ArrayVec;
 
-use crate::game::ScoredAction;
-use crate::game::score_computer::{Points, ScoreComputer};
+use crate::game::computers::score_computer::{
+    Points,
+    ScoreComputer,
+    ScoredAction,
+};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerMock;

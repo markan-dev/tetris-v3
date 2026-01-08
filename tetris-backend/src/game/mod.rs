@@ -10,8 +10,9 @@ use tetris_core::arrayvec::ArrayVec;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::block::{Block, BlockId};
-use tetris_core::game::state::{GameState, GameStatus};
-use tetris_core::game::{Board, Game, GameEvent, GameOptions, ScoredAction};
+use tetris_core::game::computers::score_computer::ScoredAction;
+use tetris_core::game::state::{GameEvent, GameState, GameStatus};
+use tetris_core::game::{Board, Game, GameOptions};
 use tetris_core::math::Vec2I;
 use tetris_core::utils::{self, Translate};
 
@@ -405,7 +406,7 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
     use tetris_core::game::block::{BlockPoints, BlockShape};
-    use tetris_core::game::score_computer::Points;
+    use tetris_core::game::computers::score_computer::Points;
     use tetris_core::test::{
         BlockBagMock,
         LevelComputerMock,

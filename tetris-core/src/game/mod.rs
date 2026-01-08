@@ -1,24 +1,16 @@
 mod board;
-mod event;
-mod level_computer;
 mod options;
-mod scored_action;
-mod tick_duration_computer;
 
 use core::time::Duration;
 
 pub use board::*;
 use enumset::EnumSet;
-pub use event::*;
-pub use level_computer::*;
 pub use options::*;
-pub use scored_action::*;
-pub use tick_duration_computer::*;
 
-use crate::game::state::GameState;
+use crate::game::state::{GameEvent, GameState};
 
 pub mod block;
-pub mod score_computer;
+pub mod computers;
 pub mod state;
 
 pub trait Game<

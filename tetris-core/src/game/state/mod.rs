@@ -1,14 +1,16 @@
 use core::time::Duration;
 
+mod state_event;
 mod stats;
 mod status;
 
 use arrayvec::ArrayVec;
+pub use state_event::*;
 pub use stats::*;
 pub use status::*;
 
 use crate::game::block::{Block, BlockId};
-use crate::game::score_computer::Points;
+use crate::game::computers::score_computer::Points;
 use crate::time::TickTimer;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

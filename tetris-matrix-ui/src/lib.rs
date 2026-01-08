@@ -6,7 +6,7 @@ mod matrix_ui;
 pub use matrix_display::*;
 pub use matrix_ui::*;
 
-pub mod widget;
+pub mod widgets;
 
 pub extern crate crossterm;
 

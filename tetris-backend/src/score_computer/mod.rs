@@ -1,10 +1,19 @@
+mod back_to_back;
 mod config;
+mod level_multiplier;
+mod scored_action;
 
+pub use back_to_back::*;
 pub use config::*;
+pub use level_multiplier::*;
+pub use scored_action::*;
 use tetris_core::Cow;
 use tetris_core::arrayvec::ArrayVec;
-use tetris_core::game::ScoredAction;
-use tetris_core::game::score_computer::{Points, ScoreComputer};
+use tetris_core::game::computers::score_computer::{
+    Points,
+    ScoreComputer,
+    ScoredAction,
+};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerImpl<
@@ -198,7 +207,7 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::game::ScoredAction;
+    use tetris_core::game::computers::score_computer::Points;
     use tetris_core::utils;
 
     use super::*;

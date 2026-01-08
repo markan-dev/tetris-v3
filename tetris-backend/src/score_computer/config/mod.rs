@@ -1,6 +1,4 @@
-mod scored_action;
-
-pub use scored_action::*;
+use crate::score_computer::ScoredActionConfig;
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerConfig {

@@ -1,12 +1,18 @@
 mod color_id;
+mod display_buf;
+
+pub use color_id::*;
+pub use display_buf::*;
+
+pub mod bitmap;
+pub mod block_bitmaps;
+pub mod font;
 
 use core::time::Duration;
 
-pub use color_id::*;
 use enumset::EnumSet;
 
-use crate::game::GameEvent;
-use crate::game::state::GameState;
+use crate::game::state::{GameEvent, GameState};
 
 pub trait Ui<
     const BOARD_X: usize,
