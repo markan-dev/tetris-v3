@@ -35,7 +35,7 @@ impl<const N: usize> BlockBag for BlockBagImpl<'_, N> {
 mod tests {
     use pretty_assertions::assert_eq;
     use tetris_core::game::block::BlockId;
-    use tetris_core::test::RngMock;
+    use tetris_core::mocks::RngMock;
 
     use super::*;
 

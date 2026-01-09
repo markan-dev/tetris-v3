@@ -11,12 +11,13 @@ pub mod constants;
 pub mod event_emitter;
 pub mod game;
 pub mod math;
-pub mod test;
 pub mod time;
 pub mod utils;
 
-#[cfg(any(feature = "ui", test))]
+#[cfg(feature = "ui")]
 pub mod ui;
+
+pub mod mocks;
 
 pub extern crate arrayvec;
 pub extern crate enumset;

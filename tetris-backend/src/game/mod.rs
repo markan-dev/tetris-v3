@@ -407,7 +407,7 @@ mod tests {
     use test_case::test_case;
     use tetris_core::game::block::{BlockPoints, BlockShape};
     use tetris_core::game::computers::score_computer::Points;
-    use tetris_core::test::{
+    use tetris_core::mocks::{
         BlockBagMock,
         LevelComputerMock,
         ScoreComputerMock,

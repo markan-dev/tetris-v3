@@ -19,7 +19,7 @@ impl<const N: usize> BlockQueue<N> for BlockQueueImpl<N> {
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
-    use tetris_core::test::BlockBagMock;
+    use tetris_core::mocks::BlockBagMock;
     use tetris_core::utils;
 
     use super::*;

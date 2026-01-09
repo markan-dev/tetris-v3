@@ -126,7 +126,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::test::{EventEmitterMock, GameMock, TimeMock, UiMock};
+    use crate::mocks::{EventEmitterMock, GameMock, TimeMock, UiMock};
 
     #[test_case(
         [
