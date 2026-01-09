@@ -1,7 +1,6 @@
 # TODO
 
 - Refactor
-  - cube_bitmap: Bitmap -> cube_bitmap(color: ColorId)
   - const traits
   - GameState
   - saturating_add

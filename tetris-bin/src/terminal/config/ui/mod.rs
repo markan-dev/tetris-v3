@@ -57,8 +57,7 @@ pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
     ColorId(7),
 ]);
 
-pub static CUBE_BMP: Bitmap<CUBE_S> =
-    Bitmap::new().filled(FillType::Cover(ColorId::BLACK));
+pub static CUBE_BMP: Bitmap<CUBE_S> = Bitmap::new();
 
 pub static FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
     FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_BMP);

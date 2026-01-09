@@ -2,6 +2,7 @@ use crate::constants::ROTATION_C;
 use crate::game::block::{BlockId, BlockPoints};
 use crate::math::Vec2I;
 use crate::range_for;
+use crate::ui::bitmap::options::FillType;
 use crate::ui::bitmap::options::Location::At;
 use crate::ui::bitmap::utils::block_offset;
 use crate::ui::bitmap::{Bitmap, PositionedBitmap};
@@ -29,8 +30,8 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
             range_for!(rotation in 0..ROTATION_C => {
                 let points = block_points.get(BlockId(i), rotation);
                 let color = block_colors.get(BlockId(i));
-                let cube_bitmap = cube_bitmap.cloned().colored(color);
-                bitmaps[i][rotation] = Self::block_bitmap(points, &cube_bitmap);
+                let bitmap = cube_bitmap.cloned().filled(FillType::Fill(color));
+                bitmaps[i][rotation] = Self::block_bitmap(points, &bitmap);
             });
         });
         Self { bitmaps }

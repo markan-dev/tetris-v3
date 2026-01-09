@@ -3,6 +3,7 @@ use tetris_core::game::block::BlockId;
 use tetris_core::game::state::{GameEvent, GameState};
 use tetris_core::math::{Vec2I, Vec2U};
 use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::options::FillType;
 use tetris_core::ui::block_bitmaps::BlockColors;
 use tetris_core::ui::{ColorId, DisplayBuf};
 
@@ -77,7 +78,9 @@ impl<
                 let color = cube_color.map_or(self.bg, block_color);
                 let scaled = Vec2U::new(x, y).scaled(CUBE_BMP_S);
                 let position = self.position + scaled.as_vec2i();
-                buf.draw(&self.cube_bitmap.clone().colored(color), position);
+                let bitmap =
+                    self.cube_bitmap.cloned().filled(FillType::Fill(color));
+                buf.draw(&bitmap, position);
             }
         }
     }
