@@ -1,8 +1,6 @@
-# tetris_v3
+# Tetris V3
 
-## Overview
-
-**tetris_v3** is a collection of `Rust` packages
+**Tetris V3** is a collection of `Rust` packages
 designed for creating a `Tetris` game.
 
 > [!WARNING]

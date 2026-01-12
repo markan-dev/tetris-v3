@@ -1,43 +1,43 @@
 [workspace]
-members = ["tetris-*"]
-default-members = ["tetris-core", "tetris-backend", "tetris-matrix-ui"]
 resolver = "3"
+members = ["tetris-*"]
+default-members = ["tetris-backend", "tetris-core", "tetris-matrix-ui"]
+
+[workspace.package]
+authors = ["Marek Kandulski"]
+edition = "2024"
+readme = "README.md"
+repository = "https://codeberg.org/supersas/tetris_v3"
+license = "MIT"
+keywords = ["game", "tetris"]
+categories = ["game"]
 
 [workspace.dependencies]
 arrayvec = "0.7"
 crossterm = "0.29"
 enumset = "1.1.10"
 pretty_assertions = "1.4"
-rand = {version = "0.9", default-features = false}
+rand = { version = "0.9", default-features = false }
 test-case = "3.3"
-thiserror = {version = "2.0", default-features = false}
+thiserror = { version = "2.0", default-features = false }
 
 [workspace.lints.clippy]
-all = {level = "deny", priority = -1}
-correctness = {level = "deny", priority = -1}
-cargo = {level = "warn", priority = -1}
-complexity = {level = "warn", priority = -1}
-nursery = {level = "warn", priority = -1}
-pedantic = {level = "warn", priority = -1}
-perf = {level = "warn", priority = -1}
-style = {level = "warn", priority = -1}
-suspicious = {level = "warn", priority = -1}
-missing_panics_doc = "allow"
-missing_errors_doc = "allow"
-multiple_crate_versions = "allow"
-cast_sign_loss = "allow"
-cast_precision_loss = "allow"
-cast_possible_wrap = "allow"
+all = { level = "deny", priority = -1 }
+cargo = { level = "warn", priority = -1 }
 cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+complexity = { level = "warn", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+multiple_crate_versions = "allow"
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+style = { level = "warn", priority = -1 }
+suspicious = { level = "warn", priority = -1 }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
-
-[workspace.package]
-edition = "2024"
-authors = ["Marek Kandulski"]
-readme = "README.md"
-license = "MIT"
-keywords = ["tetris", "game"]
-categories = ["game"]
-repository = "https://codeberg.org/supersas/tetris_v3"
