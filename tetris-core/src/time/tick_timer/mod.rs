@@ -15,17 +15,16 @@ impl TickTimer {
         }
     }
 
-    pub fn update(&mut self, delta: Duration) {
-        while self.elapsed_time >= self.duration {
+    pub const fn update(&mut self, delta: Duration) {
+        while self.elapsed_time.as_millis() >= self.duration.as_millis() {
             self.elapsed_time -= self.duration;
         }
         self.elapsed_time += delta;
     }
 
     #[must_use]
-    pub fn tick_count(&self) -> u64 {
-        (self.elapsed_time / self.duration.as_millis() as u32).as_millis()
-            as u64
+    pub const fn tick_count(&self) -> u64 {
+        (self.elapsed_time.as_millis() / self.duration.as_millis()) as u64
     }
 
     pub const fn reset(&mut self) {

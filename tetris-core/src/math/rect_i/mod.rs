@@ -1,4 +1,5 @@
 use crate::math::{RectU, Vec2I, Vec2U};
+use crate::utils::Translate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RectI {
@@ -23,27 +24,22 @@ impl RectI {
     }
 
     #[must_use]
-    pub const fn translated(self, position: Vec2I) -> Self {
-        Self::new(self.position.translated(position), self.size)
-    }
-
-    #[must_use]
     pub const fn scaled(self, scale: usize) -> Self {
         Self::new(self.position, self.size.scaled(scale))
     }
 
     #[must_use]
     pub const fn valid_pos(&self, position: Vec2I) -> bool {
-        self.size.valid_pos(position.sub(self.position))
+        self.size.valid_pos(position - self.position)
     }
 
     #[must_use]
     pub const fn clamp(self, other: Self) -> Self {
         let position = other.position.max(self.position);
-        let end = self.position.translated(self.size.as_vec2i());
-        let other_end = other.position.translated(other.size.as_vec2i());
-        let size = end.min(other_end).sub(position).positive_part().as_vec2u();
-        Self::new(position, size).valid()
+        let end = self.position + self.size.as_vec2i();
+        let other_end = other.position + other.size.as_vec2i();
+        let size = end.min(other_end) - position.positive_part();
+        Self::new(position, size.as_vec2u()).valid()
     }
 
     #[must_use]
@@ -56,10 +52,10 @@ impl RectI {
         }
 
         let position = self.position.min(other.position);
-        let end = self.position.translated(self.size.as_vec2i());
-        let other_end = other.position.translated(other.size.as_vec2i());
-        let size = end.max(other_end).sub(position).as_vec2u();
-        Self::new(position, size)
+        let end = self.position + self.size.as_vec2i();
+        let other_end = other.position + other.size.as_vec2i();
+        let size = end.max(other_end) - position;
+        Self::new(position, size.as_vec2u())
     }
 
     #[must_use]
@@ -69,5 +65,11 @@ impl RectI {
         } else {
             Self::EMPTY
         }
+    }
+}
+
+impl const Translate for RectI {
+    fn translated(self, offset: Vec2I) -> Self {
+        Self::new(self.position + offset, self.size)
     }
 }

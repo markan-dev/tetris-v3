@@ -1,4 +1,5 @@
 use crate::math::{RectI, Vec2I, Vec2U};
+use crate::utils::Translate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RectU {
@@ -29,13 +30,8 @@ impl RectU {
 
     #[must_use]
     pub const fn valid_pos(&self, position: Vec2I) -> bool {
-        let rect_pos = position.sub(self.position.as_vec2i());
+        let rect_pos = position - self.position.as_vec2i();
         self.size.valid_pos(rect_pos)
-    }
-
-    #[must_use]
-    pub const fn translated(self, position: Vec2U) -> Self {
-        Self::new(self.position.translated(position), self.size)
     }
 
     #[must_use]
@@ -55,9 +51,9 @@ impl RectU {
     #[must_use]
     pub const fn clamp(self, other: Self) -> Self {
         let position = other.position.max(self.position);
-        let end = self.position.translated(self.size);
-        let other_end = other.position.translated(other.size);
-        let size = end.min(other_end).sub(position);
+        let end = self.position + self.size;
+        let other_end = other.position + other.size;
+        let size = end.min(other_end) - position;
         Self::new(position, size).valid()
     }
 
@@ -71,9 +67,15 @@ impl RectU {
         }
 
         let position = self.position.min(other.position);
-        let end = self.position.translated(self.size);
-        let other_end = other.position.translated(other.size);
-        let size = end.max(other_end).sub(position);
+        let end = self.position + self.size;
+        let other_end = other.position + other.size;
+        let size = end.max(other_end) - position;
         Self::new(position, size)
+    }
+}
+
+impl const Translate for RectU {
+    fn translated(self, offset: Vec2I) -> Self {
+        Self::new((self.position.as_vec2i() + offset).as_vec2u(), self.size)
     }
 }

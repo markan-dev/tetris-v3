@@ -1,9 +1,9 @@
 use core::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 
 use super::Vec2U;
-use crate::utils::{max_i16, min_i16};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+#[derive_const(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Hash, Default)]
 pub struct Vec2I {
     pub x: i16,
     pub y: i16,
@@ -35,38 +35,18 @@ impl Vec2I {
     }
 
     #[must_use]
-    pub const fn translated(self, position: Self) -> Self {
-        Self::new(self.x + position.x, self.y + position.y)
-    }
-
-    #[must_use]
     pub const fn scaled(self, scale: i16) -> Self {
         Self::new(self.x * scale, self.y * scale)
     }
 
     #[must_use]
-    pub const fn sub(self, other: Self) -> Self {
-        Self::new(self.x - other.x, self.y - other.y)
-    }
-
-    #[must_use]
-    pub const fn eq(self, other: Self) -> bool {
-        self.x == other.x && self.y == other.y
-    }
-
-    #[must_use]
-    pub const fn neg(self) -> Self {
-        Self::new(-self.x, -self.y)
-    }
-
-    #[must_use]
     pub const fn min(self, other: Self) -> Self {
-        Self::new(min_i16(self.x, other.x), min_i16(self.y, other.y))
+        Self::new(self.x.min(other.x), self.y.min(other.y))
     }
 
     #[must_use]
     pub const fn max(self, other: Self) -> Self {
-        Self::new(max_i16(self.x, other.x), max_i16(self.y, other.y))
+        Self::new(self.x.max(other.x), self.y.max(other.y))
     }
 
     #[must_use]
@@ -89,7 +69,7 @@ impl Vec2I {
     }
 }
 
-impl Neg for Vec2I {
+impl const Neg for Vec2I {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
@@ -97,29 +77,29 @@ impl Neg for Vec2I {
     }
 }
 
-impl Add for Vec2I {
+impl const Add for Vec2I {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        self.translated(rhs)
+        Self::new(self.x + rhs.x, self.y + rhs.y)
     }
 }
 
-impl AddAssign for Vec2I {
+impl const AddAssign for Vec2I {
     fn add_assign(&mut self, rhs: Self) {
         *self = *self + rhs;
     }
 }
 
-impl Sub for Vec2I {
+impl const Sub for Vec2I {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        self.sub(rhs)
+        Self::new(self.x - rhs.x, self.y - rhs.y)
     }
 }
 
-impl SubAssign for Vec2I {
+impl const SubAssign for Vec2I {
     fn sub_assign(&mut self, rhs: Self) {
         *self = *self - rhs;
     }
@@ -145,14 +125,6 @@ mod tests {
         let rotated = vec.rotated(offset);
 
         assert_eq!(rotated, Vec2I::new(-4, 3));
-    }
-
-    #[test]
-    fn test_translated() {
-        let vec = Vec2I::new(2, 4);
-        let translated = vec.translated(Vec2I::new(3, 4));
-
-        assert_eq!(translated, Vec2I::new(5, 8));
     }
 
     #[test]

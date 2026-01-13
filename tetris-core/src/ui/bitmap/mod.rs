@@ -13,7 +13,7 @@ use crate::ui::bitmap::options::Location::{self, At};
 use crate::ui::bitmap::options::{BorderWidth, FillType};
 use crate::ui::bitmap::utils::{buf_content, chars_width, surrounded};
 use crate::ui::font::FontStyle;
-use crate::utils::max_i16;
+use crate::utils::Translate;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -76,7 +76,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     #[must_use]
     pub const fn at(&self, position: Vec2U) -> Option<&ColorId> {
-        self.buf_at(self.content.position.translated(position))
+        self.buf_at(self.content.position + position)
     }
 
     #[must_use]
@@ -156,7 +156,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         style: &FontStyle<CHAR_X, CHAR_Y, N>,
     ) -> Self {
         let chars = text.as_bytes();
-        let spacing_count = max_i16(text.len() as i16 - 1, 0) as usize;
+        let spacing_count = text.len().saturating_sub(1);
         let spacing_width = spacing_count * style.letter_spacing;
         let text_width = chars_width(chars, style) + spacing_width;
         let text_size = Vec2U::new(text_width, CHAR_Y);
@@ -188,7 +188,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = visible.position.translated(offset);
+                let position = visible.position + offset;
                 *self.buf_at_mut(position) = Some(color_id);
             });
         });
@@ -206,7 +206,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let offset = self.content.position.as_vec2i();
         range_for!(i in 0..borders.len() => {
             if let Some(border) = borders[i] {
-                let location = At(border.position.translated(offset));
+                let location = At(border.position + offset);
                 self = self.with_rect(location, border.size, color_id);
             } else {
                 break;
@@ -225,14 +225,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let visible = other
             .content
             .as_rect_i()
-            .clamp(Self::MAX_CONTENT.as_rect_i().translated(position.neg()))
+            .clamp(Self::MAX_CONTENT.as_rect_i().translated(-position))
             .as_rect_u();
         let start_pos = position.positive_part().as_vec2u();
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = start_pos.translated(offset);
-                let src = visible.position.translated(offset);
+                let position = start_pos + offset;
+                let src = visible.position + offset;
                 if let Some(color_id) = other.buf_at(src) {
                     *self.buf_at_mut(position) = Some(*color_id);
                 }
@@ -252,7 +252,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         range_for!(y in 0..self.content.size.y => {
             range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = self.content.position.translated(offset);
+                let position = self.content.position + offset;
                 if let Some(color_id) = self.buf_at(position) {
                     let scaled_pos = position.scaled(scale).as_vec2i();
                     let scaled_size = Vec2U::from_scalar(scale);
@@ -269,7 +269,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         range_for!(y in 0..self.content.size.y => {
             range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = self.content.position.translated(offset);
+                let position = self.content.position + offset;
                 if self.buf_at(position).is_some() {
                     *self.buf_at_mut(position) = Some(color_id);
                 }
@@ -284,7 +284,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         range_for!(y in 0..self.content.size.y => {
             range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2U::new(x, y);
-                let position = self.content.position.translated(offset);
+                let position = self.content.position + offset;
                 if self.buf_at(position).is_some()
                     && surrounded(position, &self.buf)
                 {

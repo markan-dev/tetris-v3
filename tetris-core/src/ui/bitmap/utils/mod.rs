@@ -15,12 +15,12 @@ pub const fn surrounded<T, const X: usize, const Y: usize>(
     {
         return false;
     }
-    let position = pixel_pos.sub(Vec2U::ONE);
+    let position = pixel_pos - Vec2U::ONE;
     range_for!(y in 0..3 => {
         range_for!(x in 0..3 => {
             let offset = Vec2U::new(x, y);
-            let neighbour_pos = position.translated(offset);
-            if !neighbour_pos.eq(pixel_pos)
+            let neighbour_pos = position + offset;
+            if neighbour_pos != pixel_pos
                 && buf[neighbour_pos.y][neighbour_pos.x].is_none()
             {
                 return false;
@@ -72,7 +72,7 @@ pub const fn buf_content<const X: usize, const Y: usize>(
             }
         });
     });
-    if min.eq(Vec2U::MAX) {
+    if min == Vec2U::MAX {
         return RectU::EMPTY;
     }
     RectU::new(min, Vec2U::new(max.x + 1 - min.x, max.y + 1 - min.y))

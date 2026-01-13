@@ -1,4 +1,5 @@
 #![cfg_attr(not(test), no_std)]
+#![feature(const_clone, const_cmp, derive_const, const_ops, const_trait_impl)]
 
 mod app;
 mod cow;

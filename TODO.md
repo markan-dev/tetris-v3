@@ -1,9 +1,10 @@
 # TO-DO
 
 - Refactor
-  - const traits
-  - GameState
+  - Vec2I -> Vec2U
+  - const Default
   - saturating_add
+  - GameState
   - Errors
   - widget configs
 
@@ -23,6 +24,7 @@
   - SRS
   - T-spins
   - Brightness
+  - Auto key-repeat
   - LedMatrixDisplayImpl
   - ButtonMatrixEventEmitterImpl
   - Sounds

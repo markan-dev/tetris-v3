@@ -45,7 +45,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         let offset = block_offset(points);
         let mut bitmap = Bitmap::new();
         range_for!(i in 0..points.len() => {
-            let position = points[i].sub(offset).scaled(CUBE_S as i16);
+            let position = points[i] - offset.scaled(CUBE_S as i16);
             bitmap = bitmap.with(At(position), cube);
         });
 

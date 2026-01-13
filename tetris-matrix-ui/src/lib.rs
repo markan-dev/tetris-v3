@@ -1,5 +1,5 @@
 #![cfg_attr(not(test), no_std)]
-
+#![feature(const_trait_impl, const_ops, derive_const)]
 mod matrix_display;
 mod matrix_ui;
 

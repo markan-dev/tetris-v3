@@ -1,13 +1,13 @@
 use crate::math::Vec2I;
 
-pub trait Translate {
+pub const trait Translate {
     #[must_use]
-    fn translated(self, position: Vec2I) -> Self;
+    fn translated(self, offset: Vec2I) -> Self;
 }
 
 impl<const N: usize> Translate for [Vec2I; N] {
-    fn translated(self, position: Vec2I) -> Self {
-        self.map(|p| p + position)
+    fn translated(self, offset: Vec2I) -> Self {
+        self.map(|p| p + offset)
     }
 }
 
