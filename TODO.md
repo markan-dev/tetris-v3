@@ -1,9 +1,8 @@
 # TO-DO
 
 - Refactor
-  - Vec2I -> Vec2U
-  - const Default
   - saturating_add
+  - remove Vector conversions
   - GameState
   - Errors
   - widget configs
