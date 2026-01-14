@@ -1,20 +1,20 @@
-use crate::math::{Vec2I, Vec2U};
+use crate::math::{Vec2, Vec2U};
 use crate::utils::Translate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
-    pub position: Vec2I,
+    pub position: Vec2,
     pub size: Vec2U,
 }
 
 impl Rect {
     pub const EMPTY: Self = Self {
-        position: Vec2I::ZERO,
+        position: Vec2::ZERO,
         size: Vec2U::ZERO,
     };
 
     #[must_use]
-    pub const fn new(position: Vec2I, size: Vec2U) -> Self {
+    pub const fn new(position: Vec2, size: Vec2U) -> Self {
         Self { position, size }.valid()
     }
 
@@ -24,7 +24,7 @@ impl Rect {
     }
 
     #[must_use]
-    pub const fn valid_pos(&self, position: Vec2I) -> bool {
+    pub const fn valid_pos(&self, position: Vec2) -> bool {
         self.size.valid_pos(position - self.position)
     }
 
@@ -64,7 +64,7 @@ impl Rect {
 }
 
 impl const Translate for Rect {
-    fn translated(self, offset: Vec2I) -> Self {
+    fn translated(self, offset: Vec2) -> Self {
         Self::new(self.position + offset, self.size)
     }
 }

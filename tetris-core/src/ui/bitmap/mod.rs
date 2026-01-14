@@ -6,7 +6,7 @@ use core::fmt::Debug;
 
 pub use positioned::*;
 
-use crate::math::{Rect, Vec2I, Vec2U};
+use crate::math::{Rect, Vec2, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
@@ -61,11 +61,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         buf: [[None; _]; _],
         content: Rect::EMPTY,
     };
-    const MAX_CONTENT: Rect = Rect::new(Vec2I::ZERO, Self::SIZE);
+    const MAX_CONTENT: Rect = Rect::new(Vec2::ZERO, Self::SIZE);
     const SIZE: Vec2U = Vec2U::new(X, Y);
 
     #[must_use]
-    pub const fn content_pos(&self) -> Vec2I {
+    pub const fn content_pos(&self) -> Vec2 {
         self.content.position
     }
 
@@ -75,7 +75,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn at(&self, position: Vec2I) -> Option<&ColorId> {
+    pub const fn at(&self, position: Vec2) -> Option<&ColorId> {
         self.buf_at(self.content.position + position)
     }
 
@@ -109,14 +109,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    const fn buf_at(&self, position: Vec2I) -> Option<&ColorId> {
+    const fn buf_at(&self, position: Vec2) -> Option<&ColorId> {
         let x = position.x as usize;
         let y = position.y as usize;
         self.buf[y][x].as_ref()
     }
 
     #[must_use]
-    const fn buf_at_mut(&mut self, position: Vec2I) -> &mut Option<ColorId> {
+    const fn buf_at_mut(&mut self, position: Vec2) -> &mut Option<ColorId> {
         let x = position.x as usize;
         let y = position.y as usize;
         &mut self.buf[y][x]
@@ -128,7 +128,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             FillType::Cover(color_id) => {
                 range_for!(y in 0..Y => {
                     range_for!(x in 0..X => {
-                        let position = Vec2I::new(x as i32, y as i32);
+                        let position = Vec2::new(x as i32, y as i32);
                         *self.buf_at_mut(position) = Some(color_id);
                     });
                 });
@@ -136,7 +136,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             FillType::Fill(color_id) => {
                 range_for!(y in 0..Y => {
                     range_for!(x in 0..X => {
-                        let position = Vec2I::new(x as i32, y as i32);
+                        let position = Vec2::new(x as i32, y as i32);
                         if self.buf_at(position).is_none() {
                             *self.buf_at_mut(position) = Some(color_id);
                         }
@@ -191,7 +191,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let visible = rect.clamp(Self::MAX_CONTENT);
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
-                let offset = Vec2I::new(x as i32, y as i32);
+                let offset = Vec2::new(x as i32, y as i32);
                 let position = visible.position + offset;
                 *self.buf_at_mut(position) = Some(color_id);
             });
@@ -231,7 +231,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let start_pos = position.positive_part();
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
-                let offset = Vec2I::new(x as i32, y as i32);
+                let offset = Vec2::new(x as i32, y as i32);
                 let position = start_pos + offset;
                 let src = visible.position + offset;
                 if let Some(color_id) = other.buf_at(src) {
@@ -252,7 +252,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut scaled = Bitmap::new();
         range_for!(y in 0..self.content.size.y => {
             range_for!(x in 0..self.content.size.x => {
-                let offset = Vec2I::new(x as i32, y as i32);
+                let offset = Vec2::new(x as i32, y as i32);
                 let position = self.content.position + offset;
                 if let Some(color_id) = self.buf_at(position) {
                     let scaled_pos = position.scaled(scale);
@@ -269,7 +269,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn colored(mut self, color_id: ColorId) -> Self {
         range_for!(y in 0..self.content.size.y => {
             range_for!(x in 0..self.content.size.x => {
-                let offset = Vec2I::new(x as i32, y as i32);
+                let offset = Vec2::new(x as i32, y as i32);
                 let position = self.content.position + offset;
                 if self.buf_at(position).is_some() {
                     *self.buf_at_mut(position) = Some(color_id);
@@ -284,7 +284,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut outline = self.cloned();
         range_for!(y in 0..self.content.size.y => {
             range_for!(x in 0..self.content.size.x => {
-                let offset = Vec2I::new(x as i32, y as i32);
+                let offset = Vec2::new(x as i32, y as i32);
                 let position = self.content.position + offset;
                 if self.buf_at(position).is_some()
                     && surrounded(position, self)

@@ -1,5 +1,5 @@
 use tetris_backend::core::game::state::GameStatus;
-use tetris_backend::core::math::{Vec2I, Vec2U};
+use tetris_backend::core::math::{Vec2, Vec2U};
 use tetris_backend::core::ui::ColorId;
 use tetris_backend::core::ui::bitmap::Bitmap;
 use tetris_backend::core::ui::bitmap::options::{
@@ -24,9 +24,9 @@ pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
 pub const COLOR_C: usize = 9;
 
-pub const BOARD_POS: Vec2I = Vec2I::new(17, 0);
-pub const HOLD_BLOCK_POS: Vec2I = Vec2I::new(1, 1);
-pub const BLOCK_QUEUE_POS: Vec2I = Vec2I::new(48, 1);
+pub const BOARD_POS: Vec2 = Vec2::new(17, 0);
+pub const HOLD_BLOCK_POS: Vec2 = Vec2::new(1, 1);
+pub const BLOCK_QUEUE_POS: Vec2 = Vec2::new(48, 1);
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
@@ -77,67 +77,67 @@ static BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
 pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .filled(FillType::Cover(ColorId(0)))
     .with_rect(
-        Location::At(Vec2I::new(0, 0)),
+        Location::At(Vec2::new(0, 0)),
         Vec2U::new(1, 64),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(16, 0)),
+        Location::At(Vec2::new(16, 0)),
         Vec2U::new(1, 64),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(47, 0)),
+        Location::At(Vec2::new(47, 0)),
         Vec2U::new(1, 64),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(63, 0)),
+        Location::At(Vec2::new(63, 0)),
         Vec2U::new(1, 64),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(0, 63)),
+        Location::At(Vec2::new(0, 63)),
         Vec2U::new(64, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(1, 0)),
+        Location::At(Vec2::new(1, 0)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(1, 11)),
+        Location::At(Vec2::new(1, 11)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(1, 21)),
+        Location::At(Vec2::new(1, 21)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(1, 31)),
+        Location::At(Vec2::new(1, 31)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(48, 0)),
+        Location::At(Vec2::new(48, 0)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(48, 31)),
+        Location::At(Vec2::new(48, 31)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
     .with_rect(
-        Location::At(Vec2I::new(48, 41)),
+        Location::At(Vec2::new(48, 41)),
         Vec2U::new(15, 1),
         ColorId(8),
     )
-    .with_text(Location::At(Vec2I::new(50, 34)), "SCO", &BG_FONT_STYLE)
-    .with_text(Location::At(Vec2I::new(3, 14)), "LVL", &BG_FONT_STYLE);
+    .with_text(Location::At(Vec2::new(50, 34)), "SCO", &BG_FONT_STYLE)
+    .with_text(Location::At(Vec2::new(3, 14)), "LVL", &BG_FONT_STYLE);
 
 static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
     chars: &CHARS_5_7,

@@ -1,6 +1,6 @@
 use crate::constants::ROTATION_C;
 use crate::game::block::{BlockId, BlockPoints};
-use crate::math::Vec2I;
+use crate::math::Vec2;
 use crate::range_for;
 use crate::ui::bitmap::options::FillType;
 use crate::ui::bitmap::options::Location::At;
@@ -39,7 +39,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
 
     #[must_use]
     const fn block_bitmap<const CUBE_S: usize>(
-        points: &[Vec2I],
+        points: &[Vec2],
         cube: &Bitmap<CUBE_S>,
     ) -> PositionedBitmap<BMP_S> {
         let offset = block_offset(points);

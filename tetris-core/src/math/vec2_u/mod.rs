@@ -1,6 +1,6 @@
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
-use super::Vec2I;
+use super::Vec2;
 
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
@@ -31,7 +31,7 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn valid_pos(&self, position: Vec2I) -> bool {
+    pub const fn valid_pos(&self, position: Vec2) -> bool {
         position.x >= 0
             && position.y >= 0
             && (position.x as usize) < self.x
@@ -44,8 +44,8 @@ impl Vec2U {
     }
 
     #[must_use]
-    pub const fn as_vec2i(self) -> Vec2I {
-        Vec2I::new(self.x as i32, self.y as i32)
+    pub const fn as_vec2i(self) -> Vec2 {
+        Vec2::new(self.x as i32, self.y as i32)
     }
 
     #[must_use]
@@ -109,14 +109,14 @@ mod tests {
         assert_eq!(scaled, Vec2U::new(8, 6));
     }
 
-    #[test_case(Vec2I::new(-1, 0), false)]
-    #[test_case(Vec2I::new(0, -1), false)]
-    #[test_case(Vec2I::new(4, 3), false)]
-    #[test_case(Vec2I::new(3, 6), false)]
-    #[test_case(Vec2I::new(10, 12), false)]
-    #[test_case(Vec2I::new(0, 0), true)]
-    #[test_case(Vec2I::new(3, 4), true)]
-    fn test_valid_pos(position: Vec2I, valid: bool) {
+    #[test_case(Vec2::new(-1, 0), false)]
+    #[test_case(Vec2::new(0, -1), false)]
+    #[test_case(Vec2::new(4, 3), false)]
+    #[test_case(Vec2::new(3, 6), false)]
+    #[test_case(Vec2::new(10, 12), false)]
+    #[test_case(Vec2::new(0, 0), true)]
+    #[test_case(Vec2::new(3, 4), true)]
+    fn test_valid_pos(position: Vec2, valid: bool) {
         let vec = Vec2U::new(4, 6);
 
         assert_eq!(vec.valid_pos(position), valid);
@@ -126,7 +126,7 @@ mod tests {
     fn test_as_vec2i() {
         let vec = Vec2U::new(2, 3).as_vec2i();
 
-        assert_eq!(vec, Vec2I::new(2, 3));
+        assert_eq!(vec, Vec2::new(2, 3));
     }
 
     #[test]

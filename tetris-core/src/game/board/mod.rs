@@ -1,7 +1,7 @@
 use arrayvec::ArrayVec;
 
 use crate::game::block::BlockId;
-use crate::math::Vec2I;
+use crate::math::Vec2;
 
 pub trait Board<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize> {
     #[must_use]
@@ -11,14 +11,14 @@ pub trait Board<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize> {
     fn points_valid(
         &self,
         buf: &[[Option<BlockId>; X]; Y],
-        points: &[Vec2I],
+        points: &[Vec2],
     ) -> bool;
 
     #[must_use]
     fn insert(
         &self,
         buf: &mut [[Option<BlockId>; X]; Y],
-        points: [Vec2I; BLOCK_CUBE_C],
+        points: [Vec2; BLOCK_CUBE_C],
         id: BlockId,
     ) -> ArrayVec<usize, BLOCK_CUBE_C>;
 }

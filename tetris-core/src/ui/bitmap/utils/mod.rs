@@ -1,4 +1,4 @@
-use crate::math::{Rect, Vec2I, Vec2U};
+use crate::math::{Rect, Vec2, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
@@ -6,7 +6,7 @@ use crate::ui::font::FontStyle;
 
 #[must_use]
 pub const fn surrounded<const X: usize, const Y: usize>(
-    pixel_pos: Vec2I,
+    pixel_pos: Vec2,
     bmp: &Bitmap<X, Y>,
 ) -> bool {
     if pixel_pos.x == 0
@@ -16,10 +16,10 @@ pub const fn surrounded<const X: usize, const Y: usize>(
     {
         return false;
     }
-    let position = pixel_pos - Vec2I::ONE;
+    let position = pixel_pos - Vec2::ONE;
     range_for!(y in 0..3 => {
         range_for!(x in 0..3 => {
-            let offset = Vec2I::new(x, y);
+            let offset = Vec2::new(x, y);
             let neighbour_pos = position + offset;
             if neighbour_pos != pixel_pos {
                 continue;
@@ -63,19 +63,19 @@ pub const fn buf_content<const X: usize, const Y: usize>(
     if X == 0 || Y == 0 {
         return Rect::EMPTY;
     }
-    let mut min = Vec2I::MAX;
-    let mut max = Vec2I::MIN;
+    let mut min = Vec2::MAX;
+    let mut max = Vec2::MIN;
 
     range_for!(y in 0..Y => {
         range_for!(x in 0..X => {
             if buf[y][x].is_some() {
-                let position = Vec2I::new(x as i32, y as i32);
+                let position = Vec2::new(x as i32, y as i32);
                 min = min.min(position);
                 max = max.max(position);
             }
         });
     });
-    if min == Vec2I::MAX {
+    if min == Vec2::MAX {
         return Rect::EMPTY;
     }
     let size =
@@ -84,11 +84,11 @@ pub const fn buf_content<const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn block_offset(points: &[Vec2I]) -> Vec2I {
+pub const fn block_offset(points: &[Vec2]) -> Vec2 {
     if points.is_empty() {
-        return Vec2I::ZERO;
+        return Vec2::ZERO;
     }
-    let mut offset = Vec2I::MAX;
+    let mut offset = Vec2::MAX;
 
     range_for!(i in 0..points.len() => {
         offset = offset.min(points[i]);

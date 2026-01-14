@@ -1,5 +1,5 @@
 use crate::constants::BORDER_C;
-use crate::math::{Rect, Vec2I, Vec2U};
+use crate::math::{Rect, Vec2, Vec2U};
 
 #[derive(Debug, Clone, Copy)]
 pub enum BorderWidth {
@@ -70,7 +70,7 @@ impl BorderWidth {
 #[must_use]
 const fn border_left(content: Vec2U, width: usize) -> Rect {
     Rect::new(
-        Vec2I::from_scalar(-(width as i32)),
+        Vec2::from_scalar(-(width as i32)),
         Vec2U::new(width, content.y + 2 * width),
     )
 }
@@ -78,7 +78,7 @@ const fn border_left(content: Vec2U, width: usize) -> Rect {
 #[must_use]
 const fn border_right(content: Vec2U, width: usize) -> Rect {
     Rect::new(
-        Vec2I::new(content.x as i32, -(width as i32)),
+        Vec2::new(content.x as i32, -(width as i32)),
         Vec2U::new(width, content.y + 2 * width),
     )
 }
@@ -86,7 +86,7 @@ const fn border_right(content: Vec2U, width: usize) -> Rect {
 #[must_use]
 const fn border_top(content: Vec2U, width: usize) -> Rect {
     Rect::new(
-        Vec2I::from_scalar(-(width as i32)),
+        Vec2::from_scalar(-(width as i32)),
         Vec2U::new(content.x + 2 * width, width),
     )
 }
@@ -94,7 +94,7 @@ const fn border_top(content: Vec2U, width: usize) -> Rect {
 #[must_use]
 const fn border_bottom(content: Vec2U, width: usize) -> Rect {
     Rect::new(
-        Vec2I::new(-(width as i32), content.y as i32),
+        Vec2::new(-(width as i32), content.y as i32),
         Vec2U::new(content.x + 2 * width, width),
     )
 }

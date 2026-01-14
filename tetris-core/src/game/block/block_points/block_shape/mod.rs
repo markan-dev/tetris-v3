@@ -1,14 +1,14 @@
-use crate::math::Vec2I;
+use crate::math::Vec2;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockShape<const POINT_C: usize> {
-    pub points: [Vec2I; POINT_C],
-    pub rotation_offset: Vec2I,
+    pub points: [Vec2; POINT_C],
+    pub rotation_offset: Vec2,
 }
 
 impl<const POINT_C: usize> BlockShape<POINT_C> {
     #[must_use]
-    pub const fn new(points: [Vec2I; POINT_C], rotation_offset: Vec2I) -> Self {
+    pub const fn new(points: [Vec2; POINT_C], rotation_offset: Vec2) -> Self {
         Self {
             points,
             rotation_offset,
@@ -26,7 +26,7 @@ mod tests {
     #[test]
     fn test_new() {
         let points = points![(1, 2), (3, 4)];
-        let rotation_offset = Vec2I::new(0, 1);
+        let rotation_offset = Vec2::new(0, 1);
         let shape = BlockShape::new(points, rotation_offset);
 
         let expected = BlockShape {

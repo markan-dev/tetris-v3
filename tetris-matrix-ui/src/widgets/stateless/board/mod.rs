@@ -1,7 +1,7 @@
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::block::BlockId;
 use tetris_core::game::state::{GameEvent, GameState};
-use tetris_core::math::{Vec2I, Vec2U};
+use tetris_core::math::{Vec2, Vec2U};
 use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::options::FillType;
 use tetris_core::ui::block_bitmaps::BlockColors;
@@ -11,7 +11,7 @@ use crate::widgets::stateless::StatelessWidget;
 
 pub struct BoardWidget<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize> {
     cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
-    position: Vec2I,
+    position: Vec2,
     block_colors: &'a BlockColors<BLOCK_C>,
     bg: ColorId,
 }
@@ -22,7 +22,7 @@ impl<'a, const BLOCK_C: usize, const CUBE_BMP_S: usize>
     #[must_use]
     pub const fn new(
         cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
-        position: Vec2I,
+        position: Vec2,
         block_colors: &'a BlockColors<BLOCK_C>,
         bg: ColorId,
     ) -> Self {

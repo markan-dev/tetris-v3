@@ -1,5 +1,5 @@
 use tetris_core::game::state::{GameEvent, GameState};
-use tetris_core::math::Vec2I;
+use tetris_core::math::Vec2;
 use tetris_core::ui::DisplayBuf;
 use tetris_core::ui::bitmap::Bitmap;
 
@@ -56,6 +56,6 @@ impl<
         >,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        buf.draw(self.border_bitmap, Vec2I::ZERO);
+        buf.draw(self.border_bitmap, Vec2::ZERO);
     }
 }

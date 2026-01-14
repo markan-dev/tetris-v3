@@ -1,7 +1,7 @@
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::game::Board;
 use tetris_core::game::block::BlockId;
-use tetris_core::math::{Vec2I, Vec2U};
+use tetris_core::math::{Vec2, Vec2U};
 
 #[derive(Clone, Debug)]
 pub struct BoardImpl;
@@ -16,7 +16,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
     fn points_valid(
         &self,
         buf: &[[Option<BlockId>; X]; Y],
-        points: &[Vec2I],
+        points: &[Vec2],
     ) -> bool {
         points.iter().all(|p| {
             if Vec2U::new(X, Y).valid_pos(*p) {
@@ -30,7 +30,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
     fn insert(
         &self,
         buf: &mut [[Option<BlockId>; X]; Y],
-        points: [Vec2I; BLOCK_CUBE_C],
+        points: [Vec2; BLOCK_CUBE_C],
         id: BlockId,
     ) -> ArrayVec<usize, BLOCK_CUBE_C> {
         for point in points {
@@ -139,7 +139,7 @@ mod tests {
     )]
     fn test_point_valid<const X: usize, const Y: usize>(
         buf: BoardBuf<X, Y>,
-        points: &[Vec2I],
+        points: &[Vec2],
         expected_valid: bool,
     ) {
         let board = &BoardImpl as &dyn Board<X, Y, 0>;
@@ -197,7 +197,7 @@ mod tests {
         const BLOCK_CUBE_C: usize,
     >(
         mut buf: BoardBuf<X, Y>,
-        points: [Vec2I; BLOCK_CUBE_C],
+        points: [Vec2; BLOCK_CUBE_C],
         expected_buf: BoardBuf<X, Y>,
         expected_line_indices: &[usize],
     ) {

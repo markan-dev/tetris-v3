@@ -2,7 +2,7 @@ use core::time::Duration;
 
 use tetris_backend::core::event_emitter::InputEvent;
 use tetris_backend::core::game::block::{BlockPoints, BlockShape};
-use tetris_backend::core::math::Vec2I;
+use tetris_backend::core::math::Vec2;
 use tetris_backend::core::points;
 use tetris_backend::score_computer::{
     BackToBack,
@@ -22,7 +22,7 @@ pub const BLOCK_C: usize = 7;
 pub const MAX_SCORED_ACTION_C: usize = 4;
 pub const MAX_POINTS_C: usize = 5;
 
-pub const INITIAL_BLOCK_POSITION: Vec2I = Vec2I::new(4, 2);
+pub const INITIAL_BLOCK_POSITION: Vec2 = Vec2::new(4, 2);
 
 const POOL_DURATION: Duration = Duration::from_millis(8);
 
@@ -49,13 +49,13 @@ pub static EVENT_EMITTER_CONFIG: EventEmitterConfig = EventEmitterConfig {
 };
 
 static BLOCK_SHAPES: [BlockShape<BLOCK_CUBE_C>; BLOCK_C] = [
-    BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2I::RIGHT),
-    BlockShape::new(points![(0, -1), (1, -1), (0, 0), (1, 0)], Vec2I::UP),
-    BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], Vec2I::ZERO),
-    BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], Vec2I::ZERO),
-    BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], Vec2I::ZERO),
-    BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], Vec2I::ZERO),
-    BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], Vec2I::ZERO),
+    BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2::RIGHT),
+    BlockShape::new(points![(0, -1), (1, -1), (0, 0), (1, 0)], Vec2::UP),
+    BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], Vec2::ZERO),
+    BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], Vec2::ZERO),
+    BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
+    BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
+    BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
 ];
 
 pub static BLOCK_POINTS: BlockPoints<BLOCK_CUBE_C, BLOCK_C> =

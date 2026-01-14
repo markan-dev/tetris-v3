@@ -4,12 +4,12 @@ use super::Vec2U;
 
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
-pub struct Vec2I {
+pub struct Vec2 {
     pub x: i32,
     pub y: i32,
 }
 
-impl Vec2I {
+impl Vec2 {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
     pub const MAX: Self = Self::from_scalar(i32::MAX);
@@ -69,7 +69,7 @@ impl Vec2I {
     }
 }
 
-impl const Neg for Vec2I {
+impl const Neg for Vec2 {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
@@ -77,7 +77,7 @@ impl const Neg for Vec2I {
     }
 }
 
-impl const Add for Vec2I {
+impl const Add for Vec2 {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
@@ -85,13 +85,13 @@ impl const Add for Vec2I {
     }
 }
 
-impl const AddAssign for Vec2I {
+impl const AddAssign for Vec2 {
     fn add_assign(&mut self, rhs: Self) {
         *self = *self + rhs;
     }
 }
 
-impl const Sub for Vec2I {
+impl const Sub for Vec2 {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
@@ -99,7 +99,7 @@ impl const Sub for Vec2I {
     }
 }
 
-impl const SubAssign for Vec2I {
+impl const SubAssign for Vec2 {
     fn sub_assign(&mut self, rhs: Self) {
         *self = *self - rhs;
     }
@@ -113,73 +113,73 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let vec = Vec2I::new(1, 2);
+        let vec = Vec2::new(1, 2);
 
-        assert_eq!(vec, Vec2I { x: 1, y: 2 });
+        assert_eq!(vec, Vec2 { x: 1, y: 2 });
     }
 
     #[test]
     fn test_rotated() {
-        let vec = Vec2I::new(2, 4);
-        let offset = Vec2I::new(0, 1);
+        let vec = Vec2::new(2, 4);
+        let offset = Vec2::new(0, 1);
         let rotated = vec.rotated(offset);
 
-        assert_eq!(rotated, Vec2I::new(-4, 3));
+        assert_eq!(rotated, Vec2::new(-4, 3));
     }
 
     #[test]
     fn test_scaled() {
-        let vec = Vec2I::new(4, 3);
+        let vec = Vec2::new(4, 3);
         let scaled = vec.scaled(2);
 
-        assert_eq!(scaled, Vec2I::new(8, 6));
+        assert_eq!(scaled, Vec2::new(8, 6));
     }
 
     #[test]
     fn test_as_vec2u() {
-        let vec = Vec2I::new(2, 3).as_vec2u();
+        let vec = Vec2::new(2, 3).as_vec2u();
 
         assert_eq!(vec, Vec2U::new(2, 3));
     }
 
     #[test]
     fn test_neg() {
-        let vec = Vec2I::new(1, -1);
+        let vec = Vec2::new(1, -1);
 
-        assert_eq!(-vec, Vec2I::new(-1, 1));
+        assert_eq!(-vec, Vec2::new(-1, 1));
     }
 
     #[test]
     fn test_add() {
-        let vec1 = Vec2I::new(1, 2);
-        let vec2 = Vec2I::new(7, 5);
+        let vec1 = Vec2::new(1, 2);
+        let vec2 = Vec2::new(7, 5);
 
-        assert_eq!(vec1 + vec2, Vec2I::new(8, 7));
+        assert_eq!(vec1 + vec2, Vec2::new(8, 7));
     }
 
     #[test]
     fn test_add_assign() {
-        let mut vec1 = Vec2I::new(1, 2);
-        let vec2 = Vec2I::new(7, 5);
+        let mut vec1 = Vec2::new(1, 2);
+        let vec2 = Vec2::new(7, 5);
         vec1 += vec2;
 
-        assert_eq!(vec1, Vec2I::new(8, 7));
+        assert_eq!(vec1, Vec2::new(8, 7));
     }
 
     #[test]
     fn test_sub() {
-        let vec1 = Vec2I::new(5, 9);
-        let vec2 = Vec2I::new(1, 3);
+        let vec1 = Vec2::new(5, 9);
+        let vec2 = Vec2::new(1, 3);
 
-        assert_eq!(vec1 - vec2, Vec2I::new(4, 6));
+        assert_eq!(vec1 - vec2, Vec2::new(4, 6));
     }
 
     #[test]
     fn test_sub_assign() {
-        let mut vec1 = Vec2I::new(5, 9);
-        let vec2 = Vec2I::new(1, 3);
+        let mut vec1 = Vec2::new(5, 9);
+        let vec2 = Vec2::new(1, 3);
         vec1 -= vec2;
 
-        assert_eq!(vec1, Vec2I::new(4, 6));
+        assert_eq!(vec1, Vec2::new(4, 6));
     }
 }

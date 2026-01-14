@@ -3,7 +3,7 @@ use core::time::Duration;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::block::Block;
 use tetris_core::game::state::{GameEvent, GameState};
-use tetris_core::math::Vec2I;
+use tetris_core::math::Vec2;
 use tetris_core::ui::bitmap::{Bitmap, PositionedBitmap};
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 use tetris_core::ui::{ColorId, DisplayBuf};
@@ -12,7 +12,7 @@ use crate::widgets::stateful::StatefulWidget;
 
 pub struct BlockWidget<'a, const BMP_S: usize, const BMP_C: usize> {
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
-    board_pos: Vec2I,
+    board_pos: Vec2,
     cube_size: usize,
     bg: ColorId,
     cache: Option<(Block, i32)>,
@@ -22,7 +22,7 @@ impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
     #[must_use]
     pub const fn new(
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
-        board_pos: Vec2I,
+        board_pos: Vec2,
         cube_size: usize,
         bg: ColorId,
     ) -> Self {
@@ -35,7 +35,7 @@ impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
         }
     }
 
-    const fn block_bitmap(&self, state: &Block) -> (&'a Bitmap<BMP_S>, Vec2I) {
+    const fn block_bitmap(&self, state: &Block) -> (&'a Bitmap<BMP_S>, Vec2) {
         let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
         let PositionedBitmap { bitmap, position } =
             self.bitmaps.get(state.id, state.rotation);
@@ -102,7 +102,7 @@ impl<
                 && !events.contains(GameEvent::LinesChanged)
             {
                 let ghost_offset = drop_distance * self.cube_size as i32;
-                let ghost_pos = position + Vec2I::new(0, ghost_offset);
+                let ghost_pos = position + Vec2::new(0, ghost_offset);
                 buf.draw(bitmap, ghost_pos);
             }
         }
