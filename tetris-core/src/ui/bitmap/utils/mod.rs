@@ -1,4 +1,4 @@
-use crate::math::{RectI, Vec2I, Vec2U};
+use crate::math::{Rect, Vec2I, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
@@ -59,9 +59,9 @@ pub const fn chars_width<
 #[must_use]
 pub const fn buf_content<const X: usize, const Y: usize>(
     buf: &[[Option<ColorId>; X]; Y],
-) -> RectI {
+) -> Rect {
     if X == 0 || Y == 0 {
-        return RectI::EMPTY;
+        return Rect::EMPTY;
     }
     let mut min = Vec2I::MAX;
     let mut max = Vec2I::MIN;
@@ -76,11 +76,11 @@ pub const fn buf_content<const X: usize, const Y: usize>(
         });
     });
     if min == Vec2I::MAX {
-        return RectI::EMPTY;
+        return Rect::EMPTY;
     }
     let size =
         Vec2U::new((max.x + 1 - min.x) as usize, (max.y + 1 - min.y) as usize);
-    RectI::new(min, size)
+    Rect::new(min, size)
 }
 
 #[must_use]

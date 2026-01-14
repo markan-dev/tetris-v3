@@ -1,4 +1,4 @@
-use crate::math::{RectI, Vec2I, Vec2U};
+use crate::math::{Rect, Vec2I, Vec2U};
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
 
@@ -46,7 +46,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
         }
     }
 
-    pub fn draw_rect(&mut self, rect: RectI, color_id: ColorId) {
+    pub fn draw_rect(&mut self, rect: Rect, color_id: ColorId) {
         for y in 0..rect.size.y {
             for x in 0..rect.size.x {
                 let offset = Vec2U::new(x, y);

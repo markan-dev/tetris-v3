@@ -6,7 +6,7 @@ use core::fmt::Debug;
 
 pub use positioned::*;
 
-use crate::math::{RectI, Vec2I, Vec2U};
+use crate::math::{Rect, Vec2I, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
@@ -18,7 +18,7 @@ use crate::utils::Translate;
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
     buf: [[Option<ColorId>; X]; Y],
-    content: RectI,
+    content: Rect,
 }
 
 impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
@@ -59,9 +59,9 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const EMPTY: Self = Self {
         buf: [[None; _]; _],
-        content: RectI::EMPTY,
+        content: Rect::EMPTY,
     };
-    const MAX_CONTENT: RectI = RectI::new(Vec2I::ZERO, Self::SIZE);
+    const MAX_CONTENT: Rect = Rect::new(Vec2I::ZERO, Self::SIZE);
     const SIZE: Vec2U = Vec2U::new(X, Y);
 
     #[must_use]
@@ -187,7 +187,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         size: Vec2U,
         color_id: ColorId,
     ) -> Self {
-        let rect = RectI::new(location.position(Self::SIZE, size), size);
+        let rect = Rect::new(location.position(Self::SIZE, size), size);
         let visible = rect.clamp(Self::MAX_CONTENT);
         range_for!(y in 0..visible.size.y => {
             range_for!(x in 0..visible.size.x => {
@@ -239,7 +239,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        let drawn_content = RectI::new(start_pos, visible.size);
+        let drawn_content = Rect::new(start_pos, visible.size);
         self.content = self.content.merge(drawn_content);
         self
     }

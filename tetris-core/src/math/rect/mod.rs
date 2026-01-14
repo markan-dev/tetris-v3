@@ -2,12 +2,12 @@ use crate::math::{Vec2I, Vec2U};
 use crate::utils::Translate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct RectI {
+pub struct Rect {
     pub position: Vec2I,
     pub size: Vec2U,
 }
 
-impl RectI {
+impl Rect {
     pub const EMPTY: Self = Self {
         position: Vec2I::ZERO,
         size: Vec2U::ZERO,
@@ -63,7 +63,7 @@ impl RectI {
     }
 }
 
-impl const Translate for RectI {
+impl const Translate for Rect {
     fn translated(self, offset: Vec2I) -> Self {
         Self::new(self.position + offset, self.size)
     }
