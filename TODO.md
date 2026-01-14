@@ -2,8 +2,9 @@
 
 - Refactor
   - saturating_add
-  - remove Vector conversions
-  - GameState
+  - remove Rect2U
+  - replace Vec2U with Size
+  - pass GameState to Game::new()
   - Errors
   - widget configs
 
