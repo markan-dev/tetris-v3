@@ -1,27 +1,30 @@
-use crate::math::{RectU, Vec2I, Vec2U};
+use crate::math::{RectI, Vec2I, Vec2U};
 use crate::range_for;
 use crate::ui::ColorId;
+use crate::ui::bitmap::Bitmap;
 use crate::ui::font::FontStyle;
 
 #[must_use]
-pub const fn surrounded<T, const X: usize, const Y: usize>(
-    pixel_pos: Vec2U,
-    buf: &[[Option<T>; X]; Y],
+pub const fn surrounded<const X: usize, const Y: usize>(
+    pixel_pos: Vec2I,
+    bmp: &Bitmap<X, Y>,
 ) -> bool {
     if pixel_pos.x == 0
-        || pixel_pos.x == X - 1
+        || pixel_pos.x == (X - 1) as i32
         || pixel_pos.y == 0
-        || pixel_pos.y == Y - 1
+        || pixel_pos.y == (Y - 1) as i32
     {
         return false;
     }
-    let position = pixel_pos - Vec2U::ONE;
+    let position = pixel_pos - Vec2I::ONE;
     range_for!(y in 0..3 => {
         range_for!(x in 0..3 => {
-            let offset = Vec2U::new(x, y);
+            let offset = Vec2I::new(x, y);
             let neighbour_pos = position + offset;
-            if neighbour_pos != pixel_pos
-                && buf[neighbour_pos.y][neighbour_pos.x].is_none()
+            if neighbour_pos != pixel_pos {
+                continue;
+            }
+            if  bmp.buf_at(position).is_none()
             {
                 return false;
             }
@@ -56,26 +59,28 @@ pub const fn chars_width<
 #[must_use]
 pub const fn buf_content<const X: usize, const Y: usize>(
     buf: &[[Option<ColorId>; X]; Y],
-) -> RectU {
+) -> RectI {
     if X == 0 || Y == 0 {
-        return RectU::EMPTY;
+        return RectI::EMPTY;
     }
-    let mut min = Vec2U::MAX;
-    let mut max = Vec2U::MIN;
+    let mut min = Vec2I::MAX;
+    let mut max = Vec2I::MIN;
 
     range_for!(y in 0..Y => {
         range_for!(x in 0..X => {
             if buf[y][x].is_some() {
-                let position = Vec2U::new(x, y);
+                let position = Vec2I::new(x as i32, y as i32);
                 min = min.min(position);
                 max = max.max(position);
             }
         });
     });
-    if min == Vec2U::MAX {
-        return RectU::EMPTY;
+    if min == Vec2I::MAX {
+        return RectI::EMPTY;
     }
-    RectU::new(min, Vec2U::new(max.x + 1 - min.x, max.y + 1 - min.y))
+    let size =
+        Vec2U::new((max.x + 1 - min.x) as usize, (max.y + 1 - min.y) as usize);
+    RectI::new(min, size)
 }
 
 #[must_use]

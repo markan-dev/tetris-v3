@@ -35,8 +35,8 @@ impl Vec2I {
     }
 
     #[must_use]
-    pub const fn scaled(self, scale: i32) -> Self {
-        Self::new(self.x * scale, self.y * scale)
+    pub const fn scaled(self, scale: usize) -> Self {
+        Self::new(self.x * scale as i32, self.y * scale as i32)
     }
 
     #[must_use]

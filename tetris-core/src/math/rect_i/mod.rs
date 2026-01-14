@@ -1,4 +1,4 @@
-use crate::math::{RectU, Vec2I, Vec2U};
+use crate::math::{Vec2I, Vec2U};
 use crate::utils::Translate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -16,11 +16,6 @@ impl RectI {
     #[must_use]
     pub const fn new(position: Vec2I, size: Vec2U) -> Self {
         Self { position, size }.valid()
-    }
-
-    #[must_use]
-    pub const fn as_rect_u(self) -> RectU {
-        RectU::new(self.position.as_vec2u(), self.size)
     }
 
     #[must_use]

@@ -57,6 +57,6 @@ impl<
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
         let bitmap = (self.modals)(state.status);
-        buf.draw(bitmap, bitmap.content_pos().as_vec2i());
+        buf.draw(bitmap, bitmap.content_pos());
     }
 }

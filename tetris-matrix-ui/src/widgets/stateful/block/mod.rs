@@ -36,8 +36,7 @@ impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
     }
 
     const fn block_bitmap(&self, state: &Block) -> (&'a Bitmap<BMP_S>, Vec2I) {
-        let bitmap_pos =
-            self.board_pos + state.position.scaled(self.cube_size as i32);
+        let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
         let PositionedBitmap { bitmap, position } =
             self.bitmaps.get(state.id, state.rotation);
         let block_pos = bitmap_pos + *position;

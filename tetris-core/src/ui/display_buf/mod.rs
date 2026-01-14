@@ -1,6 +1,6 @@
-use crate::ui::bitmap::Bitmap;
 use crate::math::{RectI, Vec2I, Vec2U};
 use crate::ui::ColorId;
+use crate::ui::bitmap::Bitmap;
 
 #[derive(Debug, Clone)]
 pub struct DisplayBuf<const X: usize, const Y: usize> {
@@ -33,8 +33,8 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
         let size = bitmap.size();
         for y in 0..size.y {
             for x in 0..size.x {
-                let bitmap_pos = Vec2U::new(x, y);
-                let buf_pos = position + bitmap_pos.as_vec2i();
+                let bitmap_pos = Vec2I::new(x as i32, y as i32);
+                let buf_pos = position + bitmap_pos;
                 if let Some(color_id) = bitmap.at(bitmap_pos)
                     && Self::SIZE.valid_pos(buf_pos)
                 {
