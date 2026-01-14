@@ -1,7 +1,6 @@
 # TO-DO
 
 - Refactor
-  - saturating_add
   - remove Rect2U
   - replace Vec2U with Size
   - pass GameState to Game::new()

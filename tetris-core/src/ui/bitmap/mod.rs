@@ -168,9 +168,9 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             if let Some(bitmap) = style.chars.get(c) {
                 let colored = bitmap.cloned().colored(style.color);
                 self = self.with(At(char_pos), &colored);
-                char_pos.x += (bitmap.size().x + style.letter_spacing) as i16;
+                char_pos.x += (bitmap.size().x + style.letter_spacing) as i32;
             } else if c == ' ' {
-                char_pos.x += (CHAR_X - style.letter_spacing) as i16;
+                char_pos.x += (CHAR_X - style.letter_spacing) as i32;
             }
         });
         self

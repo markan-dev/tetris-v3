@@ -12,14 +12,14 @@ impl Alignment {
         container: usize,
         content: usize,
         ceil: bool,
-    ) -> i16 {
+    ) -> i32 {
         match self {
             Self::Start => 0,
             Self::Center => {
-                let available_space = container as i16 - content as i16;
-                available_space.midpoint(ceil as i16)
+                let available_space = container as i32 - content as i32;
+                available_space.midpoint(ceil as i32)
             }
-            Self::End => container as i16 - content as i16,
+            Self::End => container as i32 - content as i32,
         }
     }
 }

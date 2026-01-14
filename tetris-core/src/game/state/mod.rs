@@ -25,7 +25,7 @@ pub struct GameState<
     pub hold_block: Option<BlockId>,
     pub board: [[Option<BlockId>; BOARD_X]; BOARD_Y],
     pub block: Block,
-    pub drop_distance: i16,
+    pub drop_distance: i32,
     pub block_queue: [BlockId; BLOCK_QUEUE_L],
     pub score: u64,
     pub level: u64,
@@ -50,7 +50,7 @@ impl<
         block: Block,
         block_queue: [BlockId; BLOCK_QUEUE_L],
         level: u64,
-        drop_distance: i16,
+        drop_distance: i32,
         tick_duration: Duration,
     ) -> Self {
         Self {

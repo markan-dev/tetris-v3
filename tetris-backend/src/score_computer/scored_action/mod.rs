@@ -55,8 +55,13 @@ mod tests {
 
     use super::*;
 
-    const LEVEL_APPLIER: fn(u64, u64) -> u64 = |p, l| p + l;
-    const B2B_APPLIER: fn(u64) -> u64 = |p| p + 2;
+    fn level_applier(points: u64, level: u64) -> u64 {
+        points + level
+    }
+
+    fn b2b_applier(points: u64) -> u64 {
+        points + 2
+    }
 
     #[test]
     fn test_new() {
@@ -99,7 +104,7 @@ mod tests {
         &ScoredActionConfig::new(
             4,
             "",
-            BackToBack::Apply(B2B_APPLIER),
+            BackToBack::Apply(b2b_applier),
             LevelMultiplier::Ignore
         ),
         false,
@@ -110,7 +115,7 @@ mod tests {
         &ScoredActionConfig::new(
             4,
             "",
-            BackToBack::Apply(B2B_APPLIER),
+            BackToBack::Apply(b2b_applier),
             LevelMultiplier::Ignore
         ),
         true,
@@ -122,7 +127,7 @@ mod tests {
             4,
             "",
             BackToBack::Ignore,
-            LevelMultiplier::Apply(LEVEL_APPLIER)
+            LevelMultiplier::Apply(level_applier)
         ),
         false,
         7;
@@ -132,8 +137,8 @@ mod tests {
         &ScoredActionConfig::new(
             4,
             "",
-            BackToBack::Apply(B2B_APPLIER),
-            LevelMultiplier::Apply(LEVEL_APPLIER)
+            BackToBack::Apply(b2b_applier),
+            LevelMultiplier::Apply(level_applier)
         ),
         true,
         9;

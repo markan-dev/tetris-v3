@@ -34,7 +34,7 @@ fn drop_distance<
     board: &dyn Board<BOARD_X, BOARD_Y, BLOCK_CUBE_C>,
     buf: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
     points: [Vec2I; BLOCK_CUBE_C],
-) -> i16 {
+) -> i32 {
     let mut points = points.translated(Vec2I::DOWN);
     let mut distance = 0;
     while board.points_valid(buf, &points) {
@@ -233,9 +233,9 @@ impl<
     }
 
     #[must_use]
-    const fn next_rotation(&self, by: i16) -> usize {
+    const fn next_rotation(&self, by: i32) -> usize {
         let rotation = self.state.block.rotation;
-        ((rotation + ROTATION_C) as i16 + by) as usize % ROTATION_C
+        (rotation + ROTATION_C).saturating_add_signed(by as isize) % ROTATION_C
     }
 
     #[must_use]
@@ -329,7 +329,7 @@ impl<
         mem::take(&mut self.events)
     }
 
-    fn move_x(&mut self, by: i16) {
+    fn move_x(&mut self, by: i32) {
         let shift_vec = Vec2I::new(by, 0);
         if self.can_move_by(shift_vec) {
             self.events.insert(GameEvent::Moved);
@@ -338,7 +338,7 @@ impl<
         }
     }
 
-    fn rotate(&mut self, by: i16) {
+    fn rotate(&mut self, by: i32) {
         let next_rotation = self.next_rotation(by);
         if self.can_rotate(next_rotation) {
             self.set_rotation(next_rotation);
@@ -561,7 +561,7 @@ mod tests {
         (Vec2I::new(2, 1), EnumSet::new());
         "right_invalid"
     )]
-    fn test_move_by(by: i16, expected: (Vec2I, EnumSet<GameEvent>)) {
+    fn test_move_by(by: i32, expected: (Vec2I, EnumSet<GameEvent>)) {
         with_game(|game| {
             game.move_x(by);
 
@@ -677,7 +677,7 @@ mod tests {
     fn test_rotate(
         position: Vec2I,
         rotation: usize,
-        by: i16,
+        by: i32,
         expected: (usize, EnumSet<GameEvent>),
     ) {
         with_game(|game| {

@@ -72,7 +72,7 @@ impl<
         for id in state.block_queue {
             let bitmap = self.bitmaps.get(id);
             buf.draw(bitmap, position);
-            position.y += BMP_Y as i16;
+            position.y += BMP_Y as i32;
         }
     }
 }

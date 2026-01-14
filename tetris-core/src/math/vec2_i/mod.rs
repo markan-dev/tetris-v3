@@ -5,27 +5,27 @@ use super::Vec2U;
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
 pub struct Vec2I {
-    pub x: i16,
-    pub y: i16,
+    pub x: i32,
+    pub y: i32,
 }
 
 impl Vec2I {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
-    pub const MAX: Self = Self::from_scalar(i16::MAX);
-    pub const MIN: Self = Self::from_scalar(i16::MIN);
+    pub const MAX: Self = Self::from_scalar(i32::MAX);
+    pub const MIN: Self = Self::from_scalar(i32::MIN);
     pub const ONE: Self = Self::from_scalar(1);
     pub const RIGHT: Self = Self::new(1, 0);
     pub const UP: Self = Self::new(0, -1);
     pub const ZERO: Self = Self::from_scalar(0);
 
     #[must_use]
-    pub const fn new(x: i16, y: i16) -> Self {
+    pub const fn new(x: i32, y: i32) -> Self {
         Self { x, y }
     }
 
     #[must_use]
-    pub const fn from_scalar(size: i16) -> Self {
+    pub const fn from_scalar(size: i32) -> Self {
         Self::new(size, size)
     }
 
@@ -35,7 +35,7 @@ impl Vec2I {
     }
 
     #[must_use]
-    pub const fn scaled(self, scale: i16) -> Self {
+    pub const fn scaled(self, scale: i32) -> Self {
         Self::new(self.x * scale, self.y * scale)
     }
 

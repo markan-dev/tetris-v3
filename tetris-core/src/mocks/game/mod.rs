@@ -21,8 +21,8 @@ pub struct GameMock<
     const MAX_METHOD_NAME_C: usize,
 > {
     pub called_methods: ArrayVec<Cow<'static, str>, MAX_METHOD_NAME_C>,
-    end_after: Option<u16>,
-    counter: u16,
+    end_after: Option<u32>,
+    counter: u32,
     state:
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
 }
@@ -45,7 +45,7 @@ impl<
     >
 {
     #[must_use]
-    pub fn new(end_after: Option<u16>) -> Self {
+    pub fn new(end_after: Option<u32>) -> Self {
         Self {
             called_methods: ArrayVec::new(),
             end_after,
@@ -98,11 +98,11 @@ impl<
         EnumSet::new()
     }
 
-    fn move_x(&mut self, by: i16) {
+    fn move_x(&mut self, by: i32) {
         self.add_method_name(format!("move_by({by:?})").into());
     }
 
-    fn rotate(&mut self, by: i16) {
+    fn rotate(&mut self, by: i32) {
         self.add_method_name(format!("rotate({by:?})").into());
     }
 

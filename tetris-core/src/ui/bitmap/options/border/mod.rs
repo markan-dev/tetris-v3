@@ -70,7 +70,7 @@ impl BorderWidth {
 #[must_use]
 const fn border_left(content: Vec2U, width: usize) -> RectI {
     RectI::new(
-        Vec2I::from_scalar(-(width as i16)),
+        Vec2I::from_scalar(-(width as i32)),
         Vec2U::new(width, content.y + 2 * width),
     )
 }
@@ -78,7 +78,7 @@ const fn border_left(content: Vec2U, width: usize) -> RectI {
 #[must_use]
 const fn border_right(content: Vec2U, width: usize) -> RectI {
     RectI::new(
-        Vec2I::new(content.x as i16, -(width as i16)),
+        Vec2I::new(content.x as i32, -(width as i32)),
         Vec2U::new(width, content.y + 2 * width),
     )
 }
@@ -86,7 +86,7 @@ const fn border_right(content: Vec2U, width: usize) -> RectI {
 #[must_use]
 const fn border_top(content: Vec2U, width: usize) -> RectI {
     RectI::new(
-        Vec2I::from_scalar(-(width as i16)),
+        Vec2I::from_scalar(-(width as i32)),
         Vec2U::new(content.x + 2 * width, width),
     )
 }
@@ -94,7 +94,7 @@ const fn border_top(content: Vec2U, width: usize) -> RectI {
 #[must_use]
 const fn border_bottom(content: Vec2U, width: usize) -> RectI {
     RectI::new(
-        Vec2I::new(-(width as i16), content.y as i16),
+        Vec2I::new(-(width as i32), content.y as i32),
         Vec2U::new(content.x + 2 * width, width),
     )
 }

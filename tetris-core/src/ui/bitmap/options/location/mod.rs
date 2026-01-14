@@ -11,11 +11,11 @@ pub enum Location {
     },
     VerticalAlign {
         align: Alignment,
-        x: i16,
+        x: i32,
     },
     HorizontalAlign {
         align: Alignment,
-        y: i16,
+        y: i32,
     },
 }
 

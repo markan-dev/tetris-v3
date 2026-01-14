@@ -13,9 +13,9 @@ use crate::widgets::stateful::StatefulWidget;
 pub struct BlockWidget<'a, const BMP_S: usize, const BMP_C: usize> {
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     board_pos: Vec2I,
-    cube_size: i16,
+    cube_size: usize,
     bg: ColorId,
-    cache: Option<(Block, i16)>,
+    cache: Option<(Block, i32)>,
 }
 
 impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
@@ -29,14 +29,15 @@ impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
         Self {
             bitmaps,
             board_pos,
-            cube_size: cube_size as i16,
+            cube_size,
             bg,
             cache: None,
         }
     }
 
     const fn block_bitmap(&self, state: &Block) -> (&'a Bitmap<BMP_S>, Vec2I) {
-        let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
+        let bitmap_pos =
+            self.board_pos + state.position.scaled(self.cube_size as i32);
         let PositionedBitmap { bitmap, position } =
             self.bitmaps.get(state.id, state.rotation);
         let block_pos = bitmap_pos + *position;
@@ -101,7 +102,7 @@ impl<
             if events.contains(GameEvent::HardDropped)
                 && !events.contains(GameEvent::LinesChanged)
             {
-                let ghost_offset = drop_distance * self.cube_size;
+                let ghost_offset = drop_distance * self.cube_size as i32;
                 let ghost_pos = position + Vec2I::new(0, ghost_offset);
                 buf.draw(bitmap, ghost_pos);
             }

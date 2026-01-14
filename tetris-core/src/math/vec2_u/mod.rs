@@ -45,7 +45,7 @@ impl Vec2U {
 
     #[must_use]
     pub const fn as_vec2i(self) -> Vec2I {
-        Vec2I::new(self.x as i16, self.y as i16)
+        Vec2I::new(self.x as i32, self.y as i32)
     }
 
     #[must_use]

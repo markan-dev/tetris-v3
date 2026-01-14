@@ -23,8 +23,8 @@ impl TickTimer {
     }
 
     #[must_use]
-    pub const fn tick_count(&self) -> u64 {
-        (self.elapsed_time.as_millis() / self.duration.as_millis()) as u64
+    pub const fn tick_count(&self) -> u32 {
+        (self.elapsed_time.as_millis() / self.duration.as_millis()) as u32
     }
 
     pub const fn reset(&mut self) {
@@ -54,7 +54,7 @@ mod tests {
     #[test_case(Duration::from_millis(1), 0; "delta_1")]
     #[test_case(Duration::from_millis(2), 1; "delta_2")]
     #[test_case(Duration::from_millis(5), 2; "delta_5")]
-    fn test_tick_count(delta: Duration, tick_count: u64) {
+    fn test_tick_count(delta: Duration, tick_count: u32) {
         let mut timer = TickTimer::new(Duration::from_millis(2));
         timer.update(delta);
 
