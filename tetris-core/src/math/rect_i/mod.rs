@@ -38,7 +38,7 @@ impl RectI {
         let position = other.position.max(self.position);
         let end = self.position + self.size.as_vec2i();
         let other_end = other.position + other.size.as_vec2i();
-        let size = end.min(other_end) - position.positive_part();
+        let size = (end.min(other_end) - position).positive_part();
         Self::new(position, size.as_vec2u()).valid()
     }
 
