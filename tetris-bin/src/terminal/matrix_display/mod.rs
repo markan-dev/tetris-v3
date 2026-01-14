@@ -56,8 +56,8 @@ impl<'a, const X: usize, const Y: usize, const COLOR_C: usize>
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
         let centered_x =
-            Alignment::Center.position(X * Self::PIXEL_X, x as usize, false);
-        let centered_y = Alignment::Center.position(Y, y as usize, false);
+            Alignment::Center.position(x as usize, X * Self::PIXEL_X, false);
+        let centered_y = Alignment::Center.position(y as usize, Y, true);
         Vec2I::new(centered_x, centered_y)
     }
 }
@@ -67,10 +67,11 @@ impl<const X: usize, const Y: usize, const COLOR_C: usize> MatrixDisplay<X, Y>
 {
     fn draw(&mut self, pixels: &[[ColorId; X]; Y]) {
         let centered_pos = Self::center_pos();
+        let display_pos = centered_pos - centered_pos.negative_part();
         let mut lock = stdout().lock();
         for (y, row) in pixels.iter().enumerate() {
             let offset = Vec2I::new(0, y as i32);
-            let position = centered_pos + offset;
+            let position = display_pos + offset;
             execute(MoveTo(position.x as u16, position.y as u16));
             for color in row {
                 write!(lock, "{} ", self.colored_pixel(*color))
