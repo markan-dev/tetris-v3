@@ -1,7 +1,7 @@
 mod rect;
+mod size;
 mod vec2;
-mod vec2_u;
 
 pub use rect::*;
+pub use size::*;
 pub use vec2::*;
-pub use vec2_u::*;

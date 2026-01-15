@@ -6,7 +6,7 @@ use core::fmt::Debug;
 
 pub use positioned::*;
 
-use crate::math::{Rect, Vec2, Vec2U};
+use crate::math::{Rect, Size, Vec2};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
@@ -35,8 +35,8 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
             for (x, pixel) in row.iter().enumerate() {
                 write!(f, "{separator}")?;
                 separator = " ";
-                let position = Vec2U::new(x, y);
-                let visible = self.content.valid_pos(position.as_vec2i());
+                let position = Vec2::new(x as i32, y as i32);
+                let visible = self.content.valid_pos(position);
                 match (pixel, visible) {
                     (Some(color_id), true) => write!(f, "{}", color_id.0)?,
                     (Some(_), false) => write!(f, "x")?,
@@ -62,7 +62,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         content: Rect::EMPTY,
     };
     const MAX_CONTENT: Rect = Rect::new(Vec2::ZERO, Self::SIZE);
-    const SIZE: Vec2U = Vec2U::new(X, Y);
+    const SIZE: Size = Size::new(X, Y);
 
     #[must_use]
     pub const fn content_pos(&self) -> Vec2 {
@@ -70,7 +70,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn size(&self) -> Vec2U {
+    pub const fn size(&self) -> Size {
         self.content.size
     }
 
@@ -163,7 +163,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let spacing_count = text.len().saturating_sub(1);
         let spacing_width = spacing_count * style.letter_spacing;
         let text_width = chars_width(chars, style) + spacing_width;
-        let text_size = Vec2U::new(text_width, CHAR_Y);
+        let text_size = Size::new(text_width, CHAR_Y);
 
         let mut char_pos = location.position(Self::SIZE, text_size);
 
@@ -184,7 +184,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn with_rect(
         mut self,
         location: Location,
-        size: Vec2U,
+        size: Size,
         color_id: ColorId,
     ) -> Self {
         let rect = Rect::new(location.position(Self::SIZE, size), size);
@@ -256,7 +256,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let position = self.content.position + offset;
                 if let Some(color_id) = self.buf_at(position) {
                     let scaled_pos = position.scaled(scale);
-                    let scaled_size = Vec2U::from_scalar(scale);
+                    let scaled_size = Size::square(scale);
                     let location = At(scaled_pos);
                     scaled = scaled.with_rect(location, scaled_size, *color_id);
                 }

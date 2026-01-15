@@ -1,5 +1,5 @@
 use tetris_backend::core::game::state::GameStatus;
-use tetris_backend::core::math::{Vec2, Vec2U};
+use tetris_backend::core::math::{Vec2, Size};
 use tetris_backend::core::ui::ColorId;
 use tetris_backend::core::ui::bitmap::Bitmap;
 use tetris_backend::core::ui::bitmap::options::{
@@ -78,62 +78,62 @@ pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .filled(FillType::Cover(ColorId(0)))
     .with_rect(
         Location::At(Vec2::new(0, 0)),
-        Vec2U::new(1, 64),
+        Size::new(1, 64),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(16, 0)),
-        Vec2U::new(1, 64),
+        Size::new(1, 64),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(47, 0)),
-        Vec2U::new(1, 64),
+        Size::new(1, 64),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(63, 0)),
-        Vec2U::new(1, 64),
+        Size::new(1, 64),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(0, 63)),
-        Vec2U::new(64, 1),
+        Size::new(64, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(1, 0)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(1, 11)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(1, 21)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(1, 31)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(48, 0)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(48, 31)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_rect(
         Location::At(Vec2::new(48, 41)),
-        Vec2U::new(15, 1),
+        Size::new(15, 1),
         ColorId(8),
     )
     .with_text(Location::At(Vec2::new(50, 34)), "SCO", &BG_FONT_STYLE)
@@ -148,7 +148,7 @@ static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
 const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_rect(
         Location::Align(Alignment::Center),
-        Vec2U::new(55, 11),
+        Size::new(55, 11),
         ColorId::BLACK,
     )
     .with_text(
@@ -161,7 +161,7 @@ const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_rect(
         Location::Align(Alignment::Center),
-        Vec2U::new(41, 11),
+        Size::new(41, 11),
         ColorId::BLACK,
     )
     .with_text(
@@ -174,7 +174,7 @@ const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_rect(
         Location::Align(Alignment::Center),
-        Vec2U::new(57, 11),
+        Size::new(57, 11),
         ColorId::BLACK,
     )
     .with_text(

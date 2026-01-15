@@ -1,4 +1,4 @@
-use crate::math::{Rect, Vec2, Vec2U};
+use crate::math::{Rect, Size, Vec2};
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
 
@@ -15,7 +15,7 @@ impl<const X: usize, const Y: usize> Default for DisplayBuf<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
-    const SIZE: Vec2U = Vec2U::new(X, Y);
+    const SIZE: Size = Size::new(X, Y);
 
     #[must_use]
     pub const fn new() -> Self {
@@ -36,9 +36,9 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
                 let bitmap_pos = Vec2::new(x as i32, y as i32);
                 let buf_pos = position + bitmap_pos;
                 if let Some(color_id) = bitmap.at(bitmap_pos)
-                    && Self::SIZE.valid_pos(buf_pos)
+                    && buf_pos.is_in_bounds(Self::SIZE)
                 {
-                    let Vec2U { x, y } = buf_pos.as_vec2u();
+                    let Size { x, y } = buf_pos.as_vec2u();
                     self.buf[y][x] = *color_id;
                     self.changed = true;
                 }
@@ -49,10 +49,10 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
     pub fn draw_rect(&mut self, rect: Rect, color_id: ColorId) {
         for y in 0..rect.size.y {
             for x in 0..rect.size.x {
-                let offset = Vec2U::new(x, y);
-                let position = rect.position + offset.as_vec2i();
-                if Self::SIZE.valid_pos(position) {
-                    let Vec2U { x, y } = position.as_vec2u();
+                let offset = Vec2::new(x as i32, y as i32);
+                let position = rect.position + offset;
+                if position.is_in_bounds(Self::SIZE) {
+                    let Size { x, y } = position.as_vec2u();
                     self.buf[y][x] = color_id;
                     self.changed = true;
                 }

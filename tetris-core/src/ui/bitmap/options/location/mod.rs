@@ -1,5 +1,5 @@
 use crate::ui::bitmap::options::Alignment;
-use crate::math::{Vec2, Vec2U};
+use crate::math::{Vec2, Size};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Location {
@@ -21,7 +21,7 @@ pub enum Location {
 
 impl Location {
     #[must_use]
-    pub const fn position(self, container: Vec2U, content: Vec2U) -> Vec2 {
+    pub const fn position(self, container: Size, content: Size) -> Vec2 {
         match self {
             Self::At(pos) => pos,
             Self::Align(align) => Vec2::new(

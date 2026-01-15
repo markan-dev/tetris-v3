@@ -1,7 +1,6 @@
 # TO-DO
 
 - Refactor
-  - replace Vec2U with Size
   - pass GameState to Game::new()
   - Errors
   - widget configs

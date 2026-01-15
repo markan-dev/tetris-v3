@@ -1,7 +1,7 @@
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::block::BlockId;
 use tetris_core::game::state::{GameEvent, GameState};
-use tetris_core::math::{Vec2, Vec2U};
+use tetris_core::math::Vec2;
 use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::options::FillType;
 use tetris_core::ui::block_bitmaps::BlockColors;
@@ -76,10 +76,10 @@ impl<
         for (y, row) in state.board.iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {
                 let color = cube_color.map_or(self.bg, block_color);
-                let scaled = Vec2U::new(x, y).scaled(CUBE_BMP_S);
-                let position = self.position + scaled.as_vec2i();
-                let bitmap =
-                    self.cube_bitmap.cloned().filled(FillType::Fill(color));
+                let scaled = Vec2::new(x as i32, y as i32).scaled(CUBE_BMP_S);
+                let position = self.position + scaled;
+                let fill_type = FillType::Fill(color);
+                let bitmap = self.cube_bitmap.cloned().filled(fill_type);
                 buf.draw(&bitmap, position);
             }
         }

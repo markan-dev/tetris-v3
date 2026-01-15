@@ -1,7 +1,7 @@
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::game::Board;
 use tetris_core::game::block::BlockId;
-use tetris_core::math::{Vec2, Vec2U};
+use tetris_core::math::{Size, Vec2};
 
 #[derive(Clone, Debug)]
 pub struct BoardImpl;
@@ -19,8 +19,8 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         points: &[Vec2],
     ) -> bool {
         points.iter().all(|p| {
-            if Vec2U::new(X, Y).valid_pos(*p) {
-                let Vec2U { x, y } = p.as_vec2u();
+            if p.is_in_bounds(Size::new(X, Y)) {
+                let Size { x, y } = p.as_vec2u();
                 return buf[y][x].is_none();
             }
             false
@@ -34,7 +34,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         id: BlockId,
     ) -> ArrayVec<usize, BLOCK_CUBE_C> {
         for point in points {
-            let Vec2U { x, y } = point.as_vec2u();
+            let Size { x, y } = point.as_vec2u();
             buf[y][x] = Some(id);
         }
         let line_indices = buf

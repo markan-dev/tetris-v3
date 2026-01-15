@@ -1,6 +1,6 @@
 use core::ops::{Add, AddAssign, Neg, Sub, SubAssign};
 
-use super::Vec2U;
+use super::Size;
 
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
@@ -50,6 +50,14 @@ impl Vec2 {
     }
 
     #[must_use]
+    pub const fn is_in_bounds(&self, size: Size) -> bool {
+        self.x >= 0
+            && self.y >= 0
+            && (self.x as usize) < size.x
+            && (self.y as usize) < size.y
+    }
+
+    #[must_use]
     pub const fn positive_part(self) -> Self {
         self.max(Self::ZERO)
     }
@@ -60,12 +68,12 @@ impl Vec2 {
     }
 
     #[must_use]
-    pub const fn as_vec2u(self) -> Vec2U {
+    pub const fn as_vec2u(self) -> Size {
         assert!(
             self.x >= 0 && self.y >= 0,
             "Coordinates must be non-negative"
         );
-        Vec2U::new(self.x as usize, self.y as usize)
+        Size::new(self.x as usize, self.y as usize)
     }
 }
 
@@ -105,9 +113,16 @@ impl const SubAssign for Vec2 {
     }
 }
 
+impl const From<Size> for Vec2 {
+    fn from(value: Size) -> Self {
+        Self::new(value.x as i32, value.y as i32)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use pretty_assertions::assert_eq;
+    use test_case::test_case;
 
     use super::*;
 
@@ -139,7 +154,17 @@ mod tests {
     fn test_as_vec2u() {
         let vec = Vec2::new(2, 3).as_vec2u();
 
-        assert_eq!(vec, Vec2U::new(2, 3));
+        assert_eq!(vec, Size::new(2, 3));
+    }
+
+    #[test_case(Vec2::new(-1, 0), Size::new(3, 2), false)]
+    #[test_case(Vec2::new(0, -1),Size::new(1, 2), false)]
+    #[test_case(Vec2::new(4, 3), Size::new(5, 3), false)]
+    #[test_case(Vec2::new(3, 6), Size::new(3, 7), false)]
+    #[test_case(Vec2::new(0, 0), Size::new(1, 3), true)]
+    #[test_case(Vec2::new(3, 4), Size::new(4, 5), true)]
+    fn test_is_in_bounds(pos: Vec2, size: Size, valid: bool) {
+        assert_eq!(pos.is_in_bounds(size), valid);
     }
 
     #[test]

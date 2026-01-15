@@ -1,4 +1,4 @@
-use crate::math::{Rect, Vec2, Vec2U};
+use crate::math::{Rect, Vec2, Size};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
@@ -79,7 +79,7 @@ pub const fn buf_content<const X: usize, const Y: usize>(
         return Rect::EMPTY;
     }
     let size =
-        Vec2U::new((max.x + 1 - min.x) as usize, (max.y + 1 - min.y) as usize);
+        Size::new((max.x + 1 - min.x) as usize, (max.y + 1 - min.y) as usize);
     Rect::new(min, size)
 }
 
