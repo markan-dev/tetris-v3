@@ -8,7 +8,7 @@ repository.workspace = true
 license.workspace = true
 keywords.workspace = true
 categories.workspace = true
-default-run = "esp32"
+default-run = "terminal"
 
 [[bin]]
 name = "terminal"
