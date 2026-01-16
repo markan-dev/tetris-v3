@@ -38,7 +38,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
                 if let Some(color_id) = bitmap.at(bitmap_pos)
                     && buf_pos.is_in_bounds(Self::SIZE)
                 {
-                    let Size { x, y } = buf_pos.as_vec2u();
+                    let Size { x, y } = Size::from(buf_pos);
                     self.buf[y][x] = *color_id;
                     self.changed = true;
                 }
@@ -52,7 +52,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = rect.position + offset;
                 if position.is_in_bounds(Self::SIZE) {
-                    let Size { x, y } = position.as_vec2u();
+                    let Size { x, y } = Size::from(position);
                     self.buf[y][x] = color_id;
                     self.changed = true;
                 }

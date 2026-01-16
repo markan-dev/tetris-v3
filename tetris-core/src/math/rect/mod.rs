@@ -29,7 +29,7 @@ impl Rect {
         let end = self.position + Vec2::from(self.size);
         let other_end = other.position + Vec2::from(other.size);
         let size = (end.min(other_end) - position).positive_part();
-        Self::new(position, size.as_vec2u()).valid()
+        Self::new(position, Size::from(size)).valid()
     }
 
     #[must_use]
@@ -45,7 +45,7 @@ impl Rect {
         let end = self.position + Vec2::from(self.size);
         let other_end = other.position + Vec2::from(other.size);
         let size = end.max(other_end) - position;
-        Self::new(position, size.as_vec2u())
+        Self::new(position, Size::from(size))
     }
 
     #[must_use]

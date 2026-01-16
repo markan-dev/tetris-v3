@@ -20,7 +20,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
     ) -> bool {
         points.iter().all(|p| {
             if p.is_in_bounds(Size::new(X, Y)) {
-                let Size { x, y } = p.as_vec2u();
+                let Size { x, y } = Size::from(*p);
                 return buf[y][x].is_none();
             }
             false
@@ -34,7 +34,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         id: BlockId,
     ) -> ArrayVec<usize, BLOCK_CUBE_C> {
         for point in points {
-            let Size { x, y } = point.as_vec2u();
+            let Size { x, y } = Size::from(point);
             buf[y][x] = Some(id);
         }
         let line_indices = buf

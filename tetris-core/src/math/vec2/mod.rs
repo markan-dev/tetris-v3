@@ -66,15 +66,6 @@ impl Vec2 {
     pub const fn negative_part(self) -> Self {
         self.min(Self::ZERO)
     }
-
-    #[must_use]
-    pub const fn as_vec2u(self) -> Size {
-        assert!(
-            self.x >= 0 && self.y >= 0,
-            "Coordinates must be non-negative"
-        );
-        Size::new(self.x as usize, self.y as usize)
-    }
 }
 
 impl const Neg for Vec2 {
@@ -148,13 +139,6 @@ mod tests {
         let scaled = vec.scaled(2);
 
         assert_eq!(scaled, Vec2::new(8, 6));
-    }
-
-    #[test]
-    fn test_as_vec2u() {
-        let vec = Vec2::new(2, 3).as_vec2u();
-
-        assert_eq!(vec, Size::new(2, 3));
     }
 
     #[test_case(Vec2::new(-1, 0), Size::new(3, 2), false)]

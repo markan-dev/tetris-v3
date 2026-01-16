@@ -1,5 +1,7 @@
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
+use crate::math::Vec2;
+
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
 pub struct Size {
@@ -28,6 +30,11 @@ impl Size {
     }
 }
 
+impl const From<Vec2> for Size {
+    fn from(value: Vec2) -> Self {
+        Self::new(value.x as usize, value.y as usize)
+    }
+}
 impl const Add for Size {
     type Output = Self;
 
