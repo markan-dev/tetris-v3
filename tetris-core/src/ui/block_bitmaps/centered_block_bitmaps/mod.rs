@@ -1,4 +1,4 @@
-use crate::game::block::BlockId;
+use crate::block::BlockId;
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;

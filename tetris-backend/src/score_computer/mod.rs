@@ -9,7 +9,7 @@ pub use level_multiplier::*;
 pub use scored_action::*;
 use tetris_core::Cow;
 use tetris_core::arrayvec::ArrayVec;
-use tetris_core::game::computers::score_computer::{
+use tetris_core::computers::score_computer::{
     Points,
     ScoreComputer,
     ScoredAction,
@@ -207,7 +207,6 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::game::computers::score_computer::Points;
     use tetris_core::utils;
 
     use super::*;

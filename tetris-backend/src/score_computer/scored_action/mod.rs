@@ -1,4 +1,4 @@
-use tetris_core::game::computers::score_computer::Points;
+use tetris_core::computers::score_computer::Points;
 
 use crate::score_computer::{BackToBack, LevelMultiplier};
 

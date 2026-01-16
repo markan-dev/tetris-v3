@@ -1,17 +1,8 @@
-mod board;
-mod options;
-
+mod state_event;
 use core::time::Duration;
 
-pub use board::*;
 use enumset::EnumSet;
-pub use options::*;
-
-use crate::game::state::{GameEvent, GameState};
-
-pub mod block;
-pub mod computers;
-pub mod state;
+pub use state_event::*;
 
 pub trait Game<
     const BOARD_X: usize,
@@ -21,10 +12,9 @@ pub trait Game<
     const MAX_POINTS_C: usize,
 >
 {
+    type State;
     #[must_use]
-    fn state(
-        &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    fn state(&self) -> &Self::State;
     #[must_use]
     fn read_events(&mut self) -> EnumSet<GameEvent>;
     fn move_x(&mut self, by: i32);

@@ -1,4 +1,4 @@
-use tetris_core::game::block::BlockPoints;
+use tetris_core::block::BlockPoints;
 use tetris_core::math::Vec2;
 
 #[derive(Debug, Clone)]

@@ -1,7 +1,7 @@
 # TO-DO
 
 - Refactor
-  - pass GameState to Game::new()
+  - remove unnecessary utils
   - Errors
   - widget configs
 

@@ -1,7 +1,7 @@
-use tetris_core::game::Board;
-use tetris_core::game::block::{BlockBag, BlockQueue};
-use tetris_core::game::computers::score_computer::ScoreComputer;
-use tetris_core::game::computers::{LevelComputer, TickDurationComputer};
+use tetris_core::Board;
+use tetris_core::block::{BlockBag, BlockQueue};
+use tetris_core::computers::score_computer::ScoreComputer;
+use tetris_core::computers::{LevelComputer, TickDurationComputer};
 
 pub struct GameComponents<
     'a,

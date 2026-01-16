@@ -1,0 +1,31 @@
+[package]
+name = "tetris-esp32"
+version = "0.1.0"
+edition.workspace = true
+description = "Tetris game for esp32 C6 with HUB75 LED Matrix"
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+default-run = "esp32"
+
+[[bin]]
+name = "terminal"
+path = "src/terminal/main.rs"
+
+[[bin]]
+name = "esp32"
+path = "src/esp32/main.rs"
+
+[dependencies]
+rand = { workspace = true, default-features = true }
+tetris-backend = { path = "../tetris-backend", features = ["ui"] }
+thiserror.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+test-case.workspace = true
+
+[lints]
+workspace = true

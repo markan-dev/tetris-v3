@@ -1,10 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["tetris-*"]
-default-members = ["tetris-backend", "tetris-core", "tetris-matrix-ui"]
 
 [workspace.package]
-authors = ["Marek Kandulski"]
 edition = "2024"
 readme = "README.md"
 repository = "https://codeberg.org/supersas/tetris_v3"

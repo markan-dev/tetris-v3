@@ -1,5 +1,5 @@
+use crate::block::BlockId;
 use crate::constants::ROTATION_C;
-use crate::game::block::BlockId;
 use crate::range_for;
 use crate::ui::bitmap::{Bitmap, PositionedBitmap};
 use crate::ui::block_bitmaps::FilledBlockBitmaps;

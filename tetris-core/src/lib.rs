@@ -8,13 +8,15 @@
     const_convert
 )]
 
-mod app;
+mod board;
 mod cow;
 mod macros;
 
-pub use app::*;
+pub use board::*;
 pub use cow::*;
 
+pub mod block;
+pub mod computers;
 pub mod constants;
 pub mod event_emitter;
 pub mod game;
@@ -24,8 +26,6 @@ pub mod utils;
 
 #[cfg(feature = "ui")]
 pub mod ui;
-
-pub mod mocks;
 
 pub extern crate arrayvec;
 pub extern crate enumset;

@@ -1,4 +1,4 @@
-use crate::game::block::BlockId;
+use crate::block::BlockId;
 use crate::ui::ColorId;
 
 #[derive(Clone, Debug)]

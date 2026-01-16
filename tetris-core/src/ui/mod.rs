@@ -12,7 +12,7 @@ use core::time::Duration;
 
 use enumset::EnumSet;
 
-use crate::game::state::{GameEvent, GameState};
+use crate::game::GameEvent;
 
 pub trait Ui<
     const BOARD_X: usize,
@@ -22,15 +22,10 @@ pub trait Ui<
     const MAX_POINTS_C: usize,
 >
 {
+    type GameState;
     fn render(
         &mut self,
-        state: &GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-        >,
+        state: &Self::GameState,
         game_events: &EnumSet<GameEvent>,
         delta: Duration,
     );
