@@ -1,8 +1,8 @@
-# tetris-core
+# Tetris Core
 
 ## Overview
 
-**tetris-core** is a `backend` implementation for the `Tetris` game.
+**Tetris Core** is a `backend` implementation for the `Tetris` game.
 
 > **Warning** This project is currently under development.
 
@@ -12,4 +12,5 @@
 
 ## License
 
-This project is licensed under the `MIT` License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the `MIT` License. See the [LICENSE](LICENSE)
+file for details.

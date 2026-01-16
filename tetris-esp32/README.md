@@ -1,8 +1,8 @@
-# Tetris esp32
+# Tetris Esp32
 
 ## Overview
 
-**Tetris esp32** is a package that includes two `Tetris` binaries: `console` and
+**Tetris Esp32** is a package that includes two `Tetris` binaries: `console` and
 `esp32`.
 
 > **Warning** This project is currently under development.

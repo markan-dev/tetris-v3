@@ -1,8 +1,8 @@
-# tetris-backend
+# Tetris Backend
 
 ## Overview
 
-**tetris-backend** is a `backend` implementation for `Tetris`.
+**Tetris Backend** is a `backend` implementation for `Tetris`.
 
 > **Warning** This project is currently under development.
 
@@ -12,4 +12,5 @@
 
 ## License
 
-This project is licensed under the `MIT` License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the `MIT` License. See the [LICENSE](LICENSE)
+file for details.
