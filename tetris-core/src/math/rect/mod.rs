@@ -1,5 +1,5 @@
+use crate::Translate;
 use crate::math::{Size, Vec2};
-use crate::utils::Translate;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {

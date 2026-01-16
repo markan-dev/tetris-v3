@@ -11,9 +11,11 @@
 mod board;
 mod cow;
 mod macros;
+mod translate;
 
 pub use board::*;
 pub use cow::*;
+pub use translate::*;
 
 pub mod block;
 pub mod computers;
@@ -22,7 +24,6 @@ pub mod event_emitter;
 pub mod game;
 pub mod math;
 pub mod time;
-pub mod utils;
 
 #[cfg(feature = "ui")]
 pub mod ui;

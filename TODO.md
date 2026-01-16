@@ -1,7 +1,6 @@
 # TO-DO
 
 - Refactor
-  - remove unnecessary utils
   - Errors
   - widget configs
 

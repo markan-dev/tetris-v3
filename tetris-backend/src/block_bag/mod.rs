@@ -1,7 +1,8 @@
+use core::array::from_fn;
+
 use rand::RngCore;
 use rand::prelude::SliceRandom;
 use tetris_core::block::{BlockBag, BlockId};
-use tetris_core::utils;
 
 pub struct BlockBagImpl<'a, const N: usize> {
     rng: &'a mut dyn RngCore,
@@ -14,7 +15,7 @@ impl<'a, const N: usize> BlockBagImpl<'a, N> {
     pub fn new(rng: &'a mut dyn RngCore) -> Self {
         Self {
             rng,
-            ids: utils::indices(),
+            ids: from_fn(|i| i),
             index: 0,
         }
     }
@@ -54,7 +55,7 @@ mod tests {
         let mut rng = RngMock;
         let mut block_bag = BlockBagImpl::<7>::new(&mut rng);
 
-        let actual = utils::from_fn(|| block_bag.next());
+        let actual = from_fn(|_| block_bag.next());
 
         assert_eq!(actual, expected);
     }

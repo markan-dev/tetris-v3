@@ -10,7 +10,6 @@ pub use components::*;
 pub use config::*;
 pub use state::*;
 pub use status::*;
-use tetris_core::Board;
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{Block, BlockId};
 use tetris_core::computers::score_computer::ScoredAction;
@@ -18,7 +17,7 @@ use tetris_core::constants::ROTATION_C;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::{Game, GameEvent};
 use tetris_core::math::Vec2;
-use tetris_core::utils::{self, Translate};
+use tetris_core::{Board, Translate, avec};
 
 #[must_use]
 pub fn block_points<const BLOCK_CUBE_C: usize, const BLOCK_C: usize>(
@@ -353,13 +352,13 @@ impl<
             self.state.drop_distance = 0;
         }
         let scored_action = ScoredAction::HardDrop(distance as u8);
-        self.set_points(utils::vec([scored_action]), should_place);
+        self.set_points(avec![scored_action], should_place);
         self.state.timer.reset();
     }
 
     fn soft_drop(&mut self) {
         let placed = self.perform_soft_drop();
-        self.set_points(utils::vec([ScoredAction::SoftDrop]), placed);
+        self.set_points(avec![ScoredAction::SoftDrop], placed);
         self.state.timer.reset();
     }
 

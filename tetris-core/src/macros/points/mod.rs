@@ -1,6 +1,6 @@
 #[macro_export]
 macro_rules! points {
-    ( $( ($x:expr, $y:expr) ),* ) => {
+    ( $( ($x:expr, $y:expr) ),* $(,)? ) => {
         [$( $crate::math::Vec2::new($x, $y) ),*]
     };
 }

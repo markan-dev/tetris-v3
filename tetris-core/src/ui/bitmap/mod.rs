@@ -7,13 +7,12 @@ use core::fmt::Debug;
 pub use positioned::*;
 
 use crate::math::{Rect, Size, Vec2};
-use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
 use crate::ui::bitmap::options::{BorderWidth, FillType};
 use crate::ui::bitmap::utils::{buf_content, chars_width, surrounded};
 use crate::ui::font::FontStyle;
-use crate::utils::Translate;
+use crate::{Translate, range_for};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {

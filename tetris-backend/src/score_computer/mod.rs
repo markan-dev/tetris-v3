@@ -207,7 +207,7 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use tetris_core::utils;
+    use tetris_core::avec;
 
     use super::*;
     use crate::score_computer::LevelMultiplier;
@@ -398,13 +398,13 @@ mod tests {
     )]
     fn test_single_action(lines: Option<usize>, expected: &[Points]) {
         let level = 2;
-        let actions = ArrayVec::from([
+        let actions = avec![
             ScoredAction::MiniTSpin,
             ScoredAction::TSpin,
             ScoredAction::SoftDrop,
             ScoredAction::HardDrop(2),
             ScoredAction::PerfectClear,
-        ]);
+        ];
         let mut score_computer = ScoreComputerImpl::<5, 6>::new(&CONFIG);
         assert_eq!(&score_computer.compute(actions, level, lines), expected);
     }
@@ -415,7 +415,7 @@ mod tests {
         let level = 1;
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(3)),
-            utils::vec([Points::new("triple", 501)])
+            avec![Points::new("triple", 501)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, None),
@@ -423,7 +423,7 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            utils::vec([Points::new("single", 101), Points::new("combo", 101)])
+            avec![Points::new("single", 101), Points::new("combo", 101)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(0)),
@@ -431,11 +431,11 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
-            utils::vec([Points::new("tetris", 801)])
+            avec![Points::new("tetris", 801)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            utils::vec([Points::new("double", 201), Points::new("combo", 101)])
+            avec![Points::new("double", 201), Points::new("combo", 101)]
         );
     }
 
@@ -444,37 +444,29 @@ mod tests {
         let mut score_computer = ScoreComputerImpl::<4, 4>::new(&CONFIG);
         let level = 1;
         assert_eq!(
-            score_computer.compute(
-                utils::vec([ScoredAction::MiniTSpin]),
-                level,
-                None
-            ),
-            utils::vec([Points::new("mini_t_spin", 101)])
+            score_computer.compute(avec![ScoredAction::MiniTSpin], level, None),
+            avec![Points::new("mini_t_spin", 101)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            utils::vec([Points::new("double", 201)])
+            avec![Points::new("double", 201)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
-            utils::vec([Points::new("tetris", 801), Points::new("combo", 101)])
+            avec![Points::new("tetris", 801), Points::new("combo", 101)]
         );
         assert_eq!(
-            score_computer.compute(
-                utils::vec([ScoredAction::TSpin]),
-                level,
-                Some(1)
-            ),
-            utils::vec([
+            score_computer.compute(avec![ScoredAction::TSpin], level, Some(1)),
+            avec![
                 Points::new("t_spin_single", 803),
                 Points::new("single", 101),
                 Points::new("combo", 151),
                 Points::new("back_to_back", 0)
-            ])
+            ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            utils::vec([Points::new("single", 101), Points::new("combo", 201)])
+            avec![Points::new("single", 101), Points::new("combo", 201)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, None),
