@@ -189,7 +189,7 @@ impl<
             self.events.insert(GameEvent::LevelChanged);
             self.state.level = level;
             let duration = self.cp.tick_duration_computer.compute(level);
-            self.state.timer.duration = duration;
+            self.state.timer.set_duration(duration);
         }
     }
 

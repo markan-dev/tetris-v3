@@ -2,15 +2,18 @@ use core::time::Duration;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TickTimer {
-    pub duration: Duration,
-    pub elapsed_time: Duration,
+    duration: Duration,
+    elapsed_time: Duration,
 }
 
 impl TickTimer {
     #[must_use]
     pub const fn new(duration: Duration) -> Self {
         Self {
-            duration,
+            duration: match duration {
+                Duration::ZERO => Duration::from_millis(1),
+                duration => duration,
+            },
             elapsed_time: Duration::ZERO,
         }
     }
@@ -20,6 +23,13 @@ impl TickTimer {
             self.elapsed_time -= self.duration;
         }
         self.elapsed_time += delta;
+    }
+
+    pub const fn set_duration(&mut self, duration: Duration) {
+        self.duration = match duration {
+            Duration::ZERO => Duration::from_millis(1),
+            duration => duration,
+        };
     }
 
     #[must_use]
