@@ -3,7 +3,7 @@ mod positioned;
 pub mod utils;
 use core::fmt;
 use core::fmt::Debug;
-use core::ops::{Index, IndexMut};
+use core::ops::Index;
 
 pub use positioned::*;
 
@@ -105,7 +105,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 range_for!(y in 0..Y => {
                     range_for!(x in 0..X => {
                         let position = Vec2::new(x as i32, y as i32);
-                        self[position] = Some(color_id);
+                        self.buf[position] = Some(color_id);
                     });
                 });
             }
@@ -113,8 +113,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 range_for!(y in 0..Y => {
                     range_for!(x in 0..X => {
                         let position = Vec2::new(x as i32, y as i32);
-                        if self[position].is_none() {
-                            self[position] = Some(color_id);
+                        if self.buf[position].is_none() {
+                            self.buf[position] = Some(color_id);
                         }
                     });
                 });
@@ -169,7 +169,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             range_for!(x in 0..visible.size.x => {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = visible.position + offset;
-                self[position] = Some(color_id);
+                self.buf[position] = Some(color_id);
             });
         });
         self.content = self.content.merge(visible);
@@ -211,7 +211,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let position = start_pos + offset;
                 let src = visible.position + offset;
                 if let Some(color_id) = other[src] {
-                    self[position] = Some(color_id);
+                    self.buf[position] = Some(color_id);
                 }
             }];
         });
@@ -230,7 +230,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             range_for!(x in 0..self.content.size.x => {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = self.content.position + offset;
-                if let Some(color_id) = self[position] {
+                if let Some(color_id) = self.buf[position] {
                     let scaled_pos = position.scaled(scale);
                     let scaled_size = Size::square(scale);
                     let location = At(scaled_pos);
@@ -247,8 +247,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             range_for![x in 0..self.content.size.x => {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = self.content.position + offset;
-                if self[position].is_some() {
-                    self[position] = Some(color_id);
+                if self.buf[position].is_some() {
+                    self.buf[position] = Some(color_id);
                 }
             }];
         });
@@ -262,10 +262,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             range_for![x in 0..self.content.size.x => {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = self.content.position + offset;
-                if self[position].is_some()
+                if self.buf[position].is_some()
                     && surrounded(position, self)
                 {
-                    outline[position] = None;
+                    outline.buf[position] = None;
                 }
             }];
         });
@@ -273,16 +273,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> const IndexMut<Vec2> for Bitmap<X, Y> {
-    fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
-        &mut self.buf[index.y as usize][index.x as usize]
-    }
-}
-
 impl<const X: usize, const Y: usize> const Index<Vec2> for Bitmap<X, Y> {
     type Output = Option<ColorId>;
 
     fn index(&self, index: Vec2) -> &Self::Output {
-        &self.buf[index.y as usize][index.x as usize]
+        &self.buf[index]
     }
 }

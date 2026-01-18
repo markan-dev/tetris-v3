@@ -1,5 +1,3 @@
-use core::ops::{Index, IndexMut};
-
 use crate::math::{Rect, Size, Vec2};
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
@@ -41,7 +39,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
                 if let Some(color_id) = bitmap[content_pos]
                     && buf_pos.is_in_bounds(Self::SIZE)
                 {
-                    self[buf_pos] = color_id;
+                    self.buf[buf_pos] = color_id;
                     self.changed = true;
                 }
             }
@@ -54,7 +52,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = rect.position + offset;
                 if position.is_in_bounds(Self::SIZE) {
-                    self[position] = color_id;
+                    self.buf[position] = color_id;
                     self.changed = true;
                 }
             }
@@ -71,19 +69,5 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
     #[must_use]
     pub const fn buf(&self) -> &[[ColorId; X]; Y] {
         &self.buf
-    }
-}
-
-impl<const X: usize, const Y: usize> const IndexMut<Vec2> for DisplayBuf<X, Y> {
-    fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
-        &mut self.buf[index.y as usize][index.x as usize]
-    }
-}
-
-impl<const X: usize, const Y: usize> const Index<Vec2> for DisplayBuf<X, Y> {
-    type Output = ColorId;
-
-    fn index(&self, index: Vec2) -> &Self::Output {
-        &self.buf[index.y as usize][index.x as usize]
     }
 }

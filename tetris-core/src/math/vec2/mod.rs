@@ -1,4 +1,4 @@
-use core::ops::{Add, AddAssign, Neg, Sub, SubAssign};
+use core::ops::{Add, AddAssign, Index, IndexMut, Neg, Sub, SubAssign};
 
 use super::Size;
 
@@ -107,6 +107,20 @@ impl const SubAssign for Vec2 {
 impl const From<Size> for Vec2 {
     fn from(value: Size) -> Self {
         Self::new(value.x as i32, value.y as i32)
+    }
+}
+
+impl<const X: usize, const Y: usize, T> const IndexMut<Vec2> for [[T; Y]; X] {
+    fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
+        &mut self[index.y as usize][index.x as usize]
+    }
+}
+
+impl<const X: usize, const Y: usize, T> const Index<Vec2> for [[T; Y]; X] {
+    type Output = T;
+
+    fn index(&self, index: Vec2) -> &Self::Output {
+        &self[index.y as usize][index.x as usize]
     }
 }
 

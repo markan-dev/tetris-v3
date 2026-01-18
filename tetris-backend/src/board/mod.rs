@@ -6,6 +6,15 @@ use tetris_core::math::{Size, Vec2};
 #[derive(Clone, Debug)]
 pub struct BoardImpl;
 
+fn line_indices<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>(
+    buf: &[[Option<BlockId>; X]; Y],
+) -> ArrayVec<usize, BLOCK_CUBE_C> {
+    buf.iter()
+        .enumerate()
+        .filter_map(|(i, line)| line.iter().all(Option::is_some).then_some(i))
+        .collect::<ArrayVec<_, _>>()
+}
+
 impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
     Board<X, Y, BLOCK_CUBE_C> for BoardImpl
 {
@@ -20,8 +29,7 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
     ) -> bool {
         points.iter().all(|p| {
             if p.is_in_bounds(Size::new(X, Y)) {
-                let Size { x, y } = Size::from(*p);
-                return buf[y][x].is_none();
+                return buf[*p].is_none();
             }
             false
         })
@@ -34,16 +42,9 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         id: BlockId,
     ) -> ArrayVec<usize, BLOCK_CUBE_C> {
         for point in points {
-            let Size { x, y } = Size::from(point);
-            buf[y][x] = Some(id);
+            buf[point] = Some(id);
         }
-        let line_indices = buf
-            .iter()
-            .enumerate()
-            .filter_map(|(i, line)| {
-                line.iter().all(Option::is_some).then_some(i)
-            })
-            .collect::<ArrayVec<_, _>>();
+        let line_indices = line_indices(buf);
         if !(line_indices.is_empty() || X == 0 || Y == 0) {
             let mut indices = line_indices.iter().rev().peekable();
             let mut destination_i = *indices.next().unwrap();
