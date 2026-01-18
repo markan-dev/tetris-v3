@@ -7,7 +7,7 @@ use crate::ui::font::FontStyle;
 #[must_use]
 pub const fn surrounded<const X: usize, const Y: usize>(
     pixel_pos: Vec2,
-    bmp: &Bitmap<X, Y>,
+    bitmap: &Bitmap<X, Y>,
 ) -> bool {
     if pixel_pos.x == 0
         || pixel_pos.x == (X - 1) as i32
@@ -24,7 +24,7 @@ pub const fn surrounded<const X: usize, const Y: usize>(
             if neighbour_pos != pixel_pos {
                 continue;
             }
-            if  bmp[position].is_none()
+            if  bitmap.buf[position].is_none()
             {
                 return false;
             }

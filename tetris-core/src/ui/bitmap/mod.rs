@@ -210,7 +210,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = start_pos + offset;
                 let src = visible.position + offset;
-                if let Some(color_id) = other[src] {
+                if let Some(color_id) = other.buf[src] {
                     self.buf[position] = Some(color_id);
                 }
             }];
@@ -273,7 +273,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> const Index<Vec2> for Bitmap<X, Y> {
+impl<const X: usize, const Y: usize> Index<Vec2> for Bitmap<X, Y> {
     type Output = Option<ColorId>;
 
     fn index(&self, index: Vec2) -> &Self::Output {
