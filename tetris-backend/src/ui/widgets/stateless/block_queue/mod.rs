@@ -8,6 +8,11 @@ use crate::ui::widgets::stateless::StatelessWidget;
 
 pub struct BlockQueueWidget<
     'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
     const BMP_X: usize,
     const BMP_Y: usize,
     const BMP_C: usize,
@@ -16,8 +21,28 @@ pub struct BlockQueueWidget<
     bitmaps: &'a CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>,
 }
 
-impl<'a, const BMP_X: usize, const BMP_Y: usize, const BMP_C: usize>
-    BlockQueueWidget<'a, BMP_X, BMP_Y, BMP_C>
+impl<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const BMP_X: usize,
+    const BMP_Y: usize,
+    const BMP_C: usize,
+>
+    BlockQueueWidget<
+        'a,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
+        MAX_POINTS_C,
+        BMP_X,
+        BMP_Y,
+        BMP_C,
+    >
 {
     #[must_use]
     pub const fn new(
@@ -33,23 +58,28 @@ impl<
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
-    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
     const BMP_X: usize,
     const BMP_Y: usize,
->
-    StatelessWidget<
+    const BMP_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+> StatelessWidget<DISPLAY_X, DISPLAY_Y>
+    for BlockQueueWidget<
+        '_,
         BOARD_X,
         BOARD_Y,
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    > for BlockQueueWidget<'_, BMP_X, BMP_Y, BLOCK_C>
+        BMP_X,
+        BMP_Y,
+        BMP_C,
+    >
 {
+    type GameState =
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+
     fn should_render(
         &self,
         events: &tetris_core::enumset::EnumSet<GameEvent>,
@@ -60,13 +90,7 @@ impl<
 
     fn render(
         &self,
-        state: &GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-        >,
+        state: &Self::GameState,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
         let mut position = self.position;

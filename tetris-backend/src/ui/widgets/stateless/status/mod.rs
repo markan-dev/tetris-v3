@@ -5,12 +5,39 @@ use tetris_core::ui::bitmap::Bitmap;
 use crate::game::{GameState, GameStatus};
 use crate::ui::widgets::stateless::StatelessWidget;
 
-pub struct StatusWidget<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize> {
+pub struct StatusWidget<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+> {
     modals: fn(GameStatus) -> &'a Bitmap<DISPLAY_X, DISPLAY_Y>,
 }
 
-impl<'a, const DISPLAY_X: usize, const DISPLAY_Y: usize>
-    StatusWidget<'a, DISPLAY_X, DISPLAY_Y>
+impl<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+>
+    StatusWidget<
+        'a,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
+        MAX_POINTS_C,
+        DISPLAY_X,
+        DISPLAY_Y,
+    >
 {
     #[must_use]
     pub const fn new(
@@ -28,8 +55,9 @@ impl<
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
->
-    StatelessWidget<
+> StatelessWidget<DISPLAY_X, DISPLAY_Y>
+    for StatusWidget<
+        '_,
         BOARD_X,
         BOARD_Y,
         BLOCK_CUBE_C,
@@ -37,8 +65,11 @@ impl<
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
-    > for StatusWidget<'_, DISPLAY_X, DISPLAY_Y>
+    >
 {
+    type GameState =
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+
     fn should_render(
         &self,
         events: &tetris_core::enumset::EnumSet<GameEvent>,
@@ -48,13 +79,7 @@ impl<
 
     fn render(
         &self,
-        state: &GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-        >,
+        state: &Self::GameState,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
         let bitmap = (self.modals)(state.status);

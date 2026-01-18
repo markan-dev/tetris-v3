@@ -11,7 +11,16 @@ use tetris_core::ui::{ColorId, DisplayBuf};
 use crate::game::GameState;
 use crate::ui::widgets::stateful::StatefulWidget;
 
-pub struct BlockWidget<'a, const BMP_S: usize, const BMP_C: usize> {
+pub struct BlockWidget<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const BMP_S: usize,
+    const BMP_C: usize,
+> {
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     board_pos: Vec2,
     cube_size: usize,
@@ -19,7 +28,27 @@ pub struct BlockWidget<'a, const BMP_S: usize, const BMP_C: usize> {
     cache: Option<(Block, i32)>,
 }
 
-impl<'a, const BMP_S: usize, const BMP_C: usize> BlockWidget<'a, BMP_S, BMP_C> {
+impl<
+    'a,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const BMP_S: usize,
+    const BMP_C: usize,
+>
+    BlockWidget<
+        'a,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
+        MAX_POINTS_C,
+        BMP_S,
+        BMP_C,
+    >
+{
     #[must_use]
     pub const fn new(
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
@@ -50,22 +79,26 @@ impl<
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
-    const BLOCK_C: usize,
     const MAX_POINTS_C: usize,
+    const BMP_S: usize,
+    const BMP_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-    const BMP_S: usize,
->
-    StatefulWidget<
+> StatefulWidget<DISPLAY_X, DISPLAY_Y>
+    for BlockWidget<
+        '_,
         BOARD_X,
         BOARD_Y,
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    > for BlockWidget<'_, BMP_S, BLOCK_C>
+        BMP_S,
+        BMP_C,
+    >
 {
+    type GameState =
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+
     fn should_render(&self, events: &EnumSet<GameEvent>) -> bool {
         !events.is_disjoint(
             GameEvent::GeneratedBlock
@@ -80,13 +113,7 @@ impl<
 
     fn render(
         &mut self,
-        state: &GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-        >,
+        state: &Self::GameState,
         events: &EnumSet<GameEvent>,
         _delta: Duration,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,

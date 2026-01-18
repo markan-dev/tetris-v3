@@ -15,18 +15,14 @@ pub struct MatrixUiImpl<
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
+    const WIDGET_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-    const WIDGET_C: usize,
 > {
     display_buf: DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     widgets: [Widget<
         'a,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
         DISPLAY_X,
         DISPLAY_Y,
     >; WIDGET_C],
@@ -40,9 +36,9 @@ impl<
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
+    const WIDGET_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-    const WIDGET_C: usize,
 >
     MatrixUiImpl<
         'a,
@@ -51,20 +47,22 @@ impl<
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
+        WIDGET_C,
         DISPLAY_X,
         DISPLAY_Y,
-        WIDGET_C,
     >
 {
     #[must_use]
     pub fn new(
         widgets: [Widget<
             'a,
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
+            GameState<
+                BOARD_X,
+                BOARD_Y,
+                BLOCK_CUBE_C,
+                BLOCK_QUEUE_L,
+                MAX_POINTS_C,
+            >,
             DISPLAY_X,
             DISPLAY_Y,
         >; WIDGET_C],
@@ -84,9 +82,9 @@ impl<
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
+    const WIDGET_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
-    const WIDGET_C: usize,
 > Ui<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
     for MatrixUiImpl<
         '_,
@@ -95,9 +93,9 @@ impl<
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
+        WIDGET_C,
         DISPLAY_X,
         DISPLAY_Y,
-        WIDGET_C,
     >
 {
     type GameState =

@@ -13,29 +13,14 @@ use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
 use tetris_core::ui::DisplayBuf;
 
-use crate::game::GameState;
+pub trait StatelessWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
+    type GameState;
 
-pub trait StatelessWidget<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_QUEUE_L: usize,
-    const BLOCK_CUBE_C: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
->
-{
     fn should_render(&self, events: &EnumSet<GameEvent>) -> bool;
 
     fn render(
         &self,
-        state: &GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_QUEUE_L,
-            BLOCK_CUBE_C,
-            MAX_POINTS_C,
-        >,
+        state: &Self::GameState,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     );
 }
