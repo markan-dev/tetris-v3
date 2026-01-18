@@ -1,9 +1,8 @@
 # TO-DO
 
-char widths
-const_map
-glyph
-merge digits into chars
+&str -> [char; N];
+Font -> match
+Glyph
 
 - Test
   - from traits
