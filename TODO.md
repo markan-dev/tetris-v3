@@ -2,7 +2,6 @@
 
 - Refactor
   - Index trait
-    - display_buf
     - board
   - Errors array wrappers
   - unwrap_or -> unwrap()
