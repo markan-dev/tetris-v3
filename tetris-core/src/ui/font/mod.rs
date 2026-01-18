@@ -3,7 +3,6 @@ mod font_style;
 pub use font_style::*;
 
 pub mod chars;
-pub mod digits;
 
 use crate::range_for;
 use crate::ui::bitmap::Bitmap;
