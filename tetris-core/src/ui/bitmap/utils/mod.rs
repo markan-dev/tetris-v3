@@ -1,4 +1,4 @@
-use crate::math::{Rect, Vec2, Size};
+use crate::math::{Rect, Size, Vec2};
 use crate::range_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
@@ -24,7 +24,7 @@ pub const fn surrounded<const X: usize, const Y: usize>(
             if neighbour_pos != pixel_pos {
                 continue;
             }
-            if  bmp.buf_at(position).is_none()
+            if  bmp[position].is_none()
             {
                 return false;
             }
@@ -47,7 +47,7 @@ pub const fn chars_width<
     range_for!(i in 0..chars.len() => {
         let c = chars[i] as char;
         if let Some(letter) = style.chars.get(c) {
-            width += letter.size().x;
+            width += letter.content.size.x;
         } else if c == ' ' {
             width += CHAR_X - 2 * style.letter_spacing;
         }

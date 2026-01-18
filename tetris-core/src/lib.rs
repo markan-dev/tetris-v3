@@ -2,10 +2,11 @@
 #![feature(
     const_clone,
     const_cmp,
-    derive_const,
+    const_convert,
+    const_index,
     const_ops,
     const_trait_impl,
-    const_convert
+    derive_const
 )]
 
 mod board;

@@ -1,7 +1,11 @@
 # TO-DO
 
 - Refactor
-  - Errors
+  - Index trait
+    - display_buf
+    - board
+  - Errors array wrappers
+  - unwrap_or -> unwrap()
   - widget configs
   - test from traits
   - test GameState::default()
