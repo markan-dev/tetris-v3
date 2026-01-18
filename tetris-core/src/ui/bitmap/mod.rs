@@ -142,7 +142,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let text_size = Size::new(text_width, CHAR_Y);
 
         let mut char_pos = location.position(Self::SIZE, text_size);
-
         range_for!(i in 0..text.len() => {
             let c = chars[i] as char;
             if let Some(bitmap) = style.chars.get(c) {
@@ -206,14 +205,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             other.content.clamp(Self::MAX_CONTENT.translated(-position));
         let start_pos = position.positive_part();
         range_for!(y in 0..visible.size.y => {
-            range_for![x in 0..visible.size.x => {
+            range_for!(x in 0..visible.size.x => {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = start_pos + offset;
                 let src = visible.position + offset;
                 if let Some(color_id) = other.buf[src] {
                     self.buf[position] = Some(color_id);
                 }
-            }];
+            });
         });
         let drawn_content = Rect::new(start_pos, visible.size);
         self.content = self.content.merge(drawn_content);
