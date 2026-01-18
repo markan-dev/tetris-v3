@@ -1,9 +1,8 @@
 # TO-DO
 
 - Refactor
-  - Errors array wrappers
-  - unwrap_or -> unwrap()
   - widget configs
+  - font rendering
 
 - Test
   - from traits
