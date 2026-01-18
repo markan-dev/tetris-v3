@@ -54,8 +54,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
                 let offset = Vec2::new(x as i32, y as i32);
                 let position = rect.position + offset;
                 if position.is_in_bounds(Self::SIZE) {
-                    let Size { x, y } = Size::from(position);
-                    self.buf[y][x] = color_id;
+                    self[position] = color_id;
                     self.changed = true;
                 }
             }
