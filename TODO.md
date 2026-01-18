@@ -1,7 +1,6 @@
 # TO-DO
 
 - Refactor
-  - widget configs
   - font rendering
 
 - Test
