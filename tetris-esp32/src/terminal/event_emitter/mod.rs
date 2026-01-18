@@ -35,7 +35,10 @@ impl<'a> TerminalEventEmitterImpl<'a> {
     }
 
     fn read_key() -> Option<KeyCode> {
-        match event::read().unwrap() {
+        let event = event::read()
+            .map_err(TerminalEventEmitterError::Io)
+            .unwrap();
+        match event {
             Event::Key(key) => {
                 if key.kind == KeyEventKind::Press {
                     return Some(key.code);
