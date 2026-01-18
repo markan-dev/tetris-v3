@@ -1,3 +1,5 @@
+use core::ops::Index;
+
 use crate::block::BlockId;
 use crate::ui::ColorId;
 
@@ -11,9 +13,12 @@ impl<const N: usize> BlockColors<N> {
     pub const fn new(colors: [ColorId; N]) -> Self {
         Self { colors }
     }
+}
 
-    #[must_use]
-    pub const fn get(&self, id: BlockId) -> ColorId {
-        self.colors[id.0]
+impl<const N: usize> const Index<BlockId> for BlockColors<N> {
+    type Output = ColorId;
+
+    fn index(&self, index: BlockId) -> &Self::Output {
+        &self.colors[index.0]
     }
 }

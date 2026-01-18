@@ -97,7 +97,7 @@ impl<
         state: &Self::GameState,
         buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
     ) {
-        let block_color = |id: BlockId| self.block_colors.get(id);
+        let block_color = |id: BlockId| self.block_colors[id];
 
         for (y, row) in state.board_buf.iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {

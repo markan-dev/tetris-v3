@@ -29,7 +29,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         range_for!(i in 0..BLOCK_C => {
             range_for!(rotation in 0..ROTATION_C => {
                 let points = block_points.get(BlockId(i), rotation);
-                let color = block_colors.get(BlockId(i));
+                let color = block_colors[BlockId(i)];
                 let bitmap = cube_bitmap.cloned().filled(FillType::Fill(color));
                 bitmaps[i][rotation] = Self::block_bitmap(points, &bitmap);
             });
