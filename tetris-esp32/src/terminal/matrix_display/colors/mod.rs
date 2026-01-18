@@ -1,3 +1,5 @@
+use core::ops::Index;
+
 use tetris_backend::core::ui::ColorId;
 use tetris_backend::crossterm::style::Color;
 
@@ -11,9 +13,12 @@ impl<const N: usize> Colors<N> {
     pub const fn new(colors: [Color; N]) -> Self {
         Self { colors }
     }
+}
 
-    #[must_use]
-    pub const fn get(&self, id: ColorId) -> Color {
-        self.colors[id.0 as usize]
+impl<const N: usize> Index<ColorId> for Colors<N> {
+    type Output = Color;
+
+    fn index(&self, index: ColorId) -> &Self::Output {
+        &self.colors[index.0 as usize]
     }
 }

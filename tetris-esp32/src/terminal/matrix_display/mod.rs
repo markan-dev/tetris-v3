@@ -47,7 +47,7 @@ impl<'a, const X: usize, const Y: usize, const COLOR_C: usize>
     }
 
     fn colored_pixel(&self, id: ColorId) -> StyledContent<&str> {
-        Self::PIXEL.with(self.colors.get(id))
+        Self::PIXEL.with(self.colors[id])
     }
 
     #[must_use]
