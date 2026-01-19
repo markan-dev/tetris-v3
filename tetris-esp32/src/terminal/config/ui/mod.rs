@@ -16,8 +16,8 @@ use tetris_backend::core::ui::font::{Font3_5, Font5_7};
 use tetris_backend::crossterm::style::Color;
 use tetris_backend::game::GameStatus;
 
-use crate::Colors;
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
+use crate::matrix_display::Colors;
 
 pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;

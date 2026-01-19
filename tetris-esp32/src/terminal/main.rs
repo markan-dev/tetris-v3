@@ -1,10 +1,8 @@
 mod config;
+mod event_emitter;
 mod matrix_display;
 mod time;
 
-pub use matrix_display::*;
-
-pub mod event_emitter;
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::score_computer::ScoreComputerImpl;
 use tetris_backend::ui::MatrixUiImpl;
@@ -35,13 +33,14 @@ use crate::config::backend::{
     BLOCK_QUEUE_L,
     BOARD_X,
     BOARD_Y,
-    EVENT_EMITTER_CONFIG,
     INITIAL_BLOCK_POSITION,
     INITIAL_LEVEL,
     LINES_PER_LEVEL,
     MAX_POINTS_C,
     MAX_SCORED_ACTION_C,
+    POOL_DURATION,
     SCORE_COMPUTER_CONFIG,
+    key_events,
 };
 use crate::config::ui::{
     BG_COLOR,
@@ -61,11 +60,12 @@ use crate::config::ui::{
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
+use crate::matrix_display::TerminalMatrixDisplayImpl;
 
 fn main() {
     let mut time = TerminalTimeImpl::new();
 
-    let mut emitter = TerminalEventEmitterImpl::new(&EVENT_EMITTER_CONFIG);
+    let mut emitter = TerminalEventEmitterImpl::new(key_events, POOL_DURATION);
 
     let config = GameConfig {
         block_points: &BLOCK_POINTS,

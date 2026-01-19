@@ -1,8 +1,6 @@
-mod config;
-
+use core::time::Duration;
 use std::io;
 
-pub use config::*;
 use tetris_backend::core::event_emitter::{EventEmitter, InputEvent};
 use tetris_backend::crossterm::event::{Event, KeyCode, KeyEventKind};
 use tetris_backend::crossterm::terminal::{
@@ -15,8 +13,9 @@ use tetris_backend::crossterm::{ExecutableCommand, event};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct TerminalEventEmitterImpl<'a> {
-    config: &'a EventEmitterConfig,
+pub struct TerminalEventEmitterImpl {
+    key_events: fn(KeyCode) -> Option<InputEvent>,
+    pool_duration: Duration,
 }
 
 #[derive(Error, Debug)]
@@ -25,13 +24,19 @@ enum TerminalEventEmitterError {
     Io(#[from] io::Error),
 }
 
-impl<'a> TerminalEventEmitterImpl<'a> {
+impl TerminalEventEmitterImpl {
     #[must_use]
-    pub fn new(config: &'a EventEmitterConfig) -> Self {
+    pub fn new(
+        key_events: fn(KeyCode) -> Option<InputEvent>,
+        pool_duration: Duration,
+    ) -> Self {
         enable_raw_mode()
             .map_err(TerminalEventEmitterError::Io)
             .unwrap();
-        Self { config }
+        Self {
+            key_events,
+            pool_duration,
+        }
     }
 
     fn read_key() -> Option<KeyCode> {
@@ -56,7 +61,7 @@ impl<'a> TerminalEventEmitterImpl<'a> {
     }
 }
 
-impl Drop for TerminalEventEmitterImpl<'_> {
+impl Drop for TerminalEventEmitterImpl {
     fn drop(&mut self) {
         disable_raw_mode()
             .map_err(TerminalEventEmitterError::Io)
@@ -64,12 +69,12 @@ impl Drop for TerminalEventEmitterImpl<'_> {
     }
 }
 
-impl EventEmitter for TerminalEventEmitterImpl<'_> {
+impl EventEmitter for TerminalEventEmitterImpl {
     fn read(&mut self) -> Option<InputEvent> {
-        event::poll(self.config.pool_duration)
+        event::poll(self.pool_duration)
             .map_err(TerminalEventEmitterError::Io)
             .unwrap()
             .then(Self::read_key)?
-            .and_then(|key| (self.config.key_events)(key))
+            .and_then(|key| (self.key_events)(key))
     }
 }
