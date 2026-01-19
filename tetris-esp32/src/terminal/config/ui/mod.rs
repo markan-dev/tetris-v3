@@ -12,8 +12,7 @@ use tetris_backend::core::ui::block_bitmaps::{
     CenteredBlockBitmaps,
     FilledBlockBitmaps,
 };
-use tetris_backend::core::ui::font::FontStyle;
-use tetris_backend::core::ui::font::chars::{CHARS_3_5, CHARS_5_7};
+use tetris_backend::core::ui::font::{Font3_5, Font5_7};
 use tetris_backend::crossterm::style::Color;
 use tetris_backend::game::GameStatus;
 
@@ -68,12 +67,6 @@ pub static CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
     BLOCK_C,
 > = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
-static BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
-    char_bitmaps: &CHARS_3_5,
-    letter_spacing: 1,
-    color: ColorId(3),
-};
-
 pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .filled(FillType::Cover(ColorId(0)))
     .with_rect(Location::At(Vec2::new(0, 0)), Size::new(1, 64), ColorId(8))
@@ -99,19 +92,15 @@ pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_text(
         Location::At(Vec2::new(50, 34)),
         ['S', 'C', 'O'],
-        &BG_FONT_STYLE,
+        &Font3_5,
+        ColorId(3),
     )
     .with_text(
         Location::At(Vec2::new(3, 14)),
         ['L', 'V', 'L'],
-        &BG_FONT_STYLE,
+        &Font3_5,
+        ColorId(3),
     );
-
-static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
-    char_bitmaps: &CHARS_5_7,
-    letter_spacing: 1,
-    color: ColorId(3),
-};
 
 const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_rect(
@@ -122,7 +111,8 @@ const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_text(
         Location::Align(Alignment::Center),
         ['T', 'E', 'T', 'R', 'I', 'S', ' ', 'V', '3'],
-        &MODAL_FONT_STYLE,
+        &Font5_7,
+        ColorId(3),
     )
     .with_border(BorderWidth::All(1), ColorId(8));
 
@@ -135,7 +125,8 @@ const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_text(
         Location::Align(Alignment::Center),
         ['P', 'A', 'U', 'S', 'E', 'D'],
-        &MODAL_FONT_STYLE,
+        &Font5_7,
+        ColorId(3),
     )
     .with_border(BorderWidth::All(1), ColorId(8));
 
@@ -148,7 +139,8 @@ const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .with_text(
         Location::Align(Alignment::Center),
         ['G', 'A', 'M', 'E', ' ', 'O', 'V', 'E', 'R'],
-        &MODAL_FONT_STYLE,
+        &Font5_7,
+        ColorId(3),
     )
     .with_border(BorderWidth::All(1), ColorId(8));
 

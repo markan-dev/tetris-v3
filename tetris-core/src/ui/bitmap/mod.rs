@@ -12,7 +12,7 @@ use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
 use crate::ui::bitmap::options::{BorderWidth, FillType};
 use crate::ui::bitmap::utils::{buf_content, char_widths, surrounded};
-use crate::ui::font::FontStyle;
+use crate::ui::font::Font;
 use crate::{Translate, range_for};
 
 #[derive(Clone, PartialEq, Eq)]
@@ -126,17 +126,21 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     #[must_use]
     pub const fn with_text<
+        T,
         const CHAR_X: usize,
         const CHAR_Y: usize,
-        const CHAR_C: usize,
         const TEXT_L: usize,
     >(
         mut self,
         location: Location,
         text: [char; TEXT_L],
-        style: &FontStyle<CHAR_X, CHAR_Y, CHAR_C>,
-    ) -> Self {
-        let char_widths = char_widths(&text, style);
+        font: &T,
+        color: ColorId,
+    ) -> Self
+    where
+        T: const Font<CHAR_X, CHAR_Y>,
+    {
+        let char_widths = char_widths(&text, font);
         let mut text_width = 0;
         range_for!(i in 0..TEXT_L => {
             text_width += char_widths[i];
@@ -146,8 +150,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut char_pos = location.position(Self::SIZE, text_size);
         range_for!(i in 0..text.len() => {
             let c = text[i];
-            if let Some(bitmap) = style.char_bitmaps.get(c) {
-                let colored = bitmap.cloned().colored(style.color);
+            if let Some(bitmap) = font.get(c) {
+                let colored = bitmap.cloned().colored(color);
                 self = self.with(At(char_pos), &colored);
             }
             char_pos.x += char_widths[i] as i32;
