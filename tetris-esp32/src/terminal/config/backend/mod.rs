@@ -28,10 +28,10 @@ pub const POOL_DURATION: Duration = Duration::from_millis(8);
 
 pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
     Some(match key_code {
-        KeyCode::Char('h') => InputEvent::Move(-1),
-        KeyCode::Char('j') => InputEvent::SoftDrop,
-        KeyCode::Char('l') => InputEvent::Move(1),
-        KeyCode::Char('k') => InputEvent::Rotate(1),
+        KeyCode::Char('h') | KeyCode::Left => InputEvent::Move(-1),
+        KeyCode::Char('j') | KeyCode::Down => InputEvent::SoftDrop,
+        KeyCode::Char('l') | KeyCode::Right => InputEvent::Move(1),
+        KeyCode::Char('k') | KeyCode::Up => InputEvent::Rotate(1),
         KeyCode::Char('z') => InputEvent::Rotate(-1),
         KeyCode::Char('x') => InputEvent::HardDrop(false),
         KeyCode::Char(' ') => InputEvent::HardDrop(true),
