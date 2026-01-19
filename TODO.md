@@ -1,7 +1,5 @@
 # TO-DO
 
-&str -> [char; N];
-Font -> match
 Glyph
 
 - Test
