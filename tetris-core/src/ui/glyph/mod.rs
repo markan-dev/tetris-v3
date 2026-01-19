@@ -1,3 +1,4 @@
+use core::fmt::{self, Debug};
 use core::ops::Index;
 
 use crate::math::Vec2;
@@ -19,5 +20,27 @@ impl<const X: usize, const Y: usize> const Index<Vec2> for Glyph<X, Y> {
 
     fn index(&self, index: Vec2) -> &Self::Output {
         &self.buf[index]
+    }
+}
+
+impl<const X: usize, const Y: usize> Debug for Glyph<X, Y> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if X == 0 || Y == 0 {
+            writeln!(f, "empty")?;
+            return Ok(());
+        }
+        writeln!(f)?;
+        for y in 0..Y {
+            write!(f, "[")?;
+            let row = self.buf[y];
+            let mut separator = "";
+            for pixel in row {
+                write!(f, "{separator}")?;
+                separator = " ";
+                write!(f, "{}", if pixel { "0" } else { "." })?;
+            }
+            writeln!(f, "]")?;
+        }
+        Ok(())
     }
 }
