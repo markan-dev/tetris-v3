@@ -1,8 +1,10 @@
 mod color_id;
 mod display_buf;
+mod glyph;
 
 pub use color_id::*;
 pub use display_buf::*;
+pub use glyph::*;
 
 pub mod bitmap;
 pub mod block_bitmaps;
