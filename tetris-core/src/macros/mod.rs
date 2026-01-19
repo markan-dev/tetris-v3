@@ -3,4 +3,6 @@ mod array_vec;
 mod bitmap;
 mod board;
 mod const_for;
+#[cfg(any(feature = "ui", test))]
+mod glyph;
 mod points;
