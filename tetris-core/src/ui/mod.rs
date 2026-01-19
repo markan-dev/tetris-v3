@@ -1,6 +1,7 @@
 mod color_id;
 mod display_buf;
 mod glyph;
+mod macros;
 
 pub use color_id::*;
 pub use display_buf::*;
