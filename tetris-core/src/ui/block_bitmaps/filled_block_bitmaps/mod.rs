@@ -1,7 +1,7 @@
 use crate::block::{BlockId, BlockPoints};
+use crate::const_for;
 use crate::constants::ROTATION_C;
 use crate::math::Vec2;
-use crate::range_for;
 use crate::ui::bitmap::options::FillType;
 use crate::ui::bitmap::options::Location::At;
 use crate::ui::bitmap::utils::block_offset;
@@ -26,8 +26,8 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         cube_bitmap: &Bitmap<CUBE_S>,
     ) -> Self {
         let mut bitmaps = [Self::EMPTY_BLOCKS; _];
-        range_for!(i in 0..BLOCK_C => {
-            range_for!(rotation in 0..ROTATION_C => {
+        const_for!(i in 0..BLOCK_C => {
+            const_for!(rotation in 0..ROTATION_C => {
                 let points = block_points.get(BlockId(i), rotation);
                 let color = block_colors[BlockId(i)];
                 let bitmap = cube_bitmap.cloned().filled(FillType::Fill(color));
@@ -44,7 +44,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
     ) -> PositionedBitmap<BMP_S> {
         let offset = block_offset(points);
         let mut bitmap = Bitmap::new();
-        range_for!(i in 0..points.len() => {
+        const_for!(i in 0..points.len() => {
             let position = (points[i] - offset).scaled(CUBE_S);
             bitmap = bitmap.with(At(position), cube);
         });

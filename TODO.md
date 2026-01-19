@@ -1,7 +1,6 @@
 # TO-DO
 
 Glyph
-range_for! -> for!
 Remove PositionedBitmap
 CUBE_BITMAP
 BlockOutlineBitmaps -> Bitmap

@@ -1,5 +1,5 @@
 #[macro_export]
-macro_rules! range_for {
+macro_rules! const_for {
     ($iter:pat_param in $range:expr => $block:stmt) => {
         let mut index = $range.start;
         while index < $range.end {
@@ -17,7 +17,7 @@ mod tests {
     #[test]
     fn test_board() {
         let mut expected = 0;
-        range_for!(i in 0..2 => {
+        const_for!(i in 0..2 => {
             assert_eq!(i, expected);
             expected += 1;
         });

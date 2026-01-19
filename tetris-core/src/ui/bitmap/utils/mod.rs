@@ -1,5 +1,5 @@
 use crate::math::{Rect, Size, Vec2};
-use crate::range_for;
+use crate::const_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
 use crate::ui::font::Font;
@@ -17,8 +17,8 @@ pub const fn surrounded<const X: usize, const Y: usize>(
         return false;
     }
     let position = pixel_pos - Vec2::ONE;
-    range_for!(y in 0..3 => {
-        range_for!(x in 0..3 => {
+    const_for!(y in 0..3 => {
+        const_for!(x in 0..3 => {
             let offset = Vec2::new(x, y);
             let neighbour_pos = position + offset;
             if neighbour_pos != pixel_pos {
@@ -47,7 +47,7 @@ where
     T: const Font<CHAR_X, CHAR_Y>,
 {
     let mut widths = [0; _];
-    range_for!(i in 0..TEXT_L => {
+    const_for!(i in 0..TEXT_L => {
         let c = chars[i];
         widths[i] = match font.get(c) {
             Some(bitmap) => {
@@ -77,8 +77,8 @@ pub const fn buf_content<const X: usize, const Y: usize>(
     let mut min = Vec2::MAX;
     let mut max = Vec2::MIN;
 
-    range_for!(y in 0..Y => {
-        range_for!(x in 0..X => {
+    const_for!(y in 0..Y => {
+        const_for!(x in 0..X => {
             if buf[y][x].is_some() {
                 let position = Vec2::new(x as i32, y as i32);
                 min = min.min(position);
@@ -101,7 +101,7 @@ pub const fn block_offset(points: &[Vec2]) -> Vec2 {
     }
     let mut offset = Vec2::MAX;
 
-    range_for!(i in 0..points.len() => {
+    const_for!(i in 0..points.len() => {
         offset = offset.min(points[i]);
     });
 

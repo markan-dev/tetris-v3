@@ -1,5 +1,5 @@
 use crate::block::BlockId;
-use crate::range_for;
+use crate::const_for;
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
 use crate::ui::bitmap::options::Alignment::Center;
@@ -21,7 +21,7 @@ impl<const X: usize, const Y: usize, const C: usize>
         filled_blocks: &FilledBlockBitmaps<FILLED_BMP_S, C>,
     ) -> Self {
         let mut bitmaps = [Bitmap::EMPTY; _];
-        range_for!(i in 0..C => {
+        const_for!(i in 0..C => {
             let block_bitmap = &filled_blocks.get(BlockId(i), 0).bitmap;
             bitmaps[i] = bitmaps[i]
                 .cloned()

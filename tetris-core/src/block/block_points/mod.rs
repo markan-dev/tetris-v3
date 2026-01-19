@@ -6,7 +6,7 @@ pub use block_shape::*;
 
 use crate::constants::ROTATION_C;
 use crate::math::Vec2;
-use crate::range_for;
+use crate::const_for;
 
 #[derive(Debug, Clone)]
 pub struct BlockPoints<const CUBE_C: usize, const BLOCK_C: usize> {
@@ -18,7 +18,7 @@ const fn rotate_points<const N: usize>(
     mut points: [Vec2; N],
     offset: Vec2,
 ) -> [Vec2; N] {
-    range_for!(i in 0..N => {
+    const_for!(i in 0..N => {
         points[i] = points[i].rotated(offset);
     });
     points
@@ -28,10 +28,10 @@ impl<const CUBE_C: usize, const BLOCK_C: usize> BlockPoints<CUBE_C, BLOCK_C> {
     #[must_use]
     pub const fn new(shapes: &[BlockShape<CUBE_C>; BLOCK_C]) -> Self {
         let mut points = [[[Vec2::ZERO; _]; _]; _];
-        range_for!(i in 0..BLOCK_C => {
+        const_for!(i in 0..BLOCK_C => {
             let mut shape_points = shapes[i].points;
             points[i][0] = shape_points;
-            range_for!(rotation in 1..ROTATION_C => {
+            const_for!(rotation in 1..ROTATION_C => {
                 shape_points = rotate_points(shape_points, shapes[i].rotation_offset);
                 points[i][rotation] = shape_points;
             });
