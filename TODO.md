@@ -1,9 +1,11 @@
 # TO-DO
 
+remove PositionedBitmap
+separate BlockOutlineBitmaps
+remove bitmap.colored
+
 Glyph
-Remove PositionedBitmap
-CUBE_BITMAP
-BlockOutlineBitmaps -> Bitmap
+CUBE_BITMAP -> glyph
 
 - Test
   - from traits
