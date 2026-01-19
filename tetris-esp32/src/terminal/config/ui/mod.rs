@@ -69,7 +69,7 @@ pub static CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
 > = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
 static BG_FONT_STYLE: FontStyle<3, 5, 5> = FontStyle {
-    chars: &CHARS_3_5,
+    char_bitmaps: &CHARS_3_5,
     letter_spacing: 1,
     color: ColorId(3),
 };
@@ -96,11 +96,19 @@ pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
         Size::new(15, 1),
         ColorId(8),
     )
-    .with_text(Location::At(Vec2::new(50, 34)), "SCO", &BG_FONT_STYLE)
-    .with_text(Location::At(Vec2::new(3, 14)), "LVL", &BG_FONT_STYLE);
+    .with_text(
+        Location::At(Vec2::new(50, 34)),
+        ['S', 'C', 'O'],
+        &BG_FONT_STYLE,
+    )
+    .with_text(
+        Location::At(Vec2::new(3, 14)),
+        ['L', 'V', 'L'],
+        &BG_FONT_STYLE,
+    );
 
 static MODAL_FONT_STYLE: FontStyle<5, 7, 38> = FontStyle {
-    chars: &CHARS_5_7,
+    char_bitmaps: &CHARS_5_7,
     letter_spacing: 1,
     color: ColorId(3),
 };
@@ -113,7 +121,7 @@ const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     )
     .with_text(
         Location::Align(Alignment::Center),
-        "TETRIS V3",
+        ['T', 'E', 'T', 'R', 'I', 'S', ' ', 'V', '3'],
         &MODAL_FONT_STYLE,
     )
     .with_border(BorderWidth::All(1), ColorId(8));
@@ -126,7 +134,7 @@ const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     )
     .with_text(
         Location::Align(Alignment::Center),
-        "PAUSED",
+        ['P', 'A', 'U', 'S', 'E', 'D'],
         &MODAL_FONT_STYLE,
     )
     .with_border(BorderWidth::All(1), ColorId(8));
@@ -139,7 +147,7 @@ const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     )
     .with_text(
         Location::Align(Alignment::Center),
-        "GAME OVER",
+        ['G', 'A', 'M', 'E', ' ', 'O', 'V', 'E', 'R'],
         &MODAL_FONT_STYLE,
     )
     .with_border(BorderWidth::All(1), ColorId(8));

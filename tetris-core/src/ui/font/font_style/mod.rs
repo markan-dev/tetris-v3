@@ -8,7 +8,7 @@ pub struct FontStyle<
     const CHAR_Y: usize,
     const N: usize,
 > {
-    pub chars: &'a Font<CHAR_X, CHAR_Y, N>,
+    pub char_bitmaps: &'a Font<CHAR_X, CHAR_Y, N>,
     pub letter_spacing: usize,
     pub color: ColorId,
 }

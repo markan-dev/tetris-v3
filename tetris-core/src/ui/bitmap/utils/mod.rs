@@ -34,26 +34,34 @@ pub const fn surrounded<const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn chars_width<
+pub const fn char_widths<
     const CHAR_X: usize,
     const CHAR_Y: usize,
-    const N: usize,
+    const CHAR_C: usize,
+    const TEXT_L: usize,
 >(
-    chars: &[u8],
-    style: &FontStyle<CHAR_X, CHAR_Y, N>,
-) -> usize {
-    let mut width = 0;
-
-    range_for!(i in 0..chars.len() => {
-        let c = chars[i] as char;
-        if let Some(letter) = style.chars.get(c) {
-            width += letter.content.size.x;
-        } else if c == ' ' {
-            width += CHAR_X - 2 * style.letter_spacing;
+    chars: &[char; TEXT_L],
+    style: &FontStyle<CHAR_X, CHAR_Y, CHAR_C>,
+) -> [usize; TEXT_L] {
+    let mut widths = [0; _];
+    range_for!(i in 0..TEXT_L => {
+        let c = chars[i];
+        widths[i] = match style.char_bitmaps.get(c) {
+            Some(bitmap) => {
+                if i < TEXT_L - 1 {
+                    bitmap.content.size.x + style.letter_spacing
+                } else {
+                    bitmap.content.size.x
+                }
+            }
+            None => match c {
+                ' ' => CHAR_X.saturating_sub(style.letter_spacing),
+                _ => 0,
+            },
         }
     });
 
-    width
+    widths
 }
 
 #[must_use]

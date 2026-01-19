@@ -11,7 +11,7 @@ use crate::math::{Rect, Size, Vec2};
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
 use crate::ui::bitmap::options::{BorderWidth, FillType};
-use crate::ui::bitmap::utils::{buf_content, chars_width, surrounded};
+use crate::ui::bitmap::utils::{buf_content, char_widths, surrounded};
 use crate::ui::font::FontStyle;
 use crate::{Translate, range_for};
 
@@ -128,29 +128,29 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn with_text<
         const CHAR_X: usize,
         const CHAR_Y: usize,
-        const N: usize,
+        const CHAR_C: usize,
+        const TEXT_L: usize,
     >(
         mut self,
         location: Location,
-        text: &str,
-        style: &FontStyle<CHAR_X, CHAR_Y, N>,
+        text: [char; TEXT_L],
+        style: &FontStyle<CHAR_X, CHAR_Y, CHAR_C>,
     ) -> Self {
-        let chars = text.as_bytes();
-        let spacing_count = text.len().saturating_sub(1);
-        let spacing_width = spacing_count * style.letter_spacing;
-        let text_width = chars_width(chars, style) + spacing_width;
+        let char_widths = char_widths(&text, style);
+        let mut text_width = 0;
+        range_for!(i in 0..TEXT_L => {
+            text_width += char_widths[i];
+        });
         let text_size = Size::new(text_width, CHAR_Y);
 
         let mut char_pos = location.position(Self::SIZE, text_size);
         range_for!(i in 0..text.len() => {
-            let c = chars[i] as char;
-            if let Some(bitmap) = style.chars.get(c) {
+            let c = text[i];
+            if let Some(bitmap) = style.char_bitmaps.get(c) {
                 let colored = bitmap.cloned().colored(style.color);
                 self = self.with(At(char_pos), &colored);
-                char_pos.x += (bitmap.content.size.x + style.letter_spacing) as i32;
-            } else if c == ' ' {
-                char_pos.x += (CHAR_X - style.letter_spacing) as i32;
             }
+            char_pos.x += char_widths[i] as i32;
         });
         self
     }
