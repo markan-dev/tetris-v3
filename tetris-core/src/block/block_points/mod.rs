@@ -4,9 +4,9 @@ mod block_shape;
 pub use block_id::*;
 pub use block_shape::*;
 
+use crate::const_for;
 use crate::constants::ROTATION_C;
 use crate::math::Vec2;
-use crate::const_for;
 
 #[derive(Debug, Clone)]
 pub struct BlockPoints<const CUBE_C: usize, const BLOCK_C: usize> {

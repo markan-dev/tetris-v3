@@ -43,18 +43,16 @@ pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
     })
 }
 
-static BLOCK_SHAPES: [BlockShape<BLOCK_CUBE_C>; BLOCK_C] = [
-    BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2::RIGHT),
-    BlockShape::new(points![(0, -1), (1, -1), (0, 0), (1, 0)], Vec2::UP),
-    BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], Vec2::ZERO),
-    BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], Vec2::ZERO),
-    BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
-    BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
-    BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
-];
-
 pub static BLOCK_POINTS: BlockPoints<BLOCK_CUBE_C, BLOCK_C> =
-    BlockPoints::new(&BLOCK_SHAPES);
+    BlockPoints::new(&[
+        BlockShape::new(points![(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2::RIGHT),
+        BlockShape::new(points![(0, -1), (1, -1), (0, 0), (1, 0)], Vec2::UP),
+        BlockShape::new(points![(-1, -1), (0, -1), (0, 0), (1, 0)], Vec2::ZERO),
+        BlockShape::new(points![(0, -1), (1, -1), (-1, 0), (0, 0)], Vec2::ZERO),
+        BlockShape::new(points![(0, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
+        BlockShape::new(points![(-1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
+        BlockShape::new(points![(1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
+    ]);
 
 const fn level_applier(points: u64, level: u64) -> u64 {
     points * level
