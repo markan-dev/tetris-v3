@@ -2,8 +2,9 @@
 
 separate BlockOutlineBitmaps
 remove bitmap.colored
-
-Glyph
+remove bitmap utils
+draw Glyph
+with glyph
 CUBE_BITMAP -> glyph
 
 - Test
