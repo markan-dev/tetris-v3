@@ -5,8 +5,21 @@ use crate::math::Vec2;
 use crate::ui::bitmap::Bitmap;
 use crate::ui::bitmap::options::FillType;
 use crate::ui::bitmap::options::Location::At;
-use crate::ui::bitmap::utils::block_offset;
 use crate::ui::block_bitmaps::BlockColors;
+
+#[must_use]
+pub const fn block_offset(points: &[Vec2]) -> Vec2 {
+    if points.is_empty() {
+        return Vec2::ZERO;
+    }
+    let mut offset = Vec2::MAX;
+
+    const_for!(i in 0..points.len() => {
+        offset = offset.min(points[i]);
+    });
+
+    offset
+}
 
 #[derive(Debug, Clone)]
 pub struct FilledBlockBitmaps<const BMP_S: usize, const BLOCK_C: usize> {

@@ -1,5 +1,5 @@
 pub mod options;
-pub mod utils;
+
 use core::fmt;
 use core::fmt::Debug;
 use core::ops::Index;
@@ -8,9 +8,67 @@ use crate::math::{Rect, Size, Vec2};
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
 use crate::ui::bitmap::options::{BorderWidth, FillType};
-use crate::ui::bitmap::utils::{buf_content, char_widths, surrounded};
 use crate::ui::font::Font;
 use crate::{Translate, const_for};
+
+#[must_use]
+pub const fn surrounded<const X: usize, const Y: usize>(
+    pixel_pos: Vec2,
+    bitmap: &Bitmap<X, Y>,
+) -> bool {
+    if pixel_pos.x == 0
+        || pixel_pos.x == (X - 1) as i32
+        || pixel_pos.y == 0
+        || pixel_pos.y == (Y - 1) as i32
+    {
+        return false;
+    }
+    let position = pixel_pos - Vec2::ONE;
+    const_for!(y in 0..3 => {
+        const_for!(x in 0..3 => {
+            let offset = Vec2::new(x, y);
+            let neighbour_pos = position + offset;
+            if neighbour_pos != pixel_pos {
+                continue;
+            }
+            if  bitmap.buf[position].is_none()
+            {
+                return false;
+            }
+        });
+    });
+    true
+}
+
+#[must_use]
+pub const fn buf_content<const X: usize, const Y: usize>(
+    buf: &[[Option<ColorId>; X]; Y],
+) -> Rect {
+    if X == 0 || Y == 0 {
+        return Rect::EMPTY;
+    }
+    let mut min = Vec2::MAX;
+    let mut max = Vec2::MIN;
+
+    const_for!(y in 0..Y => {
+        const_for!(x in 0..X => {
+            if buf[y][x].is_some() {
+                let position = Vec2::new(x as i32, y as i32);
+                min = min.min(position);
+                max = max.max(position);
+            }
+        });
+    });
+
+    if min == Vec2::MAX {
+        return Rect::EMPTY;
+    }
+    let x = (max.x + 1 - min.x) as usize;
+    let y = (max.y + 1 - min.y) as usize;
+    let size = Size::new(x, y);
+
+    Rect::new(min, size)
+}
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -137,7 +195,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     where
         T: const Font<CHAR_X, CHAR_Y>,
     {
-        let char_widths = char_widths(&text, font);
+        let char_widths = font.char_widths(&text);
         let mut text_width = 0;
         const_for!(i in 0..TEXT_L => {
             text_width += char_widths[i];
