@@ -110,6 +110,12 @@ impl const From<Size> for Vec2 {
     }
 }
 
+impl const From<(i32, i32)> for Vec2 {
+    fn from(value: (i32, i32)) -> Self {
+        Self::new(value.0, value.1)
+    }
+}
+
 impl<const X: usize, const Y: usize, T> const IndexMut<Vec2> for [[T; Y]; X] {
     fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
         &mut self[index.y as usize][index.x as usize]

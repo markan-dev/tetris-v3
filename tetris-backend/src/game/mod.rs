@@ -403,9 +403,9 @@ mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
     use tetris_core::block::{BlockPoints, BlockShape};
+    use tetris_core::board;
     use tetris_core::computers::score_computer::Points;
     use tetris_core::time::TickTimer;
-    use tetris_core::{board, points};
 
     use super::*;
     use crate::game::GameConfig;
@@ -424,8 +424,8 @@ mod tests {
     const MAX_SCORED_ACTION_C: usize = 4;
     const BLOCK_QUEUE_L: usize = 3;
     const BLOCK_C: usize = 7;
-    const POINTS: [Vec2; BLOCK_CUBE_C] = points![(0, 0), (1, 0)];
-    const SHAPE: BlockShape<BLOCK_CUBE_C> = BlockShape::new(POINTS, Vec2::ZERO);
+    const SHAPE: BlockShape<BLOCK_CUBE_C> =
+        BlockShape::new([(0, 0), (1, 0)], Vec2::ZERO);
     const INITIAL_BLOCK_POSITION: Vec2 = Vec2::new(2, 1);
     const INITIAL_LEVEL: u64 = 1;
 
