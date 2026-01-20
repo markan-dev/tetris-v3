@@ -1,6 +1,5 @@
 # TO-DO
 
-remove PositionedBitmap
 separate BlockOutlineBitmaps
 remove bitmap.colored
 

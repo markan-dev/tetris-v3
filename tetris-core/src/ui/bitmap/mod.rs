@@ -1,11 +1,8 @@
 pub mod options;
-mod positioned;
 pub mod utils;
 use core::fmt;
 use core::fmt::Debug;
 use core::ops::Index;
-
-pub use positioned::*;
 
 use crate::math::{Rect, Size, Vec2};
 use crate::ui::ColorId;

@@ -22,10 +22,10 @@ impl<const X: usize, const Y: usize, const C: usize>
     ) -> Self {
         let mut bitmaps = [Bitmap::EMPTY; _];
         const_for!(i in 0..C => {
-            let block_bitmap = &filled_blocks.get(BlockId(i), 0).bitmap;
+            let (bitmap, _) = &filled_blocks.get(BlockId(i), 0);
             bitmaps[i] = bitmaps[i]
                 .cloned()
-                .with(Align(Center), block_bitmap)
+                .with(Align(Center), bitmap)
                 .filled(FillType::Fill(ColorId::BLACK));
         });
         Self { bitmaps }

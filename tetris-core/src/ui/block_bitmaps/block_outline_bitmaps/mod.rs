@@ -1,7 +1,7 @@
 use crate::block::BlockId;
 use crate::const_for;
 use crate::constants::ROTATION_C;
-use crate::ui::bitmap::{Bitmap, PositionedBitmap};
+use crate::ui::bitmap::Bitmap;
 use crate::ui::block_bitmaps::FilledBlockBitmaps;
 
 #[derive(Debug, Clone)]
@@ -17,8 +17,7 @@ impl<const S: usize, const C: usize> BlockOutlineBitmaps<S, C> {
         let mut blocks = [Self::EMPTY_BLOCKS; _];
         const_for!(i in 0..C => {
             const_for!(rotation in 0..ROTATION_C => {
-                let positioned = filled_blocks.get(BlockId(i), rotation);
-                let PositionedBitmap { bitmap, .. } = positioned;
+                let ( bitmap, _ ) = filled_blocks.get(BlockId(i), rotation);
                 blocks[i][rotation] = bitmap.outline();
             });
 

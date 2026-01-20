@@ -4,7 +4,7 @@ use tetris_core::block::Block;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
 use tetris_core::math::Vec2;
-use tetris_core::ui::bitmap::{Bitmap, PositionedBitmap};
+use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 use tetris_core::ui::{ColorId, DisplayBuf};
 
@@ -67,9 +67,8 @@ impl<
 
     const fn block_bitmap(&self, state: &Block) -> (&'a Bitmap<BMP_S>, Vec2) {
         let bitmap_pos = self.board_pos + state.position.scaled(self.cube_size);
-        let PositionedBitmap { bitmap, position } =
-            self.bitmaps.get(state.id, state.rotation);
-        let block_pos = bitmap_pos + *position;
+        let (bitmap, offset) = self.bitmaps.get(state.id, state.rotation);
+        let block_pos = bitmap_pos + offset;
         (bitmap, block_pos)
     }
 }
