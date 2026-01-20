@@ -5,6 +5,8 @@ use crate::ui::font::Font;
 pub struct Font3_5;
 
 impl const Font<3, 5> for Font3_5 {
+    const LETTER_SPACING: usize = 1;
+
     fn get(&self, c: char) -> Option<Bitmap<3, 5>> {
         Some(match c {
             'L' => bitmap!(
@@ -44,9 +46,5 @@ impl const Font<3, 5> for Font3_5 {
             ),
             _ => return None,
         })
-    }
-
-    fn letter_spacing(&self) -> usize {
-        1
     }
 }

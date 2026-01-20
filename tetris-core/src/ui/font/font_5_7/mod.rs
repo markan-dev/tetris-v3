@@ -5,6 +5,8 @@ use crate::ui::font::Font;
 pub struct Font5_7;
 
 impl const Font<5, 7> for Font5_7 {
+    const LETTER_SPACING: usize = 1;
+
     #[allow(clippy::too_many_lines)]
     fn get(&self, c: char) -> Option<Bitmap<5, 7>> {
         Some(match c {
@@ -352,9 +354,5 @@ impl const Font<5, 7> for Font5_7 {
             ),
             _ => return None,
         })
-    }
-
-    fn letter_spacing(&self) -> usize {
-        1
     }
 }

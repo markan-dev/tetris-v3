@@ -1,5 +1,5 @@
-use crate::math::{Rect, Size, Vec2};
 use crate::const_for;
+use crate::math::{Rect, Size, Vec2};
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
 use crate::ui::font::Font;
