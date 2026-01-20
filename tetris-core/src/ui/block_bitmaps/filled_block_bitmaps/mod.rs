@@ -1,18 +1,18 @@
 use crate::block::{BlockId, BlockPoints};
 use crate::const_for;
 use crate::constants::ROTATION_C;
-use crate::math::Vec2;
+use crate::math::Point;
 use crate::ui::bitmap::Bitmap;
 use crate::ui::bitmap::options::FillType;
 use crate::ui::bitmap::options::Location::At;
 use crate::ui::block_bitmaps::BlockColors;
 
 #[must_use]
-pub const fn block_offset(points: &[Vec2]) -> Vec2 {
+pub const fn block_offset(points: &[Point]) -> Point {
     if points.is_empty() {
-        return Vec2::ZERO;
+        return Point::ZERO;
     }
-    let mut offset = Vec2::MAX;
+    let mut offset = Point::MAX;
 
     const_for!(i in 0..points.len() => {
         offset = offset.min(points[i]);
@@ -23,14 +23,14 @@ pub const fn block_offset(points: &[Vec2]) -> Vec2 {
 
 #[derive(Debug, Clone)]
 pub struct FilledBlockBitmaps<const BMP_S: usize, const BLOCK_C: usize> {
-    bitmaps: [[(Bitmap<BMP_S>, Vec2); ROTATION_C]; BLOCK_C],
+    bitmaps: [[(Bitmap<BMP_S>, Point); ROTATION_C]; BLOCK_C],
 }
 
 impl<const BMP_S: usize, const BLOCK_C: usize>
     FilledBlockBitmaps<BMP_S, BLOCK_C>
 {
-    const EMPTY_BLOCK: (Bitmap<BMP_S>, Vec2) = (Bitmap::EMPTY, Vec2::ZERO);
-    const EMPTY_BLOCKS: [(Bitmap<BMP_S>, Vec2); ROTATION_C] =
+    const EMPTY_BLOCK: (Bitmap<BMP_S>, Point) = (Bitmap::EMPTY, Point::ZERO);
+    const EMPTY_BLOCKS: [(Bitmap<BMP_S>, Point); ROTATION_C] =
         [Self::EMPTY_BLOCK; _];
 
     #[must_use]
@@ -53,9 +53,9 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
 
     #[must_use]
     const fn block_bitmap<const CUBE_S: usize>(
-        points: &[Vec2],
+        points: &[Point],
         cube: &Bitmap<CUBE_S>,
-    ) -> (Bitmap<BMP_S>, Vec2) {
+    ) -> (Bitmap<BMP_S>, Point) {
         let offset = block_offset(points);
         let mut bitmap = Bitmap::new();
         const_for!(i in 0..points.len() => {
@@ -73,7 +73,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         &self,
         id: BlockId,
         rotation: usize,
-    ) -> (&Bitmap<BMP_S>, Vec2) {
+    ) -> (&Bitmap<BMP_S>, Point) {
         let (bitmap, offset) = &self.bitmaps[id.0][rotation];
         (bitmap, *offset)
     }

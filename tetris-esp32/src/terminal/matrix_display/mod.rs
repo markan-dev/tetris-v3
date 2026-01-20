@@ -14,7 +14,7 @@ use tetris_matrix_ui::crossterm::cursor::Show;
 
 use std::io::{self, Write, stdout};
 
-use tetris_backend::core::math::Vec2;
+use tetris_backend::core::math::Point;
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
@@ -51,14 +51,14 @@ impl<'a, const X: usize, const Y: usize, const COLOR_C: usize>
     }
 
     #[must_use]
-    fn center_pos() -> Vec2 {
+    fn center_pos() -> Point {
         let (x, y) = terminal::size()
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
         let centered_x =
             Alignment::Center.position(x as usize, X * Self::PIXEL_X, false);
         let centered_y = Alignment::Center.position(y as usize, Y, true);
-        Vec2::new(centered_x, centered_y)
+        Point::new(centered_x, centered_y)
     }
 }
 
@@ -70,7 +70,7 @@ impl<const X: usize, const Y: usize, const COLOR_C: usize> MatrixDisplay<X, Y>
         let display_pos = centered_pos - centered_pos.negative_part();
         let mut lock = stdout().lock();
         for (y, row) in pixels.iter().enumerate() {
-            let offset = Vec2::new(0, y as i32);
+            let offset = Point::new(0, y as i32);
             let position = display_pos + offset;
             execute(MoveTo(position.x as u16, position.y as u16));
             for color in row {

@@ -4,7 +4,7 @@ use core::fmt;
 use core::fmt::Debug;
 use core::ops::Index;
 
-use crate::math::{Rect, Size, Vec2};
+use crate::math::{Rect, Size, Point};
 use crate::ui::ColorId;
 use crate::ui::bitmap::options::Location::{self, At};
 use crate::ui::bitmap::options::{BorderWidth, FillType};
@@ -13,7 +13,7 @@ use crate::{Translate, const_for};
 
 #[must_use]
 pub const fn surrounded<const X: usize, const Y: usize>(
-    pixel_pos: Vec2,
+    pixel_pos: Point,
     bitmap: &Bitmap<X, Y>,
 ) -> bool {
     if pixel_pos.x == 0
@@ -23,10 +23,10 @@ pub const fn surrounded<const X: usize, const Y: usize>(
     {
         return false;
     }
-    let position = pixel_pos - Vec2::ONE;
+    let position = pixel_pos - Point::ONE;
     const_for!(y in 0..3 => {
         const_for!(x in 0..3 => {
-            let offset = Vec2::new(x, y);
+            let offset = Point::new(x, y);
             let neighbour_pos = position + offset;
             if neighbour_pos != pixel_pos {
                 continue;
@@ -47,20 +47,20 @@ pub const fn buf_content<const X: usize, const Y: usize>(
     if X == 0 || Y == 0 {
         return Rect::EMPTY;
     }
-    let mut min = Vec2::MAX;
-    let mut max = Vec2::MIN;
+    let mut min = Point::MAX;
+    let mut max = Point::MIN;
 
     const_for!(y in 0..Y => {
         const_for!(x in 0..X => {
             if buf[y][x].is_some() {
-                let position = Vec2::new(x as i32, y as i32);
+                let position = Point::new(x as i32, y as i32);
                 min = min.min(position);
                 max = max.max(position);
             }
         });
     });
 
-    if min == Vec2::MAX {
+    if min == Point::MAX {
         return Rect::EMPTY;
     }
     let x = (max.x + 1 - min.x) as usize;
@@ -90,7 +90,7 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
             for (x, pixel) in row.iter().enumerate() {
                 write!(f, "{separator}")?;
                 separator = " ";
-                let position = Vec2::new(x as i32, y as i32);
+                let position = Point::new(x as i32, y as i32);
                 let visible = self.content.valid_pos(position);
                 match (pixel, visible) {
                     (Some(color_id), true) => write!(f, "{}", color_id.0)?,
@@ -116,7 +116,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         buf: [[None; _]; _],
         content: Rect::EMPTY,
     };
-    const MAX_CONTENT: Rect = Rect::new(Vec2::ZERO, Self::SIZE);
+    const MAX_CONTENT: Rect = Rect::new(Point::ZERO, Self::SIZE);
     const SIZE: Size = Size::new(X, Y);
 
     #[must_use]
@@ -159,7 +159,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             FillType::Cover(color_id) => {
                 const_for!(y in 0..Y => {
                     const_for!(x in 0..X => {
-                        let position = Vec2::new(x as i32, y as i32);
+                        let position = Point::new(x as i32, y as i32);
                         self.buf[position] = Some(color_id);
                     });
                 });
@@ -167,7 +167,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             FillType::Fill(color_id) => {
                 const_for!(y in 0..Y => {
                     const_for!(x in 0..X => {
-                        let position = Vec2::new(x as i32, y as i32);
+                        let position = Point::new(x as i32, y as i32);
                         if self.buf[position].is_none() {
                             self.buf[position] = Some(color_id);
                         }
@@ -225,7 +225,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let visible = rect.clamp(Self::MAX_CONTENT);
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let position = visible.position + offset;
                 self.buf[position] = Some(color_id);
             });
@@ -265,7 +265,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let start_pos = position.positive_part();
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let position = start_pos + offset;
                 let src = visible.position + offset;
                 if let Some(color_id) = other.buf[src] {
@@ -286,7 +286,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut scaled = Bitmap::new();
         const_for!(y in 0..self.content.size.y => {
             const_for!(x in 0..self.content.size.x => {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let position = self.content.position + offset;
                 if let Some(color_id) = self.buf[position] {
                     let scaled_pos = position.scaled(scale);
@@ -303,7 +303,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn colored(mut self, color_id: ColorId) -> Self {
         const_for!(y in 0..self.content.size.y => {
             const_for![x in 0..self.content.size.x => {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let position = self.content.position + offset;
                 if self.buf[position].is_some() {
                     self.buf[position] = Some(color_id);
@@ -318,7 +318,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut outline = self.cloned();
         const_for!(y in 0..self.content.size.y => {
             const_for![x in 0..self.content.size.x => {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let position = self.content.position + offset;
                 if self.buf[position].is_some()
                     && surrounded(position, self)
@@ -331,10 +331,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> Index<Vec2> for Bitmap<X, Y> {
+impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
     type Output = Option<ColorId>;
 
-    fn index(&self, index: Vec2) -> &Self::Output {
+    fn index(&self, index: Point) -> &Self::Output {
         &self.buf[index]
     }
 }

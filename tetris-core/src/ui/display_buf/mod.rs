@@ -1,4 +1,4 @@
-use crate::math::{Rect, Size, Vec2};
+use crate::math::{Point, Rect, Size};
 use crate::ui::ColorId;
 use crate::ui::bitmap::Bitmap;
 
@@ -28,12 +28,12 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
     pub fn draw<const BMP_X: usize, const BMP_Y: usize>(
         &mut self,
         bitmap: &Bitmap<BMP_X, BMP_Y>,
-        position: Vec2,
+        position: Point,
     ) {
         let content = bitmap.content();
         for y in 0..content.size.y {
             for x in 0..content.size.x {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let content_pos = content.position + offset;
                 let buf_pos = position + offset;
                 if let Some(color_id) = bitmap[content_pos]
@@ -49,7 +49,7 @@ impl<const X: usize, const Y: usize> DisplayBuf<X, Y> {
     pub fn draw_rect(&mut self, rect: Rect, color_id: ColorId) {
         for y in 0..rect.size.y {
             for x in 0..rect.size.x {
-                let offset = Vec2::new(x as i32, y as i32);
+                let offset = Point::new(x as i32, y as i32);
                 let position = rect.position + offset;
                 if position.is_in_bounds(Self::SIZE) {
                     self.buf[position] = color_id;

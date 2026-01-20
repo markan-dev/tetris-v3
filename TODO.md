@@ -1,7 +1,6 @@
 # TO-DO
 
-- Vec2 -> Point
-- Color + ColorId
+- Color
 - BlockId?
 - DisplayBuf -> Bitmap
 - remove DisplayBuf
@@ -10,6 +9,7 @@
 - Font.bitmaps -> Font.glyphs
 - remove unused Bitmap functions
 - add must_use in traits
+- terminal feature
 
 - Test
   - from traits

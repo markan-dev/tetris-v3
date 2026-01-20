@@ -1,7 +1,7 @@
 use tetris_core::block::BlockId;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
-use tetris_core::math::Vec2;
+use tetris_core::math::Point;
 use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::options::FillType;
 use tetris_core::ui::block_bitmaps::BlockColors;
@@ -21,7 +21,7 @@ pub struct BoardWidget<
     const CUBE_BMP_S: usize,
 > {
     cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
-    position: Vec2,
+    position: Point,
     block_colors: &'a BlockColors<BLOCK_C>,
     bg: ColorId,
 }
@@ -50,7 +50,7 @@ impl<
     #[must_use]
     pub const fn new(
         cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
-        position: Vec2,
+        position: Point,
         block_colors: &'a BlockColors<BLOCK_C>,
         bg: ColorId,
     ) -> Self {
@@ -102,7 +102,7 @@ impl<
         for (y, row) in state.board_buf.iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {
                 let color = cube_color.map_or(self.bg, block_color);
-                let scaled = Vec2::new(x as i32, y as i32).scaled(CUBE_BMP_S);
+                let scaled = Point::new(x as i32, y as i32).scaled(CUBE_BMP_S);
                 let position = self.position + scaled;
                 let fill_type = FillType::Fill(color);
                 let bitmap = self.cube_bitmap.cloned().filled(fill_type);

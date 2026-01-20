@@ -1,18 +1,18 @@
 use crate::block::BlockId;
 use crate::const_for;
 use crate::constants::ROTATION_C;
-use crate::math::Vec2;
+use crate::math::Point;
 use crate::ui::bitmap::Bitmap;
 use crate::ui::block_bitmaps::FilledBlockBitmaps;
 
 #[derive(Debug, Clone)]
 pub struct BlockOutlineBitmaps<const S: usize, const C: usize> {
-    blocks: [[(Bitmap<S>, Vec2); ROTATION_C]; C],
+    blocks: [[(Bitmap<S>, Point); ROTATION_C]; C],
 }
 
 impl<const S: usize, const C: usize> BlockOutlineBitmaps<S, C> {
-    const EMPTY_BLOCK: (Bitmap<S>, Vec2) = (Bitmap::EMPTY, Vec2::ZERO);
-    const EMPTY_BLOCKS: [(Bitmap<S>, Vec2); ROTATION_C] =
+    const EMPTY_BLOCK: (Bitmap<S>, Point) = (Bitmap::EMPTY, Point::ZERO);
+    const EMPTY_BLOCKS: [(Bitmap<S>, Point); ROTATION_C] =
         [Self::EMPTY_BLOCK; _];
 
     #[must_use]
@@ -33,7 +33,7 @@ impl<const S: usize, const C: usize> BlockOutlineBitmaps<S, C> {
         &self,
         id: BlockId,
         rotation: usize,
-    ) -> (&Bitmap<S>, Vec2) {
+    ) -> (&Bitmap<S>, Point) {
         let (bitmap, offset) = &self.blocks[id.0][rotation];
         (bitmap, *offset)
     }

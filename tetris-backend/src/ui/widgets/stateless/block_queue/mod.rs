@@ -1,5 +1,5 @@
 use tetris_core::game::GameEvent;
-use tetris_core::math::Vec2;
+use tetris_core::math::Point;
 use tetris_core::ui::DisplayBuf;
 use tetris_core::ui::block_bitmaps::CenteredBlockBitmaps;
 
@@ -17,7 +17,7 @@ pub struct BlockQueueWidget<
     const BMP_Y: usize,
     const BMP_C: usize,
 > {
-    position: Vec2,
+    position: Point,
     bitmaps: &'a CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>,
 }
 
@@ -46,7 +46,7 @@ impl<
 {
     #[must_use]
     pub const fn new(
-        position: Vec2,
+        position: Point,
         bitmaps: &'a CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>,
     ) -> Self {
         Self { position, bitmaps }

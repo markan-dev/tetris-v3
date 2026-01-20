@@ -4,12 +4,12 @@ use super::Size;
 
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
-pub struct Vec2 {
+pub struct Point {
     pub x: i32,
     pub y: i32,
 }
 
-impl Vec2 {
+impl Point {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
     pub const MAX: Self = Self::from_scalar(i32::MAX);
@@ -68,7 +68,7 @@ impl Vec2 {
     }
 }
 
-impl const Neg for Vec2 {
+impl const Neg for Point {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
@@ -76,7 +76,7 @@ impl const Neg for Vec2 {
     }
 }
 
-impl const Add for Vec2 {
+impl const Add for Point {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
@@ -84,13 +84,13 @@ impl const Add for Vec2 {
     }
 }
 
-impl const AddAssign for Vec2 {
+impl const AddAssign for Point {
     fn add_assign(&mut self, rhs: Self) {
         *self = *self + rhs;
     }
 }
 
-impl const Sub for Vec2 {
+impl const Sub for Point {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
@@ -98,34 +98,34 @@ impl const Sub for Vec2 {
     }
 }
 
-impl const SubAssign for Vec2 {
+impl const SubAssign for Point {
     fn sub_assign(&mut self, rhs: Self) {
         *self = *self - rhs;
     }
 }
 
-impl const From<Size> for Vec2 {
+impl const From<Size> for Point {
     fn from(value: Size) -> Self {
         Self::new(value.x as i32, value.y as i32)
     }
 }
 
-impl const From<(i32, i32)> for Vec2 {
+impl const From<(i32, i32)> for Point {
     fn from(value: (i32, i32)) -> Self {
         Self::new(value.0, value.1)
     }
 }
 
-impl<const X: usize, const Y: usize, T> const IndexMut<Vec2> for [[T; Y]; X] {
-    fn index_mut(&mut self, index: Vec2) -> &mut Self::Output {
+impl<const X: usize, const Y: usize, T> const IndexMut<Point> for [[T; Y]; X] {
+    fn index_mut(&mut self, index: Point) -> &mut Self::Output {
         &mut self[index.y as usize][index.x as usize]
     }
 }
 
-impl<const X: usize, const Y: usize, T> const Index<Vec2> for [[T; Y]; X] {
+impl<const X: usize, const Y: usize, T> const Index<Point> for [[T; Y]; X] {
     type Output = T;
 
-    fn index(&self, index: Vec2) -> &Self::Output {
+    fn index(&self, index: Point) -> &Self::Output {
         &self[index.y as usize][index.x as usize]
     }
 }
@@ -139,76 +139,76 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let vec = Vec2::new(1, 2);
+        let point = Point::new(1, 2);
 
-        assert_eq!(vec, Vec2 { x: 1, y: 2 });
+        assert_eq!(point, Point { x: 1, y: 2 });
     }
 
     #[test]
     fn test_rotated() {
-        let vec = Vec2::new(2, 4);
-        let offset = Vec2::new(0, 1);
-        let rotated = vec.rotated(offset);
+        let point = Point::new(2, 4);
+        let offset = Point::new(0, 1);
+        let rotated = point.rotated(offset);
 
-        assert_eq!(rotated, Vec2::new(-4, 3));
+        assert_eq!(rotated, Point::new(-4, 3));
     }
 
     #[test]
     fn test_scaled() {
-        let vec = Vec2::new(4, 3);
-        let scaled = vec.scaled(2);
+        let point = Point::new(4, 3);
+        let scaled = point.scaled(2);
 
-        assert_eq!(scaled, Vec2::new(8, 6));
+        assert_eq!(scaled, Point::new(8, 6));
     }
 
-    #[test_case(Vec2::new(-1, 0), Size::new(3, 2), false)]
-    #[test_case(Vec2::new(0, -1),Size::new(1, 2), false)]
-    #[test_case(Vec2::new(4, 3), Size::new(5, 3), false)]
-    #[test_case(Vec2::new(3, 6), Size::new(3, 7), false)]
-    #[test_case(Vec2::new(0, 0), Size::new(1, 3), true)]
-    #[test_case(Vec2::new(3, 4), Size::new(4, 5), true)]
-    fn test_is_in_bounds(pos: Vec2, size: Size, valid: bool) {
+    #[test_case(Point::new(-1, 0), Size::new(3, 2), false)]
+    #[test_case(Point::new(0, -1),Size::new(1, 2), false)]
+    #[test_case(Point::new(4, 3), Size::new(5, 3), false)]
+    #[test_case(Point::new(3, 6), Size::new(3, 7), false)]
+    #[test_case(Point::new(0, 0), Size::new(1, 3), true)]
+    #[test_case(Point::new(3, 4), Size::new(4, 5), true)]
+    fn test_is_in_bounds(pos: Point, size: Size, valid: bool) {
         assert_eq!(pos.is_in_bounds(size), valid);
     }
 
     #[test]
     fn test_neg() {
-        let vec = Vec2::new(1, -1);
+        let point = Point::new(1, -1);
 
-        assert_eq!(-vec, Vec2::new(-1, 1));
+        assert_eq!(-point, Point::new(-1, 1));
     }
 
     #[test]
     fn test_add() {
-        let vec1 = Vec2::new(1, 2);
-        let vec2 = Vec2::new(7, 5);
+        let point1 = Point::new(1, 2);
+        let point2 = Point::new(7, 5);
 
-        assert_eq!(vec1 + vec2, Vec2::new(8, 7));
+        assert_eq!(point1 + point2, Point::new(8, 7));
     }
 
     #[test]
     fn test_add_assign() {
-        let mut vec1 = Vec2::new(1, 2);
-        let vec2 = Vec2::new(7, 5);
-        vec1 += vec2;
+        let mut point1 = Point::new(1, 2);
+        let point2 = Point::new(7, 5);
+        point1 += point2;
 
-        assert_eq!(vec1, Vec2::new(8, 7));
+        assert_eq!(point1, Point::new(8, 7));
     }
 
     #[test]
     fn test_sub() {
-        let vec1 = Vec2::new(5, 9);
-        let vec2 = Vec2::new(1, 3);
+        let point1 = Point::new(5, 9);
+        let point2 = Point::new(1, 3);
 
-        assert_eq!(vec1 - vec2, Vec2::new(4, 6));
+        assert_eq!(point1 - point2, Point::new(4, 6));
     }
 
     #[test]
     fn test_sub_assign() {
-        let mut vec1 = Vec2::new(5, 9);
-        let vec2 = Vec2::new(1, 3);
-        vec1 -= vec2;
+        let mut point1 = Point::new(5, 9);
+        let point2 = Point::new(1, 3);
+        point1 -= point2;
 
-        assert_eq!(vec1, Vec2::new(4, 6));
+        assert_eq!(point1, Point::new(4, 6));
     }
 }

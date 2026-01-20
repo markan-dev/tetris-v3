@@ -1,33 +1,33 @@
 use crate::Translate;
-use crate::math::{Size, Vec2};
+use crate::math::{Size, Point};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
-    pub position: Vec2,
+    pub position: Point,
     pub size: Size,
 }
 
 impl Rect {
     pub const EMPTY: Self = Self {
-        position: Vec2::ZERO,
+        position: Point::ZERO,
         size: Size::ZERO,
     };
 
     #[must_use]
-    pub const fn new(position: Vec2, size: Size) -> Self {
+    pub const fn new(position: Point, size: Size) -> Self {
         Self { position, size }.valid()
     }
 
     #[must_use]
-    pub const fn valid_pos(&self, position: Vec2) -> bool {
+    pub const fn valid_pos(&self, position: Point) -> bool {
         (position - self.position).is_in_bounds(self.size)
     }
 
     #[must_use]
     pub const fn clamp(self, other: Self) -> Self {
         let position = other.position.max(self.position);
-        let end = self.position + Vec2::from(self.size);
-        let other_end = other.position + Vec2::from(other.size);
+        let end = self.position + Point::from(self.size);
+        let other_end = other.position + Point::from(other.size);
         let size = (end.min(other_end) - position).positive_part();
         Self::new(position, Size::from(size)).valid()
     }
@@ -42,8 +42,8 @@ impl Rect {
         }
 
         let position = self.position.min(other.position);
-        let end = self.position + Vec2::from(self.size);
-        let other_end = other.position + Vec2::from(other.size);
+        let end = self.position + Point::from(self.size);
+        let other_end = other.position + Point::from(other.size);
         let size = end.max(other_end) - position;
         Self::new(position, Size::from(size))
     }
@@ -59,7 +59,7 @@ impl Rect {
 }
 
 impl const Translate for Rect {
-    fn translated(self, offset: Vec2) -> Self {
+    fn translated(self, offset: Point) -> Self {
         Self::new(self.position + offset, self.size)
     }
 }

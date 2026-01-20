@@ -2,7 +2,7 @@ use core::time::Duration;
 
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::event_emitter::InputEvent;
-use tetris_backend::core::math::Vec2;
+use tetris_backend::core::math::Point;
 use tetris_backend::crossterm::event::KeyCode;
 use tetris_backend::score_computer::{
     BackToBack,
@@ -20,7 +20,7 @@ pub const MAX_SCORED_ACTION_C: usize = 4;
 pub const MAX_POINTS_C: usize = 5;
 pub const LINES_PER_LEVEL: u64 = 10;
 
-pub const INITIAL_BLOCK_POSITION: Vec2 = Vec2::new(4, 2);
+pub const INITIAL_BLOCK_POSITION: Point = Point::new(4, 2);
 pub const INITIAL_LEVEL: u64 = 1;
 
 pub const POOL_DURATION: Duration = Duration::from_millis(8);
@@ -44,13 +44,13 @@ pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
 
 pub static BLOCK_POINTS: BlockPoints<BLOCK_CUBE_C, BLOCK_C> =
     BlockPoints::new(&[
-        BlockShape::new([(-1, 0), (0, 0), (1, 0), (2, 0)], Vec2::RIGHT),
-        BlockShape::new([(0, -1), (1, -1), (0, 0), (1, 0)], Vec2::UP),
-        BlockShape::new([(-1, -1), (0, -1), (0, 0), (1, 0)], Vec2::ZERO),
-        BlockShape::new([(0, -1), (1, -1), (-1, 0), (0, 0)], Vec2::ZERO),
-        BlockShape::new([(0, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
-        BlockShape::new([(-1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
-        BlockShape::new([(1, -1), (-1, 0), (0, 0), (1, 0)], Vec2::ZERO),
+        BlockShape::new([(-1, 0), (0, 0), (1, 0), (2, 0)], Point::RIGHT),
+        BlockShape::new([(0, -1), (1, -1), (0, 0), (1, 0)], Point::UP),
+        BlockShape::new([(-1, -1), (0, -1), (0, 0), (1, 0)], Point::ZERO),
+        BlockShape::new([(0, -1), (1, -1), (-1, 0), (0, 0)], Point::ZERO),
+        BlockShape::new([(0, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
+        BlockShape::new([(-1, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
+        BlockShape::new([(1, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
     ]);
 
 const fn level_applier(points: u64, level: u64) -> u64 {

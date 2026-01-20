@@ -1,21 +1,21 @@
 use crate::const_for;
-use crate::math::Vec2;
+use crate::math::Point;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockShape<const POINT_C: usize> {
-    pub points: [Vec2; POINT_C],
-    pub rotation_offset: Vec2,
+    pub points: [Point; POINT_C],
+    pub rotation_offset: Point,
 }
 
 impl<const POINT_C: usize> BlockShape<POINT_C> {
     #[must_use]
     pub const fn new(
         shape: [(i32, i32); POINT_C],
-        rotation_offset: Vec2,
+        rotation_offset: Point,
     ) -> Self {
-        let mut points = [Vec2::ZERO; POINT_C];
+        let mut points = [Point::ZERO; POINT_C];
         const_for!(i in 0..POINT_C => {
-            points[i] = Vec2::from(shape[i]);
+            points[i] = Point::from(shape[i]);
         });
         Self {
             points,
@@ -33,10 +33,10 @@ mod tests {
     #[test]
     fn test_new() {
         let shape = [(1, 2), (3, 4)];
-        let rotation_offset = Vec2::new(0, 1);
+        let rotation_offset = Point::new(0, 1);
         let block_shape = BlockShape::new(shape, rotation_offset);
 
-        let points = shape.map(Vec2::from);
+        let points = shape.map(Point::from);
         let expected = BlockShape {
             points,
             rotation_offset,

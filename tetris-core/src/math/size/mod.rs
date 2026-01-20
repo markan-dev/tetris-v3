@@ -1,6 +1,6 @@
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
-use crate::math::Vec2;
+use crate::math::Point;
 
 #[derive_const(PartialEq, Eq)]
 #[derive(Debug, Clone, Copy, Hash, Default)]
@@ -30,8 +30,8 @@ impl Size {
     }
 }
 
-impl const From<Vec2> for Size {
-    fn from(value: Vec2) -> Self {
+impl const From<Point> for Size {
+    fn from(value: Point) -> Self {
         Self::new(value.x as usize, value.y as usize)
     }
 }
@@ -71,42 +71,42 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let vec = Size::new(1, 2);
+        let size = Size::new(1, 2);
 
-        assert_eq!(vec, Size { x: 1, y: 2 });
+        assert_eq!(size, Size { x: 1, y: 2 });
     }
 
     #[test]
     fn test_add() {
-        let vec1 = Size::new(1, 2);
-        let vec2 = Size::new(7, 5);
+        let size1 = Size::new(1, 2);
+        let size2 = Size::new(7, 5);
 
-        assert_eq!(vec1 + vec2, Size::new(8, 7));
+        assert_eq!(size1 + size2, Size::new(8, 7));
     }
 
     #[test]
     fn test_add_assign() {
-        let mut vec1 = Size::new(1, 2);
-        let vec2 = Size::new(7, 5);
-        vec1 += vec2;
+        let mut size1 = Size::new(1, 2);
+        let size2 = Size::new(7, 5);
+        size1 += size2;
 
-        assert_eq!(vec1, Size::new(8, 7));
+        assert_eq!(size1, Size::new(8, 7));
     }
 
     #[test]
     fn test_sub() {
-        let vec1 = Size::new(5, 9);
-        let vec2 = Size::new(1, 3);
+        let size1 = Size::new(5, 9);
+        let size2 = Size::new(1, 3);
 
-        assert_eq!(vec1 - vec2, Size::new(4, 6));
+        assert_eq!(size1 - size2, Size::new(4, 6));
     }
 
     #[test]
     fn test_sub_assign() {
-        let mut vec1 = Size::new(5, 9);
-        let vec2 = Size::new(1, 3);
-        vec1 -= vec2;
+        let mut size1 = Size::new(5, 9);
+        let size2 = Size::new(1, 3);
+        size1 -= size2;
 
-        assert_eq!(vec1, Size::new(4, 6));
+        assert_eq!(size1, Size::new(4, 6));
     }
 }

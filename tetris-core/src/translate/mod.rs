@@ -1,12 +1,12 @@
-use crate::math::Vec2;
+use crate::math::Point;
 
 pub const trait Translate {
     #[must_use]
-    fn translated(self, offset: Vec2) -> Self;
+    fn translated(self, offset: Point) -> Self;
 }
 
-impl<const N: usize> Translate for [Vec2; N] {
-    fn translated(self, offset: Vec2) -> Self {
+impl<const N: usize> Translate for [Point; N] {
+    fn translated(self, offset: Point) -> Self {
         self.map(|p| p + offset)
     }
 }
@@ -20,7 +20,7 @@ mod tests {
     #[test]
     fn test_translated() {
         let list = points![(1, 2), (3, 4), (5, 6)];
-        let translated = list.translated(Vec2::new(3, 5));
+        let translated = list.translated(Point::new(3, 5));
         let expected = points![(4, 7), (6, 9), (8, 11)];
 
         assert_eq!(translated, expected);
