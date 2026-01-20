@@ -1,11 +1,12 @@
 # TO-DO
 
-separate BlockOutlineBitmaps
-remove bitmap.colored
-remove bitmap utils
+remove id structs
+remove display buf
 draw Glyph
 with glyph
 CUBE_BITMAP -> glyph
+remove unused bitmap functions
+must_use in traits
 
 - Test
   - from traits
