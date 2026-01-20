@@ -1,12 +1,15 @@
 # TO-DO
 
-remove id structs
-remove display buf
-draw Glyph
-with glyph
-CUBE_BITMAP -> glyph
-remove unused bitmap functions
-must_use in traits
+- Vec2 -> Point
+- Color + ColorId
+- BlockId?
+- DisplayBuf -> Bitmap
+- remove DisplayBuf
+- add Bitmap.with_glyph()
+- CUBE_BITMAP -> CUBE_GLYPH
+- Font.bitmaps -> Font.glyphs
+- remove unused Bitmap functions
+- add must_use in traits
 
 - Test
   - from traits
