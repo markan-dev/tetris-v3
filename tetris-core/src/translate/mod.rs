@@ -1,3 +1,6 @@
+use core::marker::Destruct;
+
+use crate::const_for;
 use crate::math::Point;
 
 pub const trait Translate {
@@ -5,9 +8,15 @@ pub const trait Translate {
     fn translated(self, offset: Point) -> Self;
 }
 
-impl<const N: usize> Translate for [Point; N] {
-    fn translated(self, offset: Point) -> Self {
-        self.map(|p| p + offset)
+impl<T, const N: usize> const Translate for [T; N]
+where
+    T: const Translate + const Destruct + const Clone,
+{
+    fn translated(mut self, offset: Point) -> Self {
+        const_for!(i in 0..N => {
+            self[i] = self[i].clone().translated(offset);
+        });
+        self
     }
 }
 

@@ -1,7 +1,8 @@
 use crate::Translate;
 use crate::math::{Point, Size};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive_const(Clone)]
+#[derive(Debug, Copy, PartialEq, Eq)]
 pub struct Rect {
     pub position: Point,
     pub size: Size,
