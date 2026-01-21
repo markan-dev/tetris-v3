@@ -5,13 +5,13 @@ pub use font_3_5::*;
 pub use font_5_7::*;
 
 use crate::const_for;
-use crate::ui::bitmap::Bitmap;
+use crate::ui::Glyph;
 
 pub const trait Font<const X: usize, const Y: usize> {
     const LETTER_SPACING: usize;
 
     #[must_use]
-    fn get(&self, c: char) -> Option<Bitmap<X, Y>>;
+    fn get(&self, c: char) -> Option<Glyph<X, Y>>;
 
     #[must_use]
     fn char_widths<const TEXT_L: usize>(
@@ -22,8 +22,8 @@ pub const trait Font<const X: usize, const Y: usize> {
         const_for!(i in 0..TEXT_L => {
             let c = chars[i];
             widths[i] = match self.get(c) {
-                Some(bitmap) => {
-                    let letter_width = bitmap.content().size.x;
+                Some(glyph) => {
+                    let letter_width = glyph.content().size.x;
                     if i < TEXT_L - 1 {
                         letter_width + Self::LETTER_SPACING
                     } else {

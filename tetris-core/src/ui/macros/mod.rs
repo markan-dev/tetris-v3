@@ -1,2 +1,1 @@
-mod bitmap;
 mod glyph;

@@ -1,15 +1,7 @@
 # TO-DO
 
-- Color
-- BlockId?
-- DisplayBuf -> Bitmap
-- remove DisplayBuf
-- add Bitmap.with_glyph()
-- CUBE_BITMAP -> CUBE_GLYPH
-- Font.bitmaps -> Font.glyphs
-- remove unused Bitmap functions
-- add must_use in traits
 - terminal feature
+- buf_content
 
 - Test
   - from traits

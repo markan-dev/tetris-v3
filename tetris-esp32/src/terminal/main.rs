@@ -49,9 +49,7 @@ use crate::config::ui::{
     BOARD_POS,
     BORDER_BITMAP,
     CENTERED_BLOCK_BITMAPS,
-    COLOR_C,
-    COLORS,
-    CUBE_BMP,
+    CUBE_GLYPH,
     CUBE_S,
     DISPLAY_X,
     DISPLAY_Y,
@@ -106,7 +104,7 @@ fn main() {
         HoldBlockWidget::new(HOLD_BLOCK_POS, &CENTERED_BLOCK_BITMAPS);
 
     let board_widget =
-        BoardWidget::new(&CUBE_BMP, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
+        BoardWidget::new(&CUBE_GLYPH, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
 
     let mut block_widget =
         BlockWidget::new(&FILLED_BLOCK_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
@@ -125,10 +123,7 @@ fn main() {
         Widget::Stateless(&status_widget),
     ];
 
-    let mut display =
-        TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y, COLOR_C>::new(
-            &COLORS,
-        );
+    let mut display = TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new();
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 

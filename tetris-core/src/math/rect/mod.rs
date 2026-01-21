@@ -1,12 +1,11 @@
 use crate::Translate;
-use crate::math::{Size, Point};
+use crate::math::{Point, Size};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rect {
     pub position: Point,
     pub size: Size,
 }
-
 impl Rect {
     pub const EMPTY: Self = Self {
         position: Point::ZERO,

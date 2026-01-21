@@ -1,5 +1,5 @@
-use crate::bitmap;
-use crate::ui::bitmap::Bitmap;
+use crate::glyph;
+use crate::ui::Glyph;
 use crate::ui::font::Font;
 
 pub struct Font5_7;
@@ -8,9 +8,9 @@ impl const Font<5, 7> for Font5_7 {
     const LETTER_SPACING: usize = 1;
 
     #[allow(clippy::too_many_lines)]
-    fn get(&self, c: char) -> Option<Bitmap<5, 7>> {
+    fn get(&self, c: char) -> Option<Glyph<5, 7>> {
         Some(match c {
-            'A' => bitmap!(
+            'A' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -19,7 +19,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 . . . 0]
             ),
-            'B' => bitmap!(
+            'B' => glyph!(
                 [0 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -28,7 +28,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 0 0 0 .]
             ),
-            'C' => bitmap!(
+            'C' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . .]
@@ -37,7 +37,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            'D' => bitmap!(
+            'D' => glyph!(
                 [0 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -46,7 +46,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 0 0 0 .]
             ),
-            'E' => bitmap!(
+            'E' => glyph!(
                 [0 0 0 0 0]
                 [0 . . . .]
                 [0 . . . .]
@@ -55,7 +55,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . .]
                 [0 0 0 0 0]
             ),
-            'F' => bitmap!(
+            'F' => glyph!(
                 [0 0 0 0 0]
                 [0 . . . .]
                 [0 . . . .]
@@ -64,7 +64,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . .]
                 [0 . . . .]
             ),
-            'G' => bitmap!(
+            'G' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . .]
@@ -73,7 +73,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            'H' => bitmap!(
+            'H' => glyph!(
                 [0 . . . 0]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -82,7 +82,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 . . . 0]
             ),
-            'I' => bitmap!(
+            'I' => glyph!(
                 [. 0 0 0 .]
                 [. . 0 . .]
                 [. . 0 . .]
@@ -91,7 +91,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . 0 . .]
                 [. 0 0 0 .]
             ),
-            'J' => bitmap!(
+            'J' => glyph!(
                 [. . . . 0]
                 [. . . . 0]
                 [. . . . 0]
@@ -100,7 +100,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            'K' => bitmap!(
+            'K' => glyph!(
                 [0 . . . 0]
                 [0 . . 0 .]
                 [0 . 0 . .]
@@ -109,7 +109,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . 0 .]
                 [0 . . . 0]
             ),
-            'L' => bitmap!(
+            'L' => glyph!(
                 [0 . . . .]
                 [0 . . . .]
                 [0 . . . .]
@@ -118,7 +118,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . .]
                 [0 0 0 0 0]
             ),
-            'M' => bitmap!(
+            'M' => glyph!(
                 [0 . . . 0]
                 [0 0 . 0 0]
                 [0 . 0 . 0]
@@ -127,7 +127,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 . . . 0]
             ),
-            'N' => bitmap!(
+            'N' => glyph!(
                 [0 . . . 0]
                 [0 . . . 0]
                 [0 0 . . 0]
@@ -136,7 +136,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 . . . 0]
             ),
-            'O' => bitmap!(
+            'O' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -145,7 +145,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            'P' => bitmap!(
+            'P' => glyph!(
                 [0 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -154,7 +154,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . .]
                 [0 . . . .]
             ),
-            'R' => bitmap!(
+            'R' => glyph!(
                 [0 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -163,7 +163,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 . . . 0]
             ),
-            'S' => bitmap!(
+            'S' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . .]
@@ -172,7 +172,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            'T' => bitmap!(
+            'T' => glyph!(
                 [0 0 0 0 0]
                 [. . 0 . .]
                 [. . 0 . .]
@@ -181,7 +181,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . 0 . .]
                 [. . 0 . .]
             ),
-            'U' => bitmap!(
+            'U' => glyph!(
                 [0 . . . 0]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -190,7 +190,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            'V' => bitmap!(
+            'V' => glyph!(
                 [0 . . . 0]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -199,7 +199,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. 0 . 0 .]
                 [. . 0 . .]
             ),
-            'W' => bitmap!(
+            'W' => glyph!(
                 [0 . . . 0]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -208,7 +208,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 0 . 0 0]
                 [0 . . . 0]
             ),
-            'X' => bitmap!(
+            'X' => glyph!(
                 [0 . . . 0]
                 [0 . . . 0]
                 [. 0 . 0 .]
@@ -217,7 +217,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [0 . . . 0]
             ),
-            'Y' => bitmap!(
+            'Y' => glyph!(
                 [0 . . . 0]
                 [. 0 . 0 .]
                 [. . 0 . .]
@@ -226,7 +226,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . 0 . .]
                 [. . 0 . .]
             ),
-            'Z' => bitmap!(
+            'Z' => glyph!(
                 [0 0 0 0 0]
                 [. . . . 0]
                 [. . . 0 .]
@@ -235,7 +235,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . .]
                 [0 0 0 0 0]
             ),
-            '0' => bitmap!(
+            '0' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . 0 0]
@@ -244,7 +244,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            '1' => bitmap!(
+            '1' => glyph!(
                 [. . 0 . .]
                 [. 0 0 . .]
                 [0 . 0 . .]
@@ -253,7 +253,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . 0 . .]
                 [0 0 0 0 0]
             ),
-            '2' => bitmap!(
+            '2' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [. . . . 0]
@@ -262,7 +262,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. 0 . . .]
                 [0 0 0 0 0]
             ),
-            '3' => bitmap!(
+            '3' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [. . . . 0]
@@ -271,7 +271,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            '4' => bitmap!(
+            '4' => glyph!(
                 [. . . 0 .]
                 [. . 0 0 .]
                 [. 0 . 0 .]
@@ -280,7 +280,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . . 0 .]
                 [. . . 0 .]
             ),
-            '5' => bitmap!(
+            '5' => glyph!(
                 [0 0 0 0 0]
                 [0 . . . .]
                 [0 0 0 0 .]
@@ -289,7 +289,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            '6' => bitmap!(
+            '6' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . .]
@@ -298,7 +298,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            '7' => bitmap!(
+            '7' => glyph!(
                 [0 0 0 0 0]
                 [. . . . 0]
                 [. . . 0 .]
@@ -307,7 +307,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . 0 . .]
                 [. . 0 . .]
             ),
-            '8' => bitmap!(
+            '8' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -316,7 +316,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            '9' => bitmap!(
+            '9' => glyph!(
                 [. 0 0 0 .]
                 [0 . . . 0]
                 [0 . . . 0]
@@ -325,7 +325,7 @@ impl const Font<5, 7> for Font5_7 {
                 [0 . . . 0]
                 [. 0 0 0 .]
             ),
-            '-' => bitmap!(
+            '-' => glyph!(
                 [. . . . .]
                 [. . . . .]
                 [. . . . .]
@@ -334,7 +334,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . . . .]
                 [. . . . .]
             ),
-            '+' => bitmap!(
+            '+' => glyph!(
                 [. . . . .]
                 [. . . . .]
                 [. . 0 . .]
@@ -343,7 +343,7 @@ impl const Font<5, 7> for Font5_7 {
                 [. . . . .]
                 [. . . . .]
             ),
-            '*' => bitmap!(
+            '*' => glyph!(
                 [. . . . .]
                 [. . . . .]
                 [. 0 . 0 .]

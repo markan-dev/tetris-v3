@@ -3,9 +3,9 @@ use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
 use tetris_core::math::Point;
 use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::options::FillType;
+use tetris_core::ui::bitmap::options::Location;
 use tetris_core::ui::block_bitmaps::BlockColors;
-use tetris_core::ui::{ColorId, DisplayBuf};
+use tetris_core::ui::{Glyph, Rgba};
 
 use crate::game::GameState;
 use crate::ui::widgets::stateless::StatelessWidget;
@@ -20,10 +20,10 @@ pub struct BoardWidget<
     const BLOCK_C: usize,
     const CUBE_BMP_S: usize,
 > {
-    cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
+    cube_glyph: &'a Glyph<CUBE_BMP_S>,
     position: Point,
     block_colors: &'a BlockColors<BLOCK_C>,
-    bg: ColorId,
+    bg: Rgba,
 }
 
 impl<
@@ -49,13 +49,13 @@ impl<
 {
     #[must_use]
     pub const fn new(
-        cube_bitmap: &'a Bitmap<CUBE_BMP_S>,
+        cube_glyph: &'a Glyph<CUBE_BMP_S>,
         position: Point,
         block_colors: &'a BlockColors<BLOCK_C>,
-        bg: ColorId,
+        bg: Rgba,
     ) -> Self {
         Self {
-            cube_bitmap,
+            cube_glyph,
             position,
             block_colors,
             bg,
@@ -95,7 +95,7 @@ impl<
     fn render(
         &self,
         state: &Self::GameState,
-        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
         let block_color = |id: BlockId| self.block_colors[id];
 
@@ -104,9 +104,8 @@ impl<
                 let color = cube_color.map_or(self.bg, block_color);
                 let scaled = Point::new(x as i32, y as i32).scaled(CUBE_BMP_S);
                 let position = self.position + scaled;
-                let fill_type = FillType::Fill(color);
-                let bitmap = self.cube_bitmap.cloned().filled(fill_type);
-                buf.draw(&bitmap, position);
+                let glyph = self.cube_glyph;
+                display.draw_glyph(Location::At(position), glyph, color);
             }
         }
     }

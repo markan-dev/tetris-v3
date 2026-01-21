@@ -20,8 +20,9 @@ impl<const S: usize, const C: usize> BlockOutlineBitmaps<S, C> {
         let mut blocks = [Self::EMPTY_BLOCKS; _];
         const_for!(i in 0..C => {
             const_for!(rotation in 0..ROTATION_C => {
-                let (bitmap, offset) = filled_blocks.get(BlockId(i), rotation);
-                blocks[i][rotation] = (bitmap.outline(), offset);
+                let id = BlockId(i);
+                let (block_bmp, offset) = filled_blocks.get(id, rotation);
+                blocks[i][rotation] = (block_bmp.outline(), offset);
             });
 
         });

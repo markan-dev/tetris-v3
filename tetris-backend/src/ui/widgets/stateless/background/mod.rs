@@ -1,7 +1,6 @@
 use tetris_core::game::GameEvent;
-use tetris_core::math::Point;
-use tetris_core::ui::DisplayBuf;
 use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::options::{Alignment, Location};
 
 use crate::game::GameState;
 use crate::ui::widgets::stateless::StatelessWidget;
@@ -16,7 +15,7 @@ pub struct BackgroundWidget<
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
 > {
-    border_bitmap: &'a Bitmap<DISPLAY_X, DISPLAY_Y>,
+    border_bmp: &'a Bitmap<DISPLAY_X, DISPLAY_Y>,
 }
 
 impl<
@@ -41,8 +40,8 @@ impl<
     >
 {
     #[must_use]
-    pub const fn new(border_bitmap: &'a Bitmap<DISPLAY_X, DISPLAY_Y>) -> Self {
-        Self { border_bitmap }
+    pub const fn new(border_bmp: &'a Bitmap<DISPLAY_X, DISPLAY_Y>) -> Self {
+        Self { border_bmp }
     }
 }
 
@@ -79,8 +78,8 @@ impl<
     fn render(
         &self,
         _state: &Self::GameState,
-        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
-        buf.draw(self.border_bitmap, Point::ZERO);
+        display.draw_bitmap(Location::Align(Alignment::Start), self.border_bmp);
     }
 }

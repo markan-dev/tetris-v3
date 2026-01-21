@@ -2,7 +2,8 @@ use core::time::Duration;
 
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
-use tetris_core::ui::{DisplayBuf, Ui};
+use tetris_core::ui::Ui;
+use tetris_core::ui::bitmap::Bitmap;
 
 use crate::game::GameState;
 use crate::ui::MatrixDisplay;
@@ -19,7 +20,8 @@ pub struct MatrixUiImpl<
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
 > {
-    display_buf: DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+    bitmap: Bitmap<DISPLAY_X, DISPLAY_Y>,
+    changed: bool,
     widgets: [Widget<
         'a,
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
@@ -69,7 +71,8 @@ impl<
         matrix_display: &'a mut dyn MatrixDisplay<DISPLAY_X, DISPLAY_Y>,
     ) -> Self {
         Self {
-            display_buf: DisplayBuf::new(),
+            bitmap: Bitmap::new(),
+            changed: true,
             widgets,
             matrix_display,
         }
@@ -107,23 +110,25 @@ impl<
         events: &EnumSet<GameEvent>,
         delta: Duration,
     ) {
-        let display_buf = &mut self.display_buf;
         for widget in &mut self.widgets {
             match widget {
                 Widget::Stateless(widget) => {
                     if widget.should_render(events) {
-                        widget.render(state, display_buf);
+                        widget.render(state, &mut self.bitmap);
+                        self.changed = true;
                     }
                 }
                 Widget::Stateful(widget) => {
                     if widget.should_render(events) {
-                        widget.render(state, events, delta, display_buf);
+                        widget.render(state, events, delta, &mut self.bitmap);
+                        self.changed = true;
                     }
                 }
             }
         }
-        if self.display_buf.changed() {
-            self.matrix_display.draw(self.display_buf.buf());
+        if self.changed {
+            self.matrix_display.draw(&self.bitmap);
+            self.changed = false;
         }
     }
 

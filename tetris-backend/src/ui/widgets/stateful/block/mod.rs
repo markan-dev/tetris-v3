@@ -4,9 +4,10 @@ use tetris_core::block::Block;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
 use tetris_core::math::Point;
+use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::options::{FillType, Location};
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
-use tetris_core::ui::{ColorId, DisplayBuf};
 
 use crate::game::GameState;
 use crate::ui::widgets::stateful::StatefulWidget;
@@ -24,7 +25,7 @@ pub struct BlockWidget<
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     board_pos: Point,
     cube_size: usize,
-    bg: ColorId,
+    bg: Rgba,
     cache: Option<(Block, i32)>,
 }
 
@@ -54,7 +55,7 @@ impl<
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
         board_pos: Point,
         cube_size: usize,
-        bg: ColorId,
+        bg: Rgba,
     ) -> Self {
         Self {
             bitmaps,
@@ -115,27 +116,28 @@ impl<
         state: &Self::GameState,
         events: &EnumSet<GameEvent>,
         _delta: Duration,
-        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
         if let Some((prev_block, drop_distance)) = self.cache.take() {
-            let (bitmap, position) = self.block_bitmap(&prev_block);
+            let (block_bmp, position) = self.block_bitmap(&prev_block);
             if !events
                 .is_superset(GameEvent::SoftDropped | GameEvent::GeneratedBlock)
             {
-                let colored = bitmap.cloned().colored(self.bg);
-                buf.draw(&colored, position);
+                let mut mask_bmp = block_bmp.to_owned();
+                mask_bmp.fill(FillType::Foreground, self.bg);
+                display.draw_bitmap(Location::At(position), &mask_bmp);
             }
             if events.contains(GameEvent::HardDropped)
                 && !events.contains(GameEvent::LinesChanged)
             {
                 let ghost_offset = drop_distance * self.cube_size as i32;
                 let ghost_pos = position + Point::new(0, ghost_offset);
-                buf.draw(bitmap, ghost_pos);
+                display.draw_bitmap(Location::At(ghost_pos), block_bmp);
             }
         }
         let cur_block = &state.block;
         let (bitmap, position) = self.block_bitmap(cur_block);
-        buf.draw(bitmap, position);
+        display.draw_bitmap(Location::At(position), bitmap);
         self.cache = Some((cur_block.clone(), state.drop_distance));
     }
 }

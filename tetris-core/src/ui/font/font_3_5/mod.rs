@@ -1,5 +1,5 @@
-use crate::bitmap;
-use crate::ui::bitmap::Bitmap;
+use crate::glyph;
+use crate::ui::Glyph;
 use crate::ui::font::Font;
 
 pub struct Font3_5;
@@ -7,37 +7,37 @@ pub struct Font3_5;
 impl const Font<3, 5> for Font3_5 {
     const LETTER_SPACING: usize = 1;
 
-    fn get(&self, c: char) -> Option<Bitmap<3, 5>> {
+    fn get(&self, c: char) -> Option<Glyph<3, 5>> {
         Some(match c {
-            'L' => bitmap!(
+            'L' => glyph!(
                 [0 . .]
                 [0 . .]
                 [0 . .]
                 [0 . .]
                 [0 0 0]
             ),
-            'V' => bitmap!(
+            'V' => glyph!(
                 [0 . 0]
                 [0 . 0]
                 [0 . 0]
                 [0 . 0]
                 [. 0 .]
             ),
-            'S' => bitmap!(
+            'S' => glyph!(
                 [0 0 0]
                 [0 . .]
                 [0 0 0]
                 [. . 0]
                 [0 0 0]
             ),
-            'C' => bitmap!(
+            'C' => glyph!(
                 [0 0 0]
                 [0 . .]
                 [0 . .]
                 [0 . .]
                 [0 0 0]
             ),
-            'O' => bitmap!(
+            'O' => glyph!(
                 [0 0 0]
                 [0 . 0]
                 [0 . 0]

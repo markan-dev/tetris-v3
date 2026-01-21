@@ -1,11 +1,9 @@
-mod color_id;
-mod display_buf;
 mod glyph;
 mod macros;
+mod rgba;
 
-pub use color_id::*;
-pub use display_buf::*;
 pub use glyph::*;
+pub use rgba::*;
 
 pub mod bitmap;
 pub mod block_bitmaps;

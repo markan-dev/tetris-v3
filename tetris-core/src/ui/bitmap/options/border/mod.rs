@@ -1,8 +1,8 @@
 use crate::constants::BORDER_C;
-use crate::math::{Rect, Point, Size};
+use crate::math::{Point, Rect, Size};
 
 #[derive(Debug, Clone, Copy)]
-pub enum BorderWidth {
+pub enum Border {
     Left(usize),
     Right(usize),
     Top(usize),
@@ -18,7 +18,7 @@ pub enum BorderWidth {
     },
 }
 
-impl BorderWidth {
+impl Border {
     #[must_use]
     pub const fn rectangles(self, content: Size) -> [Option<Rect>; BORDER_C] {
         match self {

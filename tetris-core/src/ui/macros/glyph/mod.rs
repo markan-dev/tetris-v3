@@ -9,7 +9,7 @@ macro_rules! glyph {
             ),+]
         )
     };
-    ($id:expr) => {
+    (0) => {
         true
     };
     (.) => {

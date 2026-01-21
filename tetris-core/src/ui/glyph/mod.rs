@@ -1,17 +1,32 @@
 use core::fmt::{self, Debug};
 use core::ops::Index;
 
-use crate::math::Point;
+use crate::math::{Point, Rect};
+use crate::ui::bitmap::buf_content;
+
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_empty(pixel: &bool) -> bool {
+    !pixel
+}
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Glyph<const X: usize, const Y: usize = X> {
     buf: [[bool; X]; Y],
+    content: Rect,
 }
 
 impl<const X: usize, const Y: usize> Glyph<X, Y> {
     #[must_use]
     pub const fn new(buf: [[bool; X]; Y]) -> Self {
-        Self { buf }
+        Self {
+            buf,
+            content: buf_content(&buf, &is_empty),
+        }
+    }
+
+    #[must_use]
+    pub const fn content(&self) -> &Rect {
+        &self.content
     }
 }
 
@@ -32,6 +47,7 @@ impl<const X: usize, const Y: usize> Debug for Glyph<X, Y> {
         writeln!(f)?;
         for y in 0..Y {
             write!(f, "[")?;
+
             let row = self.buf[y];
             let mut separator = "";
             for pixel in row {

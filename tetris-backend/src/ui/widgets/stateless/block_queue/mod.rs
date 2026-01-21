@@ -1,6 +1,7 @@
 use tetris_core::game::GameEvent;
 use tetris_core::math::Point;
-use tetris_core::ui::DisplayBuf;
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::options::Location;
 use tetris_core::ui::block_bitmaps::CenteredBlockBitmaps;
 
 use crate::game::GameState;
@@ -91,12 +92,12 @@ impl<
     fn render(
         &self,
         state: &Self::GameState,
-        buf: &mut DisplayBuf<DISPLAY_X, DISPLAY_Y>,
+        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
         let mut position = self.position;
         for id in state.block_queue {
-            let bitmap = self.bitmaps.get(id);
-            buf.draw(bitmap, position);
+            let block_bmp = self.bitmaps.get(id);
+            display.draw_bitmap(Location::At(position), block_bmp);
             position.y += BMP_Y as i32;
         }
     }

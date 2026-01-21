@@ -1,6 +1,5 @@
 #![cfg_attr(not(test), no_std)]
 #![feature(
-    const_clone,
     const_cmp,
     const_convert,
     const_index,

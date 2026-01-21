@@ -4,12 +4,12 @@ use core::fmt;
 use core::fmt::Debug;
 use core::ops::Index;
 
-use crate::math::{Rect, Size, Point};
-use crate::ui::ColorId;
+use crate::const_for;
+use crate::math::{Point, Rect, Size};
 use crate::ui::bitmap::options::Location::{self, At};
-use crate::ui::bitmap::options::{BorderWidth, FillType};
+use crate::ui::bitmap::options::{Border, FillType};
 use crate::ui::font::Font;
-use crate::{Translate, const_for};
+use crate::ui::{Glyph, Rgba};
 
 #[must_use]
 pub const fn surrounded<const X: usize, const Y: usize>(
@@ -31,7 +31,7 @@ pub const fn surrounded<const X: usize, const Y: usize>(
             if neighbour_pos != pixel_pos {
                 continue;
             }
-            if  bitmap.buf[position].is_none()
+            if  bitmap.buf[position].is_transparent()
             {
                 return false;
             }
@@ -41,8 +41,14 @@ pub const fn surrounded<const X: usize, const Y: usize>(
 }
 
 #[must_use]
-pub const fn buf_content<const X: usize, const Y: usize>(
-    buf: &[[Option<ColorId>; X]; Y],
+pub const fn buf_content<
+    T,
+    F: const Fn(&T) -> bool,
+    const X: usize,
+    const Y: usize,
+>(
+    buf: &[[T; X]; Y],
+    is_empty: &F,
 ) -> Rect {
     if X == 0 || Y == 0 {
         return Rect::EMPTY;
@@ -52,8 +58,8 @@ pub const fn buf_content<const X: usize, const Y: usize>(
 
     const_for!(y in 0..Y => {
         const_for!(x in 0..X => {
-            if buf[y][x].is_some() {
-                let position = Point::new(x as i32, y as i32);
+            let position = Point::new(x as i32, y as i32);
+            if !is_empty(&buf[position]) {
                 min = min.min(position);
                 max = max.max(position);
             }
@@ -72,7 +78,7 @@ pub const fn buf_content<const X: usize, const Y: usize>(
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
-    buf: [[Option<ColorId>; X]; Y],
+    buf: [[Rgba; X]; Y],
     content: Rect,
 }
 
@@ -92,12 +98,13 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
                 separator = " ";
                 let position = Point::new(x as i32, y as i32);
                 let visible = self.content.valid_pos(position);
-                match (pixel, visible) {
-                    (Some(color_id), true) => write!(f, "{}", color_id.0)?,
-                    (Some(_), false) => write!(f, "x")?,
-                    (_, true) => write!(f, ".")?,
-                    (_, false) => write!(f, " ")?,
-                }
+                let char = match (!pixel.is_transparent(), visible) {
+                    (true, true) => 'O',
+                    (true, false) => 'x',
+                    (false, true) => '.',
+                    (false, false) => ' ',
+                };
+                write!(f, "{char}")?;
             }
             writeln!(f, "]")?;
         }
@@ -113,7 +120,7 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const EMPTY: Self = Self {
-        buf: [[None; _]; _],
+        buf: [[Rgba::TRANSPARENT; _]; _],
         content: Rect::EMPTY,
     };
     const MAX_CONTENT: Rect = Rect::new(Point::ZERO, Self::SIZE);
@@ -130,23 +137,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn from_buf(buf: [[Option<ColorId>; X]; Y]) -> Self {
-        Self {
-            buf,
-            content: buf_content(&buf),
-        }
-    }
-
-    #[must_use]
-    pub const fn filled_with(color_id: ColorId) -> Self {
-        Self {
-            buf: [[Some(color_id); _]; _],
-            content: Self::MAX_CONTENT,
-        }
-    }
-
-    #[must_use]
-    pub const fn cloned(&self) -> Self {
+    pub const fn to_owned(&self) -> Self {
         Self {
             buf: self.buf,
             content: self.content,
@@ -154,44 +145,64 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn filled(mut self, fill_type: FillType) -> Self {
+    pub const fn from_buf(buf: [[Rgba; X]; Y]) -> Self {
+        Self {
+            buf,
+            content: buf_content(&buf, &Rgba::is_transparent),
+        }
+    }
+
+    #[must_use]
+    pub const fn colored(color: Rgba) -> Self {
+        Self {
+            buf: [[color; _]; _],
+            content: Self::MAX_CONTENT,
+        }
+    }
+
+    pub const fn fill(
+        &mut self,
+        fill_type: FillType,
+        color: Rgba,
+    ) -> &mut Self {
         match fill_type {
-            FillType::Cover(color_id) => {
+            FillType::Foreground => {
                 const_for!(y in 0..Y => {
                     const_for!(x in 0..X => {
                         let position = Point::new(x as i32, y as i32);
-                        self.buf[position] = Some(color_id);
-                    });
-                });
-            }
-            FillType::Fill(color_id) => {
-                const_for!(y in 0..Y => {
-                    const_for!(x in 0..X => {
-                        let position = Point::new(x as i32, y as i32);
-                        if self.buf[position].is_none() {
-                            self.buf[position] = Some(color_id);
+                        if !self.buf[position].is_transparent() {
+                            self.buf[position] = color;
                         }
                     });
                 });
             }
+            FillType::Background => {
+                const_for!(y in 0..Y => {
+                    const_for!(x in 0..X => {
+                        let position = Point::new(x as i32, y as i32);
+                        if self.buf[position].is_transparent() {
+                            self.buf[position] = color;
+                        }
+                    });
+                });
+                self.content = Self::MAX_CONTENT;
+            }
         }
-        self.content = Self::MAX_CONTENT;
         self
     }
 
-    #[must_use]
-    pub const fn with_text<
+    pub const fn draw_text<
         T,
         const CHAR_X: usize,
         const CHAR_Y: usize,
         const TEXT_L: usize,
     >(
-        mut self,
+        &mut self,
         location: Location,
         text: [char; TEXT_L],
         font: &T,
-        color: ColorId,
-    ) -> Self
+        color: Rgba,
+    ) -> &mut Self
     where
         T: const Font<CHAR_X, CHAR_Y>,
     {
@@ -205,47 +216,70 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut char_pos = location.position(Self::SIZE, text_size);
         const_for!(i in 0..text.len() => {
             let c = text[i];
-            if let Some(bitmap) = font.get(c) {
-                let colored = bitmap.cloned().colored(color);
-                self = self.with(At(char_pos), &colored);
+            if let Some(glyph) = font.get(c) {
+                self.draw_glyph(At(char_pos), &glyph, color);
             }
             char_pos.x += char_widths[i] as i32;
         });
         self
     }
 
-    #[must_use]
-    pub const fn with_rect(
-        mut self,
+    pub const fn draw_glyph<const GLYPH_X: usize, const GLYPH_Y: usize>(
+        &mut self,
+        location: Location,
+        glyph: &Glyph<GLYPH_X, GLYPH_Y>,
+        color: Rgba,
+    ) -> &mut Self {
+        let position = location.position(Self::SIZE, glyph.content().size);
+        let visible =
+            Rect::new(position, glyph.content().size).clamp(Self::MAX_CONTENT);
+        let src_offset = position - visible.position;
+        let start_pos = position.positive_part();
+        const_for!(y in 0..visible.size.y => {
+            const_for!(x in 0..visible.size.x => {
+                let offset = Point::new(x as i32, y as i32);
+                let src = glyph.content().position + src_offset + offset;
+                let write_position = visible.position + offset;
+                if glyph[src] {
+                    self.buf[write_position] = color;
+                }
+            });
+        });
+        let drawn_content = Rect::new(start_pos, visible.size);
+        self.content = self.content.merge(drawn_content);
+        self
+    }
+
+    pub const fn draw_rect(
+        &mut self,
         location: Location,
         size: Size,
-        color_id: ColorId,
-    ) -> Self {
+        color: Rgba,
+    ) -> &mut Self {
         let rect = Rect::new(location.position(Self::SIZE, size), size);
         let visible = rect.clamp(Self::MAX_CONTENT);
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = visible.position + offset;
-                self.buf[position] = Some(color_id);
+                self.buf[position] = color;
             });
         });
         self.content = self.content.merge(visible);
         self
     }
 
-    #[must_use]
-    pub const fn with_border(
-        mut self,
-        style: BorderWidth,
-        color_id: ColorId,
-    ) -> Self {
+    pub const fn draw_border(
+        &mut self,
+        style: Border,
+        color: Rgba,
+    ) -> &mut Self {
         let borders = style.rectangles(self.content.size);
         let offset = self.content.position;
         const_for!(i in 0..borders.len() => {
             if let Some(border) = borders[i] {
                 let location = At(border.position + offset);
-                self = self.with_rect(location, border.size, color_id);
+                self.draw_rect(location, border.size, color);
             } else {
                 break;
             }
@@ -253,23 +287,24 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         self
     }
 
-    #[must_use]
-    pub const fn with<const OTHER_X: usize, const OTHER_Y: usize>(
-        mut self,
+    pub const fn draw_bitmap<const OTHER_X: usize, const OTHER_Y: usize>(
+        &mut self,
         location: Location,
         other: &Bitmap<OTHER_X, OTHER_Y>,
-    ) -> Self {
+    ) -> &mut Self {
         let position = location.position(Self::SIZE, other.content.size);
         let visible =
-            other.content.clamp(Self::MAX_CONTENT.translated(-position));
+            Rect::new(position, other.content.size).clamp(Self::MAX_CONTENT);
+        let src_offset = position - visible.position;
         let start_pos = position.positive_part();
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
-                let position = start_pos + offset;
-                let src = visible.position + offset;
-                if let Some(color_id) = other.buf[src] {
-                    self.buf[position] = Some(color_id);
+                let src = other.content.position + src_offset + offset;
+                let color = other.buf[src];
+                let write_position = visible.position + offset;
+                if !color.is_transparent() {
+                    self.buf[write_position] = color;
                 }
             });
         });
@@ -279,51 +314,17 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn scaled<const NEW_X: usize, const NEW_Y: usize>(
-        &self,
-        scale: usize,
-    ) -> Bitmap<NEW_X, NEW_Y> {
-        let mut scaled = Bitmap::new();
-        const_for!(y in 0..self.content.size.y => {
-            const_for!(x in 0..self.content.size.x => {
-                let offset = Point::new(x as i32, y as i32);
-                let position = self.content.position + offset;
-                if let Some(color_id) = self.buf[position] {
-                    let scaled_pos = position.scaled(scale);
-                    let scaled_size = Size::square(scale);
-                    let location = At(scaled_pos);
-                    scaled = scaled.with_rect(location, scaled_size, color_id);
-                }
-            });
-        });
-        scaled
-    }
-
-    #[must_use]
-    pub const fn colored(mut self, color_id: ColorId) -> Self {
-        const_for!(y in 0..self.content.size.y => {
-            const_for![x in 0..self.content.size.x => {
-                let offset = Point::new(x as i32, y as i32);
-                let position = self.content.position + offset;
-                if self.buf[position].is_some() {
-                    self.buf[position] = Some(color_id);
-                }
-            }];
-        });
-        self
-    }
-
-    #[must_use]
     pub const fn outline(&self) -> Self {
-        let mut outline = self.cloned();
+        let mut outline = Self::new();
         const_for!(y in 0..self.content.size.y => {
             const_for![x in 0..self.content.size.x => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = self.content.position + offset;
-                if self.buf[position].is_some()
-                    && surrounded(position, self)
+                let color = self.buf[position];
+                if !color.is_transparent()
+                    && !surrounded(position, self)
                 {
-                    outline.buf[position] = None;
+                    outline.buf[position] = color;
                 }
             }];
         });
@@ -332,7 +333,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 }
 
 impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
-    type Output = Option<ColorId>;
+    type Output = Rgba;
 
     fn index(&self, index: Point) -> &Self::Output {
         &self.buf[index]
