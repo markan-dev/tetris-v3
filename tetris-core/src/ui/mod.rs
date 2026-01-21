@@ -1,9 +1,9 @@
-mod glyph;
 mod macros;
 mod rgba;
+mod transparent;
 
-pub use glyph::*;
 pub use rgba::*;
+pub use transparent::*;
 
 pub mod bitmap;
 pub mod block_bitmaps;

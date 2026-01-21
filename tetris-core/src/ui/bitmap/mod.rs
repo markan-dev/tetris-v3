@@ -1,80 +1,25 @@
-pub mod options;
+mod alignment;
+mod border;
+mod buf_content;
+mod fill;
+mod glyph;
+mod location;
 
 use core::fmt;
 use core::fmt::Debug;
 use core::ops::Index;
 
+pub use alignment::*;
+pub use border::*;
+pub use buf_content::*;
+pub use fill::*;
+pub use glyph::*;
+pub use location::*;
+
 use crate::const_for;
 use crate::math::{Point, Rect, Size};
-use crate::ui::bitmap::options::Location::{self, At};
-use crate::ui::bitmap::options::{Border, FillType};
 use crate::ui::font::Font;
-use crate::ui::{Glyph, Rgba};
-
-#[must_use]
-pub const fn surrounded<const X: usize, const Y: usize>(
-    pixel_pos: Point,
-    bitmap: &Bitmap<X, Y>,
-) -> bool {
-    if pixel_pos.x == 0
-        || pixel_pos.x == (X - 1) as i32
-        || pixel_pos.y == 0
-        || pixel_pos.y == (Y - 1) as i32
-    {
-        return false;
-    }
-    let position = pixel_pos - Point::ONE;
-    const_for!(y in 0..3 => {
-        const_for!(x in 0..3 => {
-            let offset = Point::new(x, y);
-            let neighbour_pos = position + offset;
-            if neighbour_pos != pixel_pos {
-                continue;
-            }
-            if  bitmap.buf[position].is_transparent()
-            {
-                return false;
-            }
-        });
-    });
-    true
-}
-
-#[must_use]
-pub const fn buf_content<
-    T,
-    F: const Fn(&T) -> bool,
-    const X: usize,
-    const Y: usize,
->(
-    buf: &[[T; X]; Y],
-    is_empty: &F,
-) -> Rect {
-    if X == 0 || Y == 0 {
-        return Rect::EMPTY;
-    }
-    let mut min = Point::MAX;
-    let mut max = Point::MIN;
-
-    const_for!(y in 0..Y => {
-        const_for!(x in 0..X => {
-            let position = Point::new(x as i32, y as i32);
-            if !is_empty(&buf[position]) {
-                min = min.min(position);
-                max = max.max(position);
-            }
-        });
-    });
-
-    if min == Point::MAX {
-        return Rect::EMPTY;
-    }
-    let x = (max.x + 1 - min.x) as usize;
-    let y = (max.y + 1 - min.y) as usize;
-    let size = Size::new(x, y);
-
-    Rect::new(min, size)
-}
+use crate::ui::{Rgba, Transparent};
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
@@ -148,7 +93,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn from_buf(buf: [[Rgba; X]; Y]) -> Self {
         Self {
             buf,
-            content: buf_content(&buf, &Rgba::is_transparent),
+            content: buf_content(&buf),
         }
     }
 
@@ -217,7 +162,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(i in 0..text.len() => {
             let c = text[i];
             if let Some(glyph) = font.get(c) {
-                self.draw_glyph(At(char_pos), &glyph, color);
+                self.draw_glyph(Location::At(char_pos), &glyph, color);
             }
             char_pos.x += char_widths[i] as i32;
         });
@@ -278,7 +223,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let offset = self.content.position;
         const_for!(i in 0..borders.len() => {
             if let Some(border) = borders[i] {
-                let location = At(border.position + offset);
+                let location = Location::At(border.position + offset);
                 self.draw_rect(location, border.size, color);
             } else {
                 break;
@@ -322,13 +267,39 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let position = self.content.position + offset;
                 let color = self.buf[position];
                 if !color.is_transparent()
-                    && !surrounded(position, self)
+                    && !self.surrounded(position)
                 {
                     outline.buf[position] = color;
                 }
             }];
         });
         outline
+    }
+
+    #[must_use]
+    pub const fn surrounded(&self, position: Point) -> bool {
+        if position.x == 0
+            || position.x == (X - 1) as i32
+            || position.y == 0
+            || position.y == (Y - 1) as i32
+        {
+            return false;
+        }
+        let position = position - Point::ONE;
+        const_for!(y in 0..3 => {
+            const_for!(x in 0..3 => {
+                let offset = Point::new(x, y);
+                let neighbour_pos = position + offset;
+                if neighbour_pos != position {
+                    continue;
+                }
+                if  self.buf[position].is_transparent()
+                {
+                    return false;
+                }
+            });
+        });
+        true
     }
 }
 

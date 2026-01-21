@@ -1,5 +1,5 @@
 use crate::math::{Point, Size};
-use crate::ui::bitmap::options::Alignment;
+use crate::ui::bitmap::Alignment;
 
 #[derive(Debug, Clone, Copy)]
 pub enum Location {

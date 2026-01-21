@@ -1,5 +1,5 @@
 use crate::glyph;
-use crate::ui::Glyph;
+use crate::ui::bitmap::Glyph;
 use crate::ui::font::Font;
 
 pub struct Font3_5;

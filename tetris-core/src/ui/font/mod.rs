@@ -5,7 +5,7 @@ pub use font_3_5::*;
 pub use font_5_7::*;
 
 use crate::const_for;
-use crate::ui::Glyph;
+use crate::ui::bitmap::Glyph;
 
 pub const trait Font<const X: usize, const Y: usize> {
     const LETTER_SPACING: usize;

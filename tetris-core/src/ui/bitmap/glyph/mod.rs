@@ -4,11 +4,6 @@ use core::ops::Index;
 use crate::math::{Point, Rect};
 use crate::ui::bitmap::buf_content;
 
-#[allow(clippy::trivially_copy_pass_by_ref)]
-const fn is_empty(pixel: &bool) -> bool {
-    !pixel
-}
-
 #[derive(Clone, PartialEq, Eq)]
 pub struct Glyph<const X: usize, const Y: usize = X> {
     buf: [[bool; X]; Y],
@@ -20,7 +15,7 @@ impl<const X: usize, const Y: usize> Glyph<X, Y> {
     pub const fn new(buf: [[bool; X]; Y]) -> Self {
         Self {
             buf,
-            content: buf_content(&buf, &is_empty),
+            content: buf_content(&buf),
         }
     }
 

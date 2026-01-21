@@ -1,6 +1,6 @@
 use tetris_backend::core::ui::Rgba;
 use tetris_backend::core::ui::bitmap::Bitmap;
-use tetris_backend::core::ui::bitmap::options::Alignment;
+use tetris_backend::core::ui::bitmap::Alignment;
 use tetris_backend::crossterm::cursor::{Hide, MoveTo};
 use tetris_backend::crossterm::style::Color::Rgb;
 use tetris_backend::crossterm::style::{StyledContent, Stylize};

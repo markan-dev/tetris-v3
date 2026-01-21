@@ -1,6 +1,6 @@
 use tetris_core::game::GameEvent;
 use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::options::Location;
+use tetris_core::ui::bitmap::Location;
 
 use crate::game::{GameState, GameStatus};
 use crate::ui::widgets::stateless::StatelessWidget;

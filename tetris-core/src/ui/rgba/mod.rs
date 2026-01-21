@@ -1,3 +1,5 @@
+use crate::ui::Transparent;
+
 #[derive(Clone, Debug, Copy, PartialEq, Eq, Hash)]
 pub struct Rgba {
     pub r: u8,
@@ -71,15 +73,16 @@ impl Rgba {
 
         Self::new(r, g, b, a)
     }
-
-    #[must_use]
-    pub const fn is_transparent(&self) -> bool {
-        self.a == 0
-    }
 }
 
 impl Default for Rgba {
     fn default() -> Self {
         Self::TRANSPARENT
+    }
+}
+
+impl const Transparent for Rgba {
+    fn is_transparent(&self) -> bool {
+        self.a == 0
     }
 }

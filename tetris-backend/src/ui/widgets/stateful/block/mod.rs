@@ -6,7 +6,7 @@ use tetris_core::game::GameEvent;
 use tetris_core::math::Point;
 use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::options::{FillType, Location};
+use tetris_core::ui::bitmap::{FillType, Location};
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 
 use crate::game::GameState;

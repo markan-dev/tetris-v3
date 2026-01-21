@@ -1,8 +1,5 @@
 # TO-DO
 
-- terminal feature
-- buf_content
-
 - Test
   - from traits
   - GameState::default()

@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! glyph {
     ( $( [$( $id:tt )+] )+ ) => {
-        $crate::ui::Glyph::new(
+        $crate::ui::bitmap::Glyph::new(
             [$(
                 [$(
                     glyph!($id)
@@ -21,7 +21,7 @@ macro_rules! glyph {
 mod tests {
     use pretty_assertions::assert_eq;
 
-    use crate::ui::Glyph;
+    use crate::ui::bitmap::Glyph;
 
     #[test]
     fn test_glyph() {
