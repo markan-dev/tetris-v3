@@ -70,7 +70,7 @@ impl Border {
 #[must_use]
 const fn border_left(content: Size, width: usize) -> Rect {
     Rect::new(
-        Point::from_scalar(-(width as i32)),
+        Point::from(-(width as i32)),
         Size::new(width, content.y + 2 * width),
     )
 }
@@ -86,7 +86,7 @@ const fn border_right(content: Size, width: usize) -> Rect {
 #[must_use]
 const fn border_top(content: Size, width: usize) -> Rect {
     Rect::new(
-        Point::from_scalar(-(width as i32)),
+        Point::from(-(width as i32)),
         Size::new(content.x + 2 * width, width),
     )
 }

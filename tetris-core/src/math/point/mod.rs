@@ -12,21 +12,16 @@ pub struct Point {
 impl Point {
     pub const DOWN: Self = Self::new(0, 1);
     pub const LEFT: Self = Self::new(-1, 0);
-    pub const MAX: Self = Self::from_scalar(i32::MAX);
-    pub const MIN: Self = Self::from_scalar(i32::MIN);
-    pub const ONE: Self = Self::from_scalar(1);
+    pub const MAX: Self = Self::from(i32::MAX);
+    pub const MIN: Self = Self::from(i32::MIN);
+    pub const ONE: Self = Self::from(1);
     pub const RIGHT: Self = Self::new(1, 0);
     pub const UP: Self = Self::new(0, -1);
-    pub const ZERO: Self = Self::from_scalar(0);
+    pub const ZERO: Self = Self::from(0);
 
     #[must_use]
     pub const fn new(x: i32, y: i32) -> Self {
         Self { x, y }
-    }
-
-    #[must_use]
-    pub const fn from_scalar(size: i32) -> Self {
-        Self::new(size, size)
     }
 
     #[must_use]
@@ -110,6 +105,12 @@ impl const From<Size> for Point {
     }
 }
 
+impl const From<i32> for Point {
+    fn from(value: i32) -> Self {
+        Self::new(value, value)
+    }
+}
+
 impl const From<(i32, i32)> for Point {
     fn from(value: (i32, i32)) -> Self {
         Self::new(value.0, value.1)
@@ -137,32 +138,52 @@ mod tests {
 
     use super::*;
 
-    #[test]
-    fn test_new() {
-        let point = Point::new(1, 2);
-
-        assert_eq!(point, Point { x: 1, y: 2 });
+    #[test_case(1, 2, Point::new(1, 2))]
+    #[test_case(-3, 5, Point::new(-3, 5))]
+    #[test_case(0, 0, Point::new(0, 0))]
+    fn test_new(x: i32, y: i32, expected: Point) {
+        assert_eq!(Point::new(x, y), expected);
     }
 
-    #[test]
-    fn test_rotated() {
-        let point = Point::new(2, 4);
-        let offset = Point::new(0, 1);
-        let rotated = point.rotated(offset);
-
-        assert_eq!(rotated, Point::new(-4, 3));
+    #[test_case((3, -4), Point::new(3, -4))]
+    #[test_case((0, 0), Point::new(0, 0))]
+    #[test_case((-7, 8), Point::new(-7, 8))]
+    fn test_from_tuple(tuple: (i32, i32), expected: Point) {
+        assert_eq!(Point::from(tuple), expected);
     }
 
-    #[test]
-    fn test_scaled() {
-        let point = Point::new(4, 3);
-        let scaled = point.scaled(2);
+    #[test_case(Size::new(3, 4), Point::new(3, 4))]
+    #[test_case(Size::new(0, 0), Point::new(0, 0))]
+    #[test_case(Size::new(7, 8), Point::new(7, 8))]
+    fn test_from_size(size: Size, expected: Point) {
+        assert_eq!(Point::from(size), expected);
+    }
 
-        assert_eq!(scaled, Point::new(8, 6));
+    #[test_case(1, Point::new(1, 1))]
+    #[test_case(-3, Point::new(-3, -3))]
+    #[test_case(0, Point::new(0, 0))]
+    fn test_from_i32(i: i32, expected: Point) {
+        assert_eq!(Point::from(i), expected);
+    }
+
+    #[test_case(Point::new(2, 4), Point::new(0, 1), Point::new(-4, 3))]
+    #[test_case(Point::new(1, 0), Point::new(0, 0), Point::new(0, 1))]
+    #[test_case(Point::new(-2, -3), Point::new(1, 2), Point::new(4, 0))]
+    #[test_case(Point::new(5, -1), Point::new(-1, 0), Point::new(0, 5))]
+    fn test_rotated(point: Point, offset: Point, expected: Point) {
+        assert_eq!(point.rotated(offset), expected);
+    }
+
+    #[test_case(Point::new(4, 3), 2usize, Point::new(8, 6))]
+    #[test_case(Point::new(0, 5), 3usize, Point::new(0, 15))]
+    #[test_case(Point::new(-2, 7), 1usize, Point::new(-2, 7))]
+    #[test_case(Point::new(6, -4), 2usize, Point::new(12, -8))]
+    fn test_scaled(point: Point, scale: usize, expected: Point) {
+        assert_eq!(point.scaled(scale), expected);
     }
 
     #[test_case(Point::new(-1, 0), Size::new(3, 2), false)]
-    #[test_case(Point::new(0, -1),Size::new(1, 2), false)]
+    #[test_case(Point::new(0, -1), Size::new(1, 2), false)]
     #[test_case(Point::new(4, 3), Size::new(5, 3), false)]
     #[test_case(Point::new(3, 6), Size::new(3, 7), false)]
     #[test_case(Point::new(0, 0), Size::new(1, 3), true)]
@@ -171,44 +192,90 @@ mod tests {
         assert_eq!(pos.is_in_bounds(size), valid);
     }
 
-    #[test]
-    fn test_neg() {
-        let point = Point::new(1, -1);
-
-        assert_eq!(-point, Point::new(-1, 1));
+    #[test_case(Point::new(1, -1), Point::new(-1, 1))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-5, 4), Point::new(5, -4))]
+    fn test_neg(point: Point, expected: Point) {
+        assert_eq!(-point, expected);
     }
 
-    #[test]
-    fn test_add() {
-        let point1 = Point::new(1, 2);
-        let point2 = Point::new(7, 5);
-
-        assert_eq!(point1 + point2, Point::new(8, 7));
+    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-3, 4), Point::new(3, -4), Point::new(0, 0))]
+    #[test_case(Point::new(10, -2), Point::new(-1, 5), Point::new(9, 3))]
+    fn test_add(point1: Point, point2: Point, expected: Point) {
+        assert_eq!(point1 + point2, expected);
     }
 
-    #[test]
-    fn test_add_assign() {
-        let mut point1 = Point::new(1, 2);
-        let point2 = Point::new(7, 5);
+    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
+    #[test_case(Point::new(0, 0), Point::new(5, 6), Point::new(5, 6))]
+    #[test_case(Point::new(-2, 3), Point::new(2, -3), Point::new(0, 0))]
+    fn test_add_assign(mut point1: Point, point2: Point, expected: Point) {
         point1 += point2;
-
-        assert_eq!(point1, Point::new(8, 7));
+        assert_eq!(point1, expected);
     }
 
-    #[test]
-    fn test_sub() {
-        let point1 = Point::new(5, 9);
-        let point2 = Point::new(1, 3);
-
-        assert_eq!(point1 - point2, Point::new(4, 6));
+    #[test_case(Point::new(5, 9), Point::new(1, 3), Point::new(4, 6))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-1, 4), Point::new(-2, 1), Point::new(1, 3))]
+    fn test_sub(point1: Point, point2: Point, expected: Point) {
+        assert_eq!(point1 - point2, expected);
     }
 
-    #[test]
-    fn test_sub_assign() {
-        let mut point1 = Point::new(5, 9);
-        let point2 = Point::new(1, 3);
+    #[test_case(Point::new(5, 9), Point::new(1, 3), Point::new(4, 6))]
+    #[test_case(Point::new(0, 0), Point::new(3, 2), Point::new(-3, -2))]
+    #[test_case(Point::new(-2, 1), Point::new(-1, 5), Point::new(-1, -4))]
+    fn test_sub_assign(mut point1: Point, point2: Point, expected: Point) {
         point1 -= point2;
+        assert_eq!(point1, expected);
+    }
 
-        assert_eq!(point1, Point::new(4, 6));
+    #[test_case(Point::new(3, -2), Point::new(1, 4), Point::new(1, -2))]
+    #[test_case(Point::new(1, 4), Point::new(3, -2), Point::new(1, -2))]
+    #[test_case(Point::new(-1, -1), Point::new(2, 0), Point::new(-1, -1))]
+    #[test_case(Point::new(5, 5), Point::new(5, -6), Point::new(5, -6))]
+    fn test_min(point1: Point, point2: Point, expected: Point) {
+        assert_eq!(point1.min(point2), expected);
+    }
+
+    #[test_case(Point::new(3, -2), Point::new(1, 4), Point::new(3, 4))]
+    #[test_case(Point::new(1, 4), Point::new(3, -2), Point::new(3, 4))]
+    #[test_case(Point::new(-1, -1), Point::new(2, 0), Point::new(2, 0))]
+    #[test_case(Point::new(5, 5), Point::new(5, -6), Point::new(5, 5))]
+    fn test_max(point1: Point, point2: Point, expected: Point) {
+        assert_eq!(point1.max(point2), expected);
+    }
+
+    #[test_case(Point::new(3, -2), Point::new(3, 0))]
+    #[test_case(Point::new(-5, 7), Point::new(0, 7))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(2, 9), Point::new(2, 9))]
+    fn test_positive_part(point: Point, expected: Point) {
+        assert_eq!(point.positive_part(), expected);
+    }
+
+    #[test_case(Point::new(3, -2), Point::new(0, -2))]
+    #[test_case(Point::new(-5, 7), Point::new(-5, 0))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-4, -8), Point::new(-4, -8))]
+    fn test_negative_part(point: Point, expected: Point) {
+        assert_eq!(point.negative_part(), expected);
+    }
+
+    #[test]
+    fn test_index() {
+        const GRID_SIZE: usize = 3;
+        let mut grid = [[Point::ZERO; GRID_SIZE]; GRID_SIZE];
+        for (y, row) in grid.iter_mut().enumerate() {
+            for (x, cell) in row.iter_mut().enumerate() {
+                *cell = Point::new(x as i32, y as i32);
+            }
+        }
+        for y in 0..GRID_SIZE {
+            for x in 0..GRID_SIZE {
+                let position = Point::new(x as i32, y as i32);
+                assert_eq!(grid[position], position);
+            }
+        }
     }
 }
