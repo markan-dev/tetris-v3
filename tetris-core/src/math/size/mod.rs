@@ -20,6 +20,21 @@ impl Size {
     }
 
     #[must_use]
+    pub const fn min(self, other: Self) -> Self {
+        Self::new(self.x.min(other.x), self.y.min(other.y))
+    }
+
+    #[must_use]
+    pub const fn max(self, other: Self) -> Self {
+        Self::new(self.x.max(other.x), self.y.max(other.y))
+    }
+
+    #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        self.max(min).min(max)
+    }
+
+    #[must_use]
     pub const fn is_positive(&self) -> bool {
         self.x > 0 && self.y > 0
     }
@@ -129,5 +144,72 @@ mod tests {
     fn test_sub_assign(mut a: Size, b: Size, expected: Size) {
         a -= b;
         assert_eq!(a, expected);
+    }
+
+    #[test_case(
+        Size::new(3, 4),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(3, 4);
+        "within bounds"
+    )]
+    #[test_case(
+        Size::new(0, 4),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(1, 4);
+        "x low"
+    )]
+    #[test_case(
+        Size::new(6, 4),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(5, 4);
+        "x high"
+    )]
+    #[test_case(
+        Size::new(3, 0),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(3, 2);
+        "y low"
+    )]
+    #[test_case(
+        Size::new(3, 7),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(3, 6);
+        "y high"
+    )]
+    #[test_case(
+        Size::new(0, 0),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(1, 2);
+        "both low"
+    )]
+    #[test_case(
+        Size::new(9, 9),
+        Size::new(1, 2),
+        Size::new(5, 6),
+        Size::new(5, 6);
+        "both high"
+    )]
+    fn test_clamp(value: Size, min: Size, max: Size, expected: Size) {
+        assert_eq!(value.clamp(min, max), expected);
+    }
+
+    #[test_case(Size::new(3, 4), Size::new(1, 2), Size::new(1, 2))]
+    #[test_case(Size::new(0, 4), Size::new(1, 5), Size::new(0, 4))]
+    #[test_case(Size::new(5, 6), Size::new(5, 6), Size::new(5, 6))]
+    fn test_min(a: Size, b: Size, expected: Size) {
+        assert_eq!(a.min(b), expected);
+    }
+
+    #[test_case(Size::new(3, 4), Size::new(1, 2), Size::new(3, 4))]
+    #[test_case(Size::new(0, 4), Size::new(1, 5), Size::new(1, 5))]
+    #[test_case(Size::new(5, 6), Size::new(5, 6), Size::new(5, 6))]
+    fn test_max(a: Size, b: Size, expected: Size) {
+        assert_eq!(a.max(b), expected);
     }
 }

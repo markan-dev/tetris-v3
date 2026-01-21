@@ -46,21 +46,16 @@ impl Point {
     }
 
     #[must_use]
+    pub const fn clamp(self, min: Self, max: Self) -> Self {
+        self.max(min).min(max)
+    }
+
+    #[must_use]
     pub const fn is_in_bounds(&self, size: Size) -> bool {
         self.x >= 0
             && self.y >= 0
             && (self.x as usize) < size.x
             && (self.y as usize) < size.y
-    }
-
-    #[must_use]
-    pub const fn positive_part(self) -> Self {
-        self.max(Self::ZERO)
-    }
-
-    #[must_use]
-    pub const fn negative_part(self) -> Self {
-        self.min(Self::ZERO)
     }
 }
 
@@ -261,20 +256,57 @@ mod tests {
         assert_eq!(a.max(b), expected);
     }
 
-    #[test_case(Point::new(3, -2), Point::new(3, 0))]
-    #[test_case(Point::new(-5, 7), Point::new(0, 7))]
-    #[test_case(Point::new(0, 0), Point::new(0, 0))]
-    #[test_case(Point::new(2, 9), Point::new(2, 9))]
-    fn test_positive_part(point: Point, expected: Point) {
-        assert_eq!(point.positive_part(), expected);
-    }
-
-    #[test_case(Point::new(3, -2), Point::new(0, -2))]
-    #[test_case(Point::new(-5, 7), Point::new(-5, 0))]
-    #[test_case(Point::new(0, 0), Point::new(0, 0))]
-    #[test_case(Point::new(-4, -8), Point::new(-4, -8))]
-    fn test_negative_part(point: Point, expected: Point) {
-        assert_eq!(point.negative_part(), expected);
+    #[test_case(
+        Point::new(0, 0),
+        Point::new(-5, -5),
+        Point::new(5, 5),
+        Point::new(0, 0);
+        "within bounds"
+    )]
+    #[test_case(
+        Point::new(-10, 2),
+        Point::new(-5, 0),
+        Point::new(5, 5),
+        Point::new(-5, 2);
+        "x low"
+    )]
+    #[test_case(
+        Point::new(10, 2),
+        Point::new(-5, 0),
+        Point::new(5, 5),
+        Point::new(5, 2);
+        "x high"
+    )]
+    #[test_case(
+        Point::new(2, -10),
+        Point::new(0, -5),
+        Point::new(5, 5),
+        Point::new(2, -5);
+        "y low"
+    )]
+    #[test_case(
+        Point::new(2, 10),
+        Point::new(0, -5),
+        Point::new(5, 5),
+        Point::new(2, 5);
+        "y high"
+    )]
+    #[test_case(
+        Point::new(-10, -10),
+        Point::new(-5, -5),
+        Point::new(5, 5),
+        Point::new(-5, -5);
+        "both low"
+    )]
+    #[test_case(
+        Point::new(10, 10),
+        Point::new(-5, -5),
+        Point::new(5, 5),
+        Point::new(5, 5);
+        "both high"
+    )]
+    fn test_clamp(value: Point, min: Point, max: Point, expected: Point) {
+        assert_eq!(value.clamp(min, max), expected);
     }
 
     #[test]

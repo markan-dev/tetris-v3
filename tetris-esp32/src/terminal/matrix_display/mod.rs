@@ -1,6 +1,5 @@
 use tetris_backend::core::ui::Rgba;
-use tetris_backend::core::ui::bitmap::Bitmap;
-use tetris_backend::core::ui::bitmap::Alignment;
+use tetris_backend::core::ui::bitmap::{Alignment, Bitmap};
 use tetris_backend::crossterm::cursor::{Hide, MoveTo};
 use tetris_backend::crossterm::style::Color::Rgb;
 use tetris_backend::crossterm::style::{StyledContent, Stylize};
@@ -62,7 +61,7 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
 {
     fn draw(&mut self, bitmap: &Bitmap<X, Y>) {
         let centered_pos = Self::center_pos();
-        let display_pos = centered_pos - centered_pos.negative_part();
+        let display_pos = centered_pos.max(Point::ZERO);
         let mut lock = stdout().lock();
         for y in 0..Y {
             let offset = Point::new(0, y as i32);

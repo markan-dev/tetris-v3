@@ -177,9 +177,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     ) -> &mut Self {
         let position = location.position(Self::SIZE, glyph.content().size);
         let visible =
-            Rect::new(position, glyph.content().size).clamp(Self::MAX_CONTENT);
+            Rect::new(position, glyph.content().size).cut(Self::MAX_CONTENT);
         let src_offset = position - visible.position;
-        let start_pos = position.positive_part();
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
@@ -190,8 +189,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        let drawn_content = Rect::new(start_pos, visible.size);
-        self.content = self.content.merge(drawn_content);
+        self.content = self.content.merge(visible);
         self
     }
 
@@ -202,7 +200,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         color: Rgba,
     ) -> &mut Self {
         let rect = Rect::new(location.position(Self::SIZE, size), size);
-        let visible = rect.clamp(Self::MAX_CONTENT);
+        let visible = rect.cut(Self::MAX_CONTENT);
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
@@ -239,9 +237,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     ) -> &mut Self {
         let position = location.position(Self::SIZE, other.content.size);
         let visible =
-            Rect::new(position, other.content.size).clamp(Self::MAX_CONTENT);
+            Rect::new(position, other.content.size).cut(Self::MAX_CONTENT);
         let src_offset = position - visible.position;
-        let start_pos = position.positive_part();
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
@@ -253,8 +250,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        let drawn_content = Rect::new(start_pos, visible.size);
-        self.content = self.content.merge(drawn_content);
+        self.content = self.content.merge(visible);
         self
     }
 
