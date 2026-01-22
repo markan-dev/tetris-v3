@@ -1,7 +1,23 @@
 # TO-DO
 
+- Rect.position -> Rect.origin
+- Rect.resize()
+- drawing transparent colors
+- Rect.bottom_right()
+- Size.x -> Size.width
+- Size.y -> Size.height
+- math and points saturating operations
+- Size.is_positive() -> Size.is_empty()
+- remove Point.is_valid_pos()
+- Rect.cut() -> Rect.intersection()
+- Rect.merge() -> Rect.union()
+- Rect.contains()
+- Rect.is_empty()
+- Size::from((usize, usize))
+
 - Tests
-  - clamp and merge
+  - intersection
+  - union
   - descriptions
   - Bitmap
   - GameState
