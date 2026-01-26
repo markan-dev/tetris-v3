@@ -1,6 +1,5 @@
 # TO-DO
 
-- Rect.resize()
 - drawing transparent colors
 - Rect.bottom_right()
 - Size.x -> Size.width

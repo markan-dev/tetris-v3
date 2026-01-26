@@ -23,6 +23,11 @@ impl Rect {
     }
 
     #[must_use]
+    pub const fn resized(&mut self, size: Size) -> Self {
+        Self::new(self.origin, self.size + size)
+    }
+
+    #[must_use]
     pub const fn valid_pos(&self, position: Point) -> bool {
         (position - self.origin).is_in_bounds(self.size)
     }
