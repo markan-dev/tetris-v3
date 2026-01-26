@@ -5,8 +5,8 @@ use crate::math::Point;
 #[derive_const(Clone, PartialEq, Eq)]
 #[derive(Debug, Copy, Hash, Default)]
 pub struct Size {
-    pub x: usize,
-    pub y: usize,
+    pub width: usize,
+    pub height: usize,
 }
 
 impl Size {
@@ -15,18 +15,18 @@ impl Size {
     pub const ZERO: Self = Self::from(0);
 
     #[must_use]
-    pub const fn new(x: usize, y: usize) -> Self {
-        Self { x, y }
+    pub const fn new(width: usize, height: usize) -> Self {
+        Self { width, height }
     }
 
     #[must_use]
     pub const fn min(self, other: Self) -> Self {
-        Self::new(self.x.min(other.x), self.y.min(other.y))
+        Self::new(self.width.min(other.width), self.height.min(other.height))
     }
 
     #[must_use]
     pub const fn max(self, other: Self) -> Self {
-        Self::new(self.x.max(other.x), self.y.max(other.y))
+        Self::new(self.width.max(other.width), self.height.max(other.height))
     }
 
     #[must_use]
@@ -35,8 +35,8 @@ impl Size {
     }
 
     #[must_use]
-    pub const fn is_positive(&self) -> bool {
-        self.x > 0 && self.y > 0
+    pub const fn is_empty(&self) -> bool {
+        self.width > 0 && self.height > 0
     }
 }
 
@@ -52,11 +52,17 @@ impl const From<usize> for Size {
     }
 }
 
+impl const From<(usize, usize)> for Size {
+    fn from(value: (usize, usize)) -> Self {
+        Self::new(value.0, value.1)
+    }
+}
+
 impl const Add for Size {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
-        Self::new(self.x + rhs.x, self.y + rhs.y)
+        Self::new(self.width + rhs.width, self.height + rhs.height)
     }
 }
 
@@ -70,7 +76,7 @@ impl const Sub for Size {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
-        Self::new(self.x - rhs.x, self.y - rhs.y)
+        Self::new(self.width - rhs.width, self.height - rhs.height)
     }
 }
 
@@ -112,8 +118,8 @@ mod tests {
     #[test_case(Size::new(0, 1), false)]
     #[test_case(Size::new(5, 0), false)]
     #[test_case(Size::new(3, 4), true)]
-    fn test_is_positive(size: Size, expected: bool) {
-        assert_eq!(size.is_positive(), expected);
+    fn test_is_empty(size: Size, expected: bool) {
+        assert_eq!(size.is_empty(), expected);
     }
 
     #[test_case(Size::new(1, 2), Size::new(3, 4), Size::new(4, 6))]

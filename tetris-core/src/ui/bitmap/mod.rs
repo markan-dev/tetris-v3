@@ -42,7 +42,7 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
                 write!(f, "{separator}")?;
                 separator = " ";
                 let position = Point::new(x as i32, y as i32);
-                let visible = self.content.valid_pos(position);
+                let visible = self.content.contains(position);
                 let char = match (!pixel.is_transparent(), visible) {
                     (true, true) => 'O',
                     (true, false) => 'x',
@@ -176,11 +176,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         color: Rgba,
     ) -> &mut Self {
         let position = location.position(Self::SIZE, glyph.content().size);
-        let visible =
-            Rect::new(position, glyph.content().size).cut(Self::MAX_CONTENT);
+        let visible = Rect::new(position, glyph.content().size)
+            .intersection(Self::MAX_CONTENT);
         let src_offset = position - visible.origin;
-        const_for!(y in 0..visible.size.y => {
-            const_for!(x in 0..visible.size.x => {
+        const_for!(y in 0..visible.size.height => {
+            const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let src = glyph.content().origin + src_offset + offset;
                 let write_position = visible.origin + offset;
@@ -189,7 +189,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        self.content = self.content.merge(visible);
+        self.content = self.content.union(visible);
         self
     }
 
@@ -200,15 +200,15 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         color: Rgba,
     ) -> &mut Self {
         let rect = Rect::new(location.position(Self::SIZE, size), size);
-        let visible = rect.cut(Self::MAX_CONTENT);
-        const_for!(y in 0..visible.size.y => {
-            const_for!(x in 0..visible.size.x => {
+        let visible = rect.intersection(Self::MAX_CONTENT);
+        const_for!(y in 0..visible.size.height => {
+            const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = visible.origin + offset;
                 self.buf[position] = color;
             });
         });
-        self.content = self.content.merge(visible);
+        self.content = self.content.union(visible);
         self
     }
 
@@ -236,11 +236,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         other: &Bitmap<OTHER_X, OTHER_Y>,
     ) -> &mut Self {
         let position = location.position(Self::SIZE, other.content.size);
-        let visible =
-            Rect::new(position, other.content.size).cut(Self::MAX_CONTENT);
+        let visible = Rect::new(position, other.content.size)
+            .intersection(Self::MAX_CONTENT);
         let src_offset = position - visible.origin;
-        const_for!(y in 0..visible.size.y => {
-            const_for!(x in 0..visible.size.x => {
+        const_for!(y in 0..visible.size.height => {
+            const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let src = other.content.origin + src_offset + offset;
                 let color = other.buf[src];
@@ -250,15 +250,15 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 }
             });
         });
-        self.content = self.content.merge(visible);
+        self.content = self.content.union(visible);
         self
     }
 
     #[must_use]
     pub const fn outline(&self) -> Self {
         let mut outline = Self::new();
-        const_for!(y in 0..self.content.size.y => {
-            const_for![x in 0..self.content.size.x => {
+        const_for!(y in 0..self.content.size.height => {
+            const_for![x in 0..self.content.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = self.content.origin + offset;
                 let color = self.buf[position];

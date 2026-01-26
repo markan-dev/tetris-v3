@@ -1,23 +1,14 @@
 # TO-DO
 
-- Rect.bottom_right()
-- Size.x -> Size.width
-- Size.y -> Size.height
-- math and points saturating operations
-- Size.is_positive() -> Size.is_empty()
-- remove Point.is_valid_pos()
-- Rect.cut() -> Rect.intersection()
-- Rect.merge() -> Rect.union()
-- Rect.contains()
-- Rect.is_empty()
-- Size::from((usize, usize))
+Refactor
 
-- Tests
-  - intersection
-  - union
-  - descriptions
-  - Bitmap
-  - GameState
+- test descriptions
+
+Tests
+
+- math
+- Bitmap
+- GameState
 
 [UiConfig](https://codeberg.org/supersas/tetris_v3/src/commit/244f05e4b9c1c10510a36f81fb91b1699c641ad4/tetris-bin/src/console/config/ui/mod.rs)
 

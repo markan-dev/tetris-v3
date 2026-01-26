@@ -1,7 +1,7 @@
 use tetris_core::Board;
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::BlockId;
-use tetris_core::math::{Size, Point};
+use tetris_core::math::{Point, Rect, Size};
 
 #[derive(Clone, Debug)]
 pub struct BoardImpl;
@@ -27,9 +27,9 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
         buf: &[[Option<BlockId>; X]; Y],
         points: &[Point],
     ) -> bool {
-        points.iter().all(|p| {
-            if p.is_in_bounds(Size::new(X, Y)) {
-                return buf[*p].is_none();
+        points.iter().all(|&p| {
+            if Rect::new(Point::ZERO, Size::new(X, Y)).contains(p) {
+                return buf[p].is_none();
             }
             false
         })

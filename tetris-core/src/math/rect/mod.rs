@@ -28,32 +28,30 @@ impl Rect {
     }
 
     #[must_use]
-    pub const fn valid_pos(&self, position: Point) -> bool {
-        (position - self.origin).is_in_bounds(self.size)
+    pub const fn bottom_right(&self) -> Point {
+        self.origin + Point::from(self.size)
     }
 
     #[must_use]
-    pub const fn cut(self, other: Self) -> Self {
+    pub const fn contains(&self, point: Point) -> bool {
+        let bottom_right = self.bottom_right();
+        point.x >= self.origin.x
+            && point.y >= self.origin.y
+            && point.x < bottom_right.x
+            && point.y < bottom_right.y
+    }
+
+    #[must_use]
+    pub const fn intersection(self, other: Self) -> Self {
         let position = other.origin.max(self.origin);
-        let end = self.origin + Point::from(self.size);
-        let other_end = other.origin + Point::from(other.size);
-        let size = (end.min(other_end) - position).max(Point::ZERO);
-        Self::new(position, Size::from(size))
+        let size = self.bottom_right().min(other.bottom_right()) - position;
+        Self::new(position, Size::from(size.max(Point::ZERO)))
     }
 
     #[must_use]
-    pub const fn merge(self, other: Self) -> Self {
-        if !other.size.is_positive() {
-            return self;
-        }
-        if !self.size.is_positive() {
-            return other;
-        }
-
+    pub const fn union(self, other: Self) -> Self {
         let position = self.origin.min(other.origin);
-        let end = self.origin + Point::from(self.size);
-        let other_end = other.origin + Point::from(other.size);
-        let size = end.max(other_end) - position;
+        let size = self.bottom_right().max(other.bottom_right()) - position;
         Self::new(position, Size::from(size))
     }
 }
@@ -84,25 +82,6 @@ mod tests {
     )]
     fn test_new(position: Point, size: Size, expected: Rect) {
         assert_eq!(Rect::new(position, size), expected);
-    }
-
-    #[test_case(
-        Rect::new(Point::new(1, 1), Size::new(3, 3)),
-        Point::new(2, 2),
-        true
-    )]
-    #[test_case(
-        Rect::new(Point::new(1, 1), Size::new(3, 3)),
-        Point::new(4, 4),
-        false
-    )]
-    #[test_case(
-        Rect::new(Point::new(0, 0), Size::new(2, 2)),
-        Point::new(1, 1),
-        true
-    )]
-    fn test_valid_pos(rect: Rect, position: Point, expected: bool) {
-        assert_eq!(rect.valid_pos(position), expected);
     }
 
     #[test_case(

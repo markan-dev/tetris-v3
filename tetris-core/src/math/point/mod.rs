@@ -49,14 +49,6 @@ impl Point {
     pub const fn clamp(self, min: Self, max: Self) -> Self {
         self.max(min).min(max)
     }
-
-    #[must_use]
-    pub const fn is_in_bounds(&self, size: Size) -> bool {
-        self.x >= 0
-            && self.y >= 0
-            && (self.x as usize) < size.x
-            && (self.y as usize) < size.y
-    }
 }
 
 impl const Translate for Point {
@@ -103,7 +95,7 @@ impl const SubAssign for Point {
 
 impl const From<Size> for Point {
     fn from(value: Size) -> Self {
-        Self::new(value.x as i32, value.y as i32)
+        Self::new(value.width as i32, value.height as i32)
     }
 }
 
@@ -182,16 +174,6 @@ mod tests {
     #[test_case(Point::new(6, -4), 2usize, Point::new(12, -8))]
     fn test_scaled(point: Point, scale: usize, expected: Point) {
         assert_eq!(point.scaled(scale), expected);
-    }
-
-    #[test_case(Point::new(-1, 0), Size::new(3, 2), false)]
-    #[test_case(Point::new(0, -1), Size::new(1, 2), false)]
-    #[test_case(Point::new(4, 3), Size::new(5, 3), false)]
-    #[test_case(Point::new(3, 6), Size::new(3, 7), false)]
-    #[test_case(Point::new(0, 0), Size::new(1, 3), true)]
-    #[test_case(Point::new(3, 4), Size::new(4, 5), true)]
-    fn test_is_in_bounds(pos: Point, size: Size, valid: bool) {
-        assert_eq!(pos.is_in_bounds(size), valid);
     }
 
     #[test_case(Point::new(1, -1), Point::new(-1, 1))]

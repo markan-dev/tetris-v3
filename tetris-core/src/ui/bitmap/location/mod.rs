@@ -25,21 +25,21 @@ impl Location {
         match self {
             Self::At(pos) => pos,
             Self::Align(align) => Point::new(
-                align.position(container.x, content.x, false),
-                align.position(container.y, content.y, true),
+                align.position(container.width, content.width, false),
+                align.position(container.height, content.height, true),
             ),
             Self::CustomAlign {
                 vertical,
                 horizontal,
             } => Point::new(
-                horizontal.position(container.x, content.x, false),
-                vertical.position(container.y, content.y, true),
+                horizontal.position(container.width, content.width, false),
+                vertical.position(container.height, content.height, true),
             ),
             Self::VerticalAlign { align, x } => {
-                Point::new(x, align.position(container.y, content.y, true))
+                Point::new(x, align.position(container.height, content.height, true))
             }
             Self::HorizontalAlign { align, y } => {
-                Point::new(align.position(container.x, content.x, false), y)
+                Point::new(align.position(container.width, content.width, false), y)
             }
         }
     }

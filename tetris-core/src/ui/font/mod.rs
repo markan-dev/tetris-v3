@@ -23,7 +23,7 @@ pub const trait Font<const X: usize, const Y: usize> {
             let c = chars[i];
             widths[i] = match self.get(c) {
                 Some(glyph) => {
-                    let letter_width = glyph.content().size.x;
+                    let letter_width = glyph.content().size.width;
                     if i < TEXT_L - 1 {
                         letter_width + Self::LETTER_SPACING
                     } else {
