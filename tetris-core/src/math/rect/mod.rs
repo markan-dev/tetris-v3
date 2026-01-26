@@ -4,30 +4,34 @@ use crate::math::{Point, Size};
 #[derive_const(Clone)]
 #[derive(Debug, Copy, PartialEq, Eq)]
 pub struct Rect {
-    pub position: Point,
+    pub origin: Point,
     pub size: Size,
 }
+
 impl Rect {
     pub const EMPTY: Self = Self {
-        position: Point::ZERO,
+        origin: Point::ZERO,
         size: Size::ZERO,
     };
 
     #[must_use]
     pub const fn new(position: Point, size: Size) -> Self {
-        Self { position, size }
+        Self {
+            origin: position,
+            size,
+        }
     }
 
     #[must_use]
     pub const fn valid_pos(&self, position: Point) -> bool {
-        (position - self.position).is_in_bounds(self.size)
+        (position - self.origin).is_in_bounds(self.size)
     }
 
     #[must_use]
     pub const fn cut(self, other: Self) -> Self {
-        let position = other.position.max(self.position);
-        let end = self.position + Point::from(self.size);
-        let other_end = other.position + Point::from(other.size);
+        let position = other.origin.max(self.origin);
+        let end = self.origin + Point::from(self.size);
+        let other_end = other.origin + Point::from(other.size);
         let size = (end.min(other_end) - position).max(Point::ZERO);
         Self::new(position, Size::from(size))
     }
@@ -41,9 +45,9 @@ impl Rect {
             return other;
         }
 
-        let position = self.position.min(other.position);
-        let end = self.position + Point::from(self.size);
-        let other_end = other.position + Point::from(other.size);
+        let position = self.origin.min(other.origin);
+        let end = self.origin + Point::from(self.size);
+        let other_end = other.origin + Point::from(other.size);
         let size = end.max(other_end) - position;
         Self::new(position, Size::from(size))
     }
@@ -51,7 +55,7 @@ impl Rect {
 
 impl const Translate for Rect {
     fn translated(self, offset: Point) -> Self {
-        Self::new(self.position + offset, self.size)
+        Self::new(self.origin + offset, self.size)
     }
 }
 
@@ -66,12 +70,12 @@ mod tests {
     #[test_case(
         Point::new(5, 5),
         Size::new(0, 1),
-        Rect{ position: Point::new(5, 5), size: Size::new(0, 1) }
+        Rect{ origin: Point::new(5, 5), size: Size::new(0, 1) }
     )]
     #[test_case(
         Point::new(1, 2),
         Size::new(3, 4),
-        Rect{ position: Point::new(1, 2), size: Size::new(3, 4) }
+        Rect{ origin: Point::new(1, 2), size: Size::new(3, 4) }
     )]
     fn test_new(position: Point, size: Size, expected: Rect) {
         assert_eq!(Rect::new(position, size), expected);

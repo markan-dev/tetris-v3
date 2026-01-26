@@ -1,6 +1,5 @@
 use tetris_core::game::GameEvent;
-use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::Location;
+use tetris_core::ui::bitmap::{Bitmap, Location};
 
 use crate::game::{GameState, GameStatus};
 use crate::ui::widgets::stateless::StatelessWidget;
@@ -83,7 +82,7 @@ impl<
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
         let status_bmp = (self.modals)(state.status);
-        let location = Location::At(status_bmp.content().position);
+        let location = Location::At(status_bmp.content().origin);
         display.draw_bitmap(location, status_bmp);
     }
 }

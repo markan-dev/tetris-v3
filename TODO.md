@@ -1,6 +1,5 @@
 # TO-DO
 
-- Rect.position -> Rect.origin
 - Rect.resize()
 - drawing transparent colors
 - Rect.bottom_right()

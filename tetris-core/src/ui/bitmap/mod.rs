@@ -178,12 +178,12 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let position = location.position(Self::SIZE, glyph.content().size);
         let visible =
             Rect::new(position, glyph.content().size).cut(Self::MAX_CONTENT);
-        let src_offset = position - visible.position;
+        let src_offset = position - visible.origin;
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
-                let src = glyph.content().position + src_offset + offset;
-                let write_position = visible.position + offset;
+                let src = glyph.content().origin + src_offset + offset;
+                let write_position = visible.origin + offset;
                 if glyph[src] {
                     self.buf[write_position] = color;
                 }
@@ -204,7 +204,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
-                let position = visible.position + offset;
+                let position = visible.origin + offset;
                 self.buf[position] = color;
             });
         });
@@ -218,10 +218,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         color: Rgba,
     ) -> &mut Self {
         let borders = style.rectangles(self.content.size);
-        let offset = self.content.position;
+        let offset = self.content.origin;
         const_for!(i in 0..borders.len() => {
             if let Some(border) = borders[i] {
-                let location = Location::At(border.position + offset);
+                let location = Location::At(border.origin + offset);
                 self.draw_rect(location, border.size, color);
             } else {
                 break;
@@ -238,13 +238,13 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let position = location.position(Self::SIZE, other.content.size);
         let visible =
             Rect::new(position, other.content.size).cut(Self::MAX_CONTENT);
-        let src_offset = position - visible.position;
+        let src_offset = position - visible.origin;
         const_for!(y in 0..visible.size.y => {
             const_for!(x in 0..visible.size.x => {
                 let offset = Point::new(x as i32, y as i32);
-                let src = other.content.position + src_offset + offset;
+                let src = other.content.origin + src_offset + offset;
                 let color = other.buf[src];
-                let write_position = visible.position + offset;
+                let write_position = visible.origin + offset;
                 if !color.is_transparent() {
                     self.buf[write_position] = color;
                 }
@@ -260,7 +260,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(y in 0..self.content.size.y => {
             const_for![x in 0..self.content.size.x => {
                 let offset = Point::new(x as i32, y as i32);
-                let position = self.content.position + offset;
+                let position = self.content.origin + offset;
                 let color = self.buf[position];
                 if !color.is_transparent()
                     && !self.surrounded(position)
