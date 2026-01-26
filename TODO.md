@@ -1,6 +1,5 @@
 # TO-DO
 
-- drawing transparent colors
 - Rect.bottom_right()
 - Size.x -> Size.width
 - Size.y -> Size.height
