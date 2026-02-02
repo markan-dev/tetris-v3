@@ -36,7 +36,7 @@ impl Size {
 
     #[must_use]
     pub const fn is_empty(&self) -> bool {
-        self.width > 0 && self.height > 0
+        self.width == 0 || self.height == 0
     }
 }
 
