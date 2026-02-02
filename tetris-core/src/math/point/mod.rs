@@ -132,108 +132,102 @@ mod tests {
 
     use super::*;
 
-    #[test_case(1, 2, Point::new(1, 2))]
-    #[test_case(-3, 5, Point::new(-3, 5))]
-    #[test_case(0, 0, Point::new(0, 0))]
+    #[test_case(1, 2, Point::new(1, 2); "both positive")]
+    #[test_case(-3, 5, Point::new(-3, 5); "x negative")]
+    #[test_case(2, -1, Point::new(2, -1); "y negative")]
+    #[test_case(-4, -2, Point::new(-4, -2); "both negative")]
+    #[test_case(0, 0, Point::new(0, 0); "zero")]
     fn test_new(x: i32, y: i32, expected: Point) {
         assert_eq!(Point::new(x, y), expected);
     }
 
-    #[test_case((3, -4), Point::new(3, -4))]
-    #[test_case((0, 0), Point::new(0, 0))]
-    #[test_case((-7, 8), Point::new(-7, 8))]
-    fn test_from_tuple(tuple: (i32, i32), expected: Point) {
-        assert_eq!(Point::from(tuple), expected);
-    }
-
-    #[test_case(Size::new(3, 4), Point::new(3, 4))]
-    #[test_case(Size::new(0, 0), Point::new(0, 0))]
-    #[test_case(Size::new(7, 8), Point::new(7, 8))]
-    fn test_from_size(size: Size, expected: Point) {
-        assert_eq!(Point::from(size), expected);
-    }
-
-    #[test_case(1, Point::new(1, 1))]
-    #[test_case(-3, Point::new(-3, -3))]
-    #[test_case(0, Point::new(0, 0))]
-    fn test_from_i32(i: i32, expected: Point) {
-        assert_eq!(Point::from(i), expected);
-    }
-
-    #[test_case(Point::new(2, 4), Point::new(0, 1), Point::new(-4, 3))]
-    #[test_case(Point::new(1, 0), Point::new(0, 0), Point::new(0, 1))]
-    #[test_case(Point::new(-2, -3), Point::new(1, 2), Point::new(4, 0))]
-    #[test_case(Point::new(5, -1), Point::new(-1, 0), Point::new(0, 5))]
+    #[test_case(
+        Point::new(2, 4),
+        Point::new(0, 1),
+        Point::new(-4, 3);
+        "both positive"
+    )]
+    #[test_case(
+        Point::new(-3, 1),
+        Point::new(2, 3),
+        Point::new(1, 0);
+        "x negative"
+    )]
+    #[test_case(
+        Point::new(5, -1),
+        Point::new(-1, 0),
+        Point::new(0, 5);
+        "y negative"
+    )]
+    #[test_case(
+        Point::new(-2, -3),
+        Point::new(1, 2),
+        Point::new(4, 0);
+        "both negative"
+    )]
+    #[test_case(
+        Point::new(0, 0),
+        Point::new(0, 0),
+        Point::new(0, 0);
+        "zero"
+    )]
     fn test_rotated(point: Point, offset: Point, expected: Point) {
         assert_eq!(point.rotated(offset), expected);
     }
 
-    #[test_case(Point::new(4, 3), 2usize, Point::new(8, 6))]
-    #[test_case(Point::new(0, 5), 3usize, Point::new(0, 15))]
-    #[test_case(Point::new(-2, 7), 1usize, Point::new(-2, 7))]
-    #[test_case(Point::new(6, -4), 2usize, Point::new(12, -8))]
+    #[test_case(Point::new(4, 3), 2, Point::new(8, 6); "both positive")]
+    #[test_case(Point::new(1, -5), 3, Point::new(3, -15); "y negative")]
+    #[test_case(Point::new(-2, 7), 1, Point::new(-2, 7); "x negative")]
+    #[test_case(Point::new(-6, -4), 2, Point::new(-12, -8); "both negative")]
+    #[test_case(Point::new(0, 0), 1, Point::new(0, 0); "zero")]
     fn test_scaled(point: Point, scale: usize, expected: Point) {
         assert_eq!(point.scaled(scale), expected);
     }
 
-    #[test_case(Point::new(1, -1), Point::new(-1, 1))]
-    #[test_case(Point::new(0, 0), Point::new(0, 0))]
-    #[test_case(Point::new(-5, 4), Point::new(5, -4))]
-    fn test_neg(point: Point, expected: Point) {
-        assert_eq!(-point, expected);
-    }
-
-    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
-    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
-    #[test_case(Point::new(-3, 4), Point::new(3, -4), Point::new(0, 0))]
-    #[test_case(Point::new(10, -2), Point::new(-1, 5), Point::new(9, 3))]
-    fn test_add(a: Point, b: Point, expected: Point) {
-        assert_eq!(a + b, expected);
-    }
-
-    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
-    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
-    #[test_case(Point::new(-3, 4), Point::new(3, -4), Point::new(0, 0))]
-    #[test_case(Point::new(10, -2), Point::new(-1, 5), Point::new(9, 3))]
-    fn test_translate(point: Point, offset: Point, expected: Point) {
-        assert_eq!(point.translated(offset), expected);
-    }
-
-    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
-    #[test_case(Point::new(0, 0), Point::new(5, 6), Point::new(5, 6))]
-    #[test_case(Point::new(-2, 3), Point::new(2, -3), Point::new(0, 0))]
-    fn test_add_assign(mut a: Point, b: Point, expected: Point) {
-        a += b;
-        assert_eq!(a, expected);
-    }
-
-    #[test_case(Point::new(5, 9), Point::new(1, 3), Point::new(4, 6))]
-    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
-    #[test_case(Point::new(-1, 4), Point::new(-2, 1), Point::new(1, 3))]
-    fn test_sub(a: Point, b: Point, expected: Point) {
-        assert_eq!(a - b, expected);
-    }
-
-    #[test_case(Point::new(5, 9), Point::new(1, 3), Point::new(4, 6))]
-    #[test_case(Point::new(0, 0), Point::new(3, 2), Point::new(-3, -2))]
-    #[test_case(Point::new(-2, 1), Point::new(-1, 5), Point::new(-1, -4))]
-    fn test_sub_assign(mut a: Point, b: Point, expected: Point) {
-        a -= b;
-        assert_eq!(a, expected);
-    }
-
-    #[test_case(Point::new(3, -2), Point::new(1, 4), Point::new(1, -2))]
-    #[test_case(Point::new(1, 4), Point::new(3, -2), Point::new(1, -2))]
-    #[test_case(Point::new(-1, -1), Point::new(2, 0), Point::new(-1, -1))]
-    #[test_case(Point::new(5, 5), Point::new(5, -6), Point::new(5, -6))]
+    #[test_case(
+        Point::new(3, -2),
+        Point::new(1, 4),
+        Point::new(1, -2)
+    )]
+    #[test_case(
+        Point::new(1, 4),
+        Point::new(3, -2),
+        Point::new(1, -2)
+    )]
+    #[test_case(
+        Point::new(-1, -1),
+        Point::new(2, 0),
+        Point::new(-1, -1)
+    )]
+    #[test_case(
+        Point::new(5, 5),
+        Point::new(5, -6),
+        Point::new(5, -6)
+    )]
     fn test_min(a: Point, b: Point, expected: Point) {
         assert_eq!(a.min(b), expected);
     }
 
-    #[test_case(Point::new(3, -2), Point::new(1, 4), Point::new(3, 4))]
-    #[test_case(Point::new(1, 4), Point::new(3, -2), Point::new(3, 4))]
-    #[test_case(Point::new(-1, -1), Point::new(2, 0), Point::new(2, 0))]
-    #[test_case(Point::new(5, 5), Point::new(5, -6), Point::new(5, 5))]
+    #[test_case(
+        Point::new(3, -2),
+        Point::new(1, 4),
+        Point::new(3, 4)
+    )]
+    #[test_case(
+        Point::new(1, 4),
+        Point::new(3, -2),
+        Point::new(3, 4)
+    )]
+    #[test_case(
+        Point::new(-1, -1),
+        Point::new(2, 0),
+        Point::new(2, 0)
+    )]
+    #[test_case(
+        Point::new(5, 5),
+        Point::new(5, -6),
+        Point::new(5, 5)
+    )]
     fn test_max(a: Point, b: Point, expected: Point) {
         assert_eq!(a.max(b), expected);
     }
@@ -289,6 +283,73 @@ mod tests {
     )]
     fn test_clamp(value: Point, min: Point, max: Point, expected: Point) {
         assert_eq!(value.clamp(min, max), expected);
+    }
+
+    #[test_case((3, -4), Point::new(3, -4))]
+    #[test_case((0, 0), Point::new(0, 0))]
+    #[test_case((-7, 8), Point::new(-7, 8))]
+    fn test_from_tuple(tuple: (i32, i32), expected: Point) {
+        assert_eq!(Point::from(tuple), expected);
+    }
+
+    #[test_case(Size::new(3, 4), Point::new(3, 4))]
+    #[test_case(Size::new(0, 0), Point::new(0, 0))]
+    #[test_case(Size::new(7, 8), Point::new(7, 8))]
+    fn test_from_size(size: Size, expected: Point) {
+        assert_eq!(Point::from(size), expected);
+    }
+
+    #[test_case(1, Point::new(1, 1))]
+    #[test_case(-3, Point::new(-3, -3))]
+    #[test_case(0, Point::new(0, 0))]
+    fn test_from_i32(i: i32, expected: Point) {
+        assert_eq!(Point::from(i), expected);
+    }
+
+    #[test_case(Point::new(1, -1), Point::new(-1, 1))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-5, 4), Point::new(5, -4))]
+    fn test_neg(point: Point, expected: Point) {
+        assert_eq!(-point, expected);
+    }
+
+    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-3, 4), Point::new(3, -4), Point::new(0, 0))]
+    #[test_case(Point::new(10, -2), Point::new(-1, 5), Point::new(9, 3))]
+    fn test_add(a: Point, b: Point, expected: Point) {
+        assert_eq!(a + b, expected);
+    }
+
+    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-3, 4), Point::new(3, -4), Point::new(0, 0))]
+    #[test_case(Point::new(10, -2), Point::new(-1, 5), Point::new(9, 3))]
+    fn test_translated(point: Point, offset: Point, expected: Point) {
+        assert_eq!(point.translated(offset), expected);
+    }
+
+    #[test_case(Point::new(1, 2), Point::new(7, 5), Point::new(8, 7))]
+    #[test_case(Point::new(0, 0), Point::new(5, 6), Point::new(5, 6))]
+    #[test_case(Point::new(-2, 3), Point::new(2, -3), Point::new(0, 0))]
+    fn test_add_assign(mut a: Point, b: Point, expected: Point) {
+        a += b;
+        assert_eq!(a, expected);
+    }
+
+    #[test_case(Point::new(5, 9), Point::new(1, 3), Point::new(4, 6))]
+    #[test_case(Point::new(0, 0), Point::new(0, 0), Point::new(0, 0))]
+    #[test_case(Point::new(-1, 4), Point::new(-2, 1), Point::new(1, 3))]
+    fn test_sub(a: Point, b: Point, expected: Point) {
+        assert_eq!(a - b, expected);
+    }
+
+    #[test_case(Point::new(5, 9), Point::new(1, 3), Point::new(4, 6))]
+    #[test_case(Point::new(0, 0), Point::new(3, 2), Point::new(-3, -2))]
+    #[test_case(Point::new(-2, 1), Point::new(-1, 5), Point::new(-1, -4))]
+    fn test_sub_assign(mut a: Point, b: Point, expected: Point) {
+        a -= b;
+        assert_eq!(a, expected);
     }
 
     #[test]

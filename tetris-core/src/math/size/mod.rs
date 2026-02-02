@@ -100,56 +100,18 @@ mod tests {
         assert_eq!(Size::new(x, y), expected);
     }
 
-    #[test_case(Point::new(1, 2), Size::new(1, 2))]
-    #[test_case(Point::new(0, 0), Size::new(0, 0))]
-    #[test_case(Point::new(5, 7), Size::new(5, 7))]
-    fn test_from_point(point: Point, expected: Size) {
-        assert_eq!(Size::from(point), expected);
+    #[test_case(Size::new(3, 4), Size::new(1, 2), Size::new(1, 2))]
+    #[test_case(Size::new(0, 4), Size::new(1, 5), Size::new(0, 4))]
+    #[test_case(Size::new(5, 6), Size::new(5, 6), Size::new(5, 6))]
+    fn test_min(a: Size, b: Size, expected: Size) {
+        assert_eq!(a.min(b), expected);
     }
 
-    #[test_case(1, Size::new(1, 1))]
-    #[test_case(0, Size::new(0, 0))]
-    #[test_case(10, Size::new(10, 10))]
-    fn test_from_usize(u: usize, expected: Size) {
-        assert_eq!(Size::from(u), expected);
-    }
-
-    #[test_case(Size::new(1, 1), true)]
-    #[test_case(Size::new(0, 1), false)]
-    #[test_case(Size::new(5, 0), false)]
-    #[test_case(Size::new(3, 4), true)]
-    fn test_is_empty(size: Size, expected: bool) {
-        assert_eq!(size.is_empty(), expected);
-    }
-
-    #[test_case(Size::new(1, 2), Size::new(3, 4), Size::new(4, 6))]
-    #[test_case(Size::new(0, 0), Size::new(5, 5), Size::new(5, 5))]
-    #[test_case(Size::new(7, 1), Size::new(2, 3), Size::new(9, 4))]
-    fn test_add(a: Size, b: Size, expected: Size) {
-        assert_eq!(a + b, expected);
-    }
-
-    #[test_case(Size::new(1, 2), Size::new(3, 4), Size::new(4, 6))]
-    #[test_case(Size::new(0, 0), Size::new(5, 5), Size::new(5, 5))]
-    #[test_case(Size::new(7, 1), Size::new(2, 3), Size::new(9, 4))]
-    fn test_add_assign(mut a: Size, b: Size, expected: Size) {
-        a += b;
-        assert_eq!(a, expected);
-    }
-
-    #[test_case(Size::new(5, 6), Size::new(1, 2), Size::new(4, 4))]
-    #[test_case(Size::new(7, 5), Size::new(2, 3), Size::new(5, 2))]
-    #[test_case(Size::new(3, 3), Size::new(0, 1), Size::new(3, 2))]
-    fn test_sub(a: Size, b: Size, expected: Size) {
-        assert_eq!(a - b, expected);
-    }
-
-    #[test_case(Size::new(5, 6), Size::new(1, 2), Size::new(4, 4))]
-    #[test_case(Size::new(7, 5), Size::new(2, 3), Size::new(5, 2))]
-    #[test_case(Size::new(3, 3), Size::new(0, 1), Size::new(3, 2))]
-    fn test_sub_assign(mut a: Size, b: Size, expected: Size) {
-        a -= b;
-        assert_eq!(a, expected);
+    #[test_case(Size::new(3, 4), Size::new(1, 2), Size::new(3, 4))]
+    #[test_case(Size::new(0, 4), Size::new(1, 5), Size::new(1, 5))]
+    #[test_case(Size::new(5, 6), Size::new(5, 6), Size::new(5, 6))]
+    fn test_max(a: Size, b: Size, expected: Size) {
+        assert_eq!(a.max(b), expected);
     }
 
     #[test_case(
@@ -205,17 +167,55 @@ mod tests {
         assert_eq!(value.clamp(min, max), expected);
     }
 
-    #[test_case(Size::new(3, 4), Size::new(1, 2), Size::new(1, 2))]
-    #[test_case(Size::new(0, 4), Size::new(1, 5), Size::new(0, 4))]
-    #[test_case(Size::new(5, 6), Size::new(5, 6), Size::new(5, 6))]
-    fn test_min(a: Size, b: Size, expected: Size) {
-        assert_eq!(a.min(b), expected);
+    #[test_case(Size::new(1, 1), true)]
+    #[test_case(Size::new(0, 1), false)]
+    #[test_case(Size::new(5, 0), false)]
+    #[test_case(Size::new(3, 4), true)]
+    fn test_is_empty(size: Size, expected: bool) {
+        assert_eq!(size.is_empty(), expected);
     }
 
-    #[test_case(Size::new(3, 4), Size::new(1, 2), Size::new(3, 4))]
-    #[test_case(Size::new(0, 4), Size::new(1, 5), Size::new(1, 5))]
-    #[test_case(Size::new(5, 6), Size::new(5, 6), Size::new(5, 6))]
-    fn test_max(a: Size, b: Size, expected: Size) {
-        assert_eq!(a.max(b), expected);
+    #[test_case(Point::new(1, 2), Size::new(1, 2))]
+    #[test_case(Point::new(0, 0), Size::new(0, 0))]
+    #[test_case(Point::new(5, 7), Size::new(5, 7))]
+    fn test_from_point(point: Point, expected: Size) {
+        assert_eq!(Size::from(point), expected);
+    }
+
+    #[test_case(1, Size::new(1, 1))]
+    #[test_case(0, Size::new(0, 0))]
+    #[test_case(10, Size::new(10, 10))]
+    fn test_from_usize(u: usize, expected: Size) {
+        assert_eq!(Size::from(u), expected);
+    }
+
+    #[test_case(Size::new(1, 2), Size::new(3, 4), Size::new(4, 6))]
+    #[test_case(Size::new(0, 0), Size::new(5, 5), Size::new(5, 5))]
+    #[test_case(Size::new(7, 1), Size::new(2, 3), Size::new(9, 4))]
+    fn test_add(a: Size, b: Size, expected: Size) {
+        assert_eq!(a + b, expected);
+    }
+
+    #[test_case(Size::new(1, 2), Size::new(3, 4), Size::new(4, 6))]
+    #[test_case(Size::new(0, 0), Size::new(5, 5), Size::new(5, 5))]
+    #[test_case(Size::new(7, 1), Size::new(2, 3), Size::new(9, 4))]
+    fn test_add_assign(mut a: Size, b: Size, expected: Size) {
+        a += b;
+        assert_eq!(a, expected);
+    }
+
+    #[test_case(Size::new(5, 6), Size::new(1, 2), Size::new(4, 4))]
+    #[test_case(Size::new(7, 5), Size::new(2, 3), Size::new(5, 2))]
+    #[test_case(Size::new(3, 3), Size::new(0, 1), Size::new(3, 2))]
+    fn test_sub(a: Size, b: Size, expected: Size) {
+        assert_eq!(a - b, expected);
+    }
+
+    #[test_case(Size::new(5, 6), Size::new(1, 2), Size::new(4, 4))]
+    #[test_case(Size::new(7, 5), Size::new(2, 3), Size::new(5, 2))]
+    #[test_case(Size::new(3, 3), Size::new(0, 1), Size::new(3, 2))]
+    fn test_sub_assign(mut a: Size, b: Size, expected: Size) {
+        a -= b;
+        assert_eq!(a, expected);
     }
 }
