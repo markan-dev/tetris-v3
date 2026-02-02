@@ -50,6 +50,9 @@ impl Rect {
 
     #[must_use]
     pub const fn union(self, other: Self) -> Self {
+        if self.size.is_empty() {
+            return other;
+        }
         let position = self.origin.min(other.origin);
         let size = self.bottom_right().max(other.bottom_right()) - position;
         Self::new(position, Size::from(size))
