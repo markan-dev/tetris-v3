@@ -258,7 +258,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn outline(&self) -> Self {
         let mut outline = Self::new();
         const_for!(y in 0..self.content.size.height => {
-            const_for![x in 0..self.content.size.width => {
+            const_for!(x in 0..self.content.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = self.content.origin + offset;
                 let color = self.buf[position];
@@ -267,7 +267,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 {
                     outline.buf[position] = color;
                 }
-            }];
+            });
         });
         outline
     }
