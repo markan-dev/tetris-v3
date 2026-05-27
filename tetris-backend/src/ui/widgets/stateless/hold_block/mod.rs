@@ -1,7 +1,6 @@
 use tetris_core::game::GameEvent;
 use tetris_core::math::Point;
-use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::Location;
+use tetris_core::ui::bitmap::{Bitmap, Location};
 use tetris_core::ui::block_bitmaps::CenteredBlockBitmaps;
 
 use crate::game::GameState;

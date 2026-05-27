@@ -1,6 +1,5 @@
 use tetris_core::game::GameEvent;
-use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::{Alignment, Location};
+use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
 
 use crate::game::GameState;
 use crate::ui::widgets::stateless::StatelessWidget;
