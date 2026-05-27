@@ -1,5 +1,9 @@
 # Tetris V3
 
+## Overview
+
+![showcase](examples/showcase.gif)
+
 **Tetris V3** is a collection of `Rust` packages
 designed for creating a `Tetris` game.
 
