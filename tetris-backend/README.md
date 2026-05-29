@@ -57,10 +57,10 @@ isolates display logic, lets you enable/disable certain UI parts.
 
 Each widget have two functions:
 
-`should_render(events) -> bool` - Returns if the widget should re-render on
+**should_render(`events`) -> `bool`** - Returns if the widget should re-render on
 this frame based on `events`.
 
-`render(state, display)` - Renders the relevant part of `state` part on `display`.
+**render(`state`, `display`)** - Renders the relevant part of `state` part on `display`.
 
 - [`Display`](src/matrix_ui/display/mod.rs)
 - [`Ui`](src/matrix_ui/ui/mod.rs)
