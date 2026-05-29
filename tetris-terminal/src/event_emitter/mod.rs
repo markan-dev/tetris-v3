@@ -2,14 +2,14 @@ use core::time::Duration;
 use std::io;
 
 use tetris_backend::core::event_emitter::{EventEmitter, InputEvent};
-use tetris_backend::crossterm::event::{Event, KeyCode, KeyEventKind};
-use tetris_backend::crossterm::terminal::{
+use crossterm::event::{Event, KeyCode, KeyEventKind};
+use crossterm::terminal::{
     Clear,
     ClearType,
     disable_raw_mode,
     enable_raw_mode,
 };
-use tetris_backend::crossterm::{ExecutableCommand, event};
+use crossterm::{ExecutableCommand, event};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]

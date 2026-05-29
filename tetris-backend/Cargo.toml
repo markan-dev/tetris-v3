@@ -10,7 +10,6 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-crossterm.workspace = true
 rand.workspace = true
 tetris-core = { path = "../tetris-core" }
 

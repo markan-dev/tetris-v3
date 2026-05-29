@@ -450,7 +450,6 @@ dependencies = [
 name = "tetris-backend"
 version = "0.1.0"
 dependencies = [
- "crossterm",
  "pretty_assertions",
  "rand",
  "test-case",
@@ -473,6 +472,7 @@ dependencies = [
 name = "tetris-terminal"
 version = "0.1.0"
 dependencies = [
+ "crossterm",
  "pretty_assertions",
  "rand",
  "test-case",

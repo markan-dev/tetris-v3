@@ -25,4 +25,3 @@ pub mod matrix_ui;
 pub(crate) mod mocks;
 
 pub use tetris_core as core;
-pub extern crate crossterm;

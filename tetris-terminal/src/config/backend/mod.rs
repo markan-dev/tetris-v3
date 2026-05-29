@@ -1,9 +1,9 @@
 use core::time::Duration;
 
+use crossterm::event::KeyCode;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::event_emitter::InputEvent;
 use tetris_backend::core::math::Point;
-use tetris_backend::crossterm::event::KeyCode;
 use tetris_backend::score_computer::{
     BackToBack,
     LevelMultiplier,

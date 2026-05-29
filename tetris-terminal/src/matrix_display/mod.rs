@@ -1,16 +1,16 @@
 use std::io::{self, Write, stdout};
 
+#[cfg(not(debug_assertions))]
+use crossterm::cursor::Show;
+use crossterm::cursor::{Hide, MoveTo};
+use crossterm::style::Color::Rgb;
+use crossterm::style::{StyledContent, Stylize};
+use crossterm::terminal::{self, Clear, ClearType};
+use crossterm::{Command, ExecutableCommand};
 use tetris_backend::core::math::Point;
 use tetris_backend::core::ui::Rgba;
 use tetris_backend::core::ui::bitmap::{Alignment, Bitmap};
-use tetris_backend::crossterm::cursor::{Hide, MoveTo};
-use tetris_backend::crossterm::style::Color::Rgb;
-use tetris_backend::crossterm::style::{StyledContent, Stylize};
-use tetris_backend::crossterm::terminal::{self, Clear, ClearType};
-use tetris_backend::crossterm::{Command, ExecutableCommand};
 use tetris_backend::matrix_ui::MatrixDisplay;
-#[cfg(not(debug_assertions))]
-use tetris_matrix_ui::crossterm::cursor::Show;
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
@@ -80,9 +80,7 @@ impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
 }
 
 #[cfg(not(debug_assertions))]
-impl<const X: usize, const Y: usize> Drop
-    for TerminalMatrixDisplayImpl<'_, X, Y>
-{
+impl<const X: usize, const Y: usize> Drop for TerminalMatrixDisplayImpl<X, Y> {
     fn drop(&mut self) {
         execute(Clear(ClearType::All));
         execute(MoveTo(0, 0));

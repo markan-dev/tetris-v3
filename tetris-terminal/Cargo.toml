@@ -10,6 +10,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
+crossterm.workspace = true
 rand = { workspace = true, default-features = true }
 tetris-backend = { path = "../tetris-backend", features = ["matrix-ui"] }
 thiserror.workspace = true
