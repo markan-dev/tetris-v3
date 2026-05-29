@@ -13,7 +13,17 @@
 
 ![showcase](examples/showcase.gif)
 
-**Tetris Terminal** is a crate with Tetris game implementation for terminal.
+**Tetris Terminal** is a Rust crate providing
+a terminal-based Tetris game. It leverages the [tetris-backend](../tetris-backend) crate for game
+logic and supplies the hardware-binding implementations.
+
+- Hardware bindings
+  - [`Event Emitter`](src/event_emitter/mod.rs)
+  - [`Matrix Display`](src/matrix_display/mod.rs)
+  - [`Time`](src/time/mod.rs)
+- Config
+  - [`Backend`](src/config/backend/mod.rs)
+  - [`Ui`](src/config/ui/mod.rs)
 
 ## Prerequisites
 
