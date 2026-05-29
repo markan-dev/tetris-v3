@@ -2,10 +2,9 @@ use crate::block::{BlockId, BlockPoints};
 use crate::const_for;
 use crate::constants::ROTATION_C;
 use crate::math::Point;
-use crate::ui::Rgba;
 use crate::ui::bitmap::Location::At;
 use crate::ui::bitmap::{Bitmap, Glyph};
-use crate::ui::block_bitmaps::BlockColors;
+use crate::ui::{BlockColors, Rgba};
 
 #[must_use]
 pub const fn block_offset(points: &[Point]) -> Point {

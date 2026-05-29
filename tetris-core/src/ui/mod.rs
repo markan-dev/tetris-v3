@@ -1,6 +1,8 @@
+mod block_colors;
 mod rgba;
 mod transparent;
 
+pub use block_colors::*;
 pub use rgba::*;
 pub use transparent::*;
 

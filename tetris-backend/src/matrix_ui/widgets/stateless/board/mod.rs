@@ -2,9 +2,8 @@ use tetris_core::block::BlockId;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::GameEvent;
 use tetris_core::math::Point;
-use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::{Bitmap, Glyph, Location};
-use tetris_core::ui::block_bitmaps::BlockColors;
+use tetris_core::ui::{BlockColors, Rgba};
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;

@@ -1,19 +1,19 @@
 use tetris_backend::core::glyph;
 use tetris_backend::core::math::{Point, Size};
-use tetris_backend::core::ui::Rgba;
 use tetris_backend::core::ui::bitmap::{
     Alignment,
+    Bitmap,
     Border,
     FillType,
+    Glyph,
     Location,
 };
-use tetris_backend::core::ui::bitmap::{Bitmap, Glyph};
 use tetris_backend::core::ui::block_bitmaps::{
-    BlockColors,
     CenteredBlockBitmaps,
     FilledBlockBitmaps,
 };
 use tetris_backend::core::ui::font::{Font3_5, Font5_7};
+use tetris_backend::core::ui::{BlockColors, Rgba};
 use tetris_backend::game::GameStatus;
 
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
