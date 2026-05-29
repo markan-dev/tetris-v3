@@ -9,7 +9,7 @@ use tetris_core::ui::bitmap::{Bitmap, FillType, Location};
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 
 use crate::game::GameState;
-use crate::ui::widgets::stateful::StatefulWidget;
+use crate::matrix_ui::widgets::stateful::StatefulWidget;
 
 pub struct BlockWidget<
     'a,

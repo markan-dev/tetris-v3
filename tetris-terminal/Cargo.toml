@@ -1,26 +1,17 @@
 [package]
-name = "tetris-esp32"
+name = "tetris-terminal"
 version = "0.1.0"
 edition.workspace = true
-description = "Tetris game for esp32 C6 with HUB75 LED Matrix"
+description = "Tetris game implemented for terminal"
 readme.workspace = true
 repository.workspace = true
 license.workspace = true
 keywords.workspace = true
 categories.workspace = true
-default-run = "terminal"
-
-[[bin]]
-name = "terminal"
-path = "src/terminal/main.rs"
-
-[[bin]]
-name = "esp32"
-path = "src/esp32/main.rs"
 
 [dependencies]
 rand = { workspace = true, default-features = true }
-tetris-backend = { path = "../tetris-backend", features = ["ui"] }
+tetris-backend = { path = "../tetris-backend", features = ["matrix-ui"] }
 thiserror.workspace = true
 
 [dev-dependencies]

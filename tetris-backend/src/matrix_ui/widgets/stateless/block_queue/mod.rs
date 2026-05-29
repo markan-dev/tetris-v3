@@ -4,7 +4,7 @@ use tetris_core::ui::bitmap::{Bitmap, Location};
 use tetris_core::ui::block_bitmaps::CenteredBlockBitmaps;
 
 use crate::game::GameState;
-use crate::ui::widgets::stateless::StatelessWidget;
+use crate::matrix_ui::widgets::stateless::StatelessWidget;
 
 pub struct BlockQueueWidget<
     'a,

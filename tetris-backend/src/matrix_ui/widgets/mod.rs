@@ -1,5 +1,5 @@
-use crate::ui::widgets::stateful::StatefulWidget;
-use crate::ui::widgets::stateless::StatelessWidget;
+use crate::matrix_ui::widgets::stateful::StatefulWidget;
+use crate::matrix_ui::widgets::stateless::StatelessWidget;
 
 pub mod stateful;
 pub mod stateless;

@@ -4,17 +4,17 @@ mod matrix_display;
 mod time;
 
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
-use tetris_backend::score_computer::ScoreComputerImpl;
-use tetris_backend::ui::MatrixUiImpl;
-use tetris_backend::ui::widgets::Widget;
-use tetris_backend::ui::widgets::stateful::BlockWidget;
-use tetris_backend::ui::widgets::stateless::{
+use tetris_backend::matrix_ui::MatrixUiImpl;
+use tetris_backend::matrix_ui::widgets::Widget;
+use tetris_backend::matrix_ui::widgets::stateful::BlockWidget;
+use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
     BlockQueueWidget,
     BoardWidget,
     HoldBlockWidget,
     StatusWidget,
 };
+use tetris_backend::score_computer::ScoreComputerImpl;
 use tetris_backend::{
     App,
     BlockBagImpl,

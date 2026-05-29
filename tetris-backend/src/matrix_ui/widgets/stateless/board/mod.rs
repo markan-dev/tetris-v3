@@ -7,7 +7,7 @@ use tetris_core::ui::bitmap::{Bitmap, Glyph, Location};
 use tetris_core::ui::block_bitmaps::BlockColors;
 
 use crate::game::GameState;
-use crate::ui::widgets::stateless::StatelessWidget;
+use crate::matrix_ui::widgets::stateless::StatelessWidget;
 
 pub struct BoardWidget<
     'a,

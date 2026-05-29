@@ -2,7 +2,7 @@ use tetris_core::game::GameEvent;
 use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
 
 use crate::game::GameState;
-use crate::ui::widgets::stateless::StatelessWidget;
+use crate::matrix_ui::widgets::stateless::StatelessWidget;
 
 pub struct BackgroundWidget<
     'a,

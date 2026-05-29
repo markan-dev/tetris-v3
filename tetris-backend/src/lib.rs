@@ -18,8 +18,8 @@ pub use tick_duration_computer::*;
 pub mod game;
 pub mod score_computer;
 
-#[cfg(feature = "ui")]
-pub mod ui;
+#[cfg(feature = "matrix-ui")]
+pub mod matrix_ui;
 
 #[cfg(test)]
 pub(crate) mod mocks;

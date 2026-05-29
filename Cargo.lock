@@ -470,7 +470,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "tetris-esp32"
+name = "tetris-terminal"
 version = "0.1.0"
 dependencies = [
  "pretty_assertions",

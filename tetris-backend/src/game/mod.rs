@@ -16,8 +16,8 @@ use tetris_core::computers::score_computer::ScoredAction;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::enumset::EnumSet;
 use tetris_core::game::{Game, GameEvent};
-use tetris_core::math::Point;
-use tetris_core::{Board, Translate, avec};
+use tetris_core::math::{Point, Translate};
+use tetris_core::{Board, avec};
 
 #[must_use]
 pub fn block_points<const BLOCK_CUBE_C: usize, const BLOCK_C: usize>(

@@ -19,7 +19,7 @@ pretty_assertions.workspace = true
 test-case.workspace = true
 
 [features]
-ui = ["tetris-core/ui"]
+matrix-ui = []
 
 [lints]
 workspace = true

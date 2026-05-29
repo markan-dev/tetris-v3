@@ -6,8 +6,8 @@ use tetris_core::ui::Ui;
 use tetris_core::ui::bitmap::Bitmap;
 
 use crate::game::GameState;
-use crate::ui::MatrixDisplay;
-use crate::ui::widgets::Widget;
+use crate::matrix_ui::MatrixDisplay;
+use crate::matrix_ui::widgets::Widget;
 
 pub struct MatrixUiImpl<
     'a,

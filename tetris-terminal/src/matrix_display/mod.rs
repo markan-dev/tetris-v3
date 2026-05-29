@@ -1,3 +1,6 @@
+use std::io::{self, Write, stdout};
+
+use tetris_backend::core::math::Point;
 use tetris_backend::core::ui::Rgba;
 use tetris_backend::core::ui::bitmap::{Alignment, Bitmap};
 use tetris_backend::crossterm::cursor::{Hide, MoveTo};
@@ -5,14 +8,9 @@ use tetris_backend::crossterm::style::Color::Rgb;
 use tetris_backend::crossterm::style::{StyledContent, Stylize};
 use tetris_backend::crossterm::terminal::{self, Clear, ClearType};
 use tetris_backend::crossterm::{Command, ExecutableCommand};
-use tetris_backend::ui::MatrixDisplay;
-#[rustfmt::skip]
+use tetris_backend::matrix_ui::MatrixDisplay;
 #[cfg(not(debug_assertions))]
 use tetris_matrix_ui::crossterm::cursor::Show;
-
-use std::io::{self, Write, stdout};
-
-use tetris_backend::core::math::Point;
 use thiserror::Error;
 
 #[derive(Debug, Clone)]

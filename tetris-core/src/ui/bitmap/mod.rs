@@ -1,7 +1,7 @@
 mod alignment;
 mod border;
 mod buf_content;
-mod fill;
+mod fill_type;
 mod glyph;
 mod location;
 
@@ -12,7 +12,7 @@ use core::ops::Index;
 pub use alignment::*;
 pub use border::*;
 pub use buf_content::*;
-pub use fill::*;
+pub use fill_type::*;
 pub use glyph::*;
 pub use location::*;
 

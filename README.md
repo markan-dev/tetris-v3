@@ -1,11 +1,22 @@
 # Tetris V3
 
+<!--toc:start-->
+- [Tetris V3](#tetris-v3)
+  - [Overview](#overview)
+  - [License](#license)
+<!--toc:end-->
+
 ## Overview
 
 ![showcase](examples/showcase.gif)
 
-**Tetris V3** is a collection of `Rust` packages
-designed for creating a `Tetris` game.
+**Tetris V3** is a Tetris implementation in bare-metal (no_std) Rust.
+
+This project contains three crates:
+
+- [tetris-core](tetris-core) game component traits, base structs, and helper macros.
+- [tetris-backend](tetris-backend) a default, <tetris.com> inspired game implementation.
+- [tetris-terminal](tetris-terminal) hardware bindings for screen and keyboard
 
 > [!WARNING]
 > This project is currently under development.
