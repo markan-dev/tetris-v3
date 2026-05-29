@@ -21,7 +21,7 @@ codebase.
 
 - [tetris-core](tetris-core) game component traits, base structs, and helper macros.
 - [tetris-backend](tetris-backend) a default, [tetris.com](tetris.com) inspired game implementation.
-- [tetris-terminal](tetris-terminal) hardware bindings for screen, keyboard and time.
+- [tetris-terminal](tetris-terminal) hardware bindings for screen, keyboard, and time.
 
 > [!WARNING]
 > This project is currently under development.
