@@ -3,7 +3,6 @@
 <!--toc:start-->
 - [Tetris Core](#tetris-core)
   - [Overview](#overview)
-    - [Components](#components)
   - [Prerequisites](#prerequisites)
   - [License](#license)
 <!--toc:end-->
@@ -12,8 +11,6 @@
 
 **Tetris Core** provides traits, base structs, and helper macros for building
 Tetris game.
-
-### Components
 
 - [`Block`](src/block/mod.rs)
   - [`Block Points`](src/block/block_points/mod.rs)
