@@ -33,11 +33,12 @@ impl<const X: usize, const Y: usize> TerminalMatrixDisplayImpl<X, Y> {
     }
 
     fn colored_pixel(color: Rgba) -> StyledContent<&'static str> {
-        Self::PIXEL.with(Rgb {
+        let rgb_color = Rgb {
             r: color.r,
             g: color.g,
             b: color.b,
-        })
+        };
+        Self::PIXEL.with(rgb_color)
     }
 
     #[must_use]
