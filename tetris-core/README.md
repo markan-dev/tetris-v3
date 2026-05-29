@@ -64,7 +64,8 @@ Tetris game.
     - [`3 x 5`](src/ui/font/font_3_5)
     - [`3 x 5`](src/ui/font/font_5_7)
 
-Due to current const evaluation limits this crate uses nightly features:
+Because of current const-evaluation limitations, this crate requires the
+following nightly features:
 
 - `const_cmp`
 - `const_clone`
