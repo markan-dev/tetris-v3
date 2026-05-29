@@ -12,7 +12,8 @@
 
 ## Overview
 
-**Tetris Backend** implements the game's component traits.
+**Tetris Backend** implements the game's component traits from
+[tetris-core](../tetris-core) crate.
 
 ### Trait Implementations
 
