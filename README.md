@@ -14,13 +14,13 @@
 
 There are many Tetris
 [variants](https://en.wikipedia.org/wiki/List_of_Tetris_variants), so this
-project is split into three crates. This makes it easy to replace
-individual components - for example, you can swap the score counter or the block
+project is split into three crates. This makes it easy to replace individual
+components - for example, you can replace the score counter or the block
 generator with alternative implementations without touching the rest of the
 codebase.
 
 - [tetris-core](tetris-core) game component traits, base structs, and helper macros.
-- [tetris-backend](tetris-backend) a default, [tetris.com](tetris.com) inspired game implementation.
+- [tetris-backend](tetris-backend) default, [tetris.com](tetris.com) inspired game implementation.
 - [tetris-terminal](tetris-terminal) hardware bindings for screen, keyboard, and time.
 
 > [!WARNING]
