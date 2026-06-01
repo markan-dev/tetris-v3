@@ -1,18 +1,17 @@
 use core::array::from_fn;
 
-use rand::RngCore;
-use rand::prelude::SliceRandom;
+use rand::prelude::*;
 use tetris_core::block::{BlockBag, BlockId};
 
 pub struct BlockBagImpl<'a, const N: usize> {
-    rng: &'a mut dyn RngCore,
+    rng: &'a mut dyn Rng,
     ids: [usize; N],
     index: usize,
 }
 
 impl<'a, const N: usize> BlockBagImpl<'a, N> {
     #[must_use]
-    pub fn new(rng: &'a mut dyn RngCore) -> Self {
+    pub fn new(rng: &'a mut dyn Rng) -> Self {
         Self {
             rng,
             ids: from_fn(|i| i),
