@@ -40,25 +40,25 @@ impl Size {
     }
 }
 
-impl const From<Point> for Size {
+const impl From<Point> for Size {
     fn from(value: Point) -> Self {
         Self::new(value.x as usize, value.y as usize)
     }
 }
 
-impl const From<usize> for Size {
+const impl From<usize> for Size {
     fn from(value: usize) -> Self {
         Self::new(value, value)
     }
 }
 
-impl const From<(usize, usize)> for Size {
+const impl From<(usize, usize)> for Size {
     fn from(value: (usize, usize)) -> Self {
         Self::new(value.0, value.1)
     }
 }
 
-impl const Add for Size {
+const impl Add for Size {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
@@ -66,13 +66,13 @@ impl const Add for Size {
     }
 }
 
-impl const AddAssign for Size {
+const impl AddAssign for Size {
     fn add_assign(&mut self, rhs: Self) {
         *self = *self + rhs;
     }
 }
 
-impl const Sub for Size {
+const impl Sub for Size {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
@@ -80,7 +80,7 @@ impl const Sub for Size {
     }
 }
 
-impl const SubAssign for Size {
+const impl SubAssign for Size {
     fn sub_assign(&mut self, rhs: Self) {
         *self = *self - rhs;
     }
@@ -167,10 +167,10 @@ mod tests {
         assert_eq!(value.clamp(min, max), expected);
     }
 
-    #[test_case(Size::new(1, 1), true)]
-    #[test_case(Size::new(0, 1), false)]
-    #[test_case(Size::new(5, 0), false)]
-    #[test_case(Size::new(3, 4), true)]
+    #[test_case(Size::new(1, 1), false)]
+    #[test_case(Size::new(0, 1), true)]
+    #[test_case(Size::new(5, 0), true)]
+    #[test_case(Size::new(3, 4), false)]
     fn test_is_empty(size: Size, expected: bool) {
         assert_eq!(size.is_empty(), expected);
     }
