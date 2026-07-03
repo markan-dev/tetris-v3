@@ -57,124 +57,115 @@ pub static CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
     BLOCK_C,
 > = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
-pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .fill(FillType::Background, Rgba::BLACK)
-    .draw_rect(
-        Location::At(Point::new(0, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(16, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(47, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(63, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(0, 63)),
-        Size::new(64, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 0)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 11)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 21)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 31)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(48, 0)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(48, 31)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(48, 41)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_text(
-        Location::At(Point::new(50, 34)),
-        ['S', 'C', 'O'],
-        &Font3_5,
-        Rgba::RED,
-    )
-    .draw_text(
-        Location::At(Point::new(3, 14)),
-        ['L', 'V', 'L'],
-        &Font3_5,
-        Rgba::RED,
-    )
-    .to_owned();
+pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> =
+    Bitmap::filled(Rgba::BLACK)
+        .draw_rect(
+            Location::At(Point::new(0, 0)),
+            Size::new(1, 64),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(16, 0)),
+            Size::new(1, 64),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(47, 0)),
+            Size::new(1, 64),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(63, 0)),
+            Size::new(1, 64),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(0, 63)),
+            Size::new(64, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(1, 0)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(1, 11)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(1, 21)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(1, 31)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(48, 0)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(48, 31)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_rect(
+            Location::At(Point::new(48, 41)),
+            Size::new(15, 1),
+            Rgba::WHITE,
+        )
+        .draw_text(
+            Location::At(Point::new(50, 34)),
+            ['S', 'C', 'O'],
+            &Font3_5,
+            Rgba::RED,
+        )
+        .draw_text(
+            Location::At(Point::new(3, 14)),
+            ['L', 'V', 'L'],
+            &Font3_5,
+            Rgba::RED,
+        )
+        .to_owned();
 
 const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .draw_rect(
-        Location::Align(Alignment::Center),
-        Size::new(55, 11),
-        Rgba::BLACK,
-    )
     .draw_text(
         Location::Align(Alignment::Center),
         ['T', 'E', 'T', 'R', 'I', 'S', ' ', 'V', '3'],
         &Font5_7,
         Rgba::RED,
     )
+    .fill(FillType::Background, Rgba::BLACK)
+    .draw_border(Border::All(2), Rgba::BLACK)
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
 const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .draw_rect(
-        Location::Align(Alignment::Center),
-        Size::new(41, 11),
-        Rgba::BLACK,
-    )
     .draw_text(
         Location::Align(Alignment::Center),
         ['P', 'A', 'U', 'S', 'E', 'D'],
         &Font5_7,
         Rgba::RED,
     )
+    .fill(FillType::Background, Rgba::BLACK)
+    .draw_border(Border::All(2), Rgba::BLACK)
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
 const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .draw_rect(
-        Location::Align(Alignment::Center),
-        Size::new(57, 11),
-        Rgba::BLACK,
-    )
     .draw_text(
         Location::Align(Alignment::Center),
         ['G', 'A', 'M', 'E', ' ', 'O', 'V', 'E', 'R'],
         &Font5_7,
         Rgba::RED,
     )
+    .fill(FillType::Background, Rgba::BLACK)
+    .draw_border(Border::All(2), Rgba::BLACK)
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 

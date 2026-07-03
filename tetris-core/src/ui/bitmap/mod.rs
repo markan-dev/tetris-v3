@@ -82,6 +82,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
+    pub const fn filled(color: Rgba) -> Self {
+        Self {
+            buf: [[color; X]; Y],
+            content: Self::MAX_CONTENT,
+        }
+    }
+
+    #[must_use]
     pub const fn to_owned(&self) -> Self {
         Self {
             buf: self.buf,
@@ -112,9 +120,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     ) -> &mut Self {
         match fill_type {
             FillType::Foreground => {
-                const_for!(y in 0..Y => {
-                    const_for!(x in 0..X => {
-                        let position = Point::new(x as i32, y as i32);
+                let Rect { origin, size } = self.content;
+                const_for!(y in 0..size.height => {
+                    const_for!(x in 0..size.width => {
+                        let position = origin + Point::new(x as i32, y as i32);
                         if !self.buf[position].is_transparent() {
                             self.buf[position] = color;
                         }
@@ -122,15 +131,15 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 });
             }
             FillType::Background => {
-                const_for!(y in 0..Y => {
-                    const_for!(x in 0..X => {
-                        let position = Point::new(x as i32, y as i32);
+                let Rect { origin, size } = self.content;
+                const_for!(y in 0..size.height => {
+                    const_for!(x in 0..size.width => {
+                        let position = origin + Point::new(x as i32, y as i32);
                         if self.buf[position].is_transparent() {
                             self.buf[position] = color;
                         }
                     });
                 });
-                self.content = Self::MAX_CONTENT;
             }
         }
         self
@@ -299,7 +308,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
+const impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
     type Output = Rgba;
 
     fn index(&self, index: Point) -> &Self::Output {
