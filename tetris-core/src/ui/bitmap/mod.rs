@@ -82,14 +82,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn filled(color: Rgba) -> Self {
-        Self {
-            buf: [[color; X]; Y],
-            content: Self::MAX_CONTENT,
-        }
-    }
-
-    #[must_use]
     pub const fn to_owned(&self) -> Self {
         Self {
             buf: self.buf,
@@ -111,6 +103,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             buf: [[color; _]; _],
             content: Self::MAX_CONTENT,
         }
+    }
+
+    pub const fn clear(&mut self) -> &mut Self {
+        *self = Self::new();
+        self
     }
 
     pub const fn fill(
@@ -140,6 +137,12 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                         }
                     });
                 });
+            }
+            FillType::Cover => {
+                *self = Self {
+                    buf: [[color; X]; Y],
+                    content: Self::MAX_CONTENT,
+                };
             }
         }
         self

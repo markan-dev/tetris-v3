@@ -1,7 +1,7 @@
 use crate::block::BlockId;
 use crate::const_for;
 use crate::ui::Rgba;
-use crate::ui::bitmap::{Alignment, Bitmap, Location};
+use crate::ui::bitmap::{Alignment, Bitmap, FillType, Location};
 use crate::ui::block_bitmaps::FilledBlockBitmaps;
 
 #[derive(Debug, Clone)]
@@ -20,8 +20,9 @@ impl<const X: usize, const Y: usize, const C: usize>
         let mut bitmaps = [Bitmap::EMPTY; _];
         const_for!(i in 0..C => {
             let (bitmap, _) = &filled_blocks.get(BlockId(i), 0);
-            bitmaps[i] = Bitmap::filled(Rgba::BLACK)
-                .draw_bitmap(Location::Align(Alignment::Center), bitmap).to_owned();
+            bitmaps[i]
+                .fill(FillType::Cover, Rgba::BLACK)
+                .draw_bitmap(Location::Align(Alignment::Center), bitmap);
         });
         Self { bitmaps }
     }

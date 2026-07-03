@@ -2,4 +2,5 @@
 pub enum FillType {
     Foreground,
     Background,
+    Cover,
 }
