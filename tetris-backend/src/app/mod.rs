@@ -123,7 +123,7 @@ impl<
     fn handle_event(
         &mut self,
         status: GameStatus,
-        lines_animation_active: bool,
+        blocking_animation: bool,
         action: InputEvent,
     ) -> ControlFlow<
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
@@ -135,16 +135,15 @@ impl<
             (InputEvent::Play, GameStatus::Initialized) => self.game.play(),
             (InputEvent::Pause, GameStatus::Active) => self.game.pause(),
             (InputEvent::Pause, GameStatus::Paused) => self.game.resume(),
-            (action, GameStatus::Active) if !lines_animation_active => {
-                match action {
-                    InputEvent::Move(by) => self.game.move_x(by),
-                    InputEvent::Rotate(by) => self.game.rotate(by),
-                    InputEvent::HardDrop(lock) => self.game.hard_drop(lock),
-                    InputEvent::SoftDrop => self.game.soft_drop(),
-                    InputEvent::Hold => self.game.hold(),
-                    _ => (),
-                }
-            }
+            (action, GameStatus::Active) if !blocking_animation => match action
+            {
+                InputEvent::Move(by) => self.game.move_x(by),
+                InputEvent::Rotate(by) => self.game.rotate(by),
+                InputEvent::HardDrop(lock) => self.game.hard_drop(lock),
+                InputEvent::SoftDrop => self.game.soft_drop(),
+                InputEvent::Hold => self.game.hold(),
+                _ => (),
+            },
             _ => (),
         }
         ControlFlow::Continue(())
