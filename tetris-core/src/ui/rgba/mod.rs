@@ -24,16 +24,16 @@ pub const fn parse_byte(msb: u8, lsb: u8) -> u8 {
 }
 
 impl Rgba {
-    pub const BLACK: Self = Self::from_rgb(0x2C, 0x30, 0x37);
-    pub const BLUE: Self = Self::from_rgb(0x61, 0xAD, 0xEE);
-    pub const CYAN: Self = Self::from_rgb(0x57, 0xB5, 0xC0);
-    pub const GREEN: Self = Self::from_rgb(0x97, 0xC2, 0x78);
-    pub const MAGENTA: Self = Self::from_rgb(0xC5, 0x77, 0xDC);
-    pub const ORANGE: Self = Self::from_rgb(0xD0, 0x99, 0x66);
-    pub const RED: Self = Self::from_rgb(0xDF, 0x6C, 0x74);
-    pub const TRANSPARENT: Self = Self::new(0x00, 0x00, 0x00, 0x00);
-    pub const WHITE: Self = Self::from_rgb(0xFF, 0xFF, 0xFF);
-    pub const YELLOW: Self = Self::from_rgb(0xE4, 0xBF, 0x7A);
+    pub const BLACK: Self = Self::from_str("#282c34");
+    pub const BLUE: Self = Self::from_str("#61afef");
+    pub const CYAN: Self = Self::from_str("#56b6c2");
+    pub const GREEN: Self = Self::from_str("#98c379");
+    pub const MAGENTA: Self = Self::from_str("#c678dd");
+    pub const ORANGE: Self = Self::from_str("#d19a66");
+    pub const RED: Self = Self::from_str("#e06c75");
+    pub const TRANSPARENT: Self = Self::new(0, 0, 0, 0);
+    pub const WHITE: Self = Self::from_str("#c8ccd4");
+    pub const YELLOW: Self = Self::from_str("#e5c07b");
 
     #[must_use]
     pub const fn new(r: u8, g: u8, b: u8, a: u8) -> Self {
