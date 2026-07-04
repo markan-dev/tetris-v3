@@ -116,8 +116,7 @@ impl<
             if self.game.state().status == GameStatus::Active {
                 self.game.process(delta_time);
             }
-            let game_events = self.game.read_events();
-            self.ui.render(self.game.state(), &game_events, delta_time);
+            self.ui.render(self.game.state(), delta_time);
         }
     }
 

@@ -12,10 +12,6 @@ pub mod font;
 
 use core::time::Duration;
 
-use enumset::EnumSet;
-
-use crate::game::GameEvent;
-
 pub trait Ui<
     const BOARD_X: usize,
     const BOARD_Y: usize,
@@ -25,12 +21,7 @@ pub trait Ui<
 >
 {
     type GameState;
-    fn render(
-        &mut self,
-        state: &Self::GameState,
-        game_events: &EnumSet<GameEvent>,
-        delta: Duration,
-    );
+    fn render(&mut self, state: &Self::GameState, delta: Duration);
 
     #[must_use]
     fn blocking_animation(&self) -> bool;

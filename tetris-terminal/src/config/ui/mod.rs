@@ -1,5 +1,5 @@
 use tetris_backend::core::glyph;
-use tetris_backend::core::math::{Point, Size};
+use tetris_backend::core::math::{Point, Rect, Size};
 use tetris_backend::core::ui::bitmap::{
     Alignment,
     Bitmap,
@@ -10,7 +10,6 @@ use tetris_backend::core::ui::bitmap::{
 };
 use tetris_backend::core::ui::block_bitmaps::{
     BlockOutlineBitmaps,
-    CenteredBlockBitmaps,
     FilledBlockBitmaps,
 };
 use tetris_backend::core::ui::font::{Font3_5, Font5_7};
@@ -23,15 +22,13 @@ pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
 
 pub const BOARD_POS: Point = Point::new(17, 0);
-pub const HOLD_BLOCK_POS: Point = Point::new(1, 1);
-pub const BLOCK_QUEUE_POS: Point = Point::new(48, 1);
+pub const HOLD_BLOCK_FRAME: Rect =
+    Rect::new(Point::new(1, 1), Size::new(15, 10));
+pub const BLOCK_QUEUE_FRAME: Rect =
+    Rect::new(Point::new(48, 1), Size::new(15, 10));
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
-pub const BG_COLOR: Rgba = Rgba::BLACK;
-
-const HOLD_BLOCK_BMP_X: usize = 15;
-const HOLD_BLOCK_BMP_Y: usize = 10;
 
 pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
     Rgba::CYAN,
@@ -52,16 +49,10 @@ pub static CUBE_GLYPH: Glyph<CUBE_S> = glyph!(
 pub static FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
     FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_GLYPH);
 
-pub static CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
-    HOLD_BLOCK_BMP_X,
-    HOLD_BLOCK_BMP_Y,
-    BLOCK_C,
-> = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
-
 pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
     BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
-pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .fill(FillType::Cover, Rgba::BLACK)
     .draw_rect(
         Location::At(Point::new(0, 0)),

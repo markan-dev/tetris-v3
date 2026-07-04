@@ -6,10 +6,10 @@ mod time;
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
-use tetris_backend::matrix_ui::widgets::stateful::BlockWidget;
 use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
     BlockQueueWidget,
+    BlockWidget,
     BoardWidget,
     GhostWidget,
     HoldBlockWidget,
@@ -44,19 +44,17 @@ use crate::config::backend::{
     key_events,
 };
 use crate::config::ui::{
-    BG_COLOR,
+    BG_BITMAP,
     BLOCK_COLORS,
     BLOCK_OUTLINE_BITMAPS,
-    BLOCK_QUEUE_POS,
+    BLOCK_QUEUE_FRAME,
     BOARD_POS,
-    BORDER_BITMAP,
-    CENTERED_BLOCK_BITMAPS,
     CUBE_GLYPH,
     CUBE_S,
     DISPLAY_X,
     DISPLAY_Y,
     FILLED_BLOCK_BITMAPS,
-    HOLD_BLOCK_POS,
+    HOLD_BLOCK_FRAME,
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
@@ -100,22 +98,21 @@ fn main() {
         MAX_POINTS_C,
     > = GameImpl::new(config, state, components);
 
-    let bg_widget = BackgroundWidget::new(&BORDER_BITMAP);
+    let bg_widget = BackgroundWidget::new(&BG_BITMAP);
 
     let hold_block_widget =
-        HoldBlockWidget::new(HOLD_BLOCK_POS, &CENTERED_BLOCK_BITMAPS);
+        HoldBlockWidget::new(HOLD_BLOCK_FRAME, &FILLED_BLOCK_BITMAPS);
 
-    let board_widget =
-        BoardWidget::new(&CUBE_GLYPH, BOARD_POS, &BLOCK_COLORS, BG_COLOR);
+    let board_widget = BoardWidget::new(BOARD_POS, &BLOCK_COLORS, &CUBE_GLYPH);
 
-    let mut block_widget =
-        BlockWidget::new(&FILLED_BLOCK_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
+    let block_widget =
+        BlockWidget::new(BOARD_POS, CUBE_S, &FILLED_BLOCK_BITMAPS);
 
-    let mut ghost_widget =
-        GhostWidget::new(&BLOCK_OUTLINE_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
+    let ghost_widget =
+        GhostWidget::new(BOARD_POS, CUBE_S, &BLOCK_OUTLINE_BITMAPS);
 
     let block_queue_widget =
-        BlockQueueWidget::new(BLOCK_QUEUE_POS, &CENTERED_BLOCK_BITMAPS);
+        BlockQueueWidget::new(BLOCK_QUEUE_FRAME, &FILLED_BLOCK_BITMAPS);
 
     let status_widget = StatusWidget::new(status_modals);
 
@@ -123,8 +120,8 @@ fn main() {
         Widget::Stateless(&bg_widget),
         Widget::Stateless(&hold_block_widget),
         Widget::Stateless(&board_widget),
-        Widget::Stateful(&mut ghost_widget),
-        Widget::Stateful(&mut block_widget),
+        Widget::Stateless(&ghost_widget),
+        Widget::Stateless(&block_widget),
         Widget::Stateless(&block_queue_widget),
         Widget::Stateless(&status_widget),
     ];

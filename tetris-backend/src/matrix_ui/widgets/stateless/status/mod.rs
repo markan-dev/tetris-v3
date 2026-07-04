@@ -1,4 +1,3 @@
-use tetris_core::game::GameEvent;
 use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
 
 use crate::game::{GameState, GameStatus};
@@ -68,13 +67,6 @@ impl<
 {
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
-
-    fn should_render(
-        &self,
-        events: &tetris_core::enumset::EnumSet<GameEvent>,
-    ) -> bool {
-        events.contains(GameEvent::StatusChanged)
-    }
 
     fn render(
         &self,

@@ -1,7 +1,5 @@
 use core::time::Duration;
 
-use tetris_core::enumset::EnumSet;
-use tetris_core::game::GameEvent;
 use tetris_core::ui::Ui;
 
 use crate::game::GameState;
@@ -20,13 +18,7 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        _state: &Self::GameState,
-        _game_events: &EnumSet<GameEvent>,
-        _delta: Duration,
-    ) {
-    }
+    fn render(&mut self, _state: &Self::GameState, _delta: Duration) {}
 
     fn blocking_animation(&self) -> bool {
         false

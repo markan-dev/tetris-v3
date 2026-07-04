@@ -1,7 +1,5 @@
 use core::time::Duration;
 
-use tetris_core::enumset::EnumSet;
-use tetris_core::game::GameEvent;
 use tetris_core::ui::Ui;
 use tetris_core::ui::bitmap::Bitmap;
 
@@ -20,8 +18,6 @@ pub struct MatrixUiImpl<
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
 > {
-    bitmap: Bitmap<DISPLAY_X, DISPLAY_Y>,
-    changed: bool,
     widgets: [Widget<
         'a,
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
@@ -71,8 +67,6 @@ impl<
         matrix_display: &'a mut dyn MatrixDisplay<DISPLAY_X, DISPLAY_Y>,
     ) -> Self {
         Self {
-            bitmap: Bitmap::new(),
-            changed: true,
             widgets,
             matrix_display,
         }
@@ -104,32 +98,19 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        state: &Self::GameState,
-        events: &EnumSet<GameEvent>,
-        delta: Duration,
-    ) {
+    fn render(&mut self, state: &Self::GameState, delta: Duration) {
+        let mut bitmap = Bitmap::new();
         for widget in &mut self.widgets {
             match widget {
                 Widget::Stateless(widget) => {
-                    if widget.should_render(events) {
-                        widget.render(state, &mut self.bitmap);
-                        self.changed = true;
-                    }
+                    widget.render(state, &mut bitmap);
                 }
                 Widget::Stateful(widget) => {
-                    if widget.should_render(events) {
-                        widget.render(state, events, delta, &mut self.bitmap);
-                        self.changed = true;
-                    }
+                    widget.render(state, delta, &mut bitmap);
                 }
             }
         }
-        if self.changed {
-            self.matrix_display.draw(&self.bitmap);
-            self.changed = false;
-        }
+        self.matrix_display.draw(&bitmap);
     }
 
     fn blocking_animation(&self) -> bool {
