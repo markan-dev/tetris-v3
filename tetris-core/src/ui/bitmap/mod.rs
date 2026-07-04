@@ -97,19 +97,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         }
     }
 
-    #[must_use]
-    pub const fn colored(color: Rgba) -> Self {
-        Self {
-            buf: [[color; _]; _],
-            content: Self::MAX_CONTENT,
-        }
-    }
-
-    pub const fn clear(&mut self) -> &mut Self {
-        *self = Self::new();
-        self
-    }
-
     pub const fn fill(
         &mut self,
         fill_type: FillType,
