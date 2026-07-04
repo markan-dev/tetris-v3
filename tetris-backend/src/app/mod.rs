@@ -1,7 +1,7 @@
 use core::ops::ControlFlow;
 
+use tetris_core::Game;
 use tetris_core::event_emitter::{EventEmitter, InputEvent};
-use tetris_core::game::Game;
 use tetris_core::time::Time;
 use tetris_core::ui::Ui;
 

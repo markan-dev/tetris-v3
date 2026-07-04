@@ -1,8 +1,4 @@
-mod state_event;
 use core::time::Duration;
-
-use enumset::EnumSet;
-pub use state_event::*;
 
 pub trait Game<
     const BOARD_X: usize,
@@ -15,8 +11,6 @@ pub trait Game<
     type State;
     #[must_use]
     fn state(&self) -> &Self::State;
-    #[must_use]
-    fn read_events(&mut self) -> EnumSet<GameEvent>;
     fn move_x(&mut self, by: i32);
     fn rotate(&mut self, by: i32);
     fn hard_drop(&mut self, lock: bool);

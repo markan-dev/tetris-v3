@@ -12,16 +12,17 @@
 
 mod board;
 mod cow;
+mod game;
 mod macros;
 
 pub use board::*;
 pub use cow::*;
+pub use game::*;
 
 pub mod block;
 pub mod computers;
 pub mod constants;
 pub mod event_emitter;
-pub mod game;
 pub mod math;
 pub mod time;
 pub mod ui;

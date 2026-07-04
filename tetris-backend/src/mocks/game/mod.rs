@@ -4,9 +4,8 @@ use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
 
+use tetris_core::Game;
 use tetris_core::arrayvec::ArrayVec;
-use tetris_core::enumset::EnumSet;
-use tetris_core::game::{Game, GameEvent};
 
 use crate::game::{GameState, GameStatus};
 
@@ -84,10 +83,6 @@ impl<
 
     fn state(&self) -> &Self::State {
         &self.state
-    }
-
-    fn read_events(&mut self) -> EnumSet<GameEvent> {
-        EnumSet::new()
     }
 
     fn move_x(&mut self, by: i32) {
