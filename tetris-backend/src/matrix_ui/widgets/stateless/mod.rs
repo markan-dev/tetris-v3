@@ -20,7 +20,7 @@ pub trait StatelessWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
 
     fn render(
         &self,
-        state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
     );
 }

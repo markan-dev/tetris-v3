@@ -21,7 +21,6 @@ Tests
   - Back To Back Bar
 
 - Implement Features
-  - Double buffering
   - Move Reset Lock Delay
   - SRS
   - T-spins

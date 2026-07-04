@@ -69,8 +69,8 @@ impl<
 
     fn render(
         &self,
-        _state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        _state: &Self::GameState,
     ) {
         display.draw_bitmap(Location::At(Point::ZERO), self.bg);
     }

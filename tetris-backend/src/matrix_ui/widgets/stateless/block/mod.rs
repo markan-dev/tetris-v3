@@ -82,8 +82,8 @@ impl<
 
     fn render(
         &self,
-        state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
     ) {
         let bitmap_pos =
             self.board_pos + state.block.position.scaled(self.cube_size);

@@ -1,5 +1,6 @@
 use core::time::Duration;
 
+use tetris_core::math::Point;
 use tetris_core::ui::Ui;
 use tetris_core::ui::bitmap::Bitmap;
 
@@ -24,7 +25,9 @@ pub struct MatrixUiImpl<
         DISPLAY_X,
         DISPLAY_Y,
     >; WIDGET_C],
-    matrix_display: &'a mut dyn MatrixDisplay<DISPLAY_X, DISPLAY_Y>,
+    display: &'a mut dyn MatrixDisplay,
+    buf: Bitmap<DISPLAY_X, DISPLAY_Y>,
+    blocking_animation: bool,
 }
 
 impl<
@@ -64,11 +67,31 @@ impl<
             DISPLAY_X,
             DISPLAY_Y,
         >; WIDGET_C],
-        matrix_display: &'a mut dyn MatrixDisplay<DISPLAY_X, DISPLAY_Y>,
+        display: &'a mut dyn MatrixDisplay,
     ) -> Self {
         Self {
             widgets,
-            matrix_display,
+            display,
+            buf: Bitmap::new(),
+            blocking_animation: false,
+        }
+    }
+
+    fn display(&mut self, buf: &Bitmap<DISPLAY_X, DISPLAY_Y>) {
+        let mut changed = false;
+        for y in 0..DISPLAY_Y {
+            for x in 0..DISPLAY_X {
+                let position = Point::new(x as i32, y as i32);
+                let color = buf[position];
+                if color != self.buf[position] {
+                    self.display.draw(position, color);
+                    self.buf[position] = color;
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.display.flush();
         }
     }
 }
@@ -99,21 +122,25 @@ impl<
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
     fn render(&mut self, state: &Self::GameState, delta: Duration) {
-        let mut bitmap = Bitmap::new();
+        self.blocking_animation = false;
+        let mut buf = Bitmap::new();
+
         for widget in &mut self.widgets {
             match widget {
                 Widget::Stateless(widget) => {
-                    widget.render(state, &mut bitmap);
+                    widget.render(&mut buf, state);
                 }
                 Widget::Stateful(widget) => {
-                    widget.render(state, delta, &mut bitmap);
+                    if widget.render(&mut buf, state, delta) {
+                        self.blocking_animation = true;
+                    }
                 }
             }
         }
-        self.matrix_display.draw(&bitmap);
+        self.display(&buf);
     }
 
     fn blocking_animation(&self) -> bool {
-        false
+        self.blocking_animation
     }
 }

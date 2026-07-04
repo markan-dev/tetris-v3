@@ -76,8 +76,8 @@ impl<
 
     fn render(
         &self,
-        state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
     ) {
         let mut position = self.frame.origin;
         for id in state.block_queue {

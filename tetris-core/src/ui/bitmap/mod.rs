@@ -7,7 +7,7 @@ mod location;
 
 use core::fmt;
 use core::fmt::Debug;
-use core::ops::Index;
+use core::ops::{Index, IndexMut};
 
 pub use alignment::*;
 pub use border::*;
@@ -121,8 +121,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 const_for!(y in 0..size.height => {
                     const_for!(x in 0..size.width => {
                         let position = origin + Point::new(x as i32, y as i32);
-                        if !self.buf[position].is_transparent() {
-                            self.buf[position] = color;
+                        if !self[position].is_transparent() {
+                            self[position] = color;
                         }
                     });
                 });
@@ -132,8 +132,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 const_for!(y in 0..size.height => {
                     const_for!(x in 0..size.width => {
                         let position = origin + Point::new(x as i32, y as i32);
-                        if self.buf[position].is_transparent() {
-                            self.buf[position] = color;
+                        if self[position].is_transparent() {
+                            self[position] = color;
                         }
                     });
                 });
@@ -197,7 +197,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let src = glyph.content().origin + src_offset + offset;
                 let write_position = visible.origin + offset;
                 if glyph[src] {
-                    self.buf[write_position] = color;
+                    self[write_position] = color;
                 }
             });
         });
@@ -217,7 +217,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = visible.origin + offset;
-                self.buf[position] = color;
+                self[position] = color;
             });
         });
         self.content = self.content.union(visible);
@@ -255,10 +255,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let src = other.content.origin + src_offset + offset;
-                let color = other.buf[src];
+                let color = other[src];
                 let write_position = visible.origin + offset;
                 if !color.is_transparent() {
-                    self.buf[write_position] = color;
+                    self[write_position] = color;
                 }
             });
         });
@@ -274,11 +274,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             const_for!(x in 0..self.content.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = self.content.origin + offset;
-                let color = self.buf[position];
+                let color = self[position];
                 if !color.is_transparent()
                     && !self.surrounded(position)
                 {
-                    outline.buf[position] = color;
+                    outline[position] = color;
                 }
             });
         });
@@ -299,13 +299,19 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Point::new(x, y);
                 let neighbour_pos = position + offset - Point::ONE;
                 if neighbour_pos != position
-                    && self.buf[neighbour_pos].is_transparent()
+                    && self[neighbour_pos].is_transparent()
                 {
                     return false;
                 }
             });
         });
         true
+    }
+}
+
+const impl<const X: usize, const Y: usize> IndexMut<Point> for Bitmap<X, Y> {
+    fn index_mut(&mut self, index: Point) -> &mut Self::Output {
+        &mut self.buf[index]
     }
 }
 

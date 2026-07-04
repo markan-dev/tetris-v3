@@ -76,8 +76,8 @@ impl<
 
     fn render(
         &self,
-        state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
     ) {
         if let Some(id) = state.hold_block {
             let (block_bmp, _) = self.bitmaps.get(id, 0);

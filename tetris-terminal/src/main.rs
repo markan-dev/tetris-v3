@@ -3,6 +3,7 @@ mod event_emitter;
 mod matrix_display;
 mod time;
 
+use tetris_backend::core::math::Size;
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
@@ -126,7 +127,8 @@ fn main() {
         Widget::Stateless(&status_widget),
     ];
 
-    let mut display = TerminalMatrixDisplayImpl::<DISPLAY_X, DISPLAY_Y>::new();
+    let mut display =
+        TerminalMatrixDisplayImpl::new(Size::new(DISPLAY_X, DISPLAY_Y));
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 

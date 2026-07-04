@@ -82,8 +82,8 @@ impl<
 
     fn render(
         &self,
-        state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
     ) {
         let (bitmap, offset) =
             self.bitmaps.get(state.block.id, state.block.rotation);

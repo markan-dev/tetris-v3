@@ -7,14 +7,16 @@ use crossterm::style::Color::Rgb;
 use crossterm::style::{StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
-use tetris_backend::core::math::Point;
+use tetris_backend::core::math::{Point, Size};
 use tetris_backend::core::ui::Rgba;
-use tetris_backend::core::ui::bitmap::{Alignment, Bitmap};
+use tetris_backend::core::ui::bitmap::Alignment;
 use tetris_backend::matrix_ui::MatrixDisplay;
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct TerminalMatrixDisplayImpl<const X: usize, const Y: usize> {}
+pub struct TerminalMatrixDisplayImpl {
+    position: Point,
+}
 
 #[derive(Error, Debug)]
 enum TerminalMatrixDisplayError {
@@ -22,17 +24,19 @@ enum TerminalMatrixDisplayError {
     Io(#[from] io::Error),
 }
 
-impl<const X: usize, const Y: usize> TerminalMatrixDisplayImpl<X, Y> {
+impl TerminalMatrixDisplayImpl {
     const PIXEL: &'static str = "● ";
 
     #[must_use]
-    pub fn new() -> Self {
+    pub fn new(size: Size) -> Self {
         execute(Clear(ClearType::All));
         execute(Hide);
-        Self {}
+        Self {
+            position: Self::centered_pos(size),
+        }
     }
 
-    fn colored_pixel(color: Rgba) -> StyledContent<&'static str> {
+    fn new_pixel(color: Rgba) -> StyledContent<&'static str> {
         let rgb_color = Rgb {
             r: color.r,
             g: color.g,
@@ -42,46 +46,38 @@ impl<const X: usize, const Y: usize> TerminalMatrixDisplayImpl<X, Y> {
     }
 
     #[must_use]
-    fn center_pos() -> Point {
+    fn centered_pos(size: Size) -> Point {
         let (terminal_x, terminal_y) = terminal::size()
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
-        let content_x = X * Self::PIXEL.chars().count();
+        let content_x = size.width * Self::PIXEL.chars().count();
         let centered_x =
             Alignment::Center.position(terminal_x as usize, content_x, false);
         let centered_y =
-            Alignment::Center.position(terminal_y as usize, Y, true);
-        Point::new(centered_x, centered_y)
+            Alignment::Center.position(terminal_y as usize, size.height, true);
+        Point::new(centered_x, centered_y).max(Point::ZERO)
     }
 }
 
-impl<const X: usize, const Y: usize> MatrixDisplay<X, Y>
-    for TerminalMatrixDisplayImpl<X, Y>
-{
-    fn draw(&mut self, bitmap: &Bitmap<X, Y>) {
-        let centered_pos = Self::center_pos();
-        let display_pos = centered_pos.max(Point::ZERO);
-        let mut lock = stdout().lock();
-        for y in 0..Y {
-            let offset = Point::new(0, y as i32);
-            let position = display_pos + offset;
-            execute(MoveTo(position.x as u16, position.y as u16));
-            for x in 0..X {
-                let position = Point::new(x as i32, y as i32);
-                let color = bitmap[position];
-                write!(lock, "{}", Self::colored_pixel(color))
-                    .map_err(TerminalMatrixDisplayError::Io)
-                    .unwrap();
-            }
-        }
-        writeln!(lock, "\r")
+impl MatrixDisplay for TerminalMatrixDisplayImpl {
+    fn draw(&mut self, mut position: Point, color: Rgba) {
+        position.x *= Self::PIXEL.chars().count() as i32;
+        let pixel_pos = self.position + position;
+        execute(MoveTo(pixel_pos.x as u16, pixel_pos.y as u16));
+        let pixel = Self::new_pixel(color);
+        print!("{pixel}");
+    }
+
+    fn flush(&mut self) {
+        stdout()
+            .flush()
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
     }
 }
 
 #[cfg(not(debug_assertions))]
-impl<const X: usize, const Y: usize> Drop for TerminalMatrixDisplayImpl<X, Y> {
+impl Drop for TerminalMatrixDisplayImpl {
     fn drop(&mut self) {
         execute(Clear(ClearType::All));
         execute(MoveTo(0, 0));

@@ -70,8 +70,8 @@ impl<
 
     fn render(
         &self,
-        state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
     ) {
         let status_bmp = (self.modals)(state.status);
         display.draw_bitmap(Location::Align(Alignment::Center), status_bmp);

@@ -7,8 +7,8 @@ pub trait StatefulWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
 
     fn render(
         &mut self,
+        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         state: &Self::GameState,
         delta: Duration,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-    );
+    ) -> bool;
 }

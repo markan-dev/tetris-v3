@@ -1,5 +1,7 @@
-use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::math::Point;
+use tetris_core::ui::Rgba;
 
-pub trait MatrixDisplay<const X: usize, const Y: usize> {
-    fn draw(&mut self, bitmap: &Bitmap<X, Y>);
+pub trait MatrixDisplay {
+    fn draw(&mut self, position: Point, color: Rgba);
+    fn flush(&mut self);
 }
