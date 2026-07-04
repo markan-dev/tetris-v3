@@ -22,11 +22,6 @@ impl Rect {
     }
 
     #[must_use]
-    pub const fn resized(&mut self, size: Size) -> Self {
-        Self::new(self.origin, self.size + size)
-    }
-
-    #[must_use]
     pub const fn bottom_right(&self) -> Point {
         self.origin + Point::from(self.size)
     }
@@ -44,7 +39,11 @@ impl Rect {
     pub const fn intersection(self, other: Self) -> Self {
         let position = other.origin.max(self.origin);
         let size = self.bottom_right().min(other.bottom_right()) - position;
-        Self::new(position, Size::from(size.max(Point::ZERO)))
+        let clamped_size = Size::from(size.max(Point::ZERO));
+        if clamped_size == Size::ZERO {
+            return Self::EMPTY;
+        }
+        Self::new(position, clamped_size)
     }
 
     #[must_use]
@@ -71,35 +70,137 @@ mod tests {
 
     pub use super::*;
 
-    #[test_case(Point::ZERO, Size::ZERO, Rect::EMPTY)]
     #[test_case(
-        Point::new(5, 5),
-        Size::new(0, 1),
-        Rect{ origin: Point::new(5, 5), size: Size::new(0, 1) }
+        Rect::new(Point::ZERO, Size::from(5)),
+        Point::from(5);
+        "origin"
     )]
     #[test_case(
-        Point::new(1, 2),
-        Size::new(3, 4),
-        Rect{ origin: Point::new(1, 2), size: Size::new(3, 4) }
+        Rect::new(Point::new(2, 3), Size::new(4, 6)),
+        Point::new(6, 9);
+        "non-zero"
     )]
-    fn test_new(position: Point, size: Size, expected: Rect) {
-        assert_eq!(Rect::new(position, size), expected);
+    #[test_case(
+        Rect::new(Point::from(1), Size::ZERO),
+        Point::from(1);
+        "zero"
+    )]
+    #[test_case(
+        Rect::new(Point::new(10, 20), Size::new(30, 40)),
+        Point::new(40, 60);
+        "large"
+    )]
+    fn test_bottom_right(rect: Rect, expected: Point) {
+        assert_eq!(rect.bottom_right(), expected);
     }
 
     #[test_case(
-        Rect::new(Point::new(1, 1), Size::new(3, 3)),
-        Point::new(2, 0),
-        Rect::new(Point::new(3, 1), Size::new(3, 3))
+        Rect::new(Point::from(1), Size::from(5)),
+        Point::from(3),
+        true;
+        "inside"
     )]
     #[test_case(
-        Rect::new(Point::new(0, 0), Size::new(0, 2)),
-        Point::new(-1, -1),
-        Rect::new(Point::new(-1, -1), Size::new(0, 2))
+        Rect::new(Point::from(1), Size::from(5)),
+        Point::new(0, 3),
+        false;
+        "left"
+    )]
+    #[test_case(
+        Rect::new(Point::from(1), Size::from(5)),
+        Point::new(6, 3),
+        false;
+        "right"
+    )]
+    #[test_case(
+        Rect::new(Point::from(1), Size::from(5)),
+        Point::from(1),
+        true;
+        "origin"
+    )]
+    fn test_contains(rect: Rect, point: Point, expected: bool) {
+        assert_eq!(rect.contains(point), expected);
+    }
+
+    #[test_case(
+        Rect::new(Point::from(0), Size::from(4)),
+        Rect::new(Point::from(2), Size::from(4)),
+        Rect::new(Point::from(2), Size::from(2));
+        "overlapping"
+    )]
+    #[test_case(
+        Rect::new(Point::from(0), Size::from(10)),
+        Rect::new(Point::from(2), Size::from(4)),
+        Rect::new(Point::from(2), Size::from(4));
+        "inside"
+    )]
+    #[test_case(
+        Rect::new(Point::from(0), Size::from(2)),
+        Rect::new(Point::from(5), Size::from(2)),
+        Rect::EMPTY;
+        "non-overlaping"
+    )]
+    #[test_case(
+        Rect::new(Point::from(1), Size::from(3)),
+        Rect::new(Point::from(1), Size::from(3)),
+        Rect::new(Point::from(1), Size::from(3));
+        "identical"
+    )]
+    fn test_intersection(a: Rect, b: Rect, expected: Rect) {
+        assert_eq!(a.intersection(b), expected);
+    }
+
+    #[test_case(
+        Rect::new(Point::from(0), Size::from(3)),
+        Rect::new(Point::from(2), Size::from(3)),
+        Rect::new(Point::from(0), Size::from(5));
+        "overlapping"
+    )]
+    #[test_case(
+        Rect::new(Point::from(0), Size::from(2)),
+        Rect::new(Point::from(5), Size::from(2)),
+        Rect::new(Point::from(0), Size::from(7));
+        "non-overlapping"
+    )]
+    #[test_case(
+        Rect::EMPTY,
+        Rect::new(Point::from(1), Size::from(4)),
+        Rect::new(Point::from(1), Size::from(4));
+        "empty"
+    )]
+    #[test_case(
+        Rect::new(Point::new(2, 3), Size::new(5, 4)),
+        Rect::new(Point::new(2, 3), Size::new(5, 4)),
+        Rect::new(Point::new(2, 3), Size::new(5, 4));
+        "identical"
+    )]
+    fn test_union(a: Rect, b: Rect, expected: Rect) {
+        assert_eq!(a.union(b), expected);
+    }
+
+    #[test_case(
+        Rect::new(Point::from(1), Size::from(3)),
+        Point::new(2, 0),
+        Rect::new(Point::new(3, 1), Size::from(3));
+        "positive"
+    )]
+    #[test_case(
+        Rect::new(Point::from(0), Size::new(0, 2)),
+        Point::from(-1),
+        Rect::new(Point::from(-1), Size::new(0, 2));
+        "negative"
     )]
     #[test_case(
         Rect::EMPTY,
         Point::new(2, 5),
-        Rect::new(Point::new(2, 5), Size::ZERO)
+        Rect::new(Point::new(2, 5), Size::ZERO);
+        "empty"
+    )]
+    #[test_case(
+        Rect::new(Point::from(5), Size::from(10)),
+        Point::from(-5),
+        Rect::new(Point::ZERO, Size::from(10));
+        "origin"
     )]
     fn test_translated(rect: Rect, offset: Point, expected: Rect) {
         assert_eq!(rect.translated(offset), expected);

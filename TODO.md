@@ -1,9 +1,5 @@
 # TO-DO
 
-Refactor
-
-- test descriptions
-
 Tests
 
 - math

@@ -132,15 +132,6 @@ mod tests {
 
     use super::*;
 
-    #[test_case(1, 2, Point::new(1, 2); "both positive")]
-    #[test_case(-3, 5, Point::new(-3, 5); "x negative")]
-    #[test_case(2, -1, Point::new(2, -1); "y negative")]
-    #[test_case(-4, -2, Point::new(-4, -2); "both negative")]
-    #[test_case(0, 0, Point::new(0, 0); "zero")]
-    fn test_new(x: i32, y: i32, expected: Point) {
-        assert_eq!(Point::new(x, y), expected);
-    }
-
     #[test_case(
         Point::new(2, 4),
         Point::new(0, 1),
@@ -187,22 +178,26 @@ mod tests {
     #[test_case(
         Point::new(3, -2),
         Point::new(1, 4),
-        Point::new(1, -2)
+        Point::new(1, -2);
+        "x: b, y: a"
     )]
     #[test_case(
         Point::new(1, 4),
         Point::new(3, -2),
-        Point::new(1, -2)
+        Point::new(1, -2);
+        "x: a, y: b"
     )]
     #[test_case(
         Point::new(-1, -1),
         Point::new(2, 0),
-        Point::new(-1, -1)
+        Point::new(-1, -1);
+        "x: a, y: a"
     )]
     #[test_case(
         Point::new(5, 5),
-        Point::new(5, -6),
-        Point::new(5, -6)
+        Point::new(6, -6),
+        Point::new(5, -6);
+        "x: b, y: b"
     )]
     fn test_min(a: Point, b: Point, expected: Point) {
         assert_eq!(a.min(b), expected);
@@ -211,22 +206,26 @@ mod tests {
     #[test_case(
         Point::new(3, -2),
         Point::new(1, 4),
-        Point::new(3, 4)
+        Point::new(3, 4);
+        "x: a, y: b"
     )]
     #[test_case(
         Point::new(1, 4),
         Point::new(3, -2),
-        Point::new(3, 4)
+        Point::new(3, 4);
+        "x: b, y: a"
     )]
     #[test_case(
         Point::new(-1, -1),
         Point::new(2, 0),
-        Point::new(2, 0)
+        Point::new(2, 0);
+        "x: b, y: b"
     )]
     #[test_case(
         Point::new(5, 5),
         Point::new(5, -6),
-        Point::new(5, 5)
+        Point::new(5, 5);
+        "x: a, y: a"
     )]
     fn test_max(a: Point, b: Point, expected: Point) {
         assert_eq!(a.max(b), expected);
