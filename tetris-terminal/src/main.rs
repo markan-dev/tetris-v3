@@ -11,6 +11,7 @@ use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
     BlockQueueWidget,
     BoardWidget,
+    GhostWidget,
     HoldBlockWidget,
     StatusWidget,
 };
@@ -45,6 +46,7 @@ use crate::config::backend::{
 use crate::config::ui::{
     BG_COLOR,
     BLOCK_COLORS,
+    BLOCK_OUTLINE_BITMAPS,
     BLOCK_QUEUE_POS,
     BOARD_POS,
     BORDER_BITMAP,
@@ -109,6 +111,9 @@ fn main() {
     let mut block_widget =
         BlockWidget::new(&FILLED_BLOCK_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
 
+    let mut ghost_widget =
+        GhostWidget::new(&BLOCK_OUTLINE_BITMAPS, BOARD_POS, CUBE_S, BG_COLOR);
+
     let block_queue_widget =
         BlockQueueWidget::new(BLOCK_QUEUE_POS, &CENTERED_BLOCK_BITMAPS);
 
@@ -118,6 +123,7 @@ fn main() {
         Widget::Stateless(&bg_widget),
         Widget::Stateless(&hold_block_widget),
         Widget::Stateless(&board_widget),
+        Widget::Stateful(&mut ghost_widget),
         Widget::Stateful(&mut block_widget),
         Widget::Stateless(&block_queue_widget),
         Widget::Stateless(&status_widget),

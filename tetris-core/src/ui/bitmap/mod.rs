@@ -294,15 +294,12 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         {
             return false;
         }
-        let position = position - Point::ONE;
         const_for!(y in 0..3 => {
             const_for!(x in 0..3 => {
                 let offset = Point::new(x, y);
-                let neighbour_pos = position + offset;
-                if neighbour_pos != position {
-                    continue;
-                }
-                if  self.buf[position].is_transparent()
+                let neighbour_pos = position + offset - Point::ONE;
+                if neighbour_pos != position
+                    && self.buf[neighbour_pos].is_transparent()
                 {
                     return false;
                 }

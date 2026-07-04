@@ -134,9 +134,8 @@ impl<
                 display.draw_bitmap(Location::At(ghost_pos), block_bmp);
             }
         }
-        let cur_block = &state.block;
-        let (bitmap, position) = self.block_bitmap(cur_block);
+        let (bitmap, position) = self.block_bitmap(&state.block);
         display.draw_bitmap(Location::At(position), bitmap);
-        self.cache = Some((cur_block.clone(), state.drop_distance));
+        self.cache = Some((state.block.clone(), state.drop_distance));
     }
 }

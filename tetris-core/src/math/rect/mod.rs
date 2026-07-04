@@ -58,7 +58,7 @@ impl Rect {
     }
 }
 
-impl const Translate for Rect {
+const impl Translate for Rect {
     fn translated(self, offset: Point) -> Self {
         Self::new(self.origin + offset, self.size)
     }

@@ -15,7 +15,7 @@ impl<const N: usize> BlockColors<N> {
     }
 }
 
-impl<const N: usize> const Index<BlockId> for BlockColors<N> {
+const impl<const N: usize> Index<BlockId> for BlockColors<N> {
     type Output = Rgba;
 
     fn index(&self, index: BlockId) -> &Self::Output {

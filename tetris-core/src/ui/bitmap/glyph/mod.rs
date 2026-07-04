@@ -25,7 +25,7 @@ impl<const X: usize, const Y: usize> Glyph<X, Y> {
     }
 }
 
-impl<const X: usize, const Y: usize> const Index<Point> for Glyph<X, Y> {
+const impl<const X: usize, const Y: usize> Index<Point> for Glyph<X, Y> {
     type Output = bool;
 
     fn index(&self, index: Point) -> &Self::Output {

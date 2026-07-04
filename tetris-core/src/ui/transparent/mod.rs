@@ -3,7 +3,7 @@ pub const trait Transparent {
     fn is_transparent(&self) -> bool;
 }
 
-impl const Transparent for bool {
+const impl Transparent for bool {
     fn is_transparent(&self) -> bool {
         !self
     }

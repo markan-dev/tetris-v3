@@ -8,7 +8,7 @@ pub const trait Translate {
     fn translated(self, offset: Point) -> Self;
 }
 
-impl<T, const N: usize> const Translate for [T; N]
+const impl<T, const N: usize> Translate for [T; N]
 where
     T: const Translate + const Destruct + const Clone,
 {

@@ -9,6 +9,7 @@ use tetris_backend::core::ui::bitmap::{
     Location,
 };
 use tetris_backend::core::ui::block_bitmaps::{
+    BlockOutlineBitmaps,
     CenteredBlockBitmaps,
     FilledBlockBitmaps,
 };
@@ -56,6 +57,9 @@ pub static CENTERED_BLOCK_BITMAPS: CenteredBlockBitmaps<
     HOLD_BLOCK_BMP_Y,
     BLOCK_C,
 > = CenteredBlockBitmaps::new(&FILLED_BLOCK_BITMAPS);
+
+pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
+    BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
 pub static BORDER_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .fill(FillType::Cover, Rgba::BLACK)

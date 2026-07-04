@@ -4,7 +4,7 @@ use crate::ui::font::Font;
 
 pub struct Font3_5;
 
-impl const Font<3, 5> for Font3_5 {
+const impl Font<3, 5> for Font3_5 {
     const LETTER_SPACING: usize = 1;
 
     fn get(&self, c: char) -> Option<Glyph<3, 5>> {

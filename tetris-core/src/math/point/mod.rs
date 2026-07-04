@@ -51,13 +51,13 @@ impl Point {
     }
 }
 
-impl const Translate for Point {
+const impl Translate for Point {
     fn translated(self, offset: Point) -> Self {
         self + offset
     }
 }
 
-impl const Neg for Point {
+const impl Neg for Point {
     type Output = Self;
 
     fn neg(self) -> Self::Output {
@@ -65,7 +65,7 @@ impl const Neg for Point {
     }
 }
 
-impl const Add for Point {
+const impl Add for Point {
     type Output = Self;
 
     fn add(self, rhs: Self) -> Self::Output {
@@ -73,13 +73,13 @@ impl const Add for Point {
     }
 }
 
-impl const AddAssign for Point {
+const impl AddAssign for Point {
     fn add_assign(&mut self, rhs: Self) {
         *self = *self + rhs;
     }
 }
 
-impl const Sub for Point {
+const impl Sub for Point {
     type Output = Self;
 
     fn sub(self, rhs: Self) -> Self::Output {
@@ -87,37 +87,37 @@ impl const Sub for Point {
     }
 }
 
-impl const SubAssign for Point {
+const impl SubAssign for Point {
     fn sub_assign(&mut self, rhs: Self) {
         *self = *self - rhs;
     }
 }
 
-impl const From<Size> for Point {
+const impl From<Size> for Point {
     fn from(value: Size) -> Self {
         Self::new(value.width as i32, value.height as i32)
     }
 }
 
-impl const From<i32> for Point {
+const impl From<i32> for Point {
     fn from(value: i32) -> Self {
         Self::new(value, value)
     }
 }
 
-impl const From<(i32, i32)> for Point {
+const impl From<(i32, i32)> for Point {
     fn from(value: (i32, i32)) -> Self {
         Self::new(value.0, value.1)
     }
 }
 
-impl<const X: usize, const Y: usize, T> const IndexMut<Point> for [[T; Y]; X] {
+const impl<const X: usize, const Y: usize, T> IndexMut<Point> for [[T; Y]; X] {
     fn index_mut(&mut self, index: Point) -> &mut Self::Output {
         &mut self[index.y as usize][index.x as usize]
     }
 }
 
-impl<const X: usize, const Y: usize, T> const Index<Point> for [[T; Y]; X] {
+const impl<const X: usize, const Y: usize, T> Index<Point> for [[T; Y]; X] {
     type Output = T;
 
     fn index(&self, index: Point) -> &Self::Output {
