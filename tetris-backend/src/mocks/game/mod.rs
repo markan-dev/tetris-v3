@@ -1,5 +1,3 @@
-extern crate std;
-
 use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
