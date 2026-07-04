@@ -4,6 +4,7 @@ mod buf_content;
 mod fill_type;
 mod glyph;
 mod location;
+mod surrounded;
 
 use core::fmt;
 use core::fmt::Debug;
@@ -15,6 +16,7 @@ pub use buf_content::*;
 pub use fill_type::*;
 pub use glyph::*;
 pub use location::*;
+pub use surrounded::*;
 
 use crate::const_for;
 use crate::math::{Point, Rect, Size};
@@ -262,37 +264,13 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Point::new(x as i32, y as i32);
                 let position = self.content.origin + offset;
                 let color = self[position];
-                if !color.is_transparent()
-                    && !self.surrounded(position)
+                if !color.is_transparent() && !surrounded(position, self)
                 {
                     outline[position] = color;
                 }
             });
         });
         outline
-    }
-
-    #[must_use]
-    pub const fn surrounded(&self, position: Point) -> bool {
-        if position.x == 0
-            || position.x == (X - 1) as i32
-            || position.y == 0
-            || position.y == (Y - 1) as i32
-        {
-            return false;
-        }
-        const_for!(y in 0..3 => {
-            const_for!(x in 0..3 => {
-                let offset = Point::new(x, y);
-                let neighbour_pos = position + offset - Point::ONE;
-                if neighbour_pos != position
-                    && self[neighbour_pos].is_transparent()
-                {
-                    return false;
-                }
-            });
-        });
-        true
     }
 }
 
