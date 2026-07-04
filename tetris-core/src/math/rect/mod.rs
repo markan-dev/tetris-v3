@@ -51,6 +51,9 @@ impl Rect {
         if self.size.is_empty() {
             return other;
         }
+        if other.size.is_empty() {
+            return self;
+        }
         let position = self.origin.min(other.origin);
         let size = self.bottom_right().max(other.bottom_right()) - position;
         Self::new(position, Size::from(size))
