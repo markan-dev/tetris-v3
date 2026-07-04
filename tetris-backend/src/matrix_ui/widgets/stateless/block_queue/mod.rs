@@ -1,7 +1,6 @@
-use tetris_core::game::GameEvent;
-use tetris_core::math::Point;
-use tetris_core::ui::bitmap::{Bitmap, Location};
-use tetris_core::ui::block_bitmaps::CenteredBlockBitmaps;
+use tetris_core::math::Rect;
+use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
+use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
@@ -13,12 +12,11 @@ pub struct BlockQueueWidget<
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
-    const BMP_X: usize,
-    const BMP_Y: usize,
+    const BMP_S: usize,
     const BMP_C: usize,
 > {
-    position: Point,
-    bitmaps: &'a CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>,
+    frame: Rect,
+    bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
 }
 
 impl<
@@ -28,8 +26,7 @@ impl<
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
-    const BMP_X: usize,
-    const BMP_Y: usize,
+    const BMP_S: usize,
     const BMP_C: usize,
 >
     BlockQueueWidget<
@@ -39,17 +36,16 @@ impl<
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
-        BMP_X,
-        BMP_Y,
+        BMP_S,
         BMP_C,
     >
 {
     #[must_use]
     pub const fn new(
-        position: Point,
-        bitmaps: &'a CenteredBlockBitmaps<BMP_X, BMP_Y, BMP_C>,
+        frame: Rect,
+        bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
-        Self { position, bitmaps }
+        Self { frame, bitmaps }
     }
 }
 
@@ -59,8 +55,7 @@ impl<
     const BLOCK_CUBE_C: usize,
     const BLOCK_QUEUE_L: usize,
     const MAX_POINTS_C: usize,
-    const BMP_X: usize,
-    const BMP_Y: usize,
+    const BMP_S: usize,
     const BMP_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
@@ -72,32 +67,26 @@ impl<
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
-        BMP_X,
-        BMP_Y,
+        BMP_S,
         BMP_C,
     >
 {
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn should_render(
-        &self,
-        events: &tetris_core::enumset::EnumSet<GameEvent>,
-    ) -> bool {
-        !events
-            .is_disjoint(GameEvent::GeneratedBlock | GameEvent::StatusChanged)
-    }
-
     fn render(
         &self,
         state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
-        let mut position = self.position;
+        let mut position = self.frame.origin;
         for id in state.block_queue {
-            let block_bmp = self.bitmaps.get(id);
-            display.draw_bitmap(Location::At(position), block_bmp);
-            position.y += BMP_Y as i32;
+            let (block_bmp, _) = self.bitmaps.get(id, 0);
+            let centered = Location::Align(Alignment::Center);
+            let block_pos = position
+                + centered.position(self.frame.size, block_bmp.content().size);
+            display.draw_bitmap(Location::At(block_pos), block_bmp);
+            position.y += self.frame.size.height as i32;
         }
     }
 }

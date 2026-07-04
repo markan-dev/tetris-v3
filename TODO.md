@@ -25,8 +25,6 @@ Tests
   - Move Reset Lock Delay
   - SRS
   - T-spins
-  - Brightness
-  - Auto key-repeat
   - LedMatrixDisplayImpl
   - ButtonMatrixEventEmitterImpl
   - Sounds

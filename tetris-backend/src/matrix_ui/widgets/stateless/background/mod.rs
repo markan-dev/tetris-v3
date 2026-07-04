@@ -1,5 +1,5 @@
-use tetris_core::game::GameEvent;
-use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
+use tetris_core::math::Point;
+use tetris_core::ui::bitmap::{Bitmap, Location};
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
@@ -67,18 +67,11 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn should_render(
-        &self,
-        events: &tetris_core::enumset::EnumSet<GameEvent>,
-    ) -> bool {
-        events.contains(GameEvent::StatusChanged)
-    }
-
     fn render(
         &self,
         _state: &Self::GameState,
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
     ) {
-        display.draw_bitmap(Location::Align(Alignment::Start), self.bg);
+        display.draw_bitmap(Location::At(Point::ZERO), self.bg);
     }
 }
