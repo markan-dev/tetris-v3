@@ -117,10 +117,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     ) -> &mut Self {
         match fill_type {
             FillType::Foreground => {
-                let Rect { origin, size } = self.content;
-                const_for!(y in 0..size.height => {
-                    const_for!(x in 0..size.width => {
-                        let position = origin + Point::new(x as i32, y as i32);
+                const_for!(y in 0..self.content.size.height => {
+                    const_for!(x in 0..self.content.size.width => {
+                        let offset = Point::new(x as i32, y as i32);
+                        let position = self.content.origin + offset;
                         if !self[position].is_transparent() {
                             self[position] = color;
                         }
@@ -128,10 +128,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 });
             }
             FillType::Background => {
-                let Rect { origin, size } = self.content;
-                const_for!(y in 0..size.height => {
-                    const_for!(x in 0..size.width => {
-                        let position = origin + Point::new(x as i32, y as i32);
+                const_for!(y in 0..self.content.size.height => {
+                    const_for!(x in 0..self.content.size.width => {
+                        let offset = Point::new(x as i32, y as i32);
+                        let position = self.content.origin + offset;
                         if self[position].is_transparent() {
                             self[position] = color;
                         }

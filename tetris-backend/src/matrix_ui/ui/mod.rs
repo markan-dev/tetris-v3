@@ -79,9 +79,11 @@ impl<
 
     fn display(&mut self, buf: &Bitmap<DISPLAY_X, DISPLAY_Y>) {
         let mut changed = false;
-        for y in 0..DISPLAY_Y {
-            for x in 0..DISPLAY_X {
-                let position = Point::new(x as i32, y as i32);
+        let buf_content = buf.content();
+        for y in 0..buf_content.size.height {
+            for x in 0..buf_content.size.width {
+                let offset = Point::new(x as i32, y as i32);
+                let position = buf_content.origin + offset;
                 let color = buf[position];
                 if color != self.buf[position] {
                     self.display.draw(position, color);
