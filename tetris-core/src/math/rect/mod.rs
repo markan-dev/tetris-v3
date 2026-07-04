@@ -40,7 +40,7 @@ impl Rect {
         let position = other.origin.max(self.origin);
         let size = self.bottom_right().min(other.bottom_right()) - position;
         let clamped_size = Size::from(size.max(Point::ZERO));
-        if clamped_size == Size::ZERO {
+        if clamped_size.is_empty() {
             return Self::EMPTY;
         }
         Self::new(position, clamped_size)
