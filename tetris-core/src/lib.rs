@@ -28,4 +28,3 @@ pub mod time;
 pub mod ui;
 
 pub extern crate arrayvec;
-pub extern crate enumset;
