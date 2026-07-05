@@ -78,12 +78,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn clear(&mut self) -> &mut Self {
-        *self = Self::EMPTY;
-        self
-    }
-
-    #[must_use]
     pub const fn new() -> Self {
         Self::EMPTY
     }

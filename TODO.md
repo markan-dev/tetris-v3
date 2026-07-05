@@ -1,10 +1,10 @@
 # TO-DO
 
 - UI Widgets
-  - Points
   - Lines Bar
   - Combo Bar
   - Back To Back Bar
+  - Points
 - Bitmap Tests
 - Move Reset Lock Delay
 - SRS

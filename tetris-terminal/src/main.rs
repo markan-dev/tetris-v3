@@ -119,6 +119,7 @@ fn main() {
         CUBE_S,
         BG_COLOR,
         LINES_ANIMATION_DURATION,
+        &FILLED_BLOCK_BITMAPS,
     );
 
     let bg_widget = BackgroundWidget::new(&BG_BITMAP);
