@@ -21,7 +21,7 @@ pub const BOARD_POS: Point = Point::new(17, 0);
 
 pub const LINES_ANIMATION_DURATION: Duration = Duration::from_millis(300);
 
-pub const VALUE_TRANSITION_DURATION: Duration = Duration::from_millis(70);
+pub const VALUE_TRANSITION_DURATION: Duration = Duration::from_millis(50);
 pub const VALUE_COLOR: Rgba = Rgba::RED;
 pub const VALUE_WRAP: usize = 3;
 
