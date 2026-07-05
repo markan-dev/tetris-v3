@@ -77,7 +77,7 @@ impl<
         }
     }
 
-    fn display(&mut self, buf: &Bitmap<DISPLAY_X, DISPLAY_Y>) {
+    fn render_buf(&mut self, buf: &Bitmap<DISPLAY_X, DISPLAY_Y>) {
         let mut changed = false;
         for y in 0..DISPLAY_Y {
             for x in 0..DISPLAY_X {
@@ -139,7 +139,7 @@ impl<
                 }
             }
         }
-        self.display(&buf);
+        self.render_buf(&buf);
     }
 
     fn blocking_animation(&self) -> bool {

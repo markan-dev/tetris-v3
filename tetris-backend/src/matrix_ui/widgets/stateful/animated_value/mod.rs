@@ -119,6 +119,21 @@ where
             cfg,
         }
     }
+
+    fn render_value(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
+        for i in 0..MAX_DIGITS_C / WRAP_AT {
+            let value: [_; WRAP_AT] = from_fn(|offset| {
+                self.value
+                    .get(WRAP_AT * i + offset)
+                    .copied()
+                    .unwrap_or_default()
+            });
+            let text = value.map(|d| (d + b'0') as char);
+            let offset = Point::new(0, (i * (CHAR_BMP_Y + 1)) as i32);
+            let layout = Layout::fixed(self.cfg.position + offset);
+            display.draw_text(layout, text, self.cfg.font, self.cfg.color);
+        }
+    }
 }
 
 fn digits<const N: usize>(mut number: u64) -> [u8; N] {
@@ -189,18 +204,7 @@ where
                 }
             }
         }
-        for i in 0..MAX_DIGITS_C / WRAP_AT {
-            let value: [_; WRAP_AT] = from_fn(|offset| {
-                self.value
-                    .get(WRAP_AT * i + offset)
-                    .copied()
-                    .unwrap_or_default()
-            });
-            let text = value.map(|d| (d + b'0') as char);
-            let offset = Point::new(0, (i * (CHAR_BMP_Y + 1)) as i32);
-            let layout = Layout::fixed(self.cfg.position + offset);
-            display.draw_text(layout, text, self.cfg.font, self.cfg.color);
-        }
+        self.render_value(display);
         false
     }
 }
