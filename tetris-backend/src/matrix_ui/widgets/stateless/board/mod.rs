@@ -98,7 +98,7 @@ impl<
                     let block_color = block_color(*color);
 
                     display.draw_glyph(
-                        Layout::at(position),
+                        Layout::fixed(position),
                         self.cube_glyph,
                         block_color,
                     );

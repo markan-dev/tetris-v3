@@ -91,6 +91,6 @@ impl<
         let (bitmap, offset) =
             self.bitmaps.get(state.block.id, state.block.rotation);
         let position = bitmap_pos + offset;
-        display.draw_bitmap(Layout::at(position), bitmap);
+        display.draw_bitmap(Layout::fixed(position), bitmap);
     }
 }

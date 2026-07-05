@@ -59,11 +59,13 @@ use crate::config::ui::{
     DISPLAY_Y,
     FILLED_BLOCK_BITMAPS,
     HOLD_BLOCK_FRAME,
-    LEVEL_FRAME,
-    MAX_SCORE_LENGTH,
-    SCORE_FRAME,
+    LEVEL_INITIAL_VALUE,
+    LEVEL_POS,
+    SCORE_INITIAL_VALUE,
+    SCORE_POS,
     VALUE_COLOR,
     VALUE_TRANSITION_DURATION,
+    VALUE_WRAP,
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
@@ -133,18 +135,20 @@ fn main() {
     );
 
     let mut score_value_widget = AnimatedValueWidget::new(
-        [0; MAX_SCORE_LENGTH],
+        SCORE_INITIAL_VALUE,
         |state| state.score,
-        SCORE_FRAME,
+        SCORE_POS,
+        [(); VALUE_WRAP],
         VALUE_TRANSITION_DURATION,
         &Font3_5,
         VALUE_COLOR,
     );
 
     let mut level_value_widget = AnimatedValueWidget::new(
-        [0, 0, 1],
+        LEVEL_INITIAL_VALUE,
         |state| state.level,
-        LEVEL_FRAME,
+        LEVEL_POS,
+        [(); VALUE_WRAP],
         VALUE_TRANSITION_DURATION,
         &Font3_5,
         VALUE_COLOR,

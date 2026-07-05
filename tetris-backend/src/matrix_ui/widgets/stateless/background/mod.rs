@@ -73,6 +73,6 @@ impl<
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         _state: &Self::GameState,
     ) {
-        display.draw_bitmap(Layout::at(Point::ZERO), self.bg);
+        display.draw_bitmap(Layout::fixed(Point::ZERO), self.bg);
     }
 }

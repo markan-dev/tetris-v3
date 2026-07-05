@@ -32,7 +32,7 @@ impl Layout {
     }
 
     #[must_use]
-    pub const fn at(position: Point) -> Self {
+    pub const fn fixed(position: Point) -> Self {
         Alignment::fixed(position).into()
     }
 

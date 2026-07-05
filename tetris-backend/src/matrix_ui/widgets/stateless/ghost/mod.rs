@@ -92,6 +92,6 @@ impl<
             state.block.position + Point::new(0, state.drop_distance);
         let bitmap_pos =
             self.board_pos + block_pos.scaled(self.cube_size) + offset;
-        display.draw_bitmap(Layout::at(bitmap_pos), bitmap);
+        display.draw_bitmap(Layout::fixed(bitmap_pos), bitmap);
     }
 }

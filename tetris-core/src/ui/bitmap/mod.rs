@@ -168,7 +168,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(i in 0..text.len() => {
             let c = text[i];
             if let Some(glyph) = font.get(c) {
-                self.draw_glyph(Layout::at(char_pos), &glyph, color);
+                self.draw_glyph(Layout::fixed(char_pos), &glyph, color);
             }
             char_pos.x += char_widths[i] as i32;
         });
@@ -227,7 +227,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let offset = self.content.origin;
         const_for!(i in 0..borders.len() => {
             if let Some(border) = borders[i] {
-                let layout = Layout::at(border.origin + offset);
+                let layout = Layout::fixed(border.origin + offset);
                 self.draw_rect(layout, border.size, color);
             } else {
                 break;

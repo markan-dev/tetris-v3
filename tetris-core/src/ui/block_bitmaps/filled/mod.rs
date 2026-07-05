@@ -60,7 +60,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         let mut block_bmp = Bitmap::new();
         const_for!(i in 0..points.len() => {
             let position = points[i].scaled(CUBE_S) - offset;
-            block_bmp.draw_glyph(Layout::at(position), cube_glyph, color);
+            block_bmp.draw_glyph(Layout::fixed(position), cube_glyph, color);
         });
 
         (block_bmp, offset)

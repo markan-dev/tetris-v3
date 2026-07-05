@@ -1,6 +1,5 @@
 # TO-DO
 
-- Wrapping text
 - UI Widgets
   - Points
   - Lines Bar

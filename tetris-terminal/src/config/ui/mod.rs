@@ -23,13 +23,15 @@ pub const HOLD_BLOCK_FRAME: Rect =
 pub const BLOCK_QUEUE_FRAME: Rect =
     Rect::new(Point::new(48, 1), Size::new(15, 10));
 
-pub const MAX_SCORE_LENGTH: usize = 9;
-pub const SCORE_FRAME: Rect = Rect::new(Point::new(50, 44), Size::new(11, 17));
+pub const SCORE_INITIAL_VALUE: [u8; 9] = [0; 9];
+pub const SCORE_POS: Point = Point::new(50, 44);
 
-pub const LEVEL_FRAME: Rect = Rect::new(Point::new(3, 24), Size::new(11, 5));
+pub const LEVEL_INITIAL_VALUE: [u8; 3] = [0, 0, 1];
+pub const LEVEL_POS: Point = Point::new(3, 24);
 
 pub const VALUE_TRANSITION_DURATION: Duration = Duration::from_millis(70);
 pub const VALUE_COLOR: Rgba = Rgba::RED;
+pub const VALUE_WRAP: usize = 3;
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
@@ -59,34 +61,74 @@ pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
 
 pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .fill(FillType::Cover, BG_COLOR)
-    .draw_rect(Layout::at(Point::new(0, 0)), Size::new(1, 64), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(16, 0)), Size::new(1, 64), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(47, 0)), Size::new(1, 64), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(63, 0)), Size::new(1, 64), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(0, 63)), Size::new(64, 1), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(1, 0)), Size::new(15, 1), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(1, 11)), Size::new(15, 1), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(1, 21)), Size::new(15, 1), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(1, 31)), Size::new(15, 1), Rgba::WHITE)
-    .draw_rect(Layout::at(Point::new(48, 0)), Size::new(15, 1), Rgba::WHITE)
     .draw_rect(
-        Layout::at(Point::new(48, 31)),
+        Layout::fixed(Point::new(0, 0)),
+        Size::new(1, 64),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(16, 0)),
+        Size::new(1, 64),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(47, 0)),
+        Size::new(1, 64),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(63, 0)),
+        Size::new(1, 64),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(0, 63)),
+        Size::new(64, 1),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(1, 0)),
         Size::new(15, 1),
         Rgba::WHITE,
     )
     .draw_rect(
-        Layout::at(Point::new(48, 41)),
+        Layout::fixed(Point::new(1, 11)),
+        Size::new(15, 1),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(1, 21)),
+        Size::new(15, 1),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(1, 31)),
+        Size::new(15, 1),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(48, 0)),
+        Size::new(15, 1),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(48, 31)),
+        Size::new(15, 1),
+        Rgba::WHITE,
+    )
+    .draw_rect(
+        Layout::fixed(Point::new(48, 41)),
         Size::new(15, 1),
         Rgba::WHITE,
     )
     .draw_text(
-        Layout::at(Point::new(50, 34)),
+        Layout::fixed(Point::new(50, 34)),
         ['S', 'C', 'O'],
         &Font3_5,
         Rgba::RED,
     )
     .draw_text(
-        Layout::at(Point::new(3, 14)),
+        Layout::fixed(Point::new(3, 14)),
         ['L', 'V', 'L'],
         &Font3_5,
         Rgba::RED,

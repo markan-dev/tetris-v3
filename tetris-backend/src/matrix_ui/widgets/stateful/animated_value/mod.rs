@@ -1,10 +1,11 @@
+use core::array::from_fn;
 use core::time::Duration;
 
-use tetris_core::math::Rect;
+use tetris_core::math::Point;
 use tetris_core::time::Timer;
 use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::Bitmap;
-use tetris_core::ui::bitmap::layout::{Alignment, AlignmentAxis, Layout};
+use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::font::Font;
 
 use crate::game::GameState;
@@ -23,6 +24,7 @@ pub struct AnimatedValueWidget<
     const MAX_DIGITS_C: usize,
     const CHAR_BMP_X: usize,
     const CHAR_BMP_Y: usize,
+    const WRAP_AT: usize,
 > where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
@@ -30,7 +32,7 @@ pub struct AnimatedValueWidget<
     get_value: fn(
         &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> u64,
-    frame: Rect,
+    position: Point,
     timer: Timer,
     font: &'a F,
     color: Rgba,
@@ -49,6 +51,7 @@ impl<
     const MAX_DIGITS_C: usize,
     const CHAR_BMP_X: usize,
     const CHAR_BMP_Y: usize,
+    const WRAP_AT: usize,
 >
     AnimatedValueWidget<
         'a,
@@ -63,6 +66,7 @@ impl<
         MAX_DIGITS_C,
         CHAR_BMP_X,
         CHAR_BMP_Y,
+        WRAP_AT,
     >
 where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
@@ -79,7 +83,8 @@ where
                 MAX_POINTS_C,
             >,
         ) -> u64,
-        frame: Rect,
+        position: Point,
+        _wrap_at: [(); WRAP_AT],
         duration: Duration,
         font: &'a F,
         color: Rgba,
@@ -87,7 +92,7 @@ where
         Self {
             value,
             get_value,
-            frame,
+            position,
             timer: Timer::new(duration),
             font,
             color,
@@ -122,6 +127,7 @@ impl<
     const MAX_DIGITS_C: usize,
     const CHAR_BMP_X: usize,
     const CHAR_BMP_Y: usize,
+    const WRAP_AT: usize,
 > StatefulWidget<DISPLAY_X, DISPLAY_Y>
     for AnimatedValueWidget<
         '_,
@@ -136,6 +142,7 @@ impl<
         MAX_DIGITS_C,
         CHAR_BMP_X,
         CHAR_BMP_Y,
+        WRAP_AT,
     >
 where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
@@ -162,11 +169,17 @@ where
                 }
             }
         }
-        let layout = Layout {
-            alignment: Alignment::align(AlignmentAxis::Center),
-            container: Some(self.frame),
-        };
-        let text = self.value.map(|d| (d + b'0') as char);
-        display.draw_text(layout, text, self.font, self.color);
+        for i in 0..MAX_DIGITS_C / WRAP_AT {
+            let value: [_; WRAP_AT] = from_fn(|offset| {
+                self.value
+                    .get(WRAP_AT * i + offset)
+                    .copied()
+                    .unwrap_or_default()
+            });
+            let text = value.map(|d| (d + b'0') as char);
+            let offset = Point::new(0, (i * (CHAR_BMP_Y + 1)) as i32);
+            let layout = Layout::fixed(self.position + offset);
+            display.draw_text(layout, text, self.font, self.color);
+        }
     }
 }
