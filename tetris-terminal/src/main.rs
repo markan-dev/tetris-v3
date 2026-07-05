@@ -49,24 +49,19 @@ use crate::config::backend::{
     key_events,
 };
 use crate::config::ui::{
-    ANIMATED_VALUE_CONFIG,
     BG_BITMAP,
-    BG_COLOR,
     BLOCK_COLORS,
     BLOCK_OUTLINE_BITMAPS,
     BLOCK_QUEUE_FRAME,
-    BOARD_POS,
+    BOARD_CONFIG,
     CUBE_GLYPH,
-    CUBE_S,
     DISPLAY_X,
     DISPLAY_Y,
     FILLED_BLOCK_BITMAPS,
     HOLD_BLOCK_FRAME,
-    LEVEL_INITIAL_VALUE,
-    LEVEL_POS,
-    LINES_ANIMATION_DURATION,
-    SCORE_INITIAL_VALUE,
-    SCORE_POS,
+    LEVEL_VALUE_CONFIG,
+    LINES_ANIMATION_CONFIG,
+    SCORE_VALUE_CONFIG,
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
@@ -110,56 +105,45 @@ fn main() {
     let mut game = GameImpl::new(config, state, components);
 
     let mut lines_animation_widget = LinesAnimationWidget::new(
-        BOARD_POS,
-        CUBE_S,
-        BG_COLOR,
-        LINES_ANIMATION_DURATION,
+        &LINES_ANIMATION_CONFIG,
+        &BOARD_CONFIG,
         &FILLED_BLOCK_BITMAPS,
     );
 
     let bg_widget = BackgroundWidget::new(&BG_BITMAP);
 
     let hold_block_widget = CenteredBlocksWidget::new(
-        HOLD_BLOCK_FRAME,
         |state| state.hold_block.map_or_else(ArrayVec::new, |b| avec![b]),
+        HOLD_BLOCK_FRAME,
         &FILLED_BLOCK_BITMAPS,
     );
 
-    let board_widget = BoardWidget::new(BOARD_POS, &BLOCK_COLORS, &CUBE_GLYPH);
+    let board_widget =
+        BoardWidget::new(BOARD_CONFIG.position, &BLOCK_COLORS, &CUBE_GLYPH);
 
     let ghost_widget = BlockWidget::new(
-        BOARD_POS,
         |state| state.block.position + Point::new(0, state.drop_distance),
-        CUBE_S,
+        &BOARD_CONFIG,
         &BLOCK_OUTLINE_BITMAPS,
     );
 
     let block_widget = BlockWidget::new(
-        BOARD_POS,
         |state| state.block.position,
-        CUBE_S,
+        &BOARD_CONFIG,
         &FILLED_BLOCK_BITMAPS,
     );
 
     let block_queue_widget = CenteredBlocksWidget::new(
-        BLOCK_QUEUE_FRAME,
         |state| state.block_queue.into(),
+        BLOCK_QUEUE_FRAME,
         &FILLED_BLOCK_BITMAPS,
     );
 
-    let mut score_value_widget = AnimatedValueWidget::new(
-        SCORE_INITIAL_VALUE,
-        |state| state.score,
-        SCORE_POS,
-        &ANIMATED_VALUE_CONFIG,
-    );
+    let mut score_value_widget =
+        AnimatedValueWidget::new(|state| state.score, &SCORE_VALUE_CONFIG);
 
-    let mut level_value_widget = AnimatedValueWidget::new(
-        LEVEL_INITIAL_VALUE,
-        |state| state.level,
-        LEVEL_POS,
-        &ANIMATED_VALUE_CONFIG,
-    );
+    let mut level_value_widget =
+        AnimatedValueWidget::new(|state| state.level, &LEVEL_VALUE_CONFIG);
 
     let status_widget = StatusWidget::new(status_modals);
 

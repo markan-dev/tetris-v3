@@ -11,24 +11,16 @@ use tetris_backend::core::ui::block_bitmaps::{
 use tetris_backend::core::ui::font::{Font3_5, Font5_7};
 use tetris_backend::core::ui::{BlockColors, Rgba};
 use tetris_backend::game::GameStatus;
-use tetris_backend::matrix_ui::widgets::stateful::AnimatedValueConfig;
+use tetris_backend::matrix_ui::widgets::stateful::{
+    AnimatedValueConfig,
+    LinesAnimationConfig,
+};
+use tetris_backend::matrix_ui::widgets::stateless::BoardConfig;
 
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
 
 pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
-
-pub const BOARD_POS: Point = Point::new(17, 0);
-
-pub const LINES_ANIMATION_DURATION: Duration = Duration::from_millis(300);
-
-pub const ANIMATED_VALUE_CONFIG: AnimatedValueConfig<Font3_5, 3, 5, 3> =
-    AnimatedValueConfig {
-        duration: Duration::from_millis(50),
-        font: &Font3_5,
-        color: Rgba::RED,
-    };
-
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: Rgba = Rgba::BLACK;
@@ -36,14 +28,35 @@ pub const BG_COLOR: Rgba = Rgba::BLACK;
 pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));
 
-pub const LEVEL_INITIAL_VALUE: [u8; 3] = [0, 0, 1];
-pub const LEVEL_POS: Point = Point::new(3, 24);
-
-pub const SCORE_INITIAL_VALUE: [u8; 9] = [0; 9];
-pub const SCORE_POS: Point = Point::new(50, 44);
-
 pub const BLOCK_QUEUE_FRAME: Rect =
     Rect::new(Point::new(48, 1), Size::new(15, 10));
+
+pub static BOARD_CONFIG: BoardConfig = BoardConfig {
+    position: Point::new(17, 0),
+    cube_size: CUBE_S,
+};
+
+pub static LINES_ANIMATION_CONFIG: LinesAnimationConfig =
+    LinesAnimationConfig {
+        duration: Duration::from_millis(300),
+        bg_color: BG_COLOR,
+    };
+
+pub static SCORE_VALUE_CONFIG: AnimatedValueConfig<Font3_5, 3, 5, 9, 3> =
+    AnimatedValueConfig {
+        position: Point::new(50, 44),
+        duration: Duration::from_millis(50),
+        font: &Font3_5,
+        color: Rgba::RED,
+    };
+
+pub static LEVEL_VALUE_CONFIG: AnimatedValueConfig<Font3_5, 3, 5, 3, 3> =
+    AnimatedValueConfig {
+        position: Point::new(3, 24),
+        duration: Duration::from_millis(50),
+        font: &Font3_5,
+        color: Rgba::RED,
+    };
 
 pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
     Rgba::CYAN,
@@ -143,7 +156,7 @@ pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     )
     .to_owned();
 
-const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+static INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
         Layout::align(AlignmentAxis::Center),
         ['T', 'E', 'T', 'R', 'I', 'S', ' ', 'V', '3'],
@@ -155,7 +168,7 @@ const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
-const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+static PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
         Layout::align(AlignmentAxis::Center),
         ['P', 'A', 'U', 'S', 'E', 'D'],
@@ -167,7 +180,7 @@ const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
-const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
+static ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
         Layout::align(AlignmentAxis::Center),
         ['G', 'A', 'M', 'E', ' ', 'O', 'V', 'E', 'R'],

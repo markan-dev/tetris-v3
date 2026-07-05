@@ -4,7 +4,7 @@ use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::block_bitmaps::BlockBitmaps;
 
 use crate::game::GameState;
-use crate::matrix_ui::widgets::stateless::StatelessWidget;
+use crate::matrix_ui::widgets::stateless::{BoardConfig, StatelessWidget};
 
 pub struct BlockWidget<
     'a,
@@ -15,11 +15,10 @@ pub struct BlockWidget<
     const MAX_POINTS_C: usize,
     const BMP_S: usize,
 > {
-    board_pos: Point,
     get_position: fn(
         &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> Point,
-    cube_size: usize,
+    board_cfg: &'a BoardConfig,
     bitmaps: &'a dyn BlockBitmaps<BMP_S>,
 }
 
@@ -44,7 +43,6 @@ impl<
 {
     #[must_use]
     pub const fn new(
-        board_pos: Point,
         get_position: fn(
             &GameState<
                 BOARD_X,
@@ -54,13 +52,12 @@ impl<
                 MAX_POINTS_C,
             >,
         ) -> Point,
-        cube_size: usize,
+        board_cfg: &'a BoardConfig,
         bitmaps: &'a dyn BlockBitmaps<BMP_S>,
     ) -> Self {
         Self {
-            board_pos,
             get_position,
-            cube_size,
+            board_cfg,
             bitmaps,
         }
     }
@@ -95,7 +92,8 @@ impl<
         state: &Self::GameState,
     ) {
         let block_pos = (self.get_position)(state);
-        let bitmap_pos = self.board_pos + block_pos.scaled(self.cube_size);
+        let bitmap_pos = self.board_cfg.position
+            + block_pos.scaled(self.board_cfg.cube_size);
         let (bitmap, offset) =
             self.bitmaps.get(state.block.id, state.block.rotation);
         let position = bitmap_pos + offset;

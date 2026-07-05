@@ -16,10 +16,12 @@ pub struct AnimatedValueConfig<
     F,
     const CHAR_BMP_X: usize,
     const CHAR_BMP_Y: usize,
+    const MAX_DIGITS_C: usize,
     const WRAP_AT: usize,
 > where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
+    pub position: Point,
     pub duration: Duration,
     pub font: &'a F,
     pub color: Rgba,
@@ -42,14 +44,19 @@ pub struct AnimatedValueWidget<
 > where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
-    value: [u8; MAX_DIGITS_C],
     get_value: fn(
         &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> u64,
-    position: Point,
+    value: [u8; MAX_DIGITS_C],
     timer: Timer,
-    font: &'a F,
-    color: Rgba,
+    cfg: &'a AnimatedValueConfig<
+        'a,
+        F,
+        CHAR_BMP_X,
+        CHAR_BMP_Y,
+        MAX_DIGITS_C,
+        WRAP_AT,
+    >,
 }
 
 impl<
@@ -87,7 +94,6 @@ where
 {
     #[must_use]
     pub const fn new(
-        value: [u8; MAX_DIGITS_C],
         get_value: fn(
             &GameState<
                 BOARD_X,
@@ -97,16 +103,20 @@ where
                 MAX_POINTS_C,
             >,
         ) -> u64,
-        position: Point,
-        cfg: &AnimatedValueConfig<'a, F, CHAR_BMP_X, CHAR_BMP_Y, WRAP_AT>,
+        cfg: &'a AnimatedValueConfig<
+            'a,
+            F,
+            CHAR_BMP_X,
+            CHAR_BMP_Y,
+            MAX_DIGITS_C,
+            WRAP_AT,
+        >,
     ) -> Self {
         Self {
-            value,
             get_value,
-            position,
+            value: [0; MAX_DIGITS_C],
             timer: Timer::new(cfg.duration),
-            font: cfg.font,
-            color: cfg.color,
+            cfg,
         }
     }
 }
@@ -188,8 +198,8 @@ where
             });
             let text = value.map(|d| (d + b'0') as char);
             let offset = Point::new(0, (i * (CHAR_BMP_Y + 1)) as i32);
-            let layout = Layout::fixed(self.position + offset);
-            display.draw_text(layout, text, self.font, self.color);
+            let layout = Layout::fixed(self.cfg.position + offset);
+            display.draw_text(layout, text, self.cfg.font, self.cfg.color);
         }
         false
     }

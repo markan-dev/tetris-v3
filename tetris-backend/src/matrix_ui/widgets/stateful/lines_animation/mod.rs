@@ -10,6 +10,12 @@ use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
 use crate::game::GameState;
 use crate::matrix_ui::Animation;
 use crate::matrix_ui::widgets::stateful::StatefulWidget;
+use crate::matrix_ui::widgets::stateless::BoardConfig;
+
+pub struct LinesAnimationConfig {
+    pub duration: Duration,
+    pub bg_color: Rgba,
+}
 
 pub struct LinesAnimationWidget<
     'a,
@@ -24,8 +30,7 @@ pub struct LinesAnimationWidget<
     const BMP_C: usize,
 > {
     lines: u64,
-    board_pos: Point,
-    cube_size: usize,
+    board_cfg: &'a BoardConfig,
     bg_color: Rgba,
     animation: Animation,
     cache: Option<(Block, i32)>,
@@ -59,18 +64,17 @@ impl<
 {
     #[must_use]
     pub fn new(
-        board_pos: Point,
-        cube_size: usize,
-        bg_color: Rgba,
-        duration: Duration,
+        cfg: &LinesAnimationConfig,
+        board_cfg: &'a BoardConfig,
         block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
+        let frame_count = BOARD_X * board_cfg.cube_size;
+        let animation = Animation::new(frame_count, cfg.duration);
         Self {
             lines: 0,
-            board_pos,
-            cube_size,
-            bg_color,
-            animation: Animation::new(BOARD_X * cube_size, duration),
+            board_cfg,
+            bg_color: cfg.bg_color,
+            animation,
             cache: None,
             block_bitmaps,
         }
@@ -79,8 +83,8 @@ impl<
     #[allow(clippy::missing_const_for_fn)]
     fn mask_block(&mut self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
         if let Some((block, drop_distance)) = self.cache.take() {
-            let bitmap_pos =
-                self.board_pos + block.position.scaled(self.cube_size);
+            let bitmap_pos = self.board_cfg.position
+                + block.position.scaled(self.board_cfg.cube_size);
             let (block_bmp, offset) =
                 self.block_bitmaps.get(block.id, block.rotation);
             let mut mask_bmp = block_bmp.to_owned();
@@ -88,7 +92,7 @@ impl<
             let position = bitmap_pos + offset;
             display.draw_bitmap(Layout::fixed(position), &mask_bmp);
             let ghost_offset =
-                Point::new(0, drop_distance * self.cube_size as i32);
+                Point::new(0, drop_distance * self.board_cfg.cube_size as i32);
             let ghost_pos = position + ghost_offset;
             display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
         }
@@ -135,9 +139,11 @@ impl<
         }
         if let Some(frame_index) = self.animation.frame_index(delta) {
             for line_y in &state.line_indices {
-                let offset = Point::new(0, (line_y * self.cube_size) as i32);
-                let layout = Layout::fixed(self.board_pos + offset);
-                let mask_size = Size::new(frame_index, self.cube_size);
+                let offset =
+                    Point::new(0, (line_y * self.board_cfg.cube_size) as i32);
+                let layout = Layout::fixed(self.board_cfg.position + offset);
+                let mask_size =
+                    Size::new(frame_index, self.board_cfg.cube_size);
                 display.draw_rect(layout, mask_size, self.bg_color);
             }
             return true;

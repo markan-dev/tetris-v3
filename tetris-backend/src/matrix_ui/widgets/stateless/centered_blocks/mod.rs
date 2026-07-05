@@ -48,7 +48,6 @@ impl<
 {
     #[must_use]
     pub const fn new(
-        frame: Rect,
         get_blocks: fn(
             &GameState<
                 BOARD_X,
@@ -58,6 +57,7 @@ impl<
                 MAX_POINTS_C,
             >,
         ) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
+        frame: Rect,
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
         Self {

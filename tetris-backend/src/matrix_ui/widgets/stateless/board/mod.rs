@@ -7,6 +7,11 @@ use tetris_core::ui::bitmap::{Bitmap, Glyph};
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
 
+pub struct BoardConfig {
+    pub position: Point,
+    pub cube_size: usize,
+}
+
 pub struct BoardWidget<
     'a,
     const BOARD_X: usize,
