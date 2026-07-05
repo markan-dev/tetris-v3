@@ -24,13 +24,14 @@ impl Animation {
     }
 
     pub fn frame_index(&mut self, delta: Duration) -> Option<usize> {
-        if let Some(index) = self.frame_index {
-            self.timer.update(delta);
-            let new_index = index + self.timer.tick_count() as usize;
-            if new_index >= self.frame_count {
+        if let Some(mut index) = self.frame_index {
+            if self.timer.timeout(delta) {
+                index += 1;
+            }
+            if index >= self.frame_count {
                 self.frame_index = None;
             } else {
-                self.frame_index = Some(new_index);
+                self.frame_index = Some(index);
             }
         }
         self.frame_index

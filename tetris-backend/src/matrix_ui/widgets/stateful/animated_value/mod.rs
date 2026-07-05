@@ -158,8 +158,7 @@ where
         state: &Self::GameState,
         delta: Duration,
     ) -> bool {
-        self.timer.update(delta);
-        if self.timer.tick_count() > 0 {
+        if self.timer.timeout(delta) {
             let value = (self.get_value)(state);
             let value_digits = digits::<MAX_DIGITS_C>(value);
             for (screen_digit, state_digit) in

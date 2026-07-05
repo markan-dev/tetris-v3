@@ -355,11 +355,10 @@ impl<
     }
 
     fn process(&mut self, delta: Duration) {
-        self.state.timer.update(delta);
-        for _ in 0..self.state.timer.tick_count() {
-            if self.state.status != GameStatus::Ended {
-                let _ = self.perform_soft_drop();
-            }
+        if self.state.timer.timeout(delta)
+            && self.state.status != GameStatus::Ended
+        {
+            let _ = self.perform_soft_drop();
         }
     }
 }

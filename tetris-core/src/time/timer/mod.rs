@@ -22,21 +22,20 @@ impl Timer {
         }
     }
 
-    #[allow(clippy::missing_const_for_fn)]
-    pub fn update(&mut self, delta: Duration) {
-        while self.elapsed_time >= self.duration {
-            self.elapsed_time -= self.duration;
-        }
-        self.elapsed_time += delta;
-    }
-
     pub const fn set_duration(&mut self, duration: Duration) {
         self.duration = Self::clamp_duration(duration);
     }
 
     #[must_use]
-    pub const fn tick_count(&self) -> u32 {
-        (self.elapsed_time.as_millis() / self.duration.as_millis()) as u32
+    #[allow(clippy::missing_const_for_fn)]
+    pub fn timeout(&mut self, delta: Duration) -> bool {
+        self.elapsed_time += delta;
+        let mut timeout = false;
+        while self.elapsed_time >= self.duration {
+            self.elapsed_time -= self.duration;
+            timeout = true;
+        }
+        timeout
     }
 
     pub const fn reset(&mut self) {
@@ -62,15 +61,14 @@ mod tests {
         assert_eq!(timer, expected);
     }
 
-    #[test_case(Duration::from_millis(0), 0; "delta_0")]
-    #[test_case(Duration::from_millis(1), 0; "delta_1")]
-    #[test_case(Duration::from_millis(2), 1; "delta_2")]
-    #[test_case(Duration::from_millis(5), 2; "delta_5")]
-    fn test_tick_count(delta: Duration, tick_count: u32) {
+    #[test_case(Duration::from_millis(0), false; "delta_0")]
+    #[test_case(Duration::from_millis(1), false; "delta_1")]
+    #[test_case(Duration::from_millis(2), true; "delta_2")]
+    #[test_case(Duration::from_millis(5), true; "delta_5")]
+    fn test_tick_count(delta: Duration, is_timeout: bool) {
         let mut timer = Timer::new(Duration::from_millis(2));
-        timer.update(delta);
 
-        assert_eq!(timer.tick_count(), tick_count);
+        assert_eq!(timer.timeout(delta), is_timeout);
     }
 
     #[test]
