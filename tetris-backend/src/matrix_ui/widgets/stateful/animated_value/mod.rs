@@ -11,7 +11,19 @@ use tetris_core::ui::font::Font;
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateful::StatefulWidget;
 
-pub struct Wrap<const AT: usize>;
+pub struct AnimatedValueConfig<
+    'a,
+    F,
+    const CHAR_BMP_X: usize,
+    const CHAR_BMP_Y: usize,
+    const WRAP_AT: usize,
+> where
+    F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
+{
+    pub duration: Duration,
+    pub font: &'a F,
+    pub color: Rgba,
+}
 
 pub struct AnimatedValueWidget<
     'a,
@@ -86,18 +98,15 @@ where
             >,
         ) -> u64,
         position: Point,
-        _wrap: Wrap<WRAP_AT>,
-        duration: Duration,
-        font: &'a F,
-        color: Rgba,
+        cfg: &AnimatedValueConfig<'a, F, CHAR_BMP_X, CHAR_BMP_Y, WRAP_AT>,
     ) -> Self {
         Self {
             value,
             get_value,
             position,
-            timer: Timer::new(duration),
-            font,
-            color,
+            timer: Timer::new(cfg.duration),
+            font: cfg.font,
+            color: cfg.color,
         }
     }
 }

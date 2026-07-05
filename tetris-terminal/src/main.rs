@@ -6,14 +6,12 @@ mod time;
 use tetris_backend::core::arrayvec::ArrayVec;
 use tetris_backend::core::avec;
 use tetris_backend::core::math::Size;
-use tetris_backend::core::ui::font::Font3_5;
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
 use tetris_backend::matrix_ui::widgets::stateful::{
     AnimatedValueWidget,
     LinesAnimationWidget,
-    Wrap,
 };
 use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
@@ -52,6 +50,7 @@ use crate::config::backend::{
     key_events,
 };
 use crate::config::ui::{
+    ANIMATED_VALUE_CONFIG,
     BG_BITMAP,
     BG_COLOR,
     BLOCK_COLORS,
@@ -69,9 +68,6 @@ use crate::config::ui::{
     LINES_ANIMATION_DURATION,
     SCORE_INITIAL_VALUE,
     SCORE_POS,
-    VALUE_COLOR,
-    VALUE_TRANSITION_DURATION,
-    VALUE_WRAP,
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
@@ -126,11 +122,7 @@ fn main() {
 
     let hold_block_widget = BlockQueueWidget::new(
         HOLD_BLOCK_FRAME,
-        |state| {
-            state
-                .hold_block
-                .map_or_else(ArrayVec::new, |block| avec![block])
-        },
+        |state| state.hold_block.map_or_else(ArrayVec::new, |b| avec![b]),
         &FILLED_BLOCK_BITMAPS,
     );
 
@@ -152,20 +144,14 @@ fn main() {
         SCORE_INITIAL_VALUE,
         |state| state.score,
         SCORE_POS,
-        Wrap::<VALUE_WRAP>,
-        VALUE_TRANSITION_DURATION,
-        &Font3_5,
-        VALUE_COLOR,
+        &ANIMATED_VALUE_CONFIG,
     );
 
     let mut level_value_widget = AnimatedValueWidget::new(
         LEVEL_INITIAL_VALUE,
         |state| state.level,
         LEVEL_POS,
-        Wrap::<VALUE_WRAP>,
-        VALUE_TRANSITION_DURATION,
-        &Font3_5,
-        VALUE_COLOR,
+        &ANIMATED_VALUE_CONFIG,
     );
 
     let status_widget = StatusWidget::new(status_modals);

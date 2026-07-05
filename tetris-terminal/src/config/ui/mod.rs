@@ -11,6 +11,7 @@ use tetris_backend::core::ui::block_bitmaps::{
 use tetris_backend::core::ui::font::{Font3_5, Font5_7};
 use tetris_backend::core::ui::{BlockColors, Rgba};
 use tetris_backend::game::GameStatus;
+use tetris_backend::matrix_ui::widgets::stateful::AnimatedValueConfig;
 
 use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
 
@@ -21,9 +22,12 @@ pub const BOARD_POS: Point = Point::new(17, 0);
 
 pub const LINES_ANIMATION_DURATION: Duration = Duration::from_millis(300);
 
-pub const VALUE_TRANSITION_DURATION: Duration = Duration::from_millis(50);
-pub const VALUE_COLOR: Rgba = Rgba::RED;
-pub const VALUE_WRAP: usize = 3;
+pub const ANIMATED_VALUE_CONFIG: AnimatedValueConfig<Font3_5, 3, 5, 3> =
+    AnimatedValueConfig {
+        duration: Duration::from_millis(50),
+        font: &Font3_5,
+        color: Rgba::RED,
+    };
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
