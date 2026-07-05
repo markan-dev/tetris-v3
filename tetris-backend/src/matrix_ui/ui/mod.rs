@@ -84,12 +84,8 @@ impl<
                 let position = Point::new(x as i32, y as i32);
                 let color = buf[position];
                 if color != self.buf[position] {
-                    if self.blocking_animation {
-                        self.display.draw(position, color);
-                    } else {
-                        self.display.draw(position, color);
-                        self.buf[position] = color;
-                    }
+                    self.display.draw(position, color);
+                    self.buf[position] = color;
                     changed = true;
                 }
             }
