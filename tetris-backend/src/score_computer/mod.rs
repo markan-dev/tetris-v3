@@ -39,15 +39,14 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
     }
 
     const fn combo_count(&mut self, lines: Option<usize>) -> u64 {
-        if let Some(lines) = lines {
-            if lines > 0 {
-                self.line_combo += 1;
-                if self.line_combo > 1 {
-                    return self.line_combo;
-                }
-            } else {
-                self.line_combo = 0;
+        let Some(lines) = lines else { return 0 };
+        if lines > 0 {
+            self.line_combo += 1;
+            if self.line_combo > 1 {
+                return self.line_combo;
             }
+        } else {
+            self.line_combo = 0;
         }
         0
     }

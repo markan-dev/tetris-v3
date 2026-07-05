@@ -104,13 +104,12 @@ impl<
     {
         loop {
             let blocking_animation = self.ui.blocking_animation();
-            if let Some(event) = self.event_emitter.read() {
-                let status = self.game.state().status;
-                if let ControlFlow::Break(state) =
+            let status = self.game.state().status;
+            if let Some(event) = self.event_emitter.read()
+                && let ControlFlow::Break(state) =
                     self.handle_event(status, event)
-                {
-                    break state;
-                }
+            {
+                break state;
             }
             let delta_time = self.time.elapsed_time();
             if self.game.state().status == GameStatus::Active

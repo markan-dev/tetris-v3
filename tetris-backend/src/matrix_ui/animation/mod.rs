@@ -10,7 +10,7 @@ pub struct Animation {
 
 impl Animation {
     #[must_use]
-    pub fn new(frame_count: usize, duration: Duration) -> Self {
+    pub const fn new(frame_count: usize, duration: Duration) -> Self {
         Self {
             frame_count,
             frame_index: None,

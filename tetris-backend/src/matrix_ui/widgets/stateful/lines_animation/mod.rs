@@ -63,7 +63,7 @@ impl<
     >
 {
     #[must_use]
-    pub fn new(
+    pub const fn new(
         cfg: &LinesAnimationConfig,
         board_cfg: &'a BoardConfig,
         block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
@@ -80,22 +80,22 @@ impl<
         }
     }
 
-    #[allow(clippy::missing_const_for_fn)]
-    fn mask_block(&mut self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        if let Some((block, drop_distance)) = self.cache.take() {
-            let bitmap_pos = self.board_cfg.position
-                + block.position.scaled(self.board_cfg.cube_size);
-            let (block_bmp, offset) =
-                self.block_bitmaps.get(block.id, block.rotation);
-            let mut mask_bmp = block_bmp.to_owned();
-            mask_bmp.fill(FillType::Foreground, self.bg_color);
-            let position = bitmap_pos + offset;
-            display.draw_bitmap(Layout::fixed(position), &mask_bmp);
-            let ghost_offset =
-                Point::new(0, drop_distance * self.board_cfg.cube_size as i32);
-            let ghost_pos = position + ghost_offset;
-            display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
-        }
+    const fn mask_block(&mut self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
+        let Some((block, drop_distance)) = self.cache.take() else {
+            return;
+        };
+        let bitmap_pos = self.board_cfg.position
+            + block.position.scaled(self.board_cfg.cube_size);
+        let (block_bmp, offset) =
+            self.block_bitmaps.get(block.id, block.rotation);
+        let mut mask_bmp = block_bmp.to_owned();
+        mask_bmp.fill(FillType::Foreground, self.bg_color);
+        let position = bitmap_pos + offset;
+        display.draw_bitmap(Layout::fixed(position), &mask_bmp);
+        let ghost_offset =
+            Point::new(0, drop_distance * self.board_cfg.cube_size as i32);
+        let ghost_pos = position + ghost_offset;
+        display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
     }
 }
 
