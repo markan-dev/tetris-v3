@@ -372,7 +372,7 @@ mod tests {
     use tetris_core::block::{BlockPoints, BlockShape};
     use tetris_core::board;
     use tetris_core::computers::score_computer::Points;
-    use tetris_core::time::TickTimer;
+    use tetris_core::time::Timer;
 
     use super::*;
     use crate::game::GameConfig;
@@ -445,7 +445,7 @@ mod tests {
                 level: 1,
                 lines: 0,
                 can_hold: true,
-                timer: TickTimer::new(Duration::from_millis(1)),
+                timer: Timer::new(Duration::from_millis(1)),
                 line_indices: ArrayVec::new(),
                 points: ArrayVec::new(),
             };

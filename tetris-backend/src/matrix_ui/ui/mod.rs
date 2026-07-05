@@ -133,16 +133,10 @@ impl<
                     widget.render(&mut buf, state);
                 }
                 Widget::Stateful(widget) => {
-                    if widget.render(&mut buf, state, delta) {
-                        self.blocking_animation = true;
-                    }
+                    widget.render(&mut buf, state, delta);
                 }
             }
         }
         self.display(&buf);
-    }
-
-    fn blocking_animation(&self) -> bool {
-        self.blocking_animation
     }
 }

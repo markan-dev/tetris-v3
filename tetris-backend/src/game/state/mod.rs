@@ -4,7 +4,7 @@ use core::time::Duration;
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{Block, BlockId};
 use tetris_core::computers::score_computer::Points;
-use tetris_core::time::TickTimer;
+use tetris_core::time::Timer;
 
 use crate::game::{
     GameComponents,
@@ -32,7 +32,7 @@ pub struct GameState<
     pub level: u64,
     pub lines: u64,
     pub can_hold: bool,
-    pub timer: TickTimer,
+    pub timer: Timer,
     pub line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     pub points: ArrayVec<Points, MAX_POINTS_C>,
 }
@@ -58,7 +58,7 @@ impl<
             level: 0,
             lines: 0,
             can_hold: true,
-            timer: TickTimer::new(Duration::ZERO),
+            timer: Timer::new(Duration::ZERO),
             line_indices: ArrayVec::new(),
             points: ArrayVec::new(),
         }
@@ -108,7 +108,7 @@ impl<
             block_queue,
             lines: 0,
             can_hold: true,
-            timer: TickTimer::new(tick_duration),
+            timer: Timer::new(tick_duration),
             line_indices: ArrayVec::new(),
             points: ArrayVec::new(),
         }

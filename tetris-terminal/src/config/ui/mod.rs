@@ -29,6 +29,7 @@ pub const BLOCK_QUEUE_FRAME: Rect =
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
+pub const BG_COLOR: Rgba = Rgba::BLACK;
 
 pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
     Rgba::CYAN,
@@ -53,7 +54,7 @@ pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
     BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS);
 
 pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .fill(FillType::Cover, Rgba::BLACK)
+    .fill(FillType::Cover, BG_COLOR)
     .draw_rect(
         Location::At(Point::new(0, 0)),
         Size::new(1, 64),

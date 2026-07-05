@@ -1,35 +1,37 @@
 use core::time::Duration;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TickTimer {
+pub struct Timer {
     duration: Duration,
     elapsed_time: Duration,
 }
 
-impl TickTimer {
+impl Timer {
     #[must_use]
     pub const fn new(duration: Duration) -> Self {
         Self {
-            duration: match duration {
-                Duration::ZERO => Duration::from_millis(1),
-                duration => duration,
-            },
+            duration: Self::clamp_duration(duration),
             elapsed_time: Duration::ZERO,
         }
     }
 
-    pub const fn update(&mut self, delta: Duration) {
-        while self.elapsed_time.as_millis() >= self.duration.as_millis() {
+    const fn clamp_duration(duration: Duration) -> Duration {
+        match duration {
+            Duration::ZERO => Duration::from_millis(1),
+            duration => duration,
+        }
+    }
+
+    #[allow(clippy::missing_const_for_fn)]
+    pub fn update(&mut self, delta: Duration) {
+        while self.elapsed_time >= self.duration {
             self.elapsed_time -= self.duration;
         }
         self.elapsed_time += delta;
     }
 
     pub const fn set_duration(&mut self, duration: Duration) {
-        self.duration = match duration {
-            Duration::ZERO => Duration::from_millis(1),
-            duration => duration,
-        };
+        self.duration = Self::clamp_duration(duration);
     }
 
     #[must_use]
@@ -51,8 +53,8 @@ mod tests {
 
     #[test]
     fn test_new() {
-        let timer = TickTimer::new(Duration::from_millis(1));
-        let expected = TickTimer {
+        let timer = Timer::new(Duration::from_millis(1));
+        let expected = Timer {
             duration: Duration::from_millis(1),
             elapsed_time: Duration::ZERO,
         };
@@ -65,7 +67,7 @@ mod tests {
     #[test_case(Duration::from_millis(2), 1; "delta_2")]
     #[test_case(Duration::from_millis(5), 2; "delta_5")]
     fn test_tick_count(delta: Duration, tick_count: u32) {
-        let mut timer = TickTimer::new(Duration::from_millis(2));
+        let mut timer = Timer::new(Duration::from_millis(2));
         timer.update(delta);
 
         assert_eq!(timer.tick_count(), tick_count);
@@ -73,7 +75,7 @@ mod tests {
 
     #[test]
     fn test_reset() {
-        let mut timer = TickTimer {
+        let mut timer = Timer {
             duration: Duration::ZERO,
             elapsed_time: Duration::from_millis(100),
         };

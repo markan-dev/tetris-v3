@@ -1,8 +1,8 @@
-mod tick_timer;
+mod timer;
 
 use core::time::Duration;
 
-pub use tick_timer::*;
+pub use timer::*;
 
 pub trait Time {
     #[must_use]

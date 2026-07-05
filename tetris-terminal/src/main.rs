@@ -106,14 +106,14 @@ fn main() {
 
     let board_widget = BoardWidget::new(BOARD_POS, &BLOCK_COLORS, &CUBE_GLYPH);
 
-    let block_widget =
-        BlockWidget::new(BOARD_POS, CUBE_S, &FILLED_BLOCK_BITMAPS);
+    let block_queue_widget =
+        BlockQueueWidget::new(BLOCK_QUEUE_FRAME, &FILLED_BLOCK_BITMAPS);
 
     let ghost_widget =
         GhostWidget::new(BOARD_POS, CUBE_S, &BLOCK_OUTLINE_BITMAPS);
 
-    let block_queue_widget =
-        BlockQueueWidget::new(BLOCK_QUEUE_FRAME, &FILLED_BLOCK_BITMAPS);
+    let block_widget =
+        BlockWidget::new(BOARD_POS, CUBE_S, &FILLED_BLOCK_BITMAPS);
 
     let status_widget = StatusWidget::new(status_modals);
 
@@ -121,9 +121,9 @@ fn main() {
         Widget::Stateless(&bg_widget),
         Widget::Stateless(&hold_block_widget),
         Widget::Stateless(&board_widget),
+        Widget::Stateless(&block_queue_widget),
         Widget::Stateless(&ghost_widget),
         Widget::Stateless(&block_widget),
-        Widget::Stateless(&block_queue_widget),
         Widget::Stateless(&status_widget),
     ];
 

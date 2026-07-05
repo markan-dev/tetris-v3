@@ -10,5 +10,5 @@ pub trait StatefulWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         state: &Self::GameState,
         delta: Duration,
-    ) -> bool;
+    );
 }

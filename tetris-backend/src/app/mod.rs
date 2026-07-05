@@ -105,9 +105,8 @@ impl<
         loop {
             if let Some(event) = self.event_emitter.read() {
                 let status = self.game.state().status;
-                let blocking_animation = self.ui.blocking_animation();
                 if let ControlFlow::Break(state) =
-                    self.handle_event(status, blocking_animation, event)
+                    self.handle_event(status, event)
                 {
                     break state;
                 }
@@ -123,7 +122,6 @@ impl<
     fn handle_event(
         &mut self,
         status: GameStatus,
-        blocking_animation: bool,
         action: InputEvent,
     ) -> ControlFlow<
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
@@ -135,8 +133,7 @@ impl<
             (InputEvent::Play, GameStatus::Initialized) => self.game.play(),
             (InputEvent::Pause, GameStatus::Active) => self.game.pause(),
             (InputEvent::Pause, GameStatus::Paused) => self.game.resume(),
-            (action, GameStatus::Active) if !blocking_animation => match action
-            {
+            (action, GameStatus::Active) => match action {
                 InputEvent::Move(by) => self.game.move_x(by),
                 InputEvent::Rotate(by) => self.game.rotate(by),
                 InputEvent::HardDrop(lock) => self.game.hard_drop(lock),
