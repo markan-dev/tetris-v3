@@ -47,8 +47,9 @@ pub struct AnimatedValueWidget<
     get_value: fn(
         &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> u64,
-    value: Option<[u8; MAX_DIGITS_C]>,
+    value_digits: [u8; MAX_DIGITS_C],
     timer: Timer,
+    first_render: bool,
     cfg: &'a AnimatedValueConfig<
         'a,
         F,
@@ -114,18 +115,18 @@ where
     ) -> Self {
         Self {
             get_value,
-            value: None,
+            value_digits: [0; _],
+            first_render: true,
             timer: Timer::new(cfg.duration),
             cfg,
         }
     }
 
     fn render_value(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        let Some(value) = self.value else { return };
         for i in 0..MAX_DIGITS_C / WRAP_AT {
             let value: [_; WRAP_AT] = from_fn(|offset| {
                 let digit_i = WRAP_AT * i + offset;
-                value.get(digit_i).copied().unwrap_or_default()
+                self.value_digits.get(digit_i).copied().unwrap_or_default()
             });
             let text = value.map(|d| (d + b'0') as char);
             let offset = Point::new(0, (i * (CHAR_BMP_Y + 1)) as i32);
@@ -191,12 +192,16 @@ where
         state: &Self::GameState,
         delta: Duration,
     ) -> bool {
+        if self.first_render {
+            let value = (self.get_value)(state);
+            self.value_digits = digits::<MAX_DIGITS_C>(value);
+            self.first_render = false;
+        }
         if self.timer.timeout(delta) {
             let value = (self.get_value)(state);
             let value_digits = digits::<MAX_DIGITS_C>(value);
-            let screen_digits = self.value.get_or_insert(value_digits);
             for (screen_digit, state_digit) in
-                screen_digits.iter_mut().zip(value_digits)
+                self.value_digits.iter_mut().zip(value_digits)
             {
                 if *screen_digit != state_digit {
                     *screen_digit = (*screen_digit + 1) % 10;
