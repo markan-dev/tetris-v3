@@ -18,16 +18,8 @@ pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
 
 pub const BOARD_POS: Point = Point::new(17, 0);
-pub const HOLD_BLOCK_FRAME: Rect =
-    Rect::new(Point::new(1, 1), Size::new(15, 10));
-pub const BLOCK_QUEUE_FRAME: Rect =
-    Rect::new(Point::new(48, 1), Size::new(15, 10));
 
-pub const SCORE_INITIAL_VALUE: [u8; 9] = [0; 9];
-pub const SCORE_POS: Point = Point::new(50, 44);
-
-pub const LEVEL_INITIAL_VALUE: [u8; 3] = [0, 0, 1];
-pub const LEVEL_POS: Point = Point::new(3, 24);
+pub const LINES_ANIMATION_DURATION: Duration = Duration::from_millis(300);
 
 pub const VALUE_TRANSITION_DURATION: Duration = Duration::from_millis(70);
 pub const VALUE_COLOR: Rgba = Rgba::RED;
@@ -36,6 +28,18 @@ pub const VALUE_WRAP: usize = 3;
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: Rgba = Rgba::BLACK;
+
+pub const HOLD_BLOCK_FRAME: Rect =
+    Rect::new(Point::new(1, 1), Size::new(15, 10));
+
+pub const LEVEL_INITIAL_VALUE: [u8; 3] = [0, 0, 1];
+pub const LEVEL_POS: Point = Point::new(3, 24);
+
+pub const SCORE_INITIAL_VALUE: [u8; 9] = [0; 9];
+pub const SCORE_POS: Point = Point::new(50, 44);
+
+pub const BLOCK_QUEUE_FRAME: Rect =
+    Rect::new(Point::new(48, 1), Size::new(15, 10));
 
 pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
     Rgba::CYAN,

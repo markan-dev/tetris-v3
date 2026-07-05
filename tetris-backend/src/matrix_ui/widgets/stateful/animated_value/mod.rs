@@ -157,7 +157,7 @@ where
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         state: &Self::GameState,
         delta: Duration,
-    ) {
+    ) -> bool {
         self.timer.update(delta);
         if self.timer.tick_count() > 0 {
             let value = (self.get_value)(state);
@@ -183,5 +183,6 @@ where
             let layout = Layout::fixed(self.position + offset);
             display.draw_text(layout, text, self.font, self.color);
         }
+        false
     }
 }

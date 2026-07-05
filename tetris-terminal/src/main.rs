@@ -10,7 +10,11 @@ use tetris_backend::core::ui::font::Font3_5;
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
-use tetris_backend::matrix_ui::widgets::stateful::{AnimatedValueWidget, Wrap};
+use tetris_backend::matrix_ui::widgets::stateful::{
+    AnimatedValueWidget,
+    LinesAnimationWidget,
+    Wrap,
+};
 use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
     BlockQueueWidget,
@@ -49,6 +53,7 @@ use crate::config::backend::{
 };
 use crate::config::ui::{
     BG_BITMAP,
+    BG_COLOR,
     BLOCK_COLORS,
     BLOCK_OUTLINE_BITMAPS,
     BLOCK_QUEUE_FRAME,
@@ -61,6 +66,7 @@ use crate::config::ui::{
     HOLD_BLOCK_FRAME,
     LEVEL_INITIAL_VALUE,
     LEVEL_POS,
+    LINES_ANIMATION_DURATION,
     SCORE_INITIAL_VALUE,
     SCORE_POS,
     VALUE_COLOR,
@@ -107,6 +113,13 @@ fn main() {
         MAX_POINTS_C,
     > = GameState::new(&mut components, &config, INITIAL_LEVEL);
     let mut game = GameImpl::new(config, state, components);
+
+    let mut lines_animation_widget = LinesAnimationWidget::new(
+        BOARD_POS,
+        CUBE_S,
+        BG_COLOR,
+        LINES_ANIMATION_DURATION,
+    );
 
     let bg_widget = BackgroundWidget::new(&BG_BITMAP);
 
@@ -157,6 +170,7 @@ fn main() {
     let status_widget = StatusWidget::new(status_modals);
 
     let widgets = [
+        Widget::Stateful(&mut lines_animation_widget),
         Widget::Stateless(&bg_widget),
         Widget::Stateful(&mut level_value_widget),
         Widget::Stateless(&hold_block_widget),

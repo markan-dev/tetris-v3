@@ -19,4 +19,8 @@ impl<
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
     fn render(&mut self, _state: &Self::GameState, _delta: Duration) {}
+
+    fn blocking_animation(&self) -> bool {
+        false
+    }
 }
