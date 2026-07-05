@@ -1,4 +1,5 @@
-use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::layout::{AlignmentAxis, Layout};
 
 use crate::game::{GameState, GameStatus};
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
@@ -74,6 +75,6 @@ impl<
         state: &Self::GameState,
     ) {
         let status_bmp = (self.modals)(state.status);
-        display.draw_bitmap(Location::Align(Alignment::Center), status_bmp);
+        display.draw_bitmap(Layout::align(AlignmentAxis::Center), status_bmp);
     }
 }

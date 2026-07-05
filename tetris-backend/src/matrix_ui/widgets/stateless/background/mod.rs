@@ -1,5 +1,6 @@
 use tetris_core::math::Point;
-use tetris_core::ui::bitmap::{Bitmap, Location};
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::layout::Layout;
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
@@ -72,6 +73,6 @@ impl<
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         _state: &Self::GameState,
     ) {
-        display.draw_bitmap(Location::At(Point::ZERO), self.bg);
+        display.draw_bitmap(Layout::at(Point::ZERO), self.bg);
     }
 }

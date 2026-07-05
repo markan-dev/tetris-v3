@@ -9,7 +9,7 @@ use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
 use tetris_backend::core::math::{Point, Size};
 use tetris_backend::core::ui::Rgba;
-use tetris_backend::core::ui::bitmap::Alignment;
+use tetris_backend::core::ui::bitmap::layout::AlignmentAxis;
 use tetris_backend::matrix_ui::MatrixDisplay;
 use thiserror::Error;
 
@@ -51,10 +51,16 @@ impl TerminalMatrixDisplayImpl {
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
         let content_x = size.width * Self::PIXEL.chars().count();
-        let centered_x =
-            Alignment::Center.position(terminal_x as usize, content_x, false);
-        let centered_y =
-            Alignment::Center.position(terminal_y as usize, size.height, true);
+        let centered_x = AlignmentAxis::Center.position(
+            terminal_x as usize,
+            content_x,
+            false,
+        );
+        let centered_y = AlignmentAxis::Center.position(
+            terminal_y as usize,
+            size.height,
+            true,
+        );
         Point::new(centered_x, centered_y).max(Point::ZERO)
     }
 }

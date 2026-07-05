@@ -1,13 +1,9 @@
+use core::time::Duration;
+
 use tetris_backend::core::glyph;
 use tetris_backend::core::math::{Point, Rect, Size};
-use tetris_backend::core::ui::bitmap::{
-    Alignment,
-    Bitmap,
-    Border,
-    FillType,
-    Glyph,
-    Location,
-};
+use tetris_backend::core::ui::bitmap::layout::{AlignmentAxis, Layout};
+use tetris_backend::core::ui::bitmap::{Bitmap, Border, FillType, Glyph};
 use tetris_backend::core::ui::block_bitmaps::{
     BlockOutlineBitmaps,
     FilledBlockBitmaps,
@@ -26,6 +22,14 @@ pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));
 pub const BLOCK_QUEUE_FRAME: Rect =
     Rect::new(Point::new(48, 1), Size::new(15, 10));
+
+pub const MAX_SCORE_LENGTH: usize = 9;
+pub const SCORE_FRAME: Rect = Rect::new(Point::new(50, 44), Size::new(11, 17));
+
+pub const LEVEL_FRAME: Rect = Rect::new(Point::new(3, 24), Size::new(11, 5));
+
+pub const VALUE_TRANSITION_DURATION: Duration = Duration::from_millis(70);
+pub const VALUE_COLOR: Rgba = Rgba::RED;
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
@@ -55,74 +59,34 @@ pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
 
 pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .fill(FillType::Cover, BG_COLOR)
+    .draw_rect(Layout::at(Point::new(0, 0)), Size::new(1, 64), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(16, 0)), Size::new(1, 64), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(47, 0)), Size::new(1, 64), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(63, 0)), Size::new(1, 64), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(0, 63)), Size::new(64, 1), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(1, 0)), Size::new(15, 1), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(1, 11)), Size::new(15, 1), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(1, 21)), Size::new(15, 1), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(1, 31)), Size::new(15, 1), Rgba::WHITE)
+    .draw_rect(Layout::at(Point::new(48, 0)), Size::new(15, 1), Rgba::WHITE)
     .draw_rect(
-        Location::At(Point::new(0, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(16, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(47, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(63, 0)),
-        Size::new(1, 64),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(0, 63)),
-        Size::new(64, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 0)),
+        Layout::at(Point::new(48, 31)),
         Size::new(15, 1),
         Rgba::WHITE,
     )
     .draw_rect(
-        Location::At(Point::new(1, 11)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 21)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(1, 31)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(48, 0)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(48, 31)),
-        Size::new(15, 1),
-        Rgba::WHITE,
-    )
-    .draw_rect(
-        Location::At(Point::new(48, 41)),
+        Layout::at(Point::new(48, 41)),
         Size::new(15, 1),
         Rgba::WHITE,
     )
     .draw_text(
-        Location::At(Point::new(50, 34)),
+        Layout::at(Point::new(50, 34)),
         ['S', 'C', 'O'],
         &Font3_5,
         Rgba::RED,
     )
     .draw_text(
-        Location::At(Point::new(3, 14)),
+        Layout::at(Point::new(3, 14)),
         ['L', 'V', 'L'],
         &Font3_5,
         Rgba::RED,
@@ -131,7 +95,7 @@ pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 
 const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
-        Location::Align(Alignment::Center),
+        Layout::align(AlignmentAxis::Center),
         ['T', 'E', 'T', 'R', 'I', 'S', ' ', 'V', '3'],
         &Font5_7,
         Rgba::RED,
@@ -143,7 +107,7 @@ const INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 
 const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
-        Location::Align(Alignment::Center),
+        Layout::align(AlignmentAxis::Center),
         ['P', 'A', 'U', 'S', 'E', 'D'],
         &Font5_7,
         Rgba::RED,
@@ -155,7 +119,7 @@ const PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 
 const ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
-        Location::Align(Alignment::Center),
+        Layout::align(AlignmentAxis::Center),
         ['G', 'A', 'M', 'E', ' ', 'O', 'V', 'E', 'R'],
         &Font5_7,
         Rgba::RED,

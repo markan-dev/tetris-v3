@@ -1,5 +1,8 @@
-use tetris_core::math::Rect;
-use tetris_core::ui::bitmap::{Alignment, Bitmap, Location};
+use tetris_core::arrayvec::ArrayVec;
+use tetris_core::block::BlockId;
+use tetris_core::math::{Point, Rect, Translate};
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::layout::{Alignment, AlignmentAxis, Layout};
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 
 use crate::game::GameState;
@@ -16,6 +19,9 @@ pub struct BlockQueueWidget<
     const BMP_C: usize,
 > {
     frame: Rect,
+    get_blocks: fn(
+        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    ) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
 }
 
@@ -43,9 +49,22 @@ impl<
     #[must_use]
     pub const fn new(
         frame: Rect,
+        get_blocks: fn(
+            &GameState<
+                BOARD_X,
+                BOARD_Y,
+                BLOCK_CUBE_C,
+                BLOCK_QUEUE_L,
+                MAX_POINTS_C,
+            >,
+        ) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
-        Self { frame, bitmaps }
+        Self {
+            frame,
+            get_blocks,
+            bitmaps,
+        }
     }
 }
 
@@ -79,14 +98,14 @@ impl<
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         state: &Self::GameState,
     ) {
-        let mut position = self.frame.origin;
-        for id in state.block_queue {
-            let (block_bmp, _) = self.bitmaps.get(id, 0);
-            let centered = Location::Align(Alignment::Center);
-            let block_pos = position
-                + centered.position(self.frame.size, block_bmp.content().size);
-            display.draw_bitmap(Location::At(block_pos), block_bmp);
-            position.y += self.frame.size.height as i32;
+        for (i, id) in (self.get_blocks)(state).iter().enumerate() {
+            let (block_bmp, _) = self.bitmaps.get(*id, 0);
+            let offset = Point::new(0, (i * self.frame.size.height) as i32);
+            let layout = Layout {
+                alignment: Alignment::align(AlignmentAxis::Center),
+                container: Some(self.frame.translated(offset)),
+            };
+            display.draw_bitmap(layout, block_bmp);
         }
     }
 }

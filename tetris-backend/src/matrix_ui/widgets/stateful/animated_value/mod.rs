@@ -1,0 +1,172 @@
+use core::time::Duration;
+
+use tetris_core::math::Rect;
+use tetris_core::time::Timer;
+use tetris_core::ui::Rgba;
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::layout::{Alignment, AlignmentAxis, Layout};
+use tetris_core::ui::font::Font;
+
+use crate::game::GameState;
+use crate::matrix_ui::widgets::stateful::StatefulWidget;
+
+pub struct AnimatedValueWidget<
+    'a,
+    F,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+    const MAX_DIGITS_C: usize,
+    const CHAR_BMP_X: usize,
+    const CHAR_BMP_Y: usize,
+> where
+    F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
+{
+    value: [u8; MAX_DIGITS_C],
+    get_value: fn(
+        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
+    ) -> u64,
+    frame: Rect,
+    timer: Timer,
+    font: &'a F,
+    color: Rgba,
+}
+
+impl<
+    'a,
+    F,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+    const MAX_DIGITS_C: usize,
+    const CHAR_BMP_X: usize,
+    const CHAR_BMP_Y: usize,
+>
+    AnimatedValueWidget<
+        'a,
+        F,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
+        MAX_POINTS_C,
+        DISPLAY_X,
+        DISPLAY_Y,
+        MAX_DIGITS_C,
+        CHAR_BMP_X,
+        CHAR_BMP_Y,
+    >
+where
+    F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
+{
+    #[must_use]
+    pub const fn new(
+        value: [u8; MAX_DIGITS_C],
+        get_value: fn(
+            &GameState<
+                BOARD_X,
+                BOARD_Y,
+                BLOCK_CUBE_C,
+                BLOCK_QUEUE_L,
+                MAX_POINTS_C,
+            >,
+        ) -> u64,
+        frame: Rect,
+        duration: Duration,
+        font: &'a F,
+        color: Rgba,
+    ) -> Self {
+        Self {
+            value,
+            get_value,
+            frame,
+            timer: Timer::new(duration),
+            font,
+            color,
+        }
+    }
+}
+
+fn digits<const N: usize>(mut number: u64) -> [u8; N] {
+    if number >= 10_u64.pow(N as u32) {
+        return [9; _];
+    }
+    let mut digits = [0; _];
+    for i in 0..N {
+        digits[N - 1 - i] = (number % 10) as u8;
+        number /= 10;
+        if number == 0 {
+            break;
+        }
+    }
+    digits
+}
+
+impl<
+    F,
+    const BOARD_X: usize,
+    const BOARD_Y: usize,
+    const BLOCK_CUBE_C: usize,
+    const BLOCK_QUEUE_L: usize,
+    const MAX_POINTS_C: usize,
+    const DISPLAY_X: usize,
+    const DISPLAY_Y: usize,
+    const MAX_DIGITS_C: usize,
+    const CHAR_BMP_X: usize,
+    const CHAR_BMP_Y: usize,
+> StatefulWidget<DISPLAY_X, DISPLAY_Y>
+    for AnimatedValueWidget<
+        '_,
+        F,
+        BOARD_X,
+        BOARD_Y,
+        BLOCK_CUBE_C,
+        BLOCK_QUEUE_L,
+        MAX_POINTS_C,
+        DISPLAY_X,
+        DISPLAY_Y,
+        MAX_DIGITS_C,
+        CHAR_BMP_X,
+        CHAR_BMP_Y,
+    >
+where
+    F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
+{
+    type GameState =
+        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+
+    fn render(
+        &mut self,
+        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
+        state: &Self::GameState,
+        delta: Duration,
+    ) {
+        self.timer.update(delta);
+        if self.timer.tick_count() > 0 {
+            let value = (self.get_value)(state);
+            let value_digits = digits::<MAX_DIGITS_C>(value);
+            for (screen_digit, state_digit) in
+                self.value.iter_mut().zip(value_digits)
+            {
+                if *screen_digit != state_digit {
+                    *screen_digit = (*screen_digit + 1) % 10;
+                    break;
+                }
+            }
+        }
+        let layout = Layout {
+            alignment: Alignment::align(AlignmentAxis::Center),
+            container: Some(self.frame),
+        };
+        let text = self.value.map(|d| (d + b'0') as char);
+        display.draw_text(layout, text, self.font, self.color);
+    }
+}

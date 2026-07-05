@@ -1,25 +1,24 @@
-mod alignment;
+pub mod layout;
+
 mod border;
 mod buf_content;
 mod fill_type;
 mod glyph;
-mod location;
 mod surrounded;
 
 use core::fmt;
 use core::fmt::Debug;
 use core::ops::{Index, IndexMut};
 
-pub use alignment::*;
 pub use border::*;
 pub use buf_content::*;
 pub use fill_type::*;
 pub use glyph::*;
-pub use location::*;
 pub use surrounded::*;
 
 use crate::const_for;
 use crate::math::{Point, Rect, Size};
+use crate::ui::bitmap::layout::Layout;
 use crate::ui::font::Font;
 use crate::ui::{Rgba, Transparent};
 
@@ -76,6 +75,12 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     #[must_use]
     pub const fn content(&self) -> Rect {
         self.content
+    }
+
+    #[must_use]
+    pub const fn clear(&mut self) -> &mut Self {
+        *self = Self::EMPTY;
+        self
     }
 
     #[must_use]
@@ -144,7 +149,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const TEXT_L: usize,
     >(
         &mut self,
-        location: Location,
+        layout: Layout,
         text: [char; TEXT_L],
         font: &T,
         color: Rgba,
@@ -159,11 +164,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         });
         let text_size = Size::new(text_width, CHAR_Y);
 
-        let mut char_pos = location.position(Self::SIZE, text_size);
+        let mut char_pos = layout.position(Self::SIZE, text_size);
         const_for!(i in 0..text.len() => {
             let c = text[i];
             if let Some(glyph) = font.get(c) {
-                self.draw_glyph(Location::At(char_pos), &glyph, color);
+                self.draw_glyph(Layout::at(char_pos), &glyph, color);
             }
             char_pos.x += char_widths[i] as i32;
         });
@@ -172,11 +177,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     pub const fn draw_glyph<const GLYPH_X: usize, const GLYPH_Y: usize>(
         &mut self,
-        location: Location,
+        layout: Layout,
         glyph: &Glyph<GLYPH_X, GLYPH_Y>,
         color: Rgba,
     ) -> &mut Self {
-        let position = location.position(Self::SIZE, glyph.content().size);
+        let position = layout.position(Self::SIZE, glyph.content().size);
         let visible = Rect::new(position, glyph.content().size)
             .intersection(Self::MAX_CONTENT);
         let src_offset = position - visible.origin;
@@ -185,7 +190,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Point::new(x as i32, y as i32);
                 let src = glyph.content().origin + src_offset + offset;
                 let write_position = visible.origin + offset;
-                if glyph[src] {
+                if let Some(filled) = glyph[src] && filled {
                     self[write_position] = color;
                 }
             });
@@ -196,11 +201,11 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     pub const fn draw_rect(
         &mut self,
-        location: Location,
+        layout: Layout,
         size: Size,
         color: Rgba,
     ) -> &mut Self {
-        let rect = Rect::new(location.position(Self::SIZE, size), size);
+        let rect = Rect::new(layout.position(Self::SIZE, size), size);
         let visible = rect.intersection(Self::MAX_CONTENT);
         const_for!(y in 0..visible.size.height => {
             const_for!(x in 0..visible.size.width => {
@@ -222,8 +227,8 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let offset = self.content.origin;
         const_for!(i in 0..borders.len() => {
             if let Some(border) = borders[i] {
-                let location = Location::At(border.origin + offset);
-                self.draw_rect(location, border.size, color);
+                let layout = Layout::at(border.origin + offset);
+                self.draw_rect(layout, border.size, color);
             } else {
                 break;
             }
@@ -233,10 +238,10 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     pub const fn draw_bitmap<const OTHER_X: usize, const OTHER_Y: usize>(
         &mut self,
-        location: Location,
+        layout: Layout,
         other: &Bitmap<OTHER_X, OTHER_Y>,
     ) -> &mut Self {
-        let position = location.position(Self::SIZE, other.content.size);
+        let position = layout.position(Self::SIZE, other.content.size);
         let visible = Rect::new(position, other.content.size)
             .intersection(Self::MAX_CONTENT);
         let src_offset = position - visible.origin;

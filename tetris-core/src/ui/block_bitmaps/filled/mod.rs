@@ -2,7 +2,7 @@ use crate::block::{BlockId, BlockPoints};
 use crate::const_for;
 use crate::constants::ROTATION_C;
 use crate::math::Point;
-use crate::ui::bitmap::Location::At;
+use crate::ui::bitmap::layout::Layout;
 use crate::ui::bitmap::{Bitmap, Glyph};
 use crate::ui::{BlockColors, Rgba};
 
@@ -60,7 +60,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
         let mut block_bmp = Bitmap::new();
         const_for!(i in 0..points.len() => {
             let position = points[i].scaled(CUBE_S) - offset;
-            block_bmp.draw_glyph(At(position), cube_glyph, color);
+            block_bmp.draw_glyph(Layout::at(position), cube_glyph, color);
         });
 
         (block_bmp, offset)

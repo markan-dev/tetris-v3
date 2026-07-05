@@ -10,11 +10,14 @@ macro_rules! glyph {
         )
     };
     (0) => {
-        true
+        Some(true)
+    };
+    (x) => {
+        Some(false)
     };
     (.) => {
-        false
-    }
+        None
+    };
 }
 
 #[cfg(test)]
@@ -27,14 +30,14 @@ mod tests {
     fn test_glyph() {
         let glyph = glyph![
             [. . .]
-            [0 0 .]
-            [. 0 0]
+            [0 x .]
+            [. x 0]
         ];
 
         let expected = Glyph::new([
-            [false, false, false],
-            [true, true, false],
-            [false, true, true],
+            [None, None, None],
+            [Some(true), Some(false), None],
+            [None, Some(false), Some(true)],
         ]);
         assert_eq!(glyph, expected);
     }

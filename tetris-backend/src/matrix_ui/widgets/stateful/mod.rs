@@ -1,5 +1,8 @@
+mod animated_value;
+
 use core::time::Duration;
 
+pub use animated_value::*;
 use tetris_core::ui::bitmap::Bitmap;
 
 pub trait StatefulWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {

@@ -1,5 +1,6 @@
 use tetris_core::math::Point;
-use tetris_core::ui::bitmap::{Bitmap, Location};
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::block_bitmaps::BlockOutlineBitmaps;
 
 use crate::game::GameState;
@@ -91,6 +92,6 @@ impl<
             state.block.position + Point::new(0, state.drop_distance);
         let bitmap_pos =
             self.board_pos + block_pos.scaled(self.cube_size) + offset;
-        display.draw_bitmap(Location::At(bitmap_pos), bitmap);
+        display.draw_bitmap(Layout::at(bitmap_pos), bitmap);
     }
 }

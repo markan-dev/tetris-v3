@@ -6,13 +6,13 @@ use crate::ui::bitmap::buf_content;
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Glyph<const X: usize, const Y: usize = X> {
-    buf: [[bool; X]; Y],
+    buf: [[Option<bool>; X]; Y],
     content: Rect,
 }
 
 impl<const X: usize, const Y: usize> Glyph<X, Y> {
     #[must_use]
-    pub const fn new(buf: [[bool; X]; Y]) -> Self {
+    pub const fn new(buf: [[Option<bool>; X]; Y]) -> Self {
         Self {
             buf,
             content: buf_content(&buf),
@@ -26,7 +26,7 @@ impl<const X: usize, const Y: usize> Glyph<X, Y> {
 }
 
 const impl<const X: usize, const Y: usize> Index<Point> for Glyph<X, Y> {
-    type Output = bool;
+    type Output = Option<bool>;
 
     fn index(&self, index: Point) -> &Self::Output {
         &self.buf[index]
@@ -48,7 +48,9 @@ impl<const X: usize, const Y: usize> Debug for Glyph<X, Y> {
             for pixel in row {
                 write!(f, "{separator}")?;
                 separator = " ";
-                write!(f, "{}", if pixel { "0" } else { "." })?;
+                let char =
+                    pixel.map_or(".", |filled| if filled { "1" } else { "0" });
+                write!(f, "{char}")?;
             }
             writeln!(f, "]")?;
         }

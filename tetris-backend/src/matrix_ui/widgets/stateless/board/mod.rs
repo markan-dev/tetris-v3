@@ -1,7 +1,8 @@
 use tetris_core::block::BlockId;
 use tetris_core::math::Point;
 use tetris_core::ui::BlockColors;
-use tetris_core::ui::bitmap::{Bitmap, Glyph, Location};
+use tetris_core::ui::bitmap::layout::Layout;
+use tetris_core::ui::bitmap::{Bitmap, Glyph};
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
@@ -97,7 +98,7 @@ impl<
                     let block_color = block_color(*color);
 
                     display.draw_glyph(
-                        Location::At(position),
+                        Layout::at(position),
                         self.cube_glyph,
                         block_color,
                     );

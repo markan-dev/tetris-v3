@@ -8,8 +8,6 @@ use crate::const_for;
 use crate::ui::bitmap::Glyph;
 
 pub const trait Font<const X: usize, const Y: usize> {
-    const LETTER_SPACING: usize;
-
     #[must_use]
     fn get(&self, c: char) -> Option<Glyph<X, Y>>;
 
@@ -24,16 +22,10 @@ pub const trait Font<const X: usize, const Y: usize> {
             widths[i] = match self.get(c) {
                 Some(glyph) => {
                     let letter_width = glyph.content().size.width;
-                    if i < TEXT_L - 1 {
-                        letter_width + Self::LETTER_SPACING
-                    } else {
-                        letter_width
-                    }
+                    let offset = if i < TEXT_L - 1 { 1 } else { 0 };
+                    letter_width + offset
                 }
-                None => match c {
-                    ' ' => X.saturating_sub(Self::LETTER_SPACING),
-                    _ => 0,
-                },
+                None => 0,
             }
         });
 

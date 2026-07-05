@@ -1,5 +1,6 @@
 use tetris_core::math::Point;
-use tetris_core::ui::bitmap::{Bitmap, Location};
+use tetris_core::ui::bitmap::Bitmap;
+use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
 
 use crate::game::GameState;
@@ -90,6 +91,6 @@ impl<
         let (bitmap, offset) =
             self.bitmaps.get(state.block.id, state.block.rotation);
         let position = bitmap_pos + offset;
-        display.draw_bitmap(Location::At(position), bitmap);
+        display.draw_bitmap(Layout::at(position), bitmap);
     }
 }
