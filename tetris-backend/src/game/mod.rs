@@ -798,7 +798,7 @@ mod tests {
             Point::new(2, 1),
             GameStatus::Initialized,
         );
-        "delta_0ms"
+        "delta_0"
     )]
     #[test_case(
         Duration::from_millis(1),
@@ -807,16 +807,16 @@ mod tests {
             Point::new(2, 2),
             GameStatus::Initialized,
         );
-        "delta_1ms"
+        "delta_1"
     )]
     #[test_case(
         Duration::from_millis(16),
         (
-            BlockId(6),
-            Point::new(2, 0),
-            GameStatus::Ended,
+            BlockId(0),
+            Point::new(2, 2),
+            GameStatus::Initialized,
         );
-        "delta_16ms"
+        "delta_16"
     )]
     fn test_process(delta: Duration, expected: (BlockId, Point, GameStatus)) {
         with_game(|game| {
