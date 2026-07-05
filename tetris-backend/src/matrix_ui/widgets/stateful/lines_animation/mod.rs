@@ -139,11 +139,13 @@ impl<
         }
         if let Some(frame_index) = self.animation.frame_index(delta) {
             for line_y in &state.line_indices {
-                let offset =
-                    Point::new(0, (line_y * self.board_cfg.cube_size) as i32);
-                let layout = Layout::fixed(self.board_cfg.position + offset);
-                let mask_size =
-                    Size::new(frame_index, self.board_cfg.cube_size);
+                let offset = Point::new(
+                    frame_index as i32,
+                    (line_y * self.board_cfg.cube_size) as i32,
+                );
+                let mask_pos = self.board_cfg.position + offset;
+                let layout = Layout::fixed(mask_pos);
+                let mask_size = Size::new(1, self.board_cfg.cube_size);
                 display.draw_rect(layout, mask_size, self.bg_color);
             }
             return true;
