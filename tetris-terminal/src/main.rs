@@ -10,7 +10,7 @@ use tetris_backend::core::ui::font::Font3_5;
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
-use tetris_backend::matrix_ui::widgets::stateful::AnimatedValueWidget;
+use tetris_backend::matrix_ui::widgets::stateful::{AnimatedValueWidget, Wrap};
 use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
     BlockQueueWidget,
@@ -138,7 +138,7 @@ fn main() {
         SCORE_INITIAL_VALUE,
         |state| state.score,
         SCORE_POS,
-        [(); VALUE_WRAP],
+        Wrap::<VALUE_WRAP>,
         VALUE_TRANSITION_DURATION,
         &Font3_5,
         VALUE_COLOR,
@@ -148,7 +148,7 @@ fn main() {
         LEVEL_INITIAL_VALUE,
         |state| state.level,
         LEVEL_POS,
-        [(); VALUE_WRAP],
+        Wrap::<VALUE_WRAP>,
         VALUE_TRANSITION_DURATION,
         &Font3_5,
         VALUE_COLOR,
