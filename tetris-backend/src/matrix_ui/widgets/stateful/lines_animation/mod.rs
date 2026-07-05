@@ -5,7 +5,7 @@ use tetris_core::math::{Point, Size};
 use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::bitmap::{Bitmap, FillType};
-use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
+use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
 
 use crate::game::GameState;
 use crate::matrix_ui::Animation;

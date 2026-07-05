@@ -3,12 +3,12 @@ use tetris_core::block::BlockId;
 use tetris_core::math::{Point, Rect, Translate};
 use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::layout::{Alignment, AlignmentAxis, Layout};
-use tetris_core::ui::block_bitmaps::FilledBlockBitmaps;
+use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateless::StatelessWidget;
 
-pub struct BlockQueueWidget<
+pub struct CenteredBlocksWidget<
     'a,
     const BOARD_X: usize,
     const BOARD_Y: usize,
@@ -35,7 +35,7 @@ impl<
     const BMP_S: usize,
     const BMP_C: usize,
 >
-    BlockQueueWidget<
+    CenteredBlocksWidget<
         'a,
         BOARD_X,
         BOARD_Y,
@@ -79,7 +79,7 @@ impl<
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
 > StatelessWidget<DISPLAY_X, DISPLAY_Y>
-    for BlockQueueWidget<
+    for CenteredBlocksWidget<
         '_,
         BOARD_X,
         BOARD_Y,

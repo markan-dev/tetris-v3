@@ -5,7 +5,7 @@ mod time;
 
 use tetris_backend::core::arrayvec::ArrayVec;
 use tetris_backend::core::avec;
-use tetris_backend::core::math::Size;
+use tetris_backend::core::math::{Point, Size};
 use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
@@ -15,10 +15,9 @@ use tetris_backend::matrix_ui::widgets::stateful::{
 };
 use tetris_backend::matrix_ui::widgets::stateless::{
     BackgroundWidget,
-    BlockQueueWidget,
     BlockWidget,
     BoardWidget,
-    GhostWidget,
+    CenteredBlocksWidget,
     StatusWidget,
 };
 use tetris_backend::score_computer::ScoreComputerImpl;
@@ -120,7 +119,7 @@ fn main() {
 
     let bg_widget = BackgroundWidget::new(&BG_BITMAP);
 
-    let hold_block_widget = BlockQueueWidget::new(
+    let hold_block_widget = CenteredBlocksWidget::new(
         HOLD_BLOCK_FRAME,
         |state| state.hold_block.map_or_else(ArrayVec::new, |b| avec![b]),
         &FILLED_BLOCK_BITMAPS,
@@ -128,13 +127,21 @@ fn main() {
 
     let board_widget = BoardWidget::new(BOARD_POS, &BLOCK_COLORS, &CUBE_GLYPH);
 
-    let ghost_widget =
-        GhostWidget::new(BOARD_POS, CUBE_S, &BLOCK_OUTLINE_BITMAPS);
+    let ghost_widget = BlockWidget::new(
+        BOARD_POS,
+        |state| state.block.position + Point::new(0, state.drop_distance),
+        CUBE_S,
+        &BLOCK_OUTLINE_BITMAPS,
+    );
 
-    let block_widget =
-        BlockWidget::new(BOARD_POS, CUBE_S, &FILLED_BLOCK_BITMAPS);
+    let block_widget = BlockWidget::new(
+        BOARD_POS,
+        |state| state.block.position,
+        CUBE_S,
+        &FILLED_BLOCK_BITMAPS,
+    );
 
-    let block_queue_widget = BlockQueueWidget::new(
+    let block_queue_widget = CenteredBlocksWidget::new(
         BLOCK_QUEUE_FRAME,
         |state| state.block_queue.into(),
         &FILLED_BLOCK_BITMAPS,

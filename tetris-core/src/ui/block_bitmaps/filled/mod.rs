@@ -4,6 +4,7 @@ use crate::constants::ROTATION_C;
 use crate::math::Point;
 use crate::ui::bitmap::layout::Layout;
 use crate::ui::bitmap::{Bitmap, Glyph};
+use crate::ui::block_bitmaps::BlockBitmaps;
 use crate::ui::{BlockColors, Rgba};
 
 #[must_use]
@@ -65,13 +66,12 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
 
         (block_bmp, offset)
     }
+}
 
-    #[must_use]
-    pub const fn get(
-        &self,
-        id: BlockId,
-        rotation: usize,
-    ) -> (&Bitmap<BMP_S>, Point) {
+const impl<const S: usize, const C: usize> BlockBitmaps<S>
+    for FilledBlockBitmaps<S, C>
+{
+    fn get(&self, id: BlockId, rotation: usize) -> (&Bitmap<S>, Point) {
         let (bitmap, offset) = &self.bitmaps[id.0][rotation];
         (bitmap, *offset)
     }
