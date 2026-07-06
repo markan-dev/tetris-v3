@@ -238,7 +238,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let position = layout.position(Self::SIZE, other.content.size);
         let visible = Rect::new(position, other.content.size)
             .intersection(Self::MAX_CONTENT);
-        let src_offset = position - visible.origin;
+        let src_offset = visible.origin - position;
         const_for!(y in 0..visible.size.height => {
             const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);

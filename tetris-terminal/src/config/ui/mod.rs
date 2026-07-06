@@ -14,6 +14,7 @@ use tetris_backend::game::GameStatus;
 use tetris_backend::matrix_ui::widgets::stateful::{
     LinesAnimationConfig,
     ProgressBarConfig,
+    StatusModalConfig,
     ValueConfig,
 };
 use tetris_backend::matrix_ui::widgets::stateless::BoardConfig;
@@ -63,6 +64,11 @@ pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
     segment_count: 10,
     segment_size: Size::new(3, 3),
     color: Rgba::GREEN,
+};
+
+pub static STATUS_MODAL_CONFIG: StatusModalConfig = StatusModalConfig {
+    duration: Duration::from_millis(300),
+    max_offset: 38,
 };
 
 pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([

@@ -1,11 +1,13 @@
 mod lines_animation;
 mod progress_bar;
+mod status_modal;
 mod value;
 
 use core::time::Duration;
 
 pub use lines_animation::*;
 pub use progress_bar::*;
+pub use status_modal::*;
 use tetris_core::ui::bitmap::Bitmap;
 pub use value::*;
 

@@ -12,6 +12,7 @@ use tetris_backend::matrix_ui::widgets::Widget;
 use tetris_backend::matrix_ui::widgets::stateful::{
     LinesAnimationWidget,
     ProgressBarWidget,
+    StatusModalWidget,
     ValueWidget,
 };
 use tetris_backend::matrix_ui::widgets::stateless::{
@@ -19,7 +20,6 @@ use tetris_backend::matrix_ui::widgets::stateless::{
     BlockWidget,
     BoardWidget,
     CenteredBlocksWidget,
-    StatusWidget,
 };
 use tetris_backend::score_computer::ScoreComputerImpl;
 use tetris_backend::{
@@ -64,6 +64,7 @@ use crate::config::ui::{
     LINES_ANIMATION_CONFIG,
     LINES_PROGRESS_BAR_CONFIG,
     SCORE_VALUE_CONFIG,
+    STATUS_MODAL_CONFIG,
     status_modals,
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
@@ -150,7 +151,8 @@ fn main() {
     let mut lines_widget =
         ProgressBarWidget::new(|state| state.lines, &LINES_PROGRESS_BAR_CONFIG);
 
-    let status_widget = StatusWidget::new(status_modals);
+    let mut status_widget =
+        StatusModalWidget::new(status_modals, &STATUS_MODAL_CONFIG);
 
     let widgets = [
         Widget::Stateful(&mut lines_animation_widget),
@@ -163,7 +165,7 @@ fn main() {
         Widget::Stateless(&block_widget),
         Widget::Stateless(&block_queue_widget),
         Widget::Stateful(&mut score_widget),
-        Widget::Stateless(&status_widget),
+        Widget::Stateful(&mut status_widget),
     ];
 
     let mut display =

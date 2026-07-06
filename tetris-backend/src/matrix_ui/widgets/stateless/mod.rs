@@ -2,13 +2,11 @@ mod background;
 mod block;
 mod board;
 mod centered_blocks;
-mod status;
 
 pub use background::*;
 pub use block::*;
 pub use board::*;
 pub use centered_blocks::*;
-pub use status::*;
 use tetris_core::ui::bitmap::Bitmap;
 
 pub trait StatelessWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {

@@ -1,9 +1,7 @@
 # TO-DO
 
+- Timer.tick_count()
 - UI Widgets
-  - Lines Bar
-  - Combo Bar
-  - Back To Back Bar
   - Points
 - Bitmap Tests
 - Move Reset Lock Delay
