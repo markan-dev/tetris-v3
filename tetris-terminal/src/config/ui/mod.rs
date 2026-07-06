@@ -12,8 +12,9 @@ use tetris_backend::core::ui::font::{Font3_5, Font5_7};
 use tetris_backend::core::ui::{BlockColors, Rgba};
 use tetris_backend::game::GameStatus;
 use tetris_backend::matrix_ui::widgets::stateful::{
-    AnimatedValueConfig,
     LinesAnimationConfig,
+    ProgressBarConfig,
+    ValueConfig,
 };
 use tetris_backend::matrix_ui::widgets::stateless::BoardConfig;
 
@@ -42,21 +43,27 @@ pub static LINES_ANIMATION_CONFIG: LinesAnimationConfig =
         bg_color: BG_COLOR,
     };
 
-pub static SCORE_VALUE_CONFIG: AnimatedValueConfig<Font3_5, 3, 5, 9, 3> =
-    AnimatedValueConfig {
-        position: Point::new(50, 44),
-        duration: Duration::from_millis(50),
-        font: &Font3_5,
-        color: Rgba::RED,
-    };
+pub static SCORE_VALUE_CONFIG: ValueConfig<Font3_5, 3, 5, 9, 3> = ValueConfig {
+    position: Point::new(50, 44),
+    duration: Duration::from_millis(50),
+    font: &Font3_5,
+    color: Rgba::RED,
+};
 
-pub static LEVEL_VALUE_CONFIG: AnimatedValueConfig<Font3_5, 3, 5, 3, 3> =
-    AnimatedValueConfig {
-        position: Point::new(3, 24),
-        duration: Duration::from_millis(50),
-        font: &Font3_5,
-        color: Rgba::RED,
-    };
+pub static LEVEL_VALUE_CONFIG: ValueConfig<Font3_5, 3, 5, 3, 3> = ValueConfig {
+    position: Point::new(3, 24),
+    duration: Duration::from_millis(50),
+    font: &Font3_5,
+    color: Rgba::RED,
+};
+
+pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
+    position: Point::new(12, 62),
+    duration: Duration::from_millis(50),
+    segment_count: 10,
+    segment_size: Size::new(3, 3),
+    color: Rgba::GREEN,
+};
 
 pub static BLOCK_COLORS: BlockColors<BLOCK_C> = BlockColors::new([
     Rgba::CYAN,

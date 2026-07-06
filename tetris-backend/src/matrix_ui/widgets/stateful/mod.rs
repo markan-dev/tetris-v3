@@ -1,11 +1,13 @@
-mod animated_value;
 mod lines_animation;
+mod progress_bar;
+mod value;
 
 use core::time::Duration;
 
-pub use animated_value::*;
 pub use lines_animation::*;
+pub use progress_bar::*;
 use tetris_core::ui::bitmap::Bitmap;
+pub use value::*;
 
 pub trait StatefulWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
     type GameState;

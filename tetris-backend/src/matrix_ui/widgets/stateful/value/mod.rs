@@ -11,7 +11,7 @@ use tetris_core::ui::font::Font;
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateful::StatefulWidget;
 
-pub struct AnimatedValueConfig<
+pub struct ValueConfig<
     'a,
     F,
     const CHAR_BMP_X: usize,
@@ -27,7 +27,7 @@ pub struct AnimatedValueConfig<
     pub color: Rgba,
 }
 
-pub struct AnimatedValueWidget<
+pub struct ValueWidget<
     'a,
     F,
     const BOARD_X: usize,
@@ -50,14 +50,7 @@ pub struct AnimatedValueWidget<
     value_digits: [u8; MAX_DIGITS_C],
     timer: Timer,
     first_render: bool,
-    cfg: &'a AnimatedValueConfig<
-        'a,
-        F,
-        CHAR_BMP_X,
-        CHAR_BMP_Y,
-        MAX_DIGITS_C,
-        WRAP_AT,
-    >,
+    cfg: &'a ValueConfig<'a, F, CHAR_BMP_X, CHAR_BMP_Y, MAX_DIGITS_C, WRAP_AT>,
 }
 
 impl<
@@ -75,7 +68,7 @@ impl<
     const CHAR_BMP_Y: usize,
     const WRAP_AT: usize,
 >
-    AnimatedValueWidget<
+    ValueWidget<
         'a,
         F,
         BOARD_X,
@@ -104,7 +97,7 @@ where
                 MAX_POINTS_C,
             >,
         ) -> u64,
-        cfg: &'a AnimatedValueConfig<
+        cfg: &'a ValueConfig<
             'a,
             F,
             CHAR_BMP_X,
@@ -165,7 +158,7 @@ impl<
     const CHAR_BMP_Y: usize,
     const WRAP_AT: usize,
 > StatefulWidget<DISPLAY_X, DISPLAY_Y>
-    for AnimatedValueWidget<
+    for ValueWidget<
         '_,
         F,
         BOARD_X,
