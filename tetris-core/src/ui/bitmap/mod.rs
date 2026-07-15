@@ -18,7 +18,7 @@ pub use surrounded::*;
 
 use crate::const_for;
 use crate::math::{Point, Rect, Size};
-use crate::ui::bitmap::layout::Layout;
+use crate::ui::bitmap::layout::{Alignment, AlignmentAxis, Layout};
 use crate::ui::font::Font;
 use crate::ui::{Rgba, Transparent};
 
@@ -161,10 +161,21 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let mut char_pos = layout.position(Self::SIZE, text_size);
         const_for!(i in 0..text.len() => {
             let c = text[i];
+            let char_width = char_widths[i] as i32;
             if let Some(glyph) = font.get(c) {
-                self.draw_glyph(Layout::fixed(char_pos), &glyph, color);
+                let frame_size = Size::new(CHAR_X, CHAR_Y);
+                let alignment = Alignment {
+                    vertical: AlignmentAxis::End,
+                    horizontal: AlignmentAxis::Start,
+                };
+                let container = Rect::new(char_pos, frame_size);
+                let layout = Layout {
+                    alignment,
+                    container: Some(container),
+                };
+                self.draw_glyph(layout, &glyph, color);
             }
-            char_pos.x += char_widths[i] as i32;
+            char_pos.x += char_width;
         });
         self
     }
