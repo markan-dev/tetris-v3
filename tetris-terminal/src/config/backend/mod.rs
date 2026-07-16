@@ -4,6 +4,7 @@ use crossterm::event::KeyCode;
 use tetris_backend::core::block::{BlockPoints, BlockShape};
 use tetris_backend::core::event_emitter::InputEvent;
 use tetris_backend::core::math::Point;
+use tetris_backend::game::GameConfig;
 use tetris_backend::score_computer::{
     BackToBack,
     LevelMultiplier,
@@ -20,8 +21,19 @@ pub const MAX_SCORED_ACTION_C: usize = 4;
 pub const MAX_POINTS_C: usize = 5;
 pub const LINES_PER_LEVEL: u64 = 10;
 
-pub const INITIAL_BLOCK_POSITION: Point = Point::new(4, 2);
-pub const INITIAL_LEVEL: u64 = 1;
+pub static GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
+    block_points: BlockPoints::new(&[
+        BlockShape::new([(-1, 0), (0, 0), (1, 0), (2, 0)], Point::RIGHT),
+        BlockShape::new([(0, -1), (1, -1), (0, 0), (1, 0)], Point::UP),
+        BlockShape::new([(-1, -1), (0, -1), (0, 0), (1, 0)], Point::ZERO),
+        BlockShape::new([(0, -1), (1, -1), (-1, 0), (0, 0)], Point::ZERO),
+        BlockShape::new([(0, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
+        BlockShape::new([(-1, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
+        BlockShape::new([(1, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
+    ]),
+    initial_block_position: Point::new(4, 2),
+    level: 1,
+};
 
 pub const POOL_DURATION: Duration = Duration::from_millis(8);
 
@@ -41,17 +53,6 @@ pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {
         _ => return None,
     })
 }
-
-pub static BLOCK_POINTS: BlockPoints<BLOCK_CUBE_C, BLOCK_C> =
-    BlockPoints::new(&[
-        BlockShape::new([(-1, 0), (0, 0), (1, 0), (2, 0)], Point::RIGHT),
-        BlockShape::new([(0, -1), (1, -1), (0, 0), (1, 0)], Point::UP),
-        BlockShape::new([(-1, -1), (0, -1), (0, 0), (1, 0)], Point::ZERO),
-        BlockShape::new([(0, -1), (1, -1), (-1, 0), (0, 0)], Point::ZERO),
-        BlockShape::new([(0, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
-        BlockShape::new([(-1, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
-        BlockShape::new([(1, -1), (-1, 0), (0, 0), (1, 0)], Point::ZERO),
-    ]);
 
 const fn level_applier(points: u64, level: u64) -> u64 {
     points * level

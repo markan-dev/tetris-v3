@@ -14,35 +14,7 @@ use tetris_core::block::{Block, BlockId};
 use tetris_core::computers::score_computer::ScoredAction;
 use tetris_core::constants::ROTATION_C;
 use tetris_core::math::{Point, Translate};
-use tetris_core::{Board, Game, avec};
-
-#[must_use]
-pub fn block_points<const BLOCK_CUBE_C: usize, const BLOCK_C: usize>(
-    config: &GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-    block: &Block,
-) -> [Point; BLOCK_CUBE_C] {
-    let points = config.block_points.get(block.id, block.rotation);
-    points.translated(block.position)
-}
-
-#[must_use]
-pub fn drop_distance<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
->(
-    board: &dyn Board<BOARD_X, BOARD_Y, BLOCK_CUBE_C>,
-    buf: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
-    points: [Point; BLOCK_CUBE_C],
-) -> i32 {
-    let mut points = points.translated(Point::DOWN);
-    let mut distance = 0;
-    while board.points_valid(buf, &points) {
-        distance += 1;
-        points = points.translated(Point::DOWN);
-    }
-    distance
-}
+use tetris_core::{Game, avec};
 
 pub struct GameImpl<
     'a,
@@ -55,7 +27,7 @@ pub struct GameImpl<
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
 > {
-    config: GameConfig<'a, BLOCK_CUBE_C, BLOCK_C>,
+    config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
     cp: GameComponents<
         'b,
         BOARD_X,
@@ -97,7 +69,7 @@ impl<
 {
     #[must_use]
     pub const fn new(
-        config: GameConfig<'a, BLOCK_CUBE_C, BLOCK_C>,
+        config: &'a GameConfig<BLOCK_CUBE_C, BLOCK_C>,
         state: GameState<
             BOARD_X,
             BOARD_Y,
@@ -118,8 +90,26 @@ impl<
         Self { config, cp, state }
     }
 
+    #[must_use]
+    pub const fn block_points(&self, block: &Block) -> [Point; BLOCK_CUBE_C] {
+        let points = self.config.block_points.get(block.id, block.rotation);
+        points.translated(block.position)
+    }
+
+    #[must_use]
+    pub fn drop_distance(&self) -> i32 {
+        let points = self.block_points(&self.state.block);
+        let mut points = points.translated(Point::DOWN);
+        let mut distance = 0;
+        while self.cp.board.points_valid(&self.state.board_buf, &points) {
+            distance += 1;
+            points = points.translated(Point::DOWN);
+        }
+        distance
+    }
+
     fn generate_block(&mut self, id: BlockId) {
-        let mut position = self.config.initial_block_pos;
+        let mut position = self.config.initial_block_position;
         let points = self.config.block_points.get(id, 0);
         let min_y = points.iter().map(|p| p.y).min().unwrap_or(0);
         let valid = loop {
@@ -136,13 +126,7 @@ impl<
             self.state.status = GameStatus::Ended;
         }
         self.state.block = Block::new(id, position, 0);
-        self.refresh_drop_distance();
-    }
-
-    fn refresh_drop_distance(&mut self) {
-        let points = block_points(&self.config, &self.state.block);
-        self.state.drop_distance =
-            drop_distance(self.cp.board, &self.state.board_buf, points);
+        self.state.drop_distance = self.drop_distance();
     }
 
     #[allow(clippy::unused_self)]
@@ -157,7 +141,7 @@ impl<
 
     fn set_rotation(&mut self, rotation: usize) {
         self.state.block.rotation = rotation;
-        self.refresh_drop_distance();
+        self.state.drop_distance = self.drop_distance();
     }
 
     const fn set_hold_block(&mut self, id: BlockId) -> Option<BlockId> {
@@ -168,11 +152,9 @@ impl<
     }
 
     fn set_level(&mut self, level: u64) {
-        if level != self.state.level {
-            self.state.level = level;
-            let duration = self.cp.tick_duration_computer.compute(level);
-            self.state.timer.set_duration(duration);
-        }
+        self.state.level = level;
+        let duration = self.cp.tick_duration_computer.compute(level);
+        self.cp.timer.set_duration(duration);
     }
 
     fn set_points(
@@ -211,7 +193,7 @@ impl<
             position: self.state.block.position + by,
             ..self.state.block
         };
-        let points = block_points(&self.config, &moved_block);
+        let points = self.block_points(&moved_block);
         self.cp.board.points_valid(&self.state.board_buf, &points)
     }
 
@@ -221,7 +203,7 @@ impl<
             rotation: new_rotation,
             ..self.state.block
         };
-        let points = block_points(&self.config, &rotated_block);
+        let points = self.block_points(&rotated_block);
         self.cp.board.points_valid(&self.state.board_buf, &points)
     }
 
@@ -238,7 +220,7 @@ impl<
 
     fn place_block(&mut self) {
         let block = &self.state.block;
-        let points = block_points(&self.config, block);
+        let points = self.block_points(block);
         let buf = &mut self.state.board_buf;
         self.state.line_indices = self.cp.board.insert(buf, points, block.id);
         let line_count = self.state.line_indices.len();
@@ -250,8 +232,7 @@ impl<
         self.state.can_hold = true;
     }
 
-    #[must_use]
-    fn perform_soft_drop(&mut self) -> bool {
+    fn perform_soft_drop(&mut self, user: bool) {
         let can_drop = self.can_move_by(Point::DOWN);
         if can_drop {
             self.state.block.position += Point::DOWN;
@@ -259,7 +240,13 @@ impl<
         } else {
             self.place_block();
         }
-        !can_drop
+        let actions = if user {
+            self.cp.timer.reset();
+            avec![ScoredAction::SoftDrop]
+        } else {
+            ArrayVec::new()
+        };
+        self.set_points(actions, !can_drop);
     }
 }
 
@@ -298,7 +285,7 @@ impl<
         let shift_vec = Point::new(by, 0);
         if self.can_move_by(shift_vec) {
             self.state.block.position += shift_vec;
-            self.refresh_drop_distance();
+            self.state.drop_distance = self.drop_distance();
         }
     }
 
@@ -311,7 +298,7 @@ impl<
 
     fn hard_drop(&mut self, lock: bool) {
         let distance = self.state.drop_distance;
-        self.state.block.position += Point::new(0, distance);
+        self.state.block.position += Point::y(distance);
         let should_place = distance == 0 || lock;
         if should_place {
             self.place_block();
@@ -320,13 +307,11 @@ impl<
         }
         let scored_action = ScoredAction::HardDrop(distance as u8);
         self.set_points(avec![scored_action], should_place);
-        self.state.timer.reset();
+        self.cp.timer.reset();
     }
 
     fn soft_drop(&mut self) {
-        let placed = self.perform_soft_drop();
-        self.set_points(avec![ScoredAction::SoftDrop], placed);
-        self.state.timer.reset();
+        self.perform_soft_drop(true);
     }
 
     fn hold(&mut self) {
@@ -338,7 +323,7 @@ impl<
             } else {
                 self.generate_random_block();
             }
-            self.state.timer.reset();
+            self.cp.timer.reset();
         }
     }
 
@@ -355,10 +340,11 @@ impl<
     }
 
     fn process(&mut self, delta: Duration) {
-        if self.state.timer.timeout(delta)
-            && self.state.status != GameStatus::Ended
-        {
-            let _ = self.perform_soft_drop();
+        for _ in 0..self.cp.timer.tick_count(delta) {
+            if self.state.status == GameStatus::Ended {
+                break;
+            }
+            self.perform_soft_drop(false);
         }
     }
 }
@@ -392,8 +378,11 @@ mod tests {
     const BLOCK_C: usize = 7;
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new([(0, 0), (1, 0)], Point::ZERO);
-    const INITIAL_BLOCK_POSITION: Point = Point::new(2, 1);
-    const INITIAL_LEVEL: u64 = 1;
+    static GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
+        block_points: BlockPoints::new(&[SHAPE; _]),
+        initial_block_position: Point::new(2, 1),
+        level: 1,
+    };
 
     type TestGame<'a, 'b> = GameImpl<
         'a,
@@ -409,10 +398,11 @@ mod tests {
 
     fn with_game(action: impl FnOnce(&mut TestGame)) {
         let mut block_bag = BlockBagMock::new(BLOCK_C);
-        let mut level_computer = LevelComputerMock::new(INITIAL_LEVEL);
+        let mut level_computer = LevelComputerMock::new(GAME_CONFIG.level);
         let mut score_computer = ScoreComputerMock;
 
         let mut components = GameComponents {
+            timer: Timer::new(Duration::from_millis(1)),
             block_bag: &mut block_bag,
             block_queue: &BlockQueueImpl,
             board: &BoardImpl,
@@ -421,12 +411,8 @@ mod tests {
             tick_duration_computer: &TickDurationComputerMock,
         };
 
-        let config = GameConfig {
-            block_points: &BlockPoints::new(&[SHAPE; _]),
-            initial_block_pos: INITIAL_BLOCK_POSITION,
-        };
-        let state = GameState::new(&mut components, &config, INITIAL_LEVEL);
-        let mut game = GameImpl::new(config, state, components);
+        let state = GameState::new(&mut components, &GAME_CONFIG);
+        let mut game = GameImpl::new(&GAME_CONFIG, state, components);
         action(&mut game);
     }
 
@@ -444,7 +430,6 @@ mod tests {
                 level: 1,
                 lines: 0,
                 can_hold: true,
-                timer: Timer::new(Duration::from_millis(1)),
                 line_indices: ArrayVec::new(),
                 points: ArrayVec::new(),
             };
@@ -680,7 +665,7 @@ mod tests {
     ) {
         with_game(|game| {
             game.state.board_buf = *board;
-            game.refresh_drop_distance();
+            game.state.drop_distance = game.drop_distance();
             game.hard_drop(lock);
 
             assert_eq!(game.state.block.id, expected.0);
@@ -759,7 +744,7 @@ mod tests {
     ) {
         with_game(|game| {
             game.state.board_buf = *board;
-            game.refresh_drop_distance();
+            game.state.drop_distance = game.drop_distance();
             game.soft_drop();
 
             assert_eq!(game.state.block.id, expected.0);
@@ -812,9 +797,9 @@ mod tests {
     #[test_case(
         Duration::from_millis(16),
         (
-            BlockId(0),
-            Point::new(2, 2),
-            GameStatus::Initialized,
+            BlockId(6),
+            Point::new(2, 0),
+            GameStatus::Ended,
         );
         "delta_16"
     )]

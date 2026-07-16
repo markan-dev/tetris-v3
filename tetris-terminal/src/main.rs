@@ -5,8 +5,10 @@ mod time;
 
 use tetris_backend::core::arrayvec::ArrayVec;
 use tetris_backend::core::avec;
+use tetris_backend::core::computers::TickDurationComputer;
 use tetris_backend::core::math::{Point, Size};
-use tetris_backend::game::{GameComponents, GameConfig, GameImpl, GameState};
+use tetris_backend::core::time::Timer;
+use tetris_backend::game::{GameComponents, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
 use tetris_backend::matrix_ui::widgets::stateful::{
@@ -32,16 +34,14 @@ use tetris_backend::{
 };
 pub use time::*;
 
-use crate::TerminalTimeImpl;
+use crate::InstantTimeImpl;
 use crate::config::backend::{
     BLOCK_C,
     BLOCK_CUBE_C,
-    BLOCK_POINTS,
     BLOCK_QUEUE_L,
     BOARD_X,
     BOARD_Y,
-    INITIAL_BLOCK_POSITION,
-    INITIAL_LEVEL,
+    GAME_CONFIG,
     LINES_PER_LEVEL,
     MAX_POINTS_C,
     MAX_SCORED_ACTION_C,
@@ -71,25 +71,27 @@ use crate::event_emitter::TerminalEventEmitterImpl;
 use crate::matrix_display::TerminalMatrixDisplayImpl;
 
 fn main() {
-    let mut time = TerminalTimeImpl::new();
+    let mut time = InstantTimeImpl::new();
 
     let mut emitter = TerminalEventEmitterImpl::new(key_events, POOL_DURATION);
 
-    let config = GameConfig {
-        block_points: &BLOCK_POINTS,
-        initial_block_pos: INITIAL_BLOCK_POSITION,
-    };
-
     let mut rng = rand::rng();
+
     let mut block_bag: BlockBagImpl<BLOCK_C> = BlockBagImpl::new(&mut rng);
+
     let mut level_computer =
-        LevelComputerImpl::new(INITIAL_LEVEL, LINES_PER_LEVEL);
+        LevelComputerImpl::new(GAME_CONFIG.level, LINES_PER_LEVEL);
+
     let mut score_computer: ScoreComputerImpl<MAX_SCORED_ACTION_C, _> =
         ScoreComputerImpl::new(&SCORE_COMPUTER_CONFIG);
+
     let board = BoardImpl;
+
     let tick_duration_computer = TickDurationComputerImpl;
 
+    let timer_duration = tick_duration_computer.compute(GAME_CONFIG.level);
     let mut components = GameComponents {
+        timer: Timer::new(timer_duration),
         block_bag: &mut block_bag,
         block_queue: &BlockQueueImpl,
         board: &board,
@@ -104,8 +106,9 @@ fn main() {
         BLOCK_CUBE_C,
         BLOCK_QUEUE_L,
         MAX_POINTS_C,
-    > = GameState::new(&mut components, &config, INITIAL_LEVEL);
-    let mut game = GameImpl::new(config, state, components);
+    > = GameState::new(&mut components, &GAME_CONFIG);
+
+    let mut game = GameImpl::new(&GAME_CONFIG, state, components);
 
     let mut lines_animation_widget = LinesAnimationWidget::new(
         &LINES_ANIMATION_CONFIG,
@@ -125,7 +128,7 @@ fn main() {
         BoardWidget::new(BOARD_CONFIG.position, &BLOCK_COLORS, &CUBE_GLYPH);
 
     let ghost_widget = BlockWidget::new(
-        |state| state.block.position + Point::new(0, state.drop_distance),
+        |state| state.block.position + Point::y(state.drop_distance),
         &BOARD_CONFIG,
         &BLOCK_OUTLINE_BITMAPS,
     );

@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Timer {
     duration: Duration,
     elapsed_time: Duration,
@@ -8,32 +8,30 @@ pub struct Timer {
 
 impl Timer {
     #[must_use]
-    pub const fn new(duration: Duration) -> Self {
+    pub fn new(duration: Duration) -> Self {
         Self {
             duration: Self::clamp_duration(duration),
             elapsed_time: Duration::ZERO,
         }
     }
 
-    const fn clamp_duration(duration: Duration) -> Duration {
-        match duration {
-            Duration::ZERO => Duration::from_millis(1),
-            duration => duration,
-        }
+    #[allow(clippy::missing_const_for_fn)]
+    fn clamp_duration(duration: Duration) -> Duration {
+        duration.max(Duration::from_millis(1))
     }
 
-    pub const fn set_duration(&mut self, duration: Duration) {
+    pub fn set_duration(&mut self, duration: Duration) {
         self.duration = Self::clamp_duration(duration);
     }
 
     #[must_use]
     #[allow(clippy::missing_const_for_fn)]
-    pub fn timeout(&mut self, delta: Duration) -> bool {
+    pub fn tick_count(&mut self, delta: Duration) -> usize {
         self.elapsed_time += delta;
-        let mut timeout = false;
+        let mut timeout = 0;
         while self.elapsed_time >= self.duration {
             self.elapsed_time -= self.duration;
-            timeout = true;
+            timeout += 1;
         }
         timeout
     }
@@ -50,25 +48,24 @@ mod tests {
 
     use super::*;
 
-    #[test]
-    fn test_new() {
-        let timer = Timer::new(Duration::from_millis(1));
-        let expected = Timer {
-            duration: Duration::from_millis(1),
-            elapsed_time: Duration::ZERO,
-        };
+    #[test_case(0, 1; "duration clamping")]
+    #[test_case(1, 1; "mininal duration")]
+    #[test_case(10, 10; "larger duration")]
+    fn test_new(duration: u64, expected: u64) {
+        let timer = Timer::new(Duration::from_millis(duration));
 
-        assert_eq!(timer, expected);
+        assert_eq!(timer.duration, Duration::from_millis(expected));
+        assert_eq!(timer.elapsed_time, Duration::ZERO);
     }
 
-    #[test_case(Duration::from_millis(0), false; "delta_0")]
-    #[test_case(Duration::from_millis(1), false; "delta_1")]
-    #[test_case(Duration::from_millis(2), true; "delta_2")]
-    #[test_case(Duration::from_millis(5), true; "delta_5")]
-    fn test_tick_count(delta: Duration, is_timeout: bool) {
+    #[test_case(Duration::from_millis(0), 0; "delta_0")]
+    #[test_case(Duration::from_millis(1), 0; "delta_1")]
+    #[test_case(Duration::from_millis(2), 1; "delta_2")]
+    #[test_case(Duration::from_millis(5), 2; "delta_5")]
+    fn test_tick_count(delta: Duration, tick_count: usize) {
         let mut timer = Timer::new(Duration::from_millis(2));
 
-        assert_eq!(timer.timeout(delta), is_timeout);
+        assert_eq!(timer.tick_count(delta), tick_count);
     }
 
     #[test]

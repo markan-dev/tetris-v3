@@ -100,10 +100,11 @@ impl<
     ) {
         for (i, id) in (self.get_blocks)(state).iter().enumerate() {
             let (block_bmp, _) = self.bitmaps.get(*id, 0);
-            let offset = Point::new(0, (i * self.frame.size.height) as i32);
+            let y_offset = (i * self.frame.size.height) as i32;
+            let frame = self.frame.translated(Point::y(y_offset));
             let layout = Layout {
                 alignment: Alignment::align(AlignmentAxis::Center),
-                container: Some(self.frame.translated(offset)),
+                container: Some(frame),
             };
             display.draw_bitmap(layout, block_bmp);
         }

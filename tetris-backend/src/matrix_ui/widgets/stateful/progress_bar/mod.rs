@@ -121,14 +121,14 @@ impl<
             self.progress = self.value_progress(value);
             self.first_render = false;
         }
-        if self.timer.timeout(delta) {
+        if self.timer.tick_count(delta) > 0 {
             let value = (self.get_value)(state);
             let state_progress = self.value_progress(value);
             if self.progress != state_progress {
                 self.progress = (self.progress + 1) % self.max_progress();
             }
         }
-        let offset = Point::new(0, -(self.progress as i32));
+        let offset = Point::y(-(self.progress as i32));
         let layout = Layout::fixed(self.cfg.position + offset);
         let size = Size::new(self.cfg.segment_size.width, self.progress + 1);
         display.draw_rect(layout, size, self.cfg.color);

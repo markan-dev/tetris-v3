@@ -94,15 +94,14 @@ impl<
             self.offset = self.max_offset;
             self.status = state.status;
         }
-        if self.timer.timeout(delta) {
-            self.offset = if state.status == GameStatus::Active {
-                (self.offset + 1).min(self.max_offset)
-            } else {
-                self.offset.saturating_sub(1)
-            }
-        }
+        let tick_count = self.timer.tick_count(delta);
+        self.offset = if state.status == GameStatus::Active {
+            (self.offset + tick_count).min(self.max_offset)
+        } else {
+            self.offset.saturating_sub(tick_count)
+        };
         let modal = (self.get_modal)(self.status);
-        let offset = Point::new(0, self.offset as i32);
+        let offset = Point::y(self.offset as i32);
         let position = modal.content().origin + offset;
         display.draw_bitmap(Layout::fixed(position), modal);
         false

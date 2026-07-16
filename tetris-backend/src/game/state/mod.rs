@@ -1,18 +1,10 @@
 use core::array::from_fn;
-use core::time::Duration;
 
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{Block, BlockId};
 use tetris_core::computers::score_computer::Points;
-use tetris_core::time::Timer;
 
-use crate::game::{
-    GameComponents,
-    GameConfig,
-    GameStatus,
-    block_points,
-    drop_distance,
-};
+use crate::game::{GameComponents, GameConfig, GameStatus};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<
@@ -32,7 +24,6 @@ pub struct GameState<
     pub level: u64,
     pub lines: u64,
     pub can_hold: bool,
-    pub timer: Timer,
     pub line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     pub points: ArrayVec<Points, MAX_POINTS_C>,
 }
@@ -58,7 +49,6 @@ impl<
             level: 0,
             lines: 0,
             can_hold: true,
-            timer: Timer::new(Duration::ZERO),
             line_indices: ArrayVec::new(),
             points: ArrayVec::new(),
         }
@@ -84,31 +74,22 @@ impl<
             MAX_POINTS_C,
         >,
         config: &GameConfig<BLOCK_CUBE_C, BLOCK_C>,
-        initial_level: u64,
     ) -> Self {
-        let id = cp.block_bag.next();
-        let position = config.initial_block_pos;
-        let block = Block::new(id, position, 0);
-
-        let board_buf = [[None; _]; _];
-        let block_queue = from_fn(|_| cp.block_bag.next());
-        let level = initial_level;
-        let points = block_points(config, &block);
-
-        let drop_distance = drop_distance(cp.board, &board_buf, points);
-        let tick_duration = cp.tick_duration_computer.compute(level);
         Self {
             status: GameStatus::Initialized,
             hold_block: None,
-            level,
+            level: config.level,
             score: 0,
-            board_buf,
-            block,
-            drop_distance,
-            block_queue,
+            board_buf: [[None; _]; _],
+            block: Block::new(
+                cp.block_bag.next(),
+                config.initial_block_position,
+                0,
+            ),
+            drop_distance: BOARD_Y as i32 - config.initial_block_position.y - 1,
+            block_queue: from_fn(|_| cp.block_bag.next()),
             lines: 0,
             can_hold: true,
-            timer: Timer::new(tick_duration),
             line_indices: ArrayVec::new(),
             points: ArrayVec::new(),
         }

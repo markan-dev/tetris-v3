@@ -64,7 +64,7 @@ impl<
     >
 {
     #[must_use]
-    pub const fn new(
+    pub fn new(
         cfg: &LinesAnimationConfig,
         board_cfg: &'a BoardConfig,
         block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
@@ -93,9 +93,8 @@ impl<
         mask_bmp.fill(FillType::Foreground, self.bg_color);
         let position = bitmap_pos + offset;
         display.draw_bitmap(Layout::fixed(position), &mask_bmp);
-        let ghost_offset =
-            Point::new(0, drop_distance * self.board_cfg.cube_size as i32);
-        let ghost_pos = position + ghost_offset;
+        let ghost_y_offset = drop_distance * self.board_cfg.cube_size as i32;
+        let ghost_pos = position + Point::y(ghost_y_offset);
         display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
     }
 }
@@ -140,13 +139,15 @@ impl<
             self.lines = state.lines;
         }
         let frame_count = BOARD_X * self.board_cfg.cube_size;
-        if self.timer.timeout(delta) {
-            self.mask_offset = (self.mask_offset + 1).min(frame_count);
-        }
+        let tick_count = self.timer.tick_count(delta);
+        self.mask_offset = (self.mask_offset + tick_count).min(frame_count);
+
         self.cache = Some((state.block.clone(), state.drop_distance));
+
         if self.mask_offset == frame_count {
             return false;
         }
+
         for line_y in &state.line_indices {
             let offset = Point::new(
                 self.mask_offset as i32,

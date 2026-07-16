@@ -19,7 +19,7 @@ use tetris_backend::matrix_ui::widgets::stateful::{
 };
 use tetris_backend::matrix_ui::widgets::stateless::BoardConfig;
 
-use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, BLOCK_POINTS};
+use crate::config::backend::{BLOCK_C, BLOCK_CUBE_C, GAME_CONFIG};
 
 pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
@@ -67,7 +67,7 @@ pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
 };
 
 pub static STATUS_MODAL_CONFIG: StatusModalConfig = StatusModalConfig {
-    duration: Duration::from_millis(300),
+    duration: Duration::from_millis(200),
     max_offset: 38,
 };
 
@@ -88,7 +88,11 @@ pub static CUBE_GLYPH: Glyph<CUBE_S> = glyph!(
 );
 
 pub static FILLED_BLOCK_BITMAPS: FilledBlockBitmaps<BLOCK_BMP_S, BLOCK_C> =
-    FilledBlockBitmaps::new(&BLOCK_POINTS, &BLOCK_COLORS, &CUBE_GLYPH);
+    FilledBlockBitmaps::new(
+        &GAME_CONFIG.block_points,
+        &BLOCK_COLORS,
+        &CUBE_GLYPH,
+    );
 
 pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
     BlockOutlineBitmaps::new(&FILLED_BLOCK_BITMAPS);

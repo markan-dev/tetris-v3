@@ -1,6 +1,5 @@
 # TO-DO
 
-- Timer.tick_count()
 - UI Widgets
   - Points
 - Bitmap Tests

@@ -4,11 +4,11 @@ use std::time::Instant;
 use tetris_backend::core::time::Time;
 
 #[derive(Debug, Clone)]
-pub struct TerminalTimeImpl {
+pub struct InstantTimeImpl {
     last_update_time: Instant,
 }
 
-impl TerminalTimeImpl {
+impl InstantTimeImpl {
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -17,7 +17,7 @@ impl TerminalTimeImpl {
     }
 }
 
-impl Time for TerminalTimeImpl {
+impl Time for InstantTimeImpl {
     fn elapsed_time(&mut self) -> Duration {
         let new_time = Instant::now();
         let time_elapsed = new_time.duration_since(self.last_update_time);

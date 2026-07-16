@@ -26,6 +26,16 @@ impl Point {
     }
 
     #[must_use]
+    pub const fn y(y: i32) -> Self {
+        Self::new(0, y)
+    }
+
+    #[must_use]
+    pub const fn x(x: i32) -> Self {
+        Self::new(x, 0)
+    }
+
+    #[must_use]
     pub const fn rotated(self, offset: Self) -> Self {
         Self::new(-self.y + offset.x, self.x + offset.y)
     }

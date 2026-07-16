@@ -87,7 +87,7 @@ where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
     #[must_use]
-    pub const fn new(
+    pub fn new(
         get_value: fn(
             &GameState<
                 BOARD_X,
@@ -122,8 +122,9 @@ where
                 self.value_digits.get(digit_i).copied().unwrap_or_default()
             });
             let text = value.map(|d| (d + b'0') as char);
-            let offset = Point::new(0, (i * (CHAR_BMP_Y + 1)) as i32);
-            let layout = Layout::fixed(self.cfg.position + offset);
+            let y_offset = (i * (CHAR_BMP_Y + 1)) as i32;
+            let position = self.cfg.position + Point::y(y_offset);
+            let layout = Layout::fixed(position);
             display.draw_text(layout, text, self.cfg.font, self.cfg.color);
         }
     }
@@ -190,7 +191,7 @@ where
             self.value_digits = digits::<MAX_DIGITS_C>(value);
             self.first_render = false;
         }
-        if self.timer.timeout(delta) {
+        if self.timer.tick_count(delta) > 0 {
             let value = (self.get_value)(state);
             let value_digits = digits::<MAX_DIGITS_C>(value);
             for (screen_digit, state_digit) in
