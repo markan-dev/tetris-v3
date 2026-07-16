@@ -2,13 +2,13 @@ use core::time::Duration;
 
 use tetris_core::block::Block;
 use tetris_core::math::{Point, Size};
+use tetris_core::time::Timer;
 use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::bitmap::{Bitmap, FillType};
 use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
 
 use crate::game::GameState;
-use crate::matrix_ui::Animation;
 use crate::matrix_ui::widgets::stateful::StatefulWidget;
 use crate::matrix_ui::widgets::stateless::BoardConfig;
 
@@ -32,7 +32,8 @@ pub struct LinesAnimationWidget<
     lines: u64,
     board_cfg: &'a BoardConfig,
     bg_color: Rgba,
-    animation: Animation,
+    mask_offset: usize,
+    timer: Timer,
     cache: Option<(Block, i32)>,
     block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
 }
@@ -69,12 +70,12 @@ impl<
         block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
         let frame_count = BOARD_X * board_cfg.cube_size;
-        let animation = Animation::new(frame_count, cfg.duration);
         Self {
             lines: 0,
             board_cfg,
             bg_color: cfg.bg_color,
-            animation,
+            timer: Timer::new(cfg.duration / frame_count as u32),
+            mask_offset: 0,
             cache: None,
             block_bitmaps,
         }
@@ -133,24 +134,29 @@ impl<
         delta: Duration,
     ) -> bool {
         if state.lines != self.lines {
-            self.animation.restart();
             self.mask_block(display);
+            self.mask_offset = 0;
+            self.timer.reset();
             self.lines = state.lines;
         }
-        if let Some(frame_index) = self.animation.frame_index(delta) {
-            for line_y in &state.line_indices {
-                let offset = Point::new(
-                    frame_index as i32,
-                    (line_y * self.board_cfg.cube_size) as i32,
-                );
-                let mask_pos = self.board_cfg.position + offset;
-                let layout = Layout::fixed(mask_pos);
-                let mask_size = Size::new(1, self.board_cfg.cube_size);
-                display.draw_rect(layout, mask_size, self.bg_color);
-            }
-            return true;
+        let frame_count = BOARD_X * self.board_cfg.cube_size;
+        if self.timer.timeout(delta) {
+            self.mask_offset = (self.mask_offset + 1).min(frame_count);
         }
         self.cache = Some((state.block.clone(), state.drop_distance));
-        false
+        if self.mask_offset == frame_count {
+            return false;
+        }
+        for line_y in &state.line_indices {
+            let offset = Point::new(
+                self.mask_offset as i32,
+                (line_y * self.board_cfg.cube_size) as i32,
+            );
+            let mask_pos = self.board_cfg.position + offset;
+            let layout = Layout::fixed(mask_pos);
+            let mask_size = Size::new(1, self.board_cfg.cube_size);
+            display.draw_rect(layout, mask_size, self.bg_color);
+        }
+        true
     }
 }
