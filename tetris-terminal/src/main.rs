@@ -64,7 +64,7 @@ use crate::config::ui::{
     LEVEL_VALUE_CONFIG,
     LINES_ANIMATION_CONFIG,
     LINES_PROGRESS_BAR_CONFIG,
-    POINTS_MODAL_DURATION,
+    POINTS_MODAL_CONFIG,
     SCORE_VALUE_CONFIG,
     STATUS_MODAL_CONFIG,
     create_points_modal,
@@ -158,7 +158,7 @@ fn main() {
         ProgressBarWidget::new(|state| state.lines, &LINES_PROGRESS_BAR_CONFIG);
 
     let mut points_widget =
-        PointsModalWidget::new(create_points_modal, POINTS_MODAL_DURATION);
+        PointsModalWidget::new(create_points_modal, &POINTS_MODAL_CONFIG);
 
     let mut status_widget =
         StatusModalWidget::new(status_modals, &STATUS_MODAL_CONFIG);

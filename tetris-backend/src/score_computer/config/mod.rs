@@ -20,5 +20,7 @@ pub struct ScoreComputerConfig {
     pub perfect_clear_triple: ScoredActionConfig,
     pub perfect_clear_tetris: ScoredActionConfig,
     pub combo: ScoredActionConfig,
+    pub cancel_combo: ScoredActionConfig,
     pub back_to_back: ScoredActionConfig,
+    pub cancel_back_to_back: ScoredActionConfig,
 }

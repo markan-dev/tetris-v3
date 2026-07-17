@@ -171,9 +171,21 @@ pub static SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         BackToBack::Ignore,
         LevelMultiplier::Apply(level_applier),
     ),
+    cancel_combo: ScoredActionConfig::new(
+        0,
+        "CANCEL_COMBO",
+        BackToBack::Ignore,
+        LevelMultiplier::Ignore,
+    ),
     back_to_back: ScoredActionConfig::new(
         0,
         "B2B",
+        BackToBack::Ignore,
+        LevelMultiplier::Ignore,
+    ),
+    cancel_back_to_back: ScoredActionConfig::new(
+        0,
+        "CANCEL_B2B",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),

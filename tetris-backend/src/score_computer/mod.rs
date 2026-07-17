@@ -99,8 +99,16 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
         Cow::Owned(self.config.combo.with_multiplied_points(self.line_combo))
     }
 
+    const fn cancel_combo_action(&self) -> Cow<'a, ScoredActionConfig> {
+        Cow::Borrowed(&self.config.cancel_combo)
+    }
+
     const fn back_to_back_action(&self) -> Cow<'a, ScoredActionConfig> {
         Cow::Borrowed(&self.config.back_to_back)
+    }
+
+    const fn cancel_back_to_back_action(&self) -> Cow<'a, ScoredActionConfig> {
+        Cow::Borrowed(&self.config.cancel_back_to_back)
     }
 
     fn hard_drop_action(
@@ -148,7 +156,12 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
             .collect();
 
         if let Some(lines) = lines {
-            self.line_combo = if lines > 0 { self.line_combo + 1 } else { 0 };
+            self.line_combo = if lines > 0 {
+                self.line_combo + 1
+            } else {
+                action_configs.push(self.cancel_combo_action());
+                0
+            };
             if self.line_combo > 1 {
                 action_configs.push(self.combo_action());
             }
@@ -169,6 +182,7 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
             .any(|a| matches!(a.back_to_back, BackToBack::Break))
         {
             self.back_to_back_combo = 0;
+            action_configs.push(self.cancel_back_to_back_action());
         }
 
         action_configs
@@ -298,9 +312,21 @@ mod tests {
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
+        cancel_combo: ScoredActionConfig::new(
+            0,
+            "cancel_combo",
+            BackToBack::Ignore,
+            LevelMultiplier::Ignore,
+        ),
         back_to_back: ScoredActionConfig::new(
             0,
             "back_to_back",
+            BackToBack::Ignore,
+            LevelMultiplier::Ignore,
+        ),
+        cancel_back_to_back: ScoredActionConfig::new(
+            0,
+            "cancel_back_to_back",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),

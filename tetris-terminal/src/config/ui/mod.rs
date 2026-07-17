@@ -13,6 +13,7 @@ use tetris_backend::core::ui::{BlockColors, Rgba};
 use tetris_backend::game::GameStatus;
 use tetris_backend::matrix_ui::widgets::stateful::{
     LinesAnimationConfig,
+    PointsModalConfig,
     ProgressBarConfig,
     StatusModalConfig,
     ValueConfig,
@@ -26,7 +27,6 @@ pub const DISPLAY_Y: usize = 64;
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: Rgba = Rgba::BLACK;
-pub const POINTS_MODAL_DURATION: Duration = Duration::from_millis(300);
 
 pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));
@@ -65,6 +65,11 @@ pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
     segment_count: 10,
     segment_size: Size::new(3, 3),
     color: Rgba::GREEN,
+};
+
+pub static POINTS_MODAL_CONFIG: PointsModalConfig<2> = PointsModalConfig {
+    duration: Duration::from_millis(300),
+    ignored_labels: ["CANCEL_COMBO", "CANCEL_B2B"],
 };
 
 pub static STATUS_MODAL_CONFIG: StatusModalConfig = StatusModalConfig {
