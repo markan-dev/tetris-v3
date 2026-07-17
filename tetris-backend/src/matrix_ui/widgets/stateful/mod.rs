@@ -1,3 +1,4 @@
+mod combo_counter;
 mod lines_animation;
 mod points_modal;
 mod progress_bar;
@@ -6,6 +7,7 @@ mod value;
 
 use core::time::Duration;
 
+pub use combo_counter::*;
 pub use lines_animation::*;
 pub use points_modal::*;
 pub use progress_bar::*;

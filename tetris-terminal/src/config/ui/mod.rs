@@ -12,6 +12,7 @@ use tetris_backend::core::ui::font::{Font3_5, Font5_7};
 use tetris_backend::core::ui::{BlockColors, Rgba};
 use tetris_backend::game::GameStatus;
 use tetris_backend::matrix_ui::widgets::stateful::{
+    ComboCounterConfig,
     LinesAnimationConfig,
     PointsModalConfig,
     ProgressBarConfig,
@@ -59,6 +60,23 @@ pub static LEVEL_VALUE_CONFIG: ValueConfig<Font3_5, 3, 5, 3, 3> = ValueConfig {
     color: Rgba::RED,
 };
 
+pub static B2B_COMBO_COUNTER_CONFIG: ComboCounterConfig = ComboCounterConfig {
+    position: Point::new(2, 62),
+    duration: Duration::from_millis(50),
+    segment_count: 10,
+    segment_size: Size::new(3, 3),
+    color: Rgba::MAGENTA,
+};
+
+pub static LINES_COMBO_COUNTER_CONFIG: ComboCounterConfig =
+    ComboCounterConfig {
+        position: Point::new(7, 62),
+        duration: Duration::from_millis(50),
+        segment_count: 10,
+        segment_size: Size::new(3, 3),
+        color: Rgba::YELLOW,
+    };
+
 pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
     position: Point::new(12, 62),
     duration: Duration::from_millis(50),
@@ -69,7 +87,7 @@ pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
 
 pub static POINTS_MODAL_CONFIG: PointsModalConfig<2> = PointsModalConfig {
     duration: Duration::from_millis(300),
-    ignored_labels: ["CANCEL_COMBO", "CANCEL_B2B"],
+    ignored_labels: ["C-COMBO", "C-B2B"],
 };
 
 pub static STATUS_MODAL_CONFIG: StatusModalConfig = StatusModalConfig {

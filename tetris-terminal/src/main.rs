@@ -12,6 +12,7 @@ use tetris_backend::game::{GameComponents, GameImpl, GameState};
 use tetris_backend::matrix_ui::MatrixUiImpl;
 use tetris_backend::matrix_ui::widgets::Widget;
 use tetris_backend::matrix_ui::widgets::stateful::{
+    ComboCounterWidget,
     LinesAnimationWidget,
     PointsModalWidget,
     ProgressBarWidget,
@@ -51,6 +52,7 @@ use crate::config::backend::{
     key_events,
 };
 use crate::config::ui::{
+    B2B_COMBO_COUNTER_CONFIG,
     BG_BITMAP,
     BLOCK_COLORS,
     BLOCK_OUTLINE_BITMAPS,
@@ -63,6 +65,7 @@ use crate::config::ui::{
     HOLD_BLOCK_FRAME,
     LEVEL_VALUE_CONFIG,
     LINES_ANIMATION_CONFIG,
+    LINES_COMBO_COUNTER_CONFIG,
     LINES_PROGRESS_BAR_CONFIG,
     POINTS_MODAL_CONFIG,
     SCORE_VALUE_CONFIG,
@@ -154,6 +157,18 @@ fn main() {
     let mut level_widget =
         ValueWidget::new(|state| state.level, &LEVEL_VALUE_CONFIG);
 
+    let mut b2b_widget = ComboCounterWidget::new(
+        |state| state.points.iter().any(|points| points.label == "B2B"),
+        |state| state.points.iter().any(|points| points.label == "C-B2B"),
+        &B2B_COMBO_COUNTER_CONFIG,
+    );
+
+    let mut combo_widget = ComboCounterWidget::new(
+        |state| state.points.iter().any(|points| points.label == "COMBO"),
+        |state| state.points.iter().any(|points| points.label == "C-COMBO"),
+        &LINES_COMBO_COUNTER_CONFIG,
+    );
+
     let mut lines_widget =
         ProgressBarWidget::new(|state| state.lines, &LINES_PROGRESS_BAR_CONFIG);
 
@@ -166,6 +181,8 @@ fn main() {
     let widgets = [
         Widget::Stateless(&bg_widget),
         Widget::Stateful(&mut level_widget),
+        Widget::Stateful(&mut b2b_widget),
+        Widget::Stateful(&mut combo_widget),
         Widget::Stateful(&mut lines_widget),
         Widget::Stateless(&hold_block_widget),
         Widget::Stateless(&board_widget),

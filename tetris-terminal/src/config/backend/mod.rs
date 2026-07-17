@@ -173,7 +173,7 @@ pub static SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
     cancel_combo: ScoredActionConfig::new(
         0,
-        "CANCEL_COMBO",
+        "C-COMBO",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
@@ -185,7 +185,7 @@ pub static SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
     cancel_back_to_back: ScoredActionConfig::new(
         0,
-        "CANCEL_B2B",
+        "C-B2B",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
