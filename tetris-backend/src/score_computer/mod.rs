@@ -3,6 +3,8 @@ mod config;
 mod level_multiplier;
 mod scored_action;
 
+use core::iter;
+
 pub use back_to_back::*;
 pub use config::*;
 pub use level_multiplier::*;
@@ -36,56 +38,6 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
             line_combo: 0,
             back_to_back_combo: 0,
         }
-    }
-
-    const fn combo_count(&mut self, lines: Option<usize>) -> u64 {
-        let Some(lines) = lines else { return 0 };
-        if lines > 0 {
-            self.line_combo += 1;
-            if self.line_combo > 1 {
-                return self.line_combo;
-            }
-        } else {
-            self.line_combo = 0;
-        }
-        0
-    }
-
-    fn is_back_to_back(
-        &mut self,
-        actions: &[Cow<'a, ScoredActionConfig>],
-    ) -> bool {
-        if actions
-            .iter()
-            .any(|a| matches!(a.back_to_back, BackToBack::Apply(_)))
-        {
-            self.back_to_back_combo += 1;
-            return self.back_to_back_combo > 1;
-        } else if actions
-            .iter()
-            .any(|a| matches!(a.back_to_back, BackToBack::Break))
-        {
-            self.back_to_back_combo = 0;
-        }
-        false
-    }
-
-    fn action_configs(
-        &self,
-        actions: ArrayVec<ScoredAction, MAX_SCORED_ACTION_C>,
-        lines: Option<usize>,
-        combo_count: u64,
-    ) -> ArrayVec<Cow<'a, ScoredActionConfig>, MAX_POINTS_C> {
-        let line_count = lines.unwrap_or(0);
-        actions
-            .into_iter()
-            .map(|a| self.action_config(a, line_count))
-            .chain([
-                self.line_clear_action(line_count),
-                self.combo_action(combo_count),
-            ])
-            .flatten()
-            .collect()
     }
 
     const fn line_clear_action(
@@ -143,13 +95,12 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
         Cow::Borrowed(&self.config.soft_drop)
     }
 
-    fn combo_action(
-        &self,
-        combo_count: u64,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
-        (combo_count > 1).then_some(Cow::Owned(
-            self.config.combo.with_multiplied_points(combo_count),
-        ))
+    fn combo_action(&self) -> Cow<'a, ScoredActionConfig> {
+        Cow::Owned(self.config.combo.with_multiplied_points(self.line_combo))
+    }
+
+    const fn back_to_back_action(&self) -> Cow<'a, ScoredActionConfig> {
+        Cow::Borrowed(&self.config.back_to_back)
     }
 
     fn hard_drop_action(
@@ -188,13 +139,38 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
         level: u64,
         lines: Option<usize>,
     ) -> ArrayVec<Points, MAX_POINTS_C> {
-        let combo_count = self.combo_count(lines);
-        let mut action_configs =
-            self.action_configs(actions, lines, combo_count);
-        let is_back_to_back = self.is_back_to_back(&action_configs);
-        if is_back_to_back {
-            action_configs.push(Cow::Borrowed(&self.config.back_to_back));
+        let line_count = lines.unwrap_or(0);
+        let mut action_configs: ArrayVec<_, MAX_POINTS_C> = actions
+            .into_iter()
+            .map(|a| self.action_config(a, line_count))
+            .chain(iter::once(self.line_clear_action(line_count)))
+            .flatten()
+            .collect();
+
+        if let Some(lines) = lines {
+            self.line_combo = if lines > 0 { self.line_combo + 1 } else { 0 };
+            if self.line_combo > 1 {
+                action_configs.push(self.combo_action());
+            }
         }
+
+        let mut is_back_to_back = false;
+        if action_configs
+            .iter()
+            .any(|a| matches!(a.back_to_back, BackToBack::Apply(_)))
+        {
+            self.back_to_back_combo += 1;
+            if self.back_to_back_combo > 1 {
+                action_configs.push(self.back_to_back_action());
+                is_back_to_back = true;
+            }
+        } else if action_configs
+            .iter()
+            .any(|a| matches!(a.back_to_back, BackToBack::Break))
+        {
+            self.back_to_back_combo = 0;
+        }
+
         action_configs
             .iter()
             .map(|a| a.points(level, is_back_to_back))
