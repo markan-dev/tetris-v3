@@ -100,6 +100,7 @@ impl<
             let layout = Layout::align(AlignmentAxis::Center);
             let modal = (self.create_modal)(label);
             display.draw_bitmap(layout, &modal);
+            return true;
         }
         false
     }
