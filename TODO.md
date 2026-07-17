@@ -1,7 +1,5 @@
 # TO-DO
 
-- UI Widgets
-  - Points
 - Bitmap Tests
 - Move Reset Lock Delay
 - SRS

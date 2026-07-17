@@ -83,6 +83,8 @@ impl<
         &self.state
     }
 
+    fn clear_state(&mut self) {}
+
     fn move_x(&mut self, by: i32) {
         self.add_method_name(format!("move_by({by:?})").into());
     }

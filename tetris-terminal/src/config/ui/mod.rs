@@ -26,6 +26,7 @@ pub const DISPLAY_Y: usize = 64;
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: Rgba = Rgba::BLACK;
+pub const POINTS_MODAL_DURATION: Duration = Duration::from_millis(500);
 
 pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));
@@ -167,6 +168,20 @@ pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     )
     .draw_text(Layout::fixed(Point::new(3, 14)), "LVL", &Font3_5, Rgba::RED)
     .to_owned();
+
+pub const fn create_points_modal(label: &str) -> Bitmap<DISPLAY_X, DISPLAY_Y> {
+    Bitmap::<64, 64>::new()
+        .draw_text(
+            Layout::align(AlignmentAxis::Center),
+            label,
+            &Font5_7,
+            Rgba::GREEN,
+        )
+        .fill(FillType::Background, BG_COLOR)
+        .draw_border(Border::All(2), BG_COLOR)
+        .draw_border(Border::All(1), Rgba::WHITE)
+        .to_owned()
+}
 
 static INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(

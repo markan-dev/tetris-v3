@@ -18,7 +18,7 @@ pub use surrounded::*;
 
 use crate::const_for;
 use crate::math::{Point, Rect, Size};
-use crate::ui::bitmap::layout::{Alignment, AlignmentAxis, Layout};
+use crate::ui::bitmap::layout::Layout;
 use crate::ui::font::Font;
 use crate::ui::{Rgba, Transparent};
 
@@ -163,16 +163,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         const_for!(i in 0..text.len() => {
             let c = bytes[i] as char;
             if let Some(glyph) = font.get(c) {
-                let frame_size = Size::new(CHAR_X, CHAR_Y);
-                let alignment = Alignment {
-                    vertical: AlignmentAxis::End,
-                    horizontal: AlignmentAxis::Start,
-                };
-                let container = Rect::new(position, frame_size);
-                let layout = Layout {
-                    alignment,
-                    container: Some(container),
-                };
+                let layout = Layout::fixed(position);
                 self.draw_glyph(layout, &glyph, color);
                 position.x += glyph.content().size.width as i32 + 1;
             }
@@ -189,7 +180,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         let position = layout.position(Self::SIZE, glyph.content().size);
         let visible = Rect::new(position, glyph.content().size)
             .intersection(Self::MAX_CONTENT);
-        let src_offset = position - visible.origin;
+        let src_offset = visible.origin - position;
         const_for!(y in 0..visible.size.height => {
             const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
@@ -244,17 +235,17 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn draw_bitmap<const OTHER_X: usize, const OTHER_Y: usize>(
         &mut self,
         layout: Layout,
-        other: &Bitmap<OTHER_X, OTHER_Y>,
+        bitmap: &Bitmap<OTHER_X, OTHER_Y>,
     ) -> &mut Self {
-        let position = layout.position(Self::SIZE, other.content.size);
-        let visible = Rect::new(position, other.content.size)
+        let position = layout.position(Self::SIZE, bitmap.content.size);
+        let visible = Rect::new(position, bitmap.content.size)
             .intersection(Self::MAX_CONTENT);
         let src_offset = visible.origin - position;
         const_for!(y in 0..visible.size.height => {
             const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
-                let src = other.content.origin + src_offset + offset;
-                let color = other[src];
+                let src = bitmap.content.origin + src_offset + offset;
+                let color = bitmap[src];
                 let write_position = visible.origin + offset;
                 if !color.is_transparent() {
                     self[write_position] = color;

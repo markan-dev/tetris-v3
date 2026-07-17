@@ -118,6 +118,7 @@ impl<
                 self.game.process(delta_time);
             }
             self.ui.render(self.game.state(), delta_time);
+            self.game.clear_state();
         }
     }
 

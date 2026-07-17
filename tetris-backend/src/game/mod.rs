@@ -281,6 +281,11 @@ impl<
         &self.state
     }
 
+    fn clear_state(&mut self) {
+        self.state.line_indices.clear();
+        self.state.points.clear();
+    }
+
     fn move_x(&mut self, by: i32) {
         let shift_vec = Point::new(by, 0);
         if self.can_move_by(shift_vec) {

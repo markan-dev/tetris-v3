@@ -11,6 +11,7 @@ pub trait Game<
     type State;
     #[must_use]
     fn state(&self) -> &Self::State;
+    fn clear_state(&mut self);
     fn move_x(&mut self, by: i32);
     fn rotate(&mut self, by: i32);
     fn hard_drop(&mut self, lock: bool);

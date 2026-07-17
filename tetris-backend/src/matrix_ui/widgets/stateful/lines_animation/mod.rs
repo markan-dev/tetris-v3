@@ -1,5 +1,6 @@
 use core::time::Duration;
 
+use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::Block;
 use tetris_core::math::{Point, Size};
 use tetris_core::time::Timer;
@@ -29,7 +30,7 @@ pub struct LinesAnimationWidget<
     const BMP_S: usize,
     const BMP_C: usize,
 > {
-    lines: u64,
+    line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     board_cfg: &'a BoardConfig,
     bg_color: Rgba,
     mask_offset: usize,
@@ -71,7 +72,7 @@ impl<
     ) -> Self {
         let frame_count = BOARD_X * board_cfg.cube_size;
         Self {
-            lines: 0,
+            line_indices: ArrayVec::new(),
             board_cfg,
             bg_color: cfg.bg_color,
             timer: Timer::new(cfg.duration / frame_count as u32),
@@ -132,11 +133,11 @@ impl<
         state: &Self::GameState,
         delta: Duration,
     ) -> bool {
-        if state.lines != self.lines {
+        if !state.line_indices.is_empty() {
             self.mask_block(display);
             self.mask_offset = 0;
             self.timer.reset();
-            self.lines = state.lines;
+            self.line_indices.clone_from(&state.line_indices);
         }
         let frame_count = BOARD_X * self.board_cfg.cube_size;
         let tick_count = self.timer.tick_count(delta);
@@ -148,7 +149,7 @@ impl<
             return false;
         }
 
-        for line_y in &state.line_indices {
+        for line_y in &self.line_indices {
             let offset = Point::new(
                 self.mask_offset as i32,
                 (line_y * self.board_cfg.cube_size) as i32,
