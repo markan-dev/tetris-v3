@@ -140,14 +140,13 @@ impl<
             self.combo_count = 0;
         }
 
-        if self.timer.tick_count(delta) > 0 {
-            let target_progress = self.target_progress();
-            match self.progress.cmp(&target_progress) {
-                Ordering::Less => self.progress += 1,
-                Ordering::Greater => self.progress -= 1,
-                Ordering::Equal => (),
-            }
-        }
+        let target_progress = self.target_progress();
+        let tick_count = self.timer.tick_count(delta);
+        self.progress = match self.progress.cmp(&target_progress) {
+            Ordering::Less => (self.progress + tick_count).min(target_progress),
+            Ordering::Equal => self.progress,
+            Ordering::Greater => self.progress.saturating_sub(tick_count),
+        };
         let offset = Point::y(-(self.progress as i32));
         let layout = Layout::fixed(self.cfg.position + offset);
         let size = Size::new(self.cfg.segment_size.width, self.progress + 1);
