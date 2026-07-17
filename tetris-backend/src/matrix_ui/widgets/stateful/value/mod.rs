@@ -123,8 +123,8 @@ where
                 let chr = (b'0' + digit) as char;
                 if let Some(glyph) = self.cfg.font.get(chr) {
                     let offset = Point::new(
-                        (x.saturating_sub(1) * (CHAR_BMP_X + 1)) as i32,
-                        (y.saturating_sub(1) * (CHAR_BMP_Y + 1)) as i32,
+                        (x * (CHAR_BMP_X + 1)) as i32,
+                        (y * (CHAR_BMP_Y + 1)) as i32,
                     );
                     let position = self.cfg.position + offset;
                     let layout = Layout::fixed(position);
