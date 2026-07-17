@@ -26,7 +26,7 @@ pub const DISPLAY_Y: usize = 64;
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
 pub const BG_COLOR: Rgba = Rgba::BLACK;
-pub const POINTS_MODAL_DURATION: Duration = Duration::from_millis(500);
+pub const POINTS_MODAL_DURATION: Duration = Duration::from_millis(300);
 
 pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));

@@ -91,9 +91,11 @@ impl<
                 .collect();
             self.timer.reset();
         }
+
         for _ in 0..self.timer.tick_count(delta) {
             self.labels.pop();
         }
+
         if let Some(label) = self.labels.last() {
             let layout = Layout::align(AlignmentAxis::Center);
             let modal = (self.create_modal)(label);
