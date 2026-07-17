@@ -136,46 +136,46 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         self
     }
 
-    pub const fn draw_text<
-        T,
-        const CHAR_X: usize,
-        const CHAR_Y: usize,
-        const TEXT_L: usize,
-    >(
+    pub const fn draw_text<T, const CHAR_X: usize, const CHAR_Y: usize>(
         &mut self,
         layout: Layout,
-        text: [char; TEXT_L],
+        text: &str,
         font: &T,
         color: Rgba,
     ) -> &mut Self
     where
         T: const Font<CHAR_X, CHAR_Y>,
     {
-        let char_widths = font.char_widths(&text);
-        let mut text_width = 0;
-        const_for!(i in 0..TEXT_L => {
-            text_width += char_widths[i];
+        let text_len = text.len();
+        let bytes = text.as_bytes();
+        let mut text_width = text_len.saturating_sub(1);
+        const_for!(i in 0..text_len => {
+            let c = bytes[i] as char;
+            text_width += if let Some(glyph) = font.get(c) {
+                glyph.content().size.width
+            } else {
+                0
+            };
         });
         let text_size = Size::new(text_width, CHAR_Y);
 
-        let mut char_pos = layout.position(Self::SIZE, text_size);
+        let mut position = layout.position(Self::SIZE, text_size);
         const_for!(i in 0..text.len() => {
-            let c = text[i];
-            let char_width = char_widths[i] as i32;
+            let c = bytes[i] as char;
             if let Some(glyph) = font.get(c) {
                 let frame_size = Size::new(CHAR_X, CHAR_Y);
                 let alignment = Alignment {
                     vertical: AlignmentAxis::End,
                     horizontal: AlignmentAxis::Start,
                 };
-                let container = Rect::new(char_pos, frame_size);
+                let container = Rect::new(position, frame_size);
                 let layout = Layout {
                     alignment,
                     container: Some(container),
                 };
                 self.draw_glyph(layout, &glyph, color);
+                position.x += glyph.content().size.width as i32 + 1;
             }
-            char_pos.x += char_width;
         });
         self
     }

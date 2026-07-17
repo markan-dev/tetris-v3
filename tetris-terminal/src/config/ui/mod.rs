@@ -161,22 +161,17 @@ pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     )
     .draw_text(
         Layout::fixed(Point::new(50, 34)),
-        ['S', 'C', 'O'],
+        "SCO",
         &Font3_5,
         Rgba::RED,
     )
-    .draw_text(
-        Layout::fixed(Point::new(3, 14)),
-        ['L', 'V', 'L'],
-        &Font3_5,
-        Rgba::RED,
-    )
+    .draw_text(Layout::fixed(Point::new(3, 14)), "LVL", &Font3_5, Rgba::RED)
     .to_owned();
 
 static INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
         Layout::align(AlignmentAxis::Center),
-        ['T', 'E', 'T', 'R', 'I', 'S', ' ', 'V', '3'],
+        "TETRIS V3",
         &Font5_7,
         Rgba::RED,
     )
@@ -188,7 +183,7 @@ static INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 static PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
         Layout::align(AlignmentAxis::Center),
-        ['P', 'A', 'U', 'S', 'E', 'D'],
+        "PAUSED",
         &Font5_7,
         Rgba::RED,
     )
@@ -200,7 +195,7 @@ static PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
 static ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .draw_text(
         Layout::align(AlignmentAxis::Center),
-        ['G', 'A', 'M', 'E', ' ', 'O', 'V', 'E', 'R'],
+        "GAME OVER",
         &Font5_7,
         Rgba::RED,
     )

@@ -1,4 +1,3 @@
-use core::array::from_fn;
 use core::time::Duration;
 
 use tetris_core::math::Point;
@@ -116,16 +115,22 @@ where
     }
 
     fn render_value(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        for i in 0..MAX_DIGITS_C / WRAP_AT {
-            let value: [_; WRAP_AT] = from_fn(|offset| {
-                let digit_i = WRAP_AT * i + offset;
-                self.value_digits.get(digit_i).copied().unwrap_or_default()
-            });
-            let text = value.map(|d| (d + b'0') as char);
-            let y_offset = (i * (CHAR_BMP_Y + 1)) as i32;
-            let position = self.cfg.position + Point::y(y_offset);
-            let layout = Layout::fixed(position);
-            display.draw_text(layout, text, self.cfg.font, self.cfg.color);
+        for y in 0..MAX_DIGITS_C.div_ceil(WRAP_AT) {
+            for x in 0..WRAP_AT {
+                let i = y * WRAP_AT + x;
+                let digit =
+                    self.value_digits.get(i).copied().unwrap_or_default();
+                let chr = (b'0' + digit) as char;
+                if let Some(glyph) = self.cfg.font.get(chr) {
+                    let offset = Point::new(
+                        (x.saturating_sub(1) * (CHAR_BMP_X + 1)) as i32,
+                        (y.saturating_sub(1) * (CHAR_BMP_Y + 1)) as i32,
+                    );
+                    let position = self.cfg.position + offset;
+                    let layout = Layout::fixed(position);
+                    display.draw_glyph(layout, &glyph, self.cfg.color);
+                }
+            }
         }
     }
 }
