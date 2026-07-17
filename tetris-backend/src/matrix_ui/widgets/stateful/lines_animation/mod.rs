@@ -2,7 +2,7 @@ use core::time::Duration;
 
 use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::Block;
-use tetris_core::math::{Point, Size};
+use tetris_core::math::{Point, Rect, Size};
 use tetris_core::time::Timer;
 use tetris_core::ui::Rgba;
 use tetris_core::ui::bitmap::layout::Layout;
@@ -16,6 +16,11 @@ use crate::matrix_ui::widgets::stateless::BoardConfig;
 pub struct LinesAnimationConfig {
     pub duration: Duration,
     pub bg_color: Rgba,
+}
+
+struct LinesAnimationCache {
+    pub block: Block,
+    pub drop_distance: i32,
 }
 
 pub struct LinesAnimationWidget<
@@ -33,9 +38,10 @@ pub struct LinesAnimationWidget<
     line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     board_cfg: &'a BoardConfig,
     bg_color: Rgba,
-    mask_offset: usize,
+    mask_width: usize,
     timer: Timer,
-    cache: Option<(Block, i32)>,
+    board_bitmap: Bitmap<DISPLAY_X, DISPLAY_Y>,
+    cache: Option<LinesAnimationCache>,
     block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
 }
 
@@ -76,16 +82,24 @@ impl<
             board_cfg,
             bg_color: cfg.bg_color,
             timer: Timer::new(cfg.duration / frame_count as u32),
-            mask_offset: 0,
+            mask_width: 0,
+            board_bitmap: Bitmap::new(),
             cache: None,
             block_bitmaps,
         }
     }
 
-    const fn mask_block(&mut self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        let Some((block, drop_distance)) = self.cache.take() else {
+    const fn cover_board(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
+        let Some(LinesAnimationCache {
+            block,
+            drop_distance,
+        }) = self.cache.as_ref()
+        else {
             return;
         };
+        let layout = Layout::fixed(self.board_cfg.position);
+        display.draw_bitmap(layout, &self.board_bitmap);
+
         let bitmap_pos = self.board_cfg.position
             + block.position.scaled(self.board_cfg.cube_size);
         let (block_bmp, offset) =
@@ -134,31 +148,44 @@ impl<
         delta: Duration,
     ) -> bool {
         if !state.line_indices.is_empty() {
-            self.mask_block(display);
-            self.mask_offset = 0;
+            self.mask_width = 0;
             self.timer.reset();
             self.line_indices.clone_from(&state.line_indices);
         }
-        let frame_count = BOARD_X * self.board_cfg.cube_size;
+        let max_width = BOARD_X * self.board_cfg.cube_size;
         let tick_count = self.timer.tick_count(delta);
-        self.mask_offset = (self.mask_offset + tick_count).min(frame_count);
+        self.mask_width = (self.mask_width + tick_count).min(max_width);
 
-        self.cache = Some((state.block.clone(), state.drop_distance));
-
-        if self.mask_offset == frame_count {
-            return false;
+        if self.mask_width == max_width {
+            self.line_indices.clear();
         }
 
-        for line_y in &self.line_indices {
-            let offset = Point::new(
-                self.mask_offset as i32,
-                (line_y * self.board_cfg.cube_size) as i32,
+        if self.line_indices.is_empty() {
+            let cache = LinesAnimationCache {
+                block: state.block.clone(),
+                drop_distance: state.drop_distance,
+            };
+            self.cache = Some(cache);
+
+            let size = Size::new(
+                BOARD_X * self.board_cfg.cube_size,
+                BOARD_Y * self.board_cfg.cube_size,
             );
-            let mask_pos = self.board_cfg.position + offset;
-            let layout = Layout::fixed(mask_pos);
-            let mask_size = Size::new(1, self.board_cfg.cube_size);
-            display.draw_rect(layout, mask_size, self.bg_color);
+            let board_area = Rect::new(self.board_cfg.position, size);
+            self.board_bitmap = display.select(board_area);
+            false
+        } else {
+            self.cover_board(display);
+
+            for line_y in &self.line_indices {
+                let y_offset = (line_y * self.board_cfg.cube_size) as i32;
+                let position = self.board_cfg.position + Point::y(y_offset);
+                let layout = Layout::fixed(position);
+                let mask_size =
+                    Size::new(self.mask_width, self.board_cfg.cube_size);
+                display.draw_rect(layout, mask_size, self.bg_color);
+            }
+            true
         }
-        true
     }
 }

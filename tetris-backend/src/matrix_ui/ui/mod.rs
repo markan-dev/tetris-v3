@@ -133,8 +133,6 @@ impl<
                 Widget::Stateful(widget) => {
                     if widget.render(&mut buf, state, delta) {
                         self.blocking_animation = true;
-                        self.buf = Bitmap::new();
-                        break;
                     }
                 }
             }

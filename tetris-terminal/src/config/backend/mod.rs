@@ -131,13 +131,13 @@ pub static SCORE_COMPUTER_CONFIG: ScoreComputerConfig = ScoreComputerConfig {
     ),
     soft_drop: ScoredActionConfig::new(
         1,
-        "M-T-SPIN-3",
+        "",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),
     hard_drop: ScoredActionConfig::new(
         2,
-        "P-CLEAR-4",
+        "",
         BackToBack::Ignore,
         LevelMultiplier::Ignore,
     ),

@@ -97,16 +97,12 @@ impl<
         for (y, row) in state.board_buf.iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {
                 if let Some(color) = cube_color {
-                    let scaled =
-                        Point::new(x as i32, y as i32).scaled(CUBE_BMP_S);
-                    let position = self.position + scaled;
+                    let offset = Point::new(x as i32, y as i32);
+                    let position = self.position + offset.scaled(CUBE_BMP_S);
                     let block_color = block_color(*color);
+                    let layout = Layout::fixed(position);
 
-                    display.draw_glyph(
-                        Layout::fixed(position),
-                        self.cube_glyph,
-                        block_color,
-                    );
+                    display.draw_glyph(layout, self.cube_glyph, block_color);
                 }
             }
         }

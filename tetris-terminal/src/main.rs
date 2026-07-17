@@ -164,7 +164,6 @@ fn main() {
         StatusModalWidget::new(status_modals, &STATUS_MODAL_CONFIG);
 
     let widgets = [
-        Widget::Stateful(&mut lines_animation_widget),
         Widget::Stateless(&bg_widget),
         Widget::Stateful(&mut level_widget),
         Widget::Stateful(&mut lines_widget),
@@ -172,6 +171,7 @@ fn main() {
         Widget::Stateless(&board_widget),
         Widget::Stateless(&ghost_widget),
         Widget::Stateless(&block_widget),
+        Widget::Stateful(&mut lines_animation_widget),
         Widget::Stateless(&block_queue_widget),
         Widget::Stateful(&mut score_widget),
         Widget::Stateful(&mut points_widget),
