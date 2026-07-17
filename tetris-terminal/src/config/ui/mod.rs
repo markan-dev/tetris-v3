@@ -198,7 +198,7 @@ pub const fn create_points_modal(label: &str) -> Bitmap<DISPLAY_X, DISPLAY_Y> {
             Layout::align(AlignmentAxis::Center),
             label,
             &Font5_7,
-            Rgba::GREEN,
+            Rgba::BLUE,
         )
         .fill(FillType::Background, BG_COLOR)
         .draw_border(Border::All(2), BG_COLOR)
