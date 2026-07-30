@@ -349,6 +349,7 @@ mod tests {
             Points::new("t_spin", 401),
             Points::new("soft_drop", 1),
             Points::new("hard_drop", 4),
+            Points::new("cancel_combo", 0),
         ];
         "zero_lines"
     )]
@@ -412,11 +413,14 @@ mod tests {
 
     #[test]
     fn test_combo() {
-        let mut score_computer = ScoreComputerImpl::<4, 2>::new(&CONFIG);
+        let mut score_computer = ScoreComputerImpl::<4, 3>::new(&CONFIG);
         let level = 1;
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(3)),
-            avec![Points::new("triple", 501)]
+            avec![
+                Points::new("triple", 501),
+                Points::new("cancel_back_to_back", 0)
+            ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, None),
@@ -424,11 +428,15 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            avec![Points::new("single", 101), Points::new("combo", 101)]
+            avec![
+                Points::new("single", 101),
+                Points::new("combo", 101),
+                Points::new("cancel_back_to_back", 0)
+            ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(0)),
-            ArrayVec::new()
+            avec![Points::new("cancel_combo", 0)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
@@ -436,7 +444,11 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            avec![Points::new("double", 201), Points::new("combo", 101)]
+            avec![
+                Points::new("double", 201),
+                Points::new("combo", 101),
+                Points::new("cancel_back_to_back", 0)
+            ]
         );
     }
 
@@ -450,7 +462,10 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
-            avec![Points::new("double", 201)]
+            avec![
+                Points::new("double", 201),
+                Points::new("cancel_back_to_back", 0)
+            ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
@@ -467,7 +482,11 @@ mod tests {
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
-            avec![Points::new("single", 101), Points::new("combo", 201)]
+            avec![
+                Points::new("single", 101),
+                Points::new("combo", 201),
+                Points::new("cancel_back_to_back", 0),
+            ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, None),
