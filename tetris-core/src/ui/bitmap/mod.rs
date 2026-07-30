@@ -4,7 +4,6 @@ mod border;
 mod buf_content;
 mod fill_type;
 mod glyph;
-mod surrounded;
 
 use core::fmt;
 use core::fmt::Debug;
@@ -14,7 +13,6 @@ pub use border::*;
 pub use buf_content::*;
 pub use fill_type::*;
 pub use glyph::*;
-pub use surrounded::*;
 
 use crate::const_for;
 use crate::math::{Point, Rect, Size};
@@ -22,7 +20,7 @@ use crate::ui::bitmap::layout::Layout;
 use crate::ui::font::Font;
 use crate::ui::{Rgba, Transparent};
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
     buf: [[Rgba; X]; Y],
     content: Rect,
@@ -84,10 +82,31 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
 
     #[must_use]
     pub const fn to_owned(&self) -> Self {
-        Self {
-            buf: self.buf,
-            content: self.content,
+        self.clone()
+    }
+
+    #[must_use]
+    pub const fn pixel_surrounded(&self, position: Point) -> bool {
+        if position.x == 0
+            || position.x == (X - 1) as i32
+            || position.y == 0
+            || position.y == (Y - 1) as i32
+        {
+            return false;
         }
+        const_for!(y in 0..3 => {
+            const_for!(x in 0..3 => {
+                let offset = Point::new(x, y) - Point::ONE;
+                let neighbour_pos = position + offset;
+
+                if neighbour_pos != position
+                    && self[neighbour_pos].is_transparent()
+                {
+                    return false;
+                }
+            });
+        });
+        true
     }
 
     #[must_use]
@@ -282,7 +301,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let offset = Point::new(x as i32, y as i32);
                 let position = self.content.origin + offset;
                 let color = self[position];
-                if !color.is_transparent() && !surrounded(position, self)
+                if !color.is_transparent() && !self.pixel_surrounded(position)
                 {
                     outline[position] = color;
                 }
@@ -303,5 +322,14 @@ const impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
 
     fn index(&self, index: Point) -> &Self::Output {
         &self.buf[index]
+    }
+}
+
+const impl<const X: usize, const Y: usize> Clone for Bitmap<X, Y> {
+    fn clone(&self) -> Self {
+        Self {
+            buf: self.buf,
+            content: self.content,
+        }
     }
 }
