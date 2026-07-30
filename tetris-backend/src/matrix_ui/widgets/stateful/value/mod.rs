@@ -197,16 +197,16 @@ where
             self.value_digits = digits::<MAX_DIGITS_C>(value);
             self.first_render = false;
         }
-        if self.timer.tick_count(delta) > 0 {
-            let value = (self.get_value)(state);
-            let value_digits = digits::<MAX_DIGITS_C>(value);
-            for (screen_digit, state_digit) in
-                self.value_digits.iter_mut().zip(value_digits)
-            {
-                if *screen_digit != state_digit {
-                    *screen_digit = (*screen_digit + 1) % 10;
-                    break;
-                }
+        let mut tick_count = self.timer.tick_count(delta);
+
+        let value = (self.get_value)(state);
+        let value_digits = digits::<MAX_DIGITS_C>(value);
+        for (screen_digit, state_digit) in
+            self.value_digits.iter_mut().zip(value_digits)
+        {
+            while tick_count > 0 && *screen_digit != state_digit {
+                *screen_digit = (*screen_digit + 1) % 10;
+                tick_count -= 1;
             }
         }
         self.render_value(display);
