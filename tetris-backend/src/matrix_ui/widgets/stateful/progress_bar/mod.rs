@@ -31,6 +31,7 @@ pub struct ProgressBarWidget<
         &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
     ) -> u64,
     progress: usize,
+    max_progress: usize,
     timer: Timer,
     cfg: &'a ProgressBarConfig,
 }
@@ -71,17 +72,14 @@ impl<
         Self {
             get_value,
             progress: 0,
+            max_progress: cfg.segment_count * cfg.segment_size.height,
             timer: Timer::new(cfg.duration),
             cfg,
         }
     }
 
     const fn target_progress(&self, value: u64) -> usize {
-        value as usize * self.cfg.segment_size.height % self.max_progress()
-    }
-
-    const fn max_progress(&self) -> usize {
-        self.cfg.segment_count * self.cfg.segment_size.height
+        value as usize * self.cfg.segment_size.height % self.max_progress
     }
 }
 
@@ -114,13 +112,15 @@ impl<
         state: &Self::GameState,
         delta: Duration,
     ) -> bool {
-        if self.timer.tick_count(delta) > 0 {
-            let value = (self.get_value)(state);
-            let target_progress = self.target_progress(value);
-            if self.progress != target_progress {
-                self.progress = (self.progress + 1) % self.max_progress();
-            }
-        }
+        let value = (self.get_value)(state);
+        let target = self.target_progress(value);
+        let tick_count = self.timer.tick_count(delta);
+
+        let max_delta =
+            (self.max_progress + target - self.progress) % self.max_progress;
+        let delta = tick_count.min(max_delta);
+        self.progress = (self.progress + delta) % self.max_progress;
+
         let offset = Point::y(-(self.progress as i32));
         let layout = Layout::fixed(self.cfg.position + offset);
         let size = Size::new(self.cfg.segment_size.width, self.progress + 1);

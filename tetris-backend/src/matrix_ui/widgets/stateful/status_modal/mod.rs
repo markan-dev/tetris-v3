@@ -95,11 +95,13 @@ impl<
             self.status = state.status;
         }
         let tick_count = self.timer.tick_count(delta);
+
         self.offset = if state.status == GameStatus::Active {
             (self.offset + tick_count).min(self.max_offset)
         } else {
             self.offset.saturating_sub(tick_count)
         };
+
         let modal = (self.get_modal)(self.status);
         let offset = Point::y(self.offset as i32);
         let position = modal.content().origin + offset;

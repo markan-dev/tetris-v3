@@ -140,8 +140,9 @@ fn digits<const N: usize>(mut number: u64) -> [u8; N] {
         return [9; _];
     }
     let mut digits = [0; _];
-    for i in 0..N {
-        digits[N - 1 - i] = (number % 10) as u8;
+
+    for i in (0..N).rev() {
+        digits[i] = (number % 10) as u8;
         number /= 10;
         if number == 0 {
             break;

@@ -36,6 +36,7 @@ pub struct ComboCounterWidget<
     ) -> bool,
     combo_count: usize,
     progress: usize,
+    max_progress: usize,
     timer: Timer,
     cfg: &'a ComboCounterConfig,
 }
@@ -87,6 +88,7 @@ impl<
             combo_reset,
             combo_count: 0,
             progress: 0,
+            max_progress: cfg.segment_count * cfg.segment_size.height,
             timer: Timer::new(cfg.duration),
             cfg,
         }
@@ -95,12 +97,7 @@ impl<
     fn target_progress(&self) -> usize {
         let real_combo_count =
             self.combo_count + usize::from(self.combo_count > 0);
-        (real_combo_count * self.cfg.segment_size.height)
-            .min(self.max_progress())
-    }
-
-    const fn max_progress(&self) -> usize {
-        self.cfg.segment_count * self.cfg.segment_size.height
+        (real_combo_count * self.cfg.segment_size.height).min(self.max_progress)
     }
 }
 
@@ -142,11 +139,13 @@ impl<
 
         let target_progress = self.target_progress();
         let tick_count = self.timer.tick_count(delta);
+
         self.progress = match self.progress.cmp(&target_progress) {
             Ordering::Less => (self.progress + tick_count).min(target_progress),
             Ordering::Equal => self.progress,
             Ordering::Greater => self.progress.saturating_sub(tick_count),
         };
+
         let offset = Point::y(-(self.progress as i32));
         let layout = Layout::fixed(self.cfg.position + offset);
         let size = Size::new(self.cfg.segment_size.width, self.progress + 1);
