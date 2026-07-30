@@ -4,10 +4,10 @@ use tetris_core::arrayvec::ArrayVec;
 use tetris_core::block::{Block, BlockId};
 use tetris_core::math::{Point, Size};
 use tetris_core::time::Timer;
-use tetris_core::ui::Rgba;
-use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::layout::Layout;
+use tetris_core::ui::bitmap::{Bitmap, Glyph};
 use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
+use tetris_core::ui::{BlockColors, Rgba};
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateful::StatefulWidget;
@@ -27,11 +27,15 @@ pub struct LinesAnimationWidget<
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
+    const BLOCK_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
+    const CUBE_BMP_S: usize,
 > {
     line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     board_cfg: &'a BoardConfig,
+    block_colors: &'a BlockColors<BLOCK_C>,
+    cube_glyph: &'a Glyph<CUBE_BMP_S>,
     bg_color: Rgba,
     mask_width: usize,
     timer: Timer,
@@ -49,8 +53,10 @@ impl<
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
+    const BLOCK_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
+    const CUBE_BMP_S: usize,
 >
     LinesAnimationWidget<
         'a,
@@ -61,20 +67,26 @@ impl<
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
+        BLOCK_C,
         BMP_S,
         BMP_C,
+        CUBE_BMP_S,
     >
 {
     #[must_use]
     pub fn new(
         cfg: &LinesAnimationConfig,
         board_cfg: &'a BoardConfig,
+        block_colors: &'a BlockColors<BLOCK_C>,
+        cube_glyph: &'a Glyph<CUBE_BMP_S>,
         block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
         let frame_count = BOARD_X * board_cfg.cube_size;
         Self {
             line_indices: ArrayVec::new(),
             board_cfg,
+            block_colors,
+            cube_glyph,
             bg_color: cfg.bg_color,
             timer: Timer::new(cfg.duration / frame_count as u32),
             mask_width: 0,
@@ -93,8 +105,10 @@ impl<
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
+    const BLOCK_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
+    const CUBE_BMP_S: usize,
 > StatefulWidget<DISPLAY_X, DISPLAY_Y>
     for LinesAnimationWidget<
         '_,
@@ -105,8 +119,10 @@ impl<
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
+        BLOCK_C,
         BMP_S,
         BMP_C,
+        CUBE_BMP_S,
     >
 {
     type GameState =
@@ -147,10 +163,9 @@ impl<
                         + offset.scaled(self.board_cfg.cube_size);
 
                     let layout = Layout::fixed(position);
-                    let size = Size::from(self.board_cfg.cube_size);
-                    let color =
-                        cube_color.map_or(self.bg_color, |_| Rgba::WHITE);
-                    display.draw_rect(layout, size, color);
+                    let color = cube_color
+                        .map_or(self.bg_color, |id| self.block_colors[id]);
+                    display.draw_glyph(layout, self.cube_glyph, color);
                 }
             }
 

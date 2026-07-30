@@ -119,6 +119,8 @@ fn main() {
     let mut lines_animation_widget = LinesAnimationWidget::new(
         &LINES_ANIMATION_CONFIG,
         &BOARD_CONFIG,
+        &BLOCK_COLORS,
+        &CUBE_GLYPH,
         &FILLED_BLOCK_BITMAPS,
     );
 
