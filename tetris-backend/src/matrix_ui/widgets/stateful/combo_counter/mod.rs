@@ -124,12 +124,7 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-        state: &Self::GameState,
-        delta: Duration,
-    ) -> bool {
+    fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         if (self.combo_increased)(state) {
             self.combo_count += 1;
         }
@@ -145,11 +140,13 @@ impl<
             Ordering::Equal => self.progress,
             Ordering::Greater => self.progress.saturating_sub(tick_count),
         };
+        false
+    }
 
+    fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
         let offset = Point::y(-(self.progress as i32));
         let layout = Layout::fixed(self.cfg.position + offset);
         let size = Size::new(self.cfg.segment_size.width, self.progress + 1);
         display.draw_rect(layout, size, self.cfg.color);
-        false
     }
 }

@@ -21,7 +21,5 @@ pub trait Ui<
 >
 {
     type GameState;
-    fn render(&mut self, state: &Self::GameState, delta: Duration);
-    #[must_use]
-    fn blocking_animation(&self) -> bool;
+    fn render(&mut self, state: &Self::GameState, delta: Duration) -> bool;
 }

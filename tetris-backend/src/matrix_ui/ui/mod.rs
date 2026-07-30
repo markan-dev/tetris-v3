@@ -27,7 +27,6 @@ pub struct MatrixUiImpl<
     >; WIDGET_C],
     display: &'a mut dyn MatrixDisplay,
     buf: Bitmap<DISPLAY_X, DISPLAY_Y>,
-    blocking_animation: bool,
 }
 
 impl<
@@ -73,7 +72,6 @@ impl<
             widgets,
             display,
             buf: Bitmap::new(),
-            blocking_animation: false,
         }
     }
 
@@ -121,8 +119,8 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(&mut self, state: &Self::GameState, delta: Duration) {
-        self.blocking_animation = false;
+    fn render(&mut self, state: &Self::GameState, delta: Duration) -> bool {
+        let mut locked = false;
         let mut buf = Bitmap::new();
 
         for widget in &mut self.widgets {
@@ -131,16 +129,14 @@ impl<
                     widget.render(&mut buf, state);
                 }
                 Widget::Stateful(widget) => {
-                    if widget.render(&mut buf, state, delta) {
-                        self.blocking_animation = true;
+                    if widget.update(state, delta) {
+                        locked = true;
                     }
+                    widget.render(&mut buf);
                 }
             }
         }
         self.render_buf(&buf);
-    }
-
-    fn blocking_animation(&self) -> bool {
-        self.blocking_animation
+        locked
     }
 }

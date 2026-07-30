@@ -91,12 +91,7 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-        state: &Self::GameState,
-        delta: Duration,
-    ) -> bool {
+    fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         if !state.points.is_empty() {
             self.labels = state
                 .points
@@ -112,13 +107,14 @@ impl<
         for _ in 0..self.timer.tick_count(delta) {
             self.labels.pop();
         }
+        !self.labels.is_empty()
+    }
 
+    fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
         if let Some(label) = self.labels.last() {
             let layout = Layout::align(AlignmentAxis::Center);
             let modal = (self.create_modal)(label);
             display.draw_bitmap(layout, &modal);
-            return true;
         }
-        false
     }
 }

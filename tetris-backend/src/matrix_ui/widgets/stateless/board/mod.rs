@@ -1,4 +1,3 @@
-use tetris_core::block::BlockId;
 use tetris_core::math::Point;
 use tetris_core::ui::BlockColors;
 use tetris_core::ui::bitmap::layout::Layout;
@@ -92,14 +91,12 @@ impl<
         display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
         state: &Self::GameState,
     ) {
-        let block_color = |id: BlockId| self.block_colors[id];
-
         for (y, row) in state.board_buf.iter().enumerate() {
             for (x, cube_color) in row.iter().enumerate() {
                 if let Some(color) = cube_color {
                     let offset = Point::new(x as i32, y as i32);
                     let position = self.position + offset.scaled(CUBE_BMP_S);
-                    let block_color = block_color(*color);
+                    let block_color = self.block_colors[*color];
                     let layout = Layout::fixed(position);
 
                     display.draw_glyph(layout, self.cube_glyph, block_color);

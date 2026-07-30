@@ -106,12 +106,7 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-        state: &Self::GameState,
-        delta: Duration,
-    ) -> bool {
+    fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         let value = (self.get_value)(state);
         let target = self.target_progress(value);
         let tick_count = self.timer.tick_count(delta);
@@ -120,11 +115,13 @@ impl<
             (self.max_progress + target - self.progress) % self.max_progress;
         let delta = tick_count.min(max_delta);
         self.progress = (self.progress + delta) % self.max_progress;
+        false
+    }
 
+    fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
         let offset = Point::y(-(self.progress as i32));
         let layout = Layout::fixed(self.cfg.position + offset);
         let size = Size::new(self.cfg.segment_size.width, self.progress + 1);
         display.draw_rect(layout, size, self.cfg.color);
-        false
     }
 }

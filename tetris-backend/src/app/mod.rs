@@ -45,6 +45,7 @@ pub struct App<
             MAX_POINTS_C,
         >,
     >,
+    ui_lock: bool,
 }
 
 impl<
@@ -94,6 +95,7 @@ impl<
             event_emitter,
             game,
             ui,
+            ui_lock: false,
         }
     }
 
@@ -103,7 +105,6 @@ impl<
     ) -> GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
     {
         loop {
-            let blocking_animation = self.ui.blocking_animation();
             let status = self.game.state().status;
             if let Some(event) = self.event_emitter.read()
                 && let ControlFlow::Break(state) =
@@ -112,12 +113,10 @@ impl<
                 break state;
             }
             let delta_time = self.time.elapsed_time();
-            if self.game.state().status == GameStatus::Active
-                && !blocking_animation
-            {
+            if self.game.state().status == GameStatus::Active && !self.ui_lock {
                 self.game.process(delta_time);
             }
-            self.ui.render(self.game.state(), delta_time);
+            self.ui_lock = self.ui.render(self.game.state(), delta_time);
             self.game.clear_state();
         }
     }
@@ -136,16 +135,14 @@ impl<
             (InputEvent::Play, GameStatus::Initialized) => self.game.play(),
             (InputEvent::Pause, GameStatus::Active) => self.game.pause(),
             (InputEvent::Pause, GameStatus::Paused) => self.game.resume(),
-            (action, GameStatus::Active) if !self.ui.blocking_animation() => {
-                match action {
-                    InputEvent::Move(by) => self.game.move_x(by),
-                    InputEvent::Rotate(by) => self.game.rotate(by),
-                    InputEvent::HardDrop(lock) => self.game.hard_drop(lock),
-                    InputEvent::SoftDrop => self.game.soft_drop(),
-                    InputEvent::Hold => self.game.hold(),
-                    _ => (),
-                }
-            }
+            (action, GameStatus::Active) if !self.ui_lock => match action {
+                InputEvent::Move(by) => self.game.move_x(by),
+                InputEvent::Rotate(by) => self.game.rotate(by),
+                InputEvent::HardDrop(lock) => self.game.hard_drop(lock),
+                InputEvent::SoftDrop => self.game.soft_drop(),
+                InputEvent::Hold => self.game.hold(),
+                _ => (),
+            },
             _ => (),
         }
         ControlFlow::Continue(())

@@ -110,23 +110,6 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn select(&self, area: Rect) -> Self {
-        let mut buf = [[Rgba::TRANSPARENT; _]; _];
-        let visible = area.intersection(Self::MAX_CONTENT);
-        const_for!(y in 0..visible.size.height => {
-            const_for!(x in 0..visible.size.width => {
-                let offset = Point::new(x as i32, y as i32);
-                let position = visible.origin + offset;
-                buf[position] = self[position];
-            });
-        });
-        Self {
-            buf,
-            content: visible,
-        }
-    }
-
-    #[must_use]
     pub const fn from_buf(buf: [[Rgba; X]; Y]) -> Self {
         Self {
             buf,

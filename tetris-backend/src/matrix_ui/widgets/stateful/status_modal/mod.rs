@@ -84,12 +84,7 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-        state: &Self::GameState,
-        delta: Duration,
-    ) -> bool {
+    fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         if state.status != self.status && state.status != GameStatus::Active {
             self.offset = self.max_offset;
             self.status = state.status;
@@ -101,11 +96,13 @@ impl<
         } else {
             self.offset.saturating_sub(tick_count)
         };
+        false
+    }
 
+    fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
         let modal = (self.get_modal)(self.status);
         let offset = Point::y(self.offset as i32);
         let position = modal.content().origin + offset;
         display.draw_bitmap(Layout::fixed(position), modal);
-        false
     }
 }

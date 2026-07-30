@@ -18,10 +18,7 @@ pub use value::*;
 pub trait StatefulWidget<const DISPLAY_X: usize, const DISPLAY_Y: usize> {
     type GameState;
 
-    fn render(
-        &mut self,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-        state: &Self::GameState,
-        delta: Duration,
-    ) -> bool;
+    fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool;
+
+    fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>);
 }

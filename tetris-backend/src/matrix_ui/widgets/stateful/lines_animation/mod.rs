@@ -1,12 +1,12 @@
 use core::time::Duration;
 
 use tetris_core::arrayvec::ArrayVec;
-use tetris_core::block::Block;
-use tetris_core::math::{Point, Rect, Size};
+use tetris_core::block::{Block, BlockId};
+use tetris_core::math::{Point, Size};
 use tetris_core::time::Timer;
 use tetris_core::ui::Rgba;
+use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::layout::Layout;
-use tetris_core::ui::bitmap::{Bitmap, FillType};
 use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
 
 use crate::game::GameState;
@@ -16,11 +16,6 @@ use crate::matrix_ui::widgets::stateless::BoardConfig;
 pub struct LinesAnimationConfig {
     pub duration: Duration,
     pub bg_color: Rgba,
-}
-
-struct LinesAnimationCache {
-    pub block: Block,
-    pub drop_distance: i32,
 }
 
 pub struct LinesAnimationWidget<
@@ -40,8 +35,8 @@ pub struct LinesAnimationWidget<
     bg_color: Rgba,
     mask_width: usize,
     timer: Timer,
-    board_bitmap: Bitmap<DISPLAY_X, DISPLAY_Y>,
-    cache: Option<LinesAnimationCache>,
+    board_buf: [[Option<BlockId>; BOARD_X]; BOARD_Y],
+    cache: Option<(Block, i32)>,
     block_bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
 }
 
@@ -83,34 +78,10 @@ impl<
             bg_color: cfg.bg_color,
             timer: Timer::new(cfg.duration / frame_count as u32),
             mask_width: 0,
-            board_bitmap: Bitmap::new(),
+            board_buf: [[None; _]; _],
             cache: None,
             block_bitmaps,
         }
-    }
-
-    const fn cover_board(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        let Some(LinesAnimationCache {
-            block,
-            drop_distance,
-        }) = self.cache.as_ref()
-        else {
-            return;
-        };
-        let layout = Layout::fixed(self.board_cfg.position);
-        display.draw_bitmap(layout, &self.board_bitmap);
-
-        let bitmap_pos = self.board_cfg.position
-            + block.position.scaled(self.board_cfg.cube_size);
-        let (block_bmp, offset) =
-            self.block_bitmaps.get(block.id, block.rotation);
-        let mut mask_bmp = block_bmp.to_owned();
-        mask_bmp.fill(FillType::Foreground, self.bg_color);
-        let position = bitmap_pos + offset;
-        display.draw_bitmap(Layout::fixed(position), &mask_bmp);
-        let ghost_y_offset = drop_distance * self.board_cfg.cube_size as i32;
-        let ghost_pos = position + Point::y(ghost_y_offset);
-        display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
     }
 }
 
@@ -141,12 +112,7 @@ impl<
     type GameState =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn render(
-        &mut self,
-        display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>,
-        state: &Self::GameState,
-        delta: Duration,
-    ) -> bool {
+    fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         if !state.line_indices.is_empty() {
             self.mask_width = 0;
             self.timer.reset();
@@ -160,22 +126,41 @@ impl<
             self.line_indices.clear();
         }
 
-        if self.line_indices.is_empty() {
-            let cache = LinesAnimationCache {
-                block: state.block.clone(),
-                drop_distance: state.drop_distance,
-            };
-            self.cache = Some(cache);
+        let animation_active = !self.line_indices.is_empty();
+        if !animation_active {
+            self.cache = Some((state.block.clone(), state.drop_distance));
+            self.board_buf = state.board_buf;
+        }
+        animation_active
+    }
 
-            let size = Size::new(
-                BOARD_X * self.board_cfg.cube_size,
-                BOARD_Y * self.board_cfg.cube_size,
-            );
-            let board_area = Rect::new(self.board_cfg.position, size);
-            self.board_bitmap = display.select(board_area);
-            false
-        } else {
-            self.cover_board(display);
+    fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
+        if !self.line_indices.is_empty() {
+            let Some((block, drop_distance)) = self.cache.as_ref() else {
+                return;
+            };
+
+            for (y, row) in self.board_buf.iter().enumerate() {
+                for (x, cube_color) in row.iter().enumerate() {
+                    let offset = Point::new(x as i32, y as i32);
+                    let position = self.board_cfg.position
+                        + offset.scaled(self.board_cfg.cube_size);
+
+                    let layout = Layout::fixed(position);
+                    let size = Size::from(self.board_cfg.cube_size);
+                    let color =
+                        cube_color.map_or(self.bg_color, |_| Rgba::WHITE);
+                    display.draw_rect(layout, size, color);
+                }
+            }
+
+            let (block_bmp, bmp_offset) =
+                self.block_bitmaps.get(block.id, block.rotation);
+            let ghost_offset = (block.position + Point::y(*drop_distance))
+                .scaled(self.board_cfg.cube_size);
+            let ghost_pos = self.board_cfg.position + bmp_offset + ghost_offset;
+
+            display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
 
             for line_y in &self.line_indices {
                 let y_offset = (line_y * self.board_cfg.cube_size) as i32;
@@ -185,7 +170,6 @@ impl<
                     Size::new(self.mask_width, self.board_cfg.cube_size);
                 display.draw_rect(layout, mask_size, self.bg_color);
             }
-            true
         }
     }
 }
