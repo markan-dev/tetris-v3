@@ -28,6 +28,16 @@ following unstable features:
 
 - [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
 
+## Using Nix
+
+If you use Nix run:
+
+```bash
+nix develop
+```
+
+This automatically installs all dependencies.
+
 ## License
 
 This project is licensed under the `MIT` License. See the [LICENSE](../LICENSE)

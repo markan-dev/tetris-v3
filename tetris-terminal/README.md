@@ -21,6 +21,16 @@ supplies the hardware-binding implementations.
 
 - [cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html)
 
+## Using Nix
+
+If you use Nix run:
+
+```bash
+nix develop
+```
+
+This automatically installs all dependencies.
+
 ## Running
 
 Run the following command:
