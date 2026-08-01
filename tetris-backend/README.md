@@ -5,6 +5,7 @@
   - [Overview](#overview)
     - [Matrix UI](#matrix-ui)
   - [Prerequisites](#prerequisites)
+  - [Using Nix](#using-nix)
   - [License](#license)
 <!--toc:end-->
 

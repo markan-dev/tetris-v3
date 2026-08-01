@@ -4,6 +4,7 @@
 - [Tetris Terminal](#tetris-terminal)
   - [Overview](#overview)
   - [Prerequisites](#prerequisites)
+  - [Using Nix](#using-nix)
   - [Running](#running)
     - [Controls](#controls)
   - [License](#license)

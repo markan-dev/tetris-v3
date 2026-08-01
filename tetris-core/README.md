@@ -4,6 +4,7 @@
 - [Tetris Core](#tetris-core)
   - [Overview](#overview)
   - [Prerequisites](#prerequisites)
+  - [Using Nix](#using-nix)
   - [License](#license)
 <!--toc:end-->
 
