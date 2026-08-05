@@ -1,7 +1,6 @@
 use core::time::Duration;
 use std::io;
 
-use tetris_backend::core::event_emitter::{EventEmitter, InputEvent};
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use crossterm::terminal::{
     Clear,
@@ -10,6 +9,7 @@ use crossterm::terminal::{
     enable_raw_mode,
 };
 use crossterm::{ExecutableCommand, event};
+use tetris_backend::core::event_emitter::{EventEmitter, InputEvent};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
@@ -44,10 +44,8 @@ impl TerminalEventEmitterImpl {
             .map_err(TerminalEventEmitterError::Io)
             .unwrap();
         match event {
-            Event::Key(key) => {
-                if key.kind == KeyEventKind::Press {
-                    return Some(key.code);
-                }
+            Event::Key(key) if key.kind == KeyEventKind::Press => {
+                return Some(key.code);
             }
             Event::Resize(..) => {
                 io::stdout()
