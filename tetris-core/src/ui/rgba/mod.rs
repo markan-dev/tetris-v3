@@ -24,9 +24,10 @@ pub const fn parse_byte(msb: u8, lsb: u8) -> u8 {
 }
 
 impl Rgba {
-    pub const BLACK: Self = Self::from_str("#282c34");
+    pub const BLACK: Self = Self::from_str("#000000");
     pub const BLUE: Self = Self::from_str("#61afef");
     pub const CYAN: Self = Self::from_str("#56b6c2");
+    pub const GRAY: Self = Self::from_str("#282c34");
     pub const GREEN: Self = Self::from_str("#98c379");
     pub const MAGENTA: Self = Self::from_str("#c678dd");
     pub const ORANGE: Self = Self::from_str("#d19a66");

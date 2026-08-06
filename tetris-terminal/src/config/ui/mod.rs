@@ -27,7 +27,7 @@ pub const DISPLAY_X: usize = 64;
 pub const DISPLAY_Y: usize = 64;
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
-pub const BG_COLOR: Rgba = Rgba::BLACK;
+pub const BG_COLOR: Rgba = Rgba::GRAY;
 
 pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));
@@ -213,8 +213,8 @@ static INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
         &Font5_7,
         Rgba::RED,
     )
-    .fill(FillType::Background, Rgba::BLACK)
-    .draw_border(Border::All(2), Rgba::BLACK)
+    .fill(FillType::Background, BG_COLOR)
+    .draw_border(Border::All(2), BG_COLOR)
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
@@ -225,8 +225,8 @@ static PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
         &Font5_7,
         Rgba::RED,
     )
-    .fill(FillType::Background, Rgba::BLACK)
-    .draw_border(Border::All(2), Rgba::BLACK)
+    .fill(FillType::Background, BG_COLOR)
+    .draw_border(Border::All(2), BG_COLOR)
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
@@ -237,8 +237,8 @@ static ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
         &Font5_7,
         Rgba::RED,
     )
-    .fill(FillType::Background, Rgba::BLACK)
-    .draw_border(Border::All(2), Rgba::BLACK)
+    .fill(FillType::Background, BG_COLOR)
+    .draw_border(Border::All(2), BG_COLOR)
     .draw_border(Border::All(1), Rgba::WHITE)
     .to_owned();
 
