@@ -82,7 +82,7 @@ impl<
                 let position = Point::new(x as i32, y as i32);
                 let color = buf[position];
                 if color != self.buf[position] {
-                    self.display.draw(position, color);
+                    self.display.draw(position, color.unwrap_or_default());
                     self.buf[position] = color;
                     changed = true;
                 }

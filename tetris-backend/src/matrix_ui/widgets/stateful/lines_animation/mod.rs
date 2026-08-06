@@ -7,7 +7,7 @@ use tetris_core::time::Timer;
 use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::bitmap::{Bitmap, Glyph};
 use tetris_core::ui::block_bitmaps::{BlockBitmaps, FilledBlockBitmaps};
-use tetris_core::ui::{BlockColors, Rgba};
+use tetris_core::ui::{BlockColors, Color};
 
 use crate::game::GameState;
 use crate::matrix_ui::widgets::stateful::StatefulWidget;
@@ -15,7 +15,7 @@ use crate::matrix_ui::widgets::stateless::BoardConfig;
 
 pub struct LinesAnimationConfig {
     pub duration: Duration,
-    pub bg_color: Rgba,
+    pub bg_color: Color,
 }
 
 pub struct LinesAnimationWidget<
@@ -36,7 +36,7 @@ pub struct LinesAnimationWidget<
     board_cfg: &'a BoardConfig,
     block_colors: &'a BlockColors<BLOCK_C>,
     cube_glyph: &'a Glyph<CUBE_BMP_S>,
-    bg_color: Rgba,
+    bg_color: Color,
     mask_width: usize,
     timer: Timer,
     board_buf: [[Option<BlockId>; BOARD_X]; BOARD_Y],

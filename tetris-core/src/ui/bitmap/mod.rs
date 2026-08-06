@@ -18,11 +18,11 @@ use crate::const_for;
 use crate::math::{Point, Rect, Size};
 use crate::ui::bitmap::layout::Layout;
 use crate::ui::font::Font;
-use crate::ui::{Rgba, Transparent};
+use crate::ui::{Color, Transparent};
 
 #[derive(PartialEq, Eq)]
 pub struct Bitmap<const X: usize, const Y: usize = X> {
-    buf: [[Rgba; X]; Y],
+    buf: [[Option<Color>; X]; Y],
     content: Rect,
 }
 
@@ -42,7 +42,7 @@ impl<const X: usize, const Y: usize> Debug for Bitmap<X, Y> {
                 separator = " ";
                 let position = Point::new(x as i32, y as i32);
                 let visible = self.content.contains(position);
-                let char = match (!pixel.is_transparent(), visible) {
+                let char = match (pixel.is_some(), visible) {
                     (true, true) => 'O',
                     (true, false) => 'x',
                     (false, true) => '.',
@@ -64,7 +64,7 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
 
 impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const EMPTY: Self = Self {
-        buf: [[Rgba::TRANSPARENT; _]; _],
+        buf: [[None; _]; _],
         content: Rect::EMPTY,
     };
     const MAX_CONTENT: Rect = Rect::new(Point::ZERO, Self::SIZE);
@@ -110,7 +110,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     }
 
     #[must_use]
-    pub const fn from_buf(buf: [[Rgba; X]; Y]) -> Self {
+    pub const fn from_buf(buf: [[Option<Color>; X]; Y]) -> Self {
         Self {
             buf,
             content: buf_content(&buf),
@@ -120,7 +120,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn fill(
         &mut self,
         fill_type: FillType,
-        color: Rgba,
+        color: Color,
     ) -> &mut Self {
         match fill_type {
             FillType::Foreground => {
@@ -129,7 +129,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                         let offset = Point::new(x as i32, y as i32);
                         let position = self.content.origin + offset;
                         if !self[position].is_transparent() {
-                            self[position] = color;
+                            self[position] = Some(color);
                         }
                     });
                 });
@@ -140,14 +140,14 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                         let offset = Point::new(x as i32, y as i32);
                         let position = self.content.origin + offset;
                         if self[position].is_transparent() {
-                            self[position] = color;
+                            self[position] = Some(color);
                         }
                     });
                 });
             }
             FillType::Cover => {
                 *self = Self {
-                    buf: [[color; X]; Y],
+                    buf: [[Some(color); X]; Y],
                     content: Self::MAX_CONTENT,
                 };
             }
@@ -160,7 +160,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         layout: Layout,
         text: &str,
         font: &T,
-        color: Rgba,
+        color: Color,
     ) -> &mut Self
     where
         T: const Font<CHAR_X, CHAR_Y>,
@@ -194,7 +194,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         &mut self,
         layout: Layout,
         glyph: &Glyph<GLYPH_X, GLYPH_Y>,
-        color: Rgba,
+        color: Color,
     ) -> &mut Self {
         let position = layout.position(Self::SIZE, glyph.content().size);
         let visible = Rect::new(position, glyph.content().size)
@@ -206,7 +206,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
                 let src = glyph.content().origin + src_offset + offset;
                 let write_position = visible.origin + offset;
                 if let Some(filled) = glyph[src] && filled {
-                    self[write_position] = color;
+                    self[write_position] = Some(color);
                 }
             });
         });
@@ -218,7 +218,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         &mut self,
         layout: Layout,
         size: Size,
-        color: Rgba,
+        color: Color,
     ) -> &mut Self {
         let rect = Rect::new(layout.position(Self::SIZE, size), size);
         let visible = rect.intersection(Self::MAX_CONTENT);
@@ -226,7 +226,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
             const_for!(x in 0..visible.size.width => {
                 let offset = Point::new(x as i32, y as i32);
                 let position = visible.origin + offset;
-                self[position] = color;
+                self[position] = Some(color);
             });
         });
         self.content = self.content.union(visible);
@@ -236,7 +236,7 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
     pub const fn draw_border(
         &mut self,
         style: Border,
-        color: Rgba,
+        color: Color,
     ) -> &mut Self {
         let borders = style.rectangles(self.content.size);
         let offset = self.content.origin;
@@ -301,7 +301,7 @@ const impl<const X: usize, const Y: usize> IndexMut<Point> for Bitmap<X, Y> {
 }
 
 const impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
-    type Output = Rgba;
+    type Output = Option<Color>;
 
     fn index(&self, index: Point) -> &Self::Output {
         &self.buf[index]

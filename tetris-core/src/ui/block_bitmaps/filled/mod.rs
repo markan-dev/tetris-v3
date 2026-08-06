@@ -5,7 +5,7 @@ use crate::math::Point;
 use crate::ui::bitmap::layout::Layout;
 use crate::ui::bitmap::{Bitmap, Glyph};
 use crate::ui::block_bitmaps::BlockBitmaps;
-use crate::ui::{BlockColors, Rgba};
+use crate::ui::{BlockColors, Color};
 
 #[must_use]
 pub const fn block_offset(points: &[Point]) -> Point {
@@ -55,7 +55,7 @@ impl<const BMP_S: usize, const BLOCK_C: usize>
     const fn block_bitmap<const CUBE_S: usize>(
         points: &[Point],
         cube_glyph: &Glyph<CUBE_S>,
-        color: Rgba,
+        color: Color,
     ) -> (Bitmap<BMP_S>, Point) {
         let offset = block_offset(points).scaled(CUBE_S);
         let mut block_bmp = Bitmap::new();

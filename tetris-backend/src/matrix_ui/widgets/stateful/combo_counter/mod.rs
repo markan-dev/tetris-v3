@@ -3,7 +3,7 @@ use core::time::Duration;
 
 use tetris_core::math::{Point, Size};
 use tetris_core::time::Timer;
-use tetris_core::ui::Rgba;
+use tetris_core::ui::Color;
 use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::layout::Layout;
 
@@ -15,7 +15,7 @@ pub struct ComboCounterConfig {
     pub duration: Duration,
     pub segment_count: usize,
     pub segment_size: Size,
-    pub color: Rgba,
+    pub color: Color,
 }
 
 pub struct ComboCounterWidget<

@@ -8,7 +8,7 @@ use crossterm::style::{StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
 use tetris_backend::core::math::{Point, Size};
-use tetris_backend::core::ui::Rgba;
+use tetris_backend::core::ui::Color;
 use tetris_backend::core::ui::bitmap::layout::AlignmentAxis;
 use tetris_backend::matrix_ui::MatrixDisplay;
 use thiserror::Error;
@@ -36,7 +36,7 @@ impl TerminalMatrixDisplayImpl {
         }
     }
 
-    fn new_pixel(color: Rgba) -> StyledContent<&'static str> {
+    fn new_pixel(color: Color) -> StyledContent<&'static str> {
         let rgb_color = Rgb {
             r: color.r,
             g: color.g,
@@ -66,7 +66,7 @@ impl TerminalMatrixDisplayImpl {
 }
 
 impl MatrixDisplay for TerminalMatrixDisplayImpl {
-    fn draw(&mut self, mut position: Point, color: Rgba) {
+    fn draw(&mut self, mut position: Point, color: Color) {
         position.x *= Self::PIXEL.chars().count() as i32;
         let pixel_pos = self.position + position;
         execute(MoveTo(pixel_pos.x as u16, pixel_pos.y as u16));

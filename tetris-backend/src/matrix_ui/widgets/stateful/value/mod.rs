@@ -2,7 +2,7 @@ use core::time::Duration;
 
 use tetris_core::math::Point;
 use tetris_core::time::Timer;
-use tetris_core::ui::Rgba;
+use tetris_core::ui::Color;
 use tetris_core::ui::bitmap::Bitmap;
 use tetris_core::ui::bitmap::layout::Layout;
 use tetris_core::ui::font::Font;
@@ -23,7 +23,7 @@ pub struct ValueConfig<
     pub position: Point,
     pub duration: Duration,
     pub font: &'a F,
-    pub color: Rgba,
+    pub color: Color,
 }
 
 pub struct ValueWidget<

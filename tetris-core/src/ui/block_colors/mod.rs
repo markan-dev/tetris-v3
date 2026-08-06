@@ -1,22 +1,22 @@
 use core::ops::Index;
 
 use crate::block::BlockId;
-use crate::ui::Rgba;
+use crate::ui::Color;
 
 #[derive(Clone, Debug)]
 pub struct BlockColors<const N: usize> {
-    colors: [Rgba; N],
+    colors: [Color; N],
 }
 
 impl<const N: usize> BlockColors<N> {
     #[must_use]
-    pub const fn new(colors: [Rgba; N]) -> Self {
+    pub const fn new(colors: [Color; N]) -> Self {
         Self { colors }
     }
 }
 
 const impl<const N: usize> Index<BlockId> for BlockColors<N> {
-    type Output = Rgba;
+    type Output = Color;
 
     fn index(&self, index: BlockId) -> &Self::Output {
         &self.colors[index.0]
