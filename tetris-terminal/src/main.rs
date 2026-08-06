@@ -34,9 +34,7 @@ use tetris_backend::{
     LevelComputerImpl,
     TickDurationComputerImpl,
 };
-pub use time::*;
 
-use crate::InstantTimeImpl;
 use crate::config::backend::{
     BLOCK_C,
     BLOCK_CUBE_C,
@@ -75,9 +73,10 @@ use crate::config::ui::{
 };
 use crate::event_emitter::TerminalEventEmitterImpl;
 use crate::matrix_display::TerminalMatrixDisplayImpl;
+use crate::time::TerminalTimeImpl;
 
 fn main() {
-    let mut time = InstantTimeImpl::new();
+    let mut time = TerminalTimeImpl::new();
 
     let mut emitter = TerminalEventEmitterImpl::new(key_events, POOL_DURATION);
 
