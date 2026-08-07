@@ -1,0 +1,27 @@
+[package]
+name = "tetris-v3"
+version = "0.1.0"
+edition.workspace = true
+description = "Library for running tetris game on embedded devices"
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+arrayvec.workspace = true
+rand.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+test-case.workspace = true
+
+[features]
+default = ["backend"]
+backend = []
+matrix-ui = []
+
+[lints]
+workspace = true

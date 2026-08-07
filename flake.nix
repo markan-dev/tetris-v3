@@ -21,11 +21,23 @@
         devShells.default = with pkgs;
           mkShell {
             buildInputs = [
-              (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+              (
+                rust-bin.selectLatestNightlyWith
+                (toolchain:
+                  toolchain.default.override {
+                    extensions = ["rust-src"];
+                  })
+              )
+              espflash
+              espup
+              rustup
             ];
 
             shellHook = ''
-              [ -f "Cargo.toml" ] || cargo init
+              if [ ! -f "export-esp.sh" ]; then
+                espup install -f "export-esp.sh"
+              fi
+              source "export-esp.sh"
             '';
           };
       }

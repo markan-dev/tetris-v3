@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["tetris-*"]
+members = ["esp32s3", "terminal", "tetris-v3"]
 
 [workspace.package]
 edition = "2024"
@@ -13,6 +13,13 @@ categories = ["game"]
 [workspace.dependencies]
 arrayvec = { version = "0.7", default-features = false }
 crossterm = "0.29"
+embedded-graphics = "0.8.2"
+esp-bootloader-esp-idf = "0.5.0"
+esp-hal = { version = "~1.1.0", features = ["unstable"] }
+esp-hub75 = {
+  version = "0.14.0",
+  features = ["lead-blank-8", "skip-black-pixels", "trail-blank-8"]
+}
 pretty_assertions = "1.4"
 rand = { version = "0.10", default-features = false }
 test-case = "3.3"
@@ -39,3 +46,12 @@ suspicious = { level = "warn", priority = -1 }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+opt-level = "s"
+debug = 2
+lto = "fat"
+codegen-units = 1
