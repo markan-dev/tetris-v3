@@ -17,6 +17,7 @@ path = "src/main.rs"
 test = false
 
 [dependencies]
+config.path = "../config"
 embedded-graphics.workspace = true
 esp-bootloader-esp-idf = { workspace = true, features = ["esp32s3"] }
 esp-hal = { workspace = true, features = ["esp32s3"] }

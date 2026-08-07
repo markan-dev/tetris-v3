@@ -10,6 +10,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
+config.path = "../config"
 crossterm.workspace = true
 rand = { workspace = true, default-features = true }
 tetris-v3 = { path = "../tetris-v3", features = ["matrix-ui"] }

@@ -6,7 +6,7 @@ use tetris_v3::math::Point;
 use tetris_v3::matrix_ui::MatrixDisplay;
 use tetris_v3::ui::Color;
 
-pub struct Esp32MatrixDisplayImpl<
+pub struct Hub75MatrixDisplayImpl<
     const NROWS: usize,
     const COLS: usize,
     const PLANES: usize,
@@ -16,7 +16,7 @@ pub struct Esp32MatrixDisplayImpl<
 }
 
 impl<const NROWS: usize, const COLS: usize, const PLANES: usize>
-    Esp32MatrixDisplayImpl<NROWS, COLS, PLANES>
+    Hub75MatrixDisplayImpl<NROWS, COLS, PLANES>
 {
     pub const fn new(
         buf: &'static mut DmaFrameBuffer<NROWS, COLS, PLANES>,
@@ -34,7 +34,7 @@ impl<const NROWS: usize, const COLS: usize, const PLANES: usize>
 }
 
 impl<const NROWS: usize, const COLS: usize, const PLANES: usize> MatrixDisplay
-    for Esp32MatrixDisplayImpl<NROWS, COLS, PLANES>
+    for Hub75MatrixDisplayImpl<NROWS, COLS, PLANES>
 {
     fn draw(&mut self, position: Point, color: Color) {
         let point = EGPoint::new(position.x, position.y);
