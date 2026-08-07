@@ -91,6 +91,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "config"
+version = "0.1.0"
+dependencies = [
+ "rand_core 0.10.1",
+ "tetris-v3",
+]
+
+[[package]]
 name = "convert_case"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -610,9 +618,9 @@ dependencies = [
 
 [[package]]
 name = "esp-hal"
-version = "1.1.1"
+version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bfcf2a0842903717f4663f6a08512c32b0f6b2d7fb7db3c8a6895d2e6d49f72"
+checksum = "9e2874462a2a0faca8b6318a10b0db87d2b7cd74dded82b3dfd780c07a319038"
 dependencies = [
  "bitfield",
  "bitflags 2.13.1",
@@ -808,6 +816,7 @@ dependencies = [
 name = "esp32s3"
 version = "0.1.0"
 dependencies = [
+ "config",
  "embedded-graphics",
  "esp-bootloader-esp-idf",
  "esp-hal",
@@ -1541,6 +1550,7 @@ dependencies = [
 name = "terminal"
 version = "0.1.0"
 dependencies = [
+ "config",
  "crossterm",
  "pretty_assertions",
  "rand",
@@ -1588,7 +1598,7 @@ version = "0.1.0"
 dependencies = [
  "arrayvec",
  "pretty_assertions",
- "rand",
+ "rand_core 0.10.1",
  "test-case",
  "thiserror",
 ]

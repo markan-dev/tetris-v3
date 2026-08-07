@@ -1,0 +1,17 @@
+[package]
+name = "config"
+version = "0.1.0"
+edition.workspace = true
+description = "Configuration for tetris"
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+rand_core.workspace = true
+tetris-v3 = { path = "../tetris-v3", features = ["matrix-ui"] }
+
+[lints]
+workspace = true

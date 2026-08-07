@@ -1,6 +1,6 @@
 use core::convert::Infallible;
 
-use rand::TryRng;
+use rand_core::TryRng;
 
 pub struct RngMock;
 

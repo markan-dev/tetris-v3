@@ -1,9 +1,16 @@
 use core::array::from_fn;
 
-use rand::Rng;
-use rand::seq::SliceRandom;
+use rand_core::Rng;
 
 use crate::block::{BlockBag, BlockId};
+
+pub fn shuffle<T>(rng: &mut impl Rng, slice: &mut [T]) {
+    let n = slice.len();
+    for i in (1..n).rev() {
+        let j = rng.next_u64() as usize % (i + 1);
+        slice.swap(i, j);
+    }
+}
 
 pub struct BlockBagImpl<'a, const N: usize> {
     rng: &'a mut dyn Rng,
@@ -25,7 +32,7 @@ impl<'a, const N: usize> BlockBagImpl<'a, N> {
 impl<const N: usize> BlockBag for BlockBagImpl<'_, N> {
     fn next(&mut self) -> BlockId {
         if self.index == 0 {
-            self.ids.shuffle(&mut self.rng);
+            shuffle(&mut self.rng, &mut self.ids);
         }
         let id = BlockId(self.ids[self.index]);
         self.index = (self.index + 1) % N;
@@ -44,13 +51,13 @@ mod tests {
     #[test]
     fn test_next() {
         let expected = [
-            BlockId(6),
-            BlockId(0),
             BlockId(1),
             BlockId(2),
             BlockId(3),
             BlockId(4),
             BlockId(5),
+            BlockId(6),
+            BlockId(0),
         ];
 
         let mut rng = RngMock;

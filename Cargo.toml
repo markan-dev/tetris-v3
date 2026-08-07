@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["esp32s3", "terminal", "tetris-v3"]
+members = ["config", "esp32s3", "terminal", "tetris-v3"]
 
 [workspace.package]
 edition = "2024"
@@ -22,6 +22,7 @@ esp-hub75 = {
 }
 pretty_assertions = "1.4"
 rand = { version = "0.10", default-features = false }
+rand_core = "0.10"
 test-case = "3.3"
 thiserror = { version = "2.0", default-features = false }
 
