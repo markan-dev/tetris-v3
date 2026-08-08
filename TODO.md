@@ -1,5 +1,7 @@
 # TO-DO
 
+- Showcase GIF
+- Keyboard
 - Bitmap Tests
 - Move Reset Lock Delay
 - SRS
