@@ -150,40 +150,41 @@ impl<
     }
 
     fn render(&self, display: &mut Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        if !self.line_indices.is_empty() {
-            let Some((block, drop_distance)) = self.cache.as_ref() else {
-                return;
-            };
+        if self.line_indices.is_empty() {
+            return;
+        }
+        let Some((block, drop_distance)) = self.cache.as_ref() else {
+            return;
+        };
 
-            for (y, row) in self.board_buf.iter().enumerate() {
-                for (x, cube_color) in row.iter().enumerate() {
-                    let offset = Point::new(x as i32, y as i32);
-                    let position = self.board_cfg.position
-                        + offset.scaled(self.board_cfg.cube_size);
+        for (y, row) in self.board_buf.iter().enumerate() {
+            for (x, cube_color) in row.iter().enumerate() {
+                let offset = Point::new(x as i32, y as i32);
+                let position = self.board_cfg.position
+                    + offset.scaled(self.board_cfg.cube_size);
 
-                    let layout = Layout::fixed(position);
-                    let color = cube_color
-                        .map_or(self.bg_color, |id| self.block_colors[id]);
-                    display.draw_glyph(layout, self.cube_glyph, color);
-                }
-            }
-
-            let (block_bmp, bmp_offset) =
-                self.block_bitmaps.get(block.id, block.rotation);
-            let ghost_offset = (block.position + Point::y(*drop_distance))
-                .scaled(self.board_cfg.cube_size);
-            let ghost_pos = self.board_cfg.position + bmp_offset + ghost_offset;
-
-            display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
-
-            for line_y in &self.line_indices {
-                let y_offset = (line_y * self.board_cfg.cube_size) as i32;
-                let position = self.board_cfg.position + Point::y(y_offset);
                 let layout = Layout::fixed(position);
-                let mask_size =
-                    Size::new(self.mask_width, self.board_cfg.cube_size);
-                display.draw_rect(layout, mask_size, self.bg_color);
+                let color = cube_color
+                    .map_or(self.bg_color, |id| self.block_colors[id]);
+                display.draw_glyph(layout, self.cube_glyph, color);
             }
+        }
+
+        let (block_bmp, bmp_offset) =
+            self.block_bitmaps.get(block.id, block.rotation);
+        let ghost_offset = (block.position + Point::y(*drop_distance))
+            .scaled(self.board_cfg.cube_size);
+        let ghost_pos = self.board_cfg.position + bmp_offset + ghost_offset;
+
+        display.draw_bitmap(Layout::fixed(ghost_pos), block_bmp);
+
+        for line_y in &self.line_indices {
+            let y_offset = (line_y * self.board_cfg.cube_size) as i32;
+            let position = self.board_cfg.position + Point::y(y_offset);
+            let layout = Layout::fixed(position);
+            let mask_size =
+                Size::new(self.mask_width, self.board_cfg.cube_size);
+            display.draw_rect(layout, mask_size, self.bg_color);
         }
     }
 }
