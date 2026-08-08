@@ -37,12 +37,13 @@ impl TerminalMatrixDisplayImpl {
     }
 
     fn new_pixel(color: Color) -> StyledContent<&'static str> {
-        let rgb_color = Rgb {
+        let fg = Rgb {
             r: color.r,
             g: color.g,
             b: color.b,
         };
-        Self::PIXEL.with(rgb_color)
+        let bg = Rgb { r: 0, g: 0, b: 0 };
+        Self::PIXEL.with(fg).on(bg)
     }
 
     #[must_use]
