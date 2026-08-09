@@ -6,8 +6,6 @@ mod hardware_config;
 mod matrix_display;
 mod time;
 
-use core::panic::PanicInfo;
-
 use config::app::run_tetris;
 use config::backend::POOL_DURATION;
 use esp_hal::clock::CpuClock;
@@ -24,10 +22,11 @@ use crate::time::Esp32TimeImpl;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
-#[panic_handler]
-const fn panic(_info: &PanicInfo) -> ! {
-    loop {}
-}
+#[cfg(debug_assertions)]
+extern crate panic_semihosting;
+
+#[cfg(not(debug_assertions))]
+extern crate panic_halt;
 
 #[main]
 fn main() -> ! {
