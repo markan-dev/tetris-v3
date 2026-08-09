@@ -1,4 +1,4 @@
-use crate::computers::LevelComputer;
+use crate::computer::LevelComputer;
 
 pub struct LevelComputerImpl {
     initial_level: u64,

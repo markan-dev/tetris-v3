@@ -11,11 +11,11 @@ use tetris_v3::backend::{
     LevelComputerImpl,
     TickDurationComputerImpl,
 };
-use tetris_v3::computers::TickDurationComputer;
+use tetris_v3::computer::TickDurationComputer;
 use tetris_v3::event_emitter::EventEmitter;
 use tetris_v3::math::Point;
-use tetris_v3::matrix_ui::widgets::Widget;
-use tetris_v3::matrix_ui::widgets::stateful::{
+use tetris_v3::matrix_ui::widget::Widget;
+use tetris_v3::matrix_ui::widget::stateful::{
     ComboCounterWidget,
     LinesAnimationWidget,
     PointsModalWidget,
@@ -23,7 +23,7 @@ use tetris_v3::matrix_ui::widgets::stateful::{
     StatusModalWidget,
     ValueWidget,
 };
-use tetris_v3::matrix_ui::widgets::stateless::{
+use tetris_v3::matrix_ui::widget::stateless::{
     BackgroundWidget,
     BlockWidget,
     BoardWidget,
@@ -124,7 +124,7 @@ pub fn run_tetris(
         BoardWidget::new(BOARD_CONFIG.position, &BLOCK_COLORS, &CUBE_GLYPH);
 
     let ghost_widget = BlockWidget::new(
-        |state| state.block.position + Point::y(state.drop_distance),
+        |state| state.block.position + Point::new(0, state.drop_distance),
         &BOARD_CONFIG,
         &BLOCK_OUTLINE_BITMAPS,
     );
@@ -148,14 +148,14 @@ pub fn run_tetris(
         ValueWidget::new(|state| state.level, &LEVEL_VALUE_CONFIG);
 
     let mut b2b_widget = ComboCounterWidget::new(
-        |state| state.points.iter().any(|points| points.label == "B2B"),
-        |state| state.points.iter().any(|points| points.label == "C-B2B"),
+        |state| state.points.iter().any(|points| points.label == b"B2B"),
+        |state| state.points.iter().any(|points| points.label == b"C-B2B"),
         &B2B_COMBO_COUNTER_CONFIG,
     );
 
     let mut combo_widget = ComboCounterWidget::new(
-        |state| state.points.iter().any(|points| points.label == "COMBO"),
-        |state| state.points.iter().any(|points| points.label == "C-COMBO"),
+        |state| state.points.iter().any(|points| points.label == b"COMBO"),
+        |state| state.points.iter().any(|points| points.label == b"C-COMBO"),
         &LINES_COMBO_COUNTER_CONFIG,
     );
 

@@ -1,10 +1,10 @@
-mod block_bag;
-mod block_points;
-mod block_queue;
+mod bag;
+mod points;
+mod queue;
 
-pub use block_bag::*;
-pub use block_points::*;
-pub use block_queue::*;
+pub use bag::*;
+pub use points::*;
+pub use queue::*;
 
 use crate::math::Point;
 

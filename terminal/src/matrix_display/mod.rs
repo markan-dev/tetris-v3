@@ -9,8 +9,8 @@ use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
 use tetris_v3::math::{Point, Size};
 use tetris_v3::matrix_ui::MatrixDisplay;
-use tetris_v3::ui::Color;
-use tetris_v3::ui::bitmap::layout::AlignmentAxis;
+use tetris_v3::matrix_ui::bitmap::layout::Alignment;
+use tetris_v3::matrix_ui::color::Color;
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
@@ -51,18 +51,12 @@ impl TerminalMatrixDisplayImpl {
         let (terminal_x, terminal_y) = terminal::size()
             .map_err(TerminalMatrixDisplayError::Io)
             .unwrap();
-        let content_x = size.width * Self::PIXEL.chars().count();
-        let centered_x = AlignmentAxis::Center.position(
-            terminal_x as usize,
-            content_x,
-            false,
-        );
-        let centered_y = AlignmentAxis::Center.position(
-            terminal_y as usize,
-            size.height,
-            true,
-        );
-        Point::new(centered_x, centered_y).max(Point::ZERO)
+        let terminal_size = Size::new(terminal_x as usize, terminal_y as usize);
+        let matrix_x = size.width * Self::PIXEL.chars().count();
+        let matrix_size = Size::new(matrix_x, size.height);
+        let position =
+            Alignment::center().compute_offset(terminal_size, matrix_size);
+        position.max(Point::ZERO)
     }
 }
 

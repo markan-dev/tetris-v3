@@ -3,7 +3,7 @@ use core::array::from_fn;
 use crate::arrayvec::ArrayVec;
 use crate::backend::game::{GameComponents, GameConfig, GameStatus};
 use crate::block::{Block, BlockId};
-use crate::computers::score_computer::Points;
+use crate::computer::score::Points;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<

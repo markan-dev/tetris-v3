@@ -11,9 +11,8 @@ pub use state::*;
 pub use status::*;
 
 use crate::arrayvec::ArrayVec;
-use crate::block::{Block, BlockId};
-use crate::computers::score_computer::ScoredAction;
-use crate::constants::ROTATION_C;
+use crate::block::{Block, BlockId, ROTATION_C};
+use crate::computer::score::ScoredAction;
 use crate::math::{Point, Translate};
 use crate::{Game, avec};
 
@@ -100,11 +99,11 @@ impl<
     #[must_use]
     pub fn drop_distance(&self) -> i32 {
         let points = self.block_points(&self.state.block);
-        let mut points = points.translated(Point::DOWN);
+        let mut points = points.translated(Point::new(0, 1));
         let mut distance = 0;
         while self.cp.board.points_valid(&self.state.board_buf, &points) {
             distance += 1;
-            points = points.translated(Point::DOWN);
+            points = points.translated(Point::new(0, 1));
         }
         distance
     }
@@ -234,9 +233,9 @@ impl<
     }
 
     fn perform_soft_drop(&mut self, user: bool) {
-        let can_drop = self.can_move_by(Point::DOWN);
+        let can_drop = self.can_move_by(Point::new(0, 1));
         if can_drop {
-            self.state.block.position += Point::DOWN;
+            self.state.block.position += Point::new(0, 1);
             self.state.drop_distance -= 1;
         } else {
             self.place_block();
@@ -304,7 +303,7 @@ impl<
 
     fn hard_drop(&mut self, lock: bool) {
         let distance = self.state.drop_distance;
-        self.state.block.position += Point::y(distance);
+        self.state.block.position += Point::new(0, distance);
         let should_place = distance == 0 || lock;
         if should_place {
             self.place_block();
@@ -372,7 +371,7 @@ mod tests {
     use crate::backend::{BlockQueueImpl, BoardImpl};
     use crate::block::{BlockPoints, BlockShape};
     use crate::board;
-    use crate::computers::score_computer::Points;
+    use crate::computer::score::Points;
     use crate::time::Timer;
 
     const BOARD_X: usize = 6;
@@ -385,7 +384,7 @@ mod tests {
     const SHAPE: BlockShape<BLOCK_CUBE_C> =
         BlockShape::new([(0, 0), (1, 0)], Point::ZERO);
     static GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
-        block_points: BlockPoints::new(&[SHAPE; _]),
+        block_points: BlockPoints::new([SHAPE; _]),
         initial_block_position: Point::new(2, 1),
         level: 1,
     };
@@ -513,7 +512,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "locked_empty"
     )]
@@ -534,7 +533,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "locked_center"
     )]
@@ -555,7 +554,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "locked_top"
     )]
@@ -576,7 +575,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "locked_game_end"
     )]
@@ -597,7 +596,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1)],
+            &[Points::new(b"HardDrop", 1)],
         );
         "empty"
     )]
@@ -618,7 +617,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1)],
+            &[Points::new(b"HardDrop", 1)],
         );
         "center"
     )]
@@ -639,7 +638,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "new_block"
     )]
@@ -660,7 +659,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("HardDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "game_end"
     )]
@@ -700,7 +699,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("SoftDrop", 1)],
+            &[Points::new(b"SoftDrop", 1)],
         );
         "empty"
     )]
@@ -720,7 +719,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("SoftDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"SoftDrop", 1), Points::new(b"Lines", 0)],
         );
         "new_block"
     )]
@@ -740,7 +739,7 @@ mod tests {
             1,
             1,
             0,
-            &[Points::new("SoftDrop", 1), Points::new("Lines", 0)],
+            &[Points::new(b"SoftDrop", 1), Points::new(b"Lines", 0)],
         );
         "game_end"
     )]

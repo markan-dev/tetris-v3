@@ -1,16 +1,20 @@
+pub mod bitmap;
+pub mod color;
+pub mod font;
+pub mod macros;
+pub mod widget;
+
 mod display;
-
-pub use display::*;
-
-pub mod widgets;
 
 use core::time::Duration;
 
+pub use display::*;
+
 use crate::backend::game::GameState;
 use crate::math::Point;
-use crate::matrix_ui::widgets::Widget;
+use crate::matrix_ui::bitmap::Bitmap;
+use crate::matrix_ui::widget::Widget;
 use crate::ui::Ui;
-use crate::ui::bitmap::Bitmap;
 
 pub struct MatrixUiImpl<
     'a,

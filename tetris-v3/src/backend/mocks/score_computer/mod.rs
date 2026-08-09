@@ -1,19 +1,19 @@
 use core::iter;
 
 use crate::arrayvec::ArrayVec;
-use crate::computers::score_computer::{Points, ScoreComputer, ScoredAction};
+use crate::computer::score::{Points, ScoreComputer, ScoredAction};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerMock;
 
 #[must_use]
-const fn label(action: ScoredAction) -> &'static str {
+const fn label(action: ScoredAction) -> &'static [u8] {
     match action {
-        ScoredAction::MiniTSpin => "MiniTSpin",
-        ScoredAction::TSpin => "TSpin",
-        ScoredAction::SoftDrop => "SoftDrop",
-        ScoredAction::HardDrop(_) => "HardDrop",
-        ScoredAction::PerfectClear => "PerfectClear",
+        ScoredAction::MiniTSpin => b"MiniTSpin",
+        ScoredAction::TSpin => b"TSpin",
+        ScoredAction::SoftDrop => b"SoftDrop",
+        ScoredAction::HardDrop(_) => b"HardDrop",
+        ScoredAction::PerfectClear => b"PerfectClear",
     }
 }
 
@@ -27,7 +27,7 @@ impl<const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
         lines: Option<usize>,
     ) -> ArrayVec<Points, MAX_POINTS_C> {
         let lines_action = iter::once(
-            lines.map(|line_count| Points::new("Lines", line_count as u64)),
+            lines.map(|line_count| Points::new(b"Lines", line_count as u64)),
         );
         actions
             .into_iter()

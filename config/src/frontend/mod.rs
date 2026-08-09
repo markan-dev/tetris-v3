@@ -3,7 +3,18 @@ use core::time::Duration;
 use tetris_v3::backend::game::GameStatus;
 use tetris_v3::glyph;
 use tetris_v3::math::{Point, Rect, Size};
-use tetris_v3::matrix_ui::widgets::stateful::{
+use tetris_v3::matrix_ui::bitmap::layout::Layout;
+use tetris_v3::matrix_ui::bitmap::{
+    Bitmap,
+    BlockOutlineBitmaps,
+    Border,
+    FillType,
+    FilledBlockBitmaps,
+    Glyph,
+};
+use tetris_v3::matrix_ui::color::{BlockColors, Color, ColorPalette};
+use tetris_v3::matrix_ui::font::{Font3_5, Font5_7};
+use tetris_v3::matrix_ui::widget::stateful::{
     ComboCounterConfig,
     LinesAnimationConfig,
     PointsModalConfig,
@@ -11,25 +22,20 @@ use tetris_v3::matrix_ui::widgets::stateful::{
     StatusModalConfig,
     ValueConfig,
 };
-use tetris_v3::matrix_ui::widgets::stateless::BoardConfig;
-use tetris_v3::ui::bitmap::layout::{AlignmentAxis, Layout};
-use tetris_v3::ui::bitmap::{Bitmap, Border, FillType, Glyph};
-use tetris_v3::ui::block_bitmaps::{BlockOutlineBitmaps, FilledBlockBitmaps};
-use tetris_v3::ui::font::{Font3_5, Font5_7};
-use tetris_v3::ui::{BlockColors, Color, ColorPalette};
+use tetris_v3::matrix_ui::widget::stateless::BoardConfig;
 
 use crate::backend::{BLOCK_C, BLOCK_CUBE_C, GAME_CONFIG};
 
 static PALETTE: ColorPalette = ColorPalette {
-    blue: Color::from_str("#42b0ff"),
-    cyan: Color::from_str("#00d9e9"),
-    gray: Color::from_str("#000000"),
-    green: Color::from_str("#8fd747"),
-    magenta: Color::from_str("#ff22ff"),
-    orange: Color::from_str("#ff9933"),
-    red: Color::from_str("#ff2222"),
-    white: Color::from_str("#eeeeee"),
-    yellow: Color::from_str("#ffdb47"),
+    black: Color::from_hex(b"#000000"),
+    blue: Color::from_hex(b"#42b0ff"),
+    cyan: Color::from_hex(b"#00d9e9"),
+    green: Color::from_hex(b"#8fd747"),
+    magenta: Color::from_hex(b"#ff22ff"),
+    orange: Color::from_hex(b"#ff9933"),
+    red: Color::from_hex(b"#ff2222"),
+    white: Color::from_hex(b"#eeeeee"),
+    yellow: Color::from_hex(b"#ffdb47"),
 };
 
 pub const DISPLAY_X: usize = 64;
@@ -38,7 +44,7 @@ pub const DISPLAY_S: Size = Size::new(DISPLAY_X, DISPLAY_Y);
 
 pub const CUBE_S: usize = 3;
 pub const BLOCK_BMP_S: usize = BLOCK_CUBE_C * CUBE_S;
-pub const BG_COLOR: Color = PALETTE.gray;
+pub const BG_COLOR: Color = PALETTE.black;
 
 pub const HOLD_BLOCK_FRAME: Rect =
     Rect::new(Point::new(1, 1), Size::new(15, 10));
@@ -98,7 +104,7 @@ pub static LINES_PROGRESS_BAR_CONFIG: ProgressBarConfig = ProgressBarConfig {
 
 pub static POINTS_MODAL_CONFIG: PointsModalConfig<2> = PointsModalConfig {
     duration: Duration::from_millis(300),
-    ignored_labels: ["C-COMBO", "C-B2B"],
+    ignored_labels: [b"C-COMBO", b"C-B2B"],
 };
 
 pub static STATUS_MODAL_CONFIG: StatusModalConfig = StatusModalConfig {
@@ -135,128 +141,103 @@ pub static BLOCK_OUTLINE_BITMAPS: BlockOutlineBitmaps<BLOCK_BMP_S, BLOCK_C> =
 pub static BG_BITMAP: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
     .fill(FillType::Cover, BG_COLOR)
     .draw_rect(
-        Layout::fixed(Point::new(0, 0)),
+        Layout::at(Point::new(0, 0)),
         Size::new(1, 64),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(16, 0)),
+        Layout::at(Point::new(16, 0)),
         Size::new(1, 64),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(47, 0)),
+        Layout::at(Point::new(47, 0)),
         Size::new(1, 64),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(63, 0)),
+        Layout::at(Point::new(63, 0)),
         Size::new(1, 64),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(0, 63)),
+        Layout::at(Point::new(0, 63)),
         Size::new(64, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(1, 0)),
+        Layout::at(Point::new(1, 0)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(1, 11)),
+        Layout::at(Point::new(1, 11)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(1, 21)),
+        Layout::at(Point::new(1, 21)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(1, 31)),
+        Layout::at(Point::new(1, 31)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(48, 0)),
+        Layout::at(Point::new(48, 0)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(48, 31)),
+        Layout::at(Point::new(48, 31)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_rect(
-        Layout::fixed(Point::new(48, 41)),
+        Layout::at(Point::new(48, 41)),
         Size::new(15, 1),
         PALETTE.white,
     )
     .draw_text(
-        Layout::fixed(Point::new(50, 34)),
-        "SCO",
+        Layout::at(Point::new(50, 34)),
+        b"SCO",
         &Font3_5,
         PALETTE.red,
     )
-    .draw_text(
-        Layout::fixed(Point::new(3, 14)),
-        "LVL",
-        &Font3_5,
-        PALETTE.red,
-    )
+    .draw_text(Layout::at(Point::new(3, 14)), b"LVL", &Font3_5, PALETTE.red)
     .to_owned();
 
 #[must_use]
-pub const fn create_points_modal(label: &str) -> Bitmap<DISPLAY_X, DISPLAY_Y> {
+pub const fn create_points_modal(label: &[u8]) -> Bitmap<DISPLAY_X, DISPLAY_Y> {
     Bitmap::<64, 64>::new()
-        .draw_text(
-            Layout::align(AlignmentAxis::Center),
-            label,
-            &Font5_7,
-            PALETTE.green,
-        )
+        .draw_text(Layout::centered(), label, &Font5_7, PALETTE.green)
         .fill(FillType::Background, BG_COLOR)
-        .draw_border(Border::All(2), BG_COLOR)
-        .draw_border(Border::All(1), PALETTE.white)
+        .draw_border(Border::all(2), BG_COLOR)
+        .draw_border(Border::all(1), PALETTE.white)
         .to_owned()
 }
 
 static INITIALIZED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .draw_text(
-        Layout::align(AlignmentAxis::Center),
-        "TETRIS V3",
-        &Font5_7,
-        PALETTE.red,
-    )
+    .draw_text(Layout::centered(), b"TETRIS V3", &Font5_7, PALETTE.red)
     .fill(FillType::Background, BG_COLOR)
-    .draw_border(Border::All(2), BG_COLOR)
-    .draw_border(Border::All(1), PALETTE.white)
+    .draw_border(Border::all(2), BG_COLOR)
+    .draw_border(Border::all(1), PALETTE.white)
     .to_owned();
 
 static PAUSED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .draw_text(
-        Layout::align(AlignmentAxis::Center),
-        "PAUSED",
-        &Font5_7,
-        PALETTE.red,
-    )
+    .draw_text(Layout::centered(), b"PAUSED", &Font5_7, PALETTE.red)
     .fill(FillType::Background, BG_COLOR)
-    .draw_border(Border::All(2), BG_COLOR)
-    .draw_border(Border::All(1), PALETTE.white)
+    .draw_border(Border::all(2), BG_COLOR)
+    .draw_border(Border::all(1), PALETTE.white)
     .to_owned();
 
 static ENDED_MODAL: Bitmap<DISPLAY_X, DISPLAY_Y> = Bitmap::new()
-    .draw_text(
-        Layout::align(AlignmentAxis::Center),
-        "GAME OVER",
-        &Font5_7,
-        PALETTE.red,
-    )
+    .draw_text(Layout::centered(), b"GAME OVER", &Font5_7, PALETTE.red)
     .fill(FillType::Background, BG_COLOR)
-    .draw_border(Border::All(2), BG_COLOR)
-    .draw_border(Border::All(1), PALETTE.white)
+    .draw_border(Border::all(2), BG_COLOR)
+    .draw_border(Border::all(1), PALETTE.white)
     .to_owned();
 
 #[must_use]

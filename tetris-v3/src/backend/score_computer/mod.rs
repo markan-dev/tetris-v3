@@ -12,7 +12,7 @@ pub use scored_action::*;
 
 use crate::Cow;
 use crate::arrayvec::ArrayVec;
-use crate::computers::score_computer::{Points, ScoreComputer, ScoredAction};
+use crate::computer::score::{Points, ScoreComputer, ScoredAction};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerImpl<
@@ -203,127 +203,127 @@ mod tests {
     const CONFIG: ScoreComputerConfig = ScoreComputerConfig {
         single: ScoredActionConfig::new(
             100,
-            "single",
+            b"single",
             BackToBack::Break,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         double: ScoredActionConfig::new(
             200,
-            "double",
+            b"double",
             BackToBack::Break,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         triple: ScoredActionConfig::new(
             500,
-            "triple",
+            b"triple",
             BackToBack::Break,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         tetris: ScoredActionConfig::new(
             800,
-            "tetris",
+            b"tetris",
             BackToBack::Apply(B2B_APPLIER),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         mini_t_spin: ScoredActionConfig::new(
             100,
-            "mini_t_spin",
+            b"mini_t_spin",
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         t_spin: ScoredActionConfig::new(
             400,
-            "t_spin",
+            b"t_spin",
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         mini_t_spin_single: ScoredActionConfig::new(
             200,
-            "mini_t_spin_single",
+            b"mini_t_spin_single",
             BackToBack::Apply(B2B_APPLIER),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         t_spin_single: ScoredActionConfig::new(
             800,
-            "t_spin_single",
+            b"t_spin_single",
             BackToBack::Apply(B2B_APPLIER),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         mini_t_spin_double: ScoredActionConfig::new(
             400,
-            "mini_t_spin_double",
+            b"mini_t_spin_double",
             BackToBack::Apply(B2B_APPLIER),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         t_spin_double: ScoredActionConfig::new(
             1200,
-            "t_spin_double",
+            b"t_spin_double",
             BackToBack::Apply(B2B_APPLIER),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         t_spin_triple: ScoredActionConfig::new(
             1600,
-            "t_spin_triple",
+            b"t_spin_triple",
             BackToBack::Apply(B2B_APPLIER),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         soft_drop: ScoredActionConfig::new(
             1,
-            "soft_drop",
+            b"soft_drop",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),
         hard_drop: ScoredActionConfig::new(
             2,
-            "hard_drop",
+            b"hard_drop",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),
         perfect_clear_single: ScoredActionConfig::new(
             900,
-            "perfect_clear_single",
+            b"perfect_clear_single",
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         perfect_clear_double: ScoredActionConfig::new(
             1500,
-            "perfect_clear_double",
+            b"perfect_clear_double",
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         perfect_clear_triple: ScoredActionConfig::new(
             2300,
-            "perfect_clear_triple",
+            b"perfect_clear_triple",
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         perfect_clear_tetris: ScoredActionConfig::new(
             2800,
-            "perfect_clear_tetris",
+            b"perfect_clear_tetris",
             BackToBack::Apply(|_| 4000),
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         combo: ScoredActionConfig::new(
             50,
-            "combo",
+            b"combo",
             BackToBack::Ignore,
             LevelMultiplier::Apply(LEVEL_APPLIER),
         ),
         cancel_combo: ScoredActionConfig::new(
             0,
-            "cancel_combo",
+            b"cancel_combo",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),
         back_to_back: ScoredActionConfig::new(
             0,
-            "back_to_back",
+            b"back_to_back",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),
         cancel_back_to_back: ScoredActionConfig::new(
             0,
-            "cancel_back_to_back",
+            b"cancel_back_to_back",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         ),
@@ -332,66 +332,66 @@ mod tests {
     #[test_case(
         None,
         &[
-            Points::new("mini_t_spin", 101),
-            Points::new("t_spin", 401),
-            Points::new("soft_drop", 1),
-            Points::new("hard_drop", 4),
+            Points::new(b"mini_t_spin", 101),
+            Points::new(b"t_spin", 401),
+            Points::new(b"soft_drop", 1),
+            Points::new(b"hard_drop", 4),
         ];
         "no_lines"
     )]
     #[test_case(
         Some(0),
         &[
-            Points::new("mini_t_spin", 101),
-            Points::new("t_spin", 401),
-            Points::new("soft_drop", 1),
-            Points::new("hard_drop", 4),
-            Points::new("cancel_combo", 0),
+            Points::new(b"mini_t_spin", 101),
+            Points::new(b"t_spin", 401),
+            Points::new(b"soft_drop", 1),
+            Points::new(b"hard_drop", 4),
+            Points::new(b"cancel_combo", 0),
         ];
         "zero_lines"
     )]
     #[test_case(
         Some(1),
         &[
-            Points::new("mini_t_spin_single", 201),
-            Points::new("t_spin_single", 801),
-            Points::new("soft_drop", 1),
-            Points::new("hard_drop", 4),
-            Points::new("perfect_clear_single", 901),
-            Points::new("single", 101),
+            Points::new(b"mini_t_spin_single", 201),
+            Points::new(b"t_spin_single", 801),
+            Points::new(b"soft_drop", 1),
+            Points::new(b"hard_drop", 4),
+            Points::new(b"perfect_clear_single", 901),
+            Points::new(b"single", 101),
         ];
         "one_line"
     )]
     #[test_case(
         Some(2),
         &[
-            Points::new("mini_t_spin_double", 401),
-            Points::new("t_spin_double", 1201),
-            Points::new("soft_drop", 1),
-            Points::new("hard_drop", 4),
-            Points::new("perfect_clear_double", 1501),
-            Points::new("double", 201),
+            Points::new(b"mini_t_spin_double", 401),
+            Points::new(b"t_spin_double", 1201),
+            Points::new(b"soft_drop", 1),
+            Points::new(b"hard_drop", 4),
+            Points::new(b"perfect_clear_double", 1501),
+            Points::new(b"double", 201),
         ];
         "two_lines"
     )]
     #[test_case(
         Some(3),
         &[
-            Points::new("t_spin_triple", 1601),
-            Points::new("soft_drop", 1),
-            Points::new("hard_drop", 4),
-            Points::new("perfect_clear_triple", 2301),
-            Points::new("triple", 501),
+            Points::new(b"t_spin_triple", 1601),
+            Points::new(b"soft_drop", 1),
+            Points::new(b"hard_drop", 4),
+            Points::new(b"perfect_clear_triple", 2301),
+            Points::new(b"triple", 501),
         ];
         "three_lines"
     )]
     #[test_case(
         Some(4),
         &[
-            Points::new("soft_drop", 1),
-            Points::new("hard_drop", 4),
-            Points::new("perfect_clear_tetris", 2801),
-            Points::new("tetris", 801),
+            Points::new(b"soft_drop", 1),
+            Points::new(b"hard_drop", 4),
+            Points::new(b"perfect_clear_tetris", 2801),
+            Points::new(b"tetris", 801),
         ];
         "tetris"
     )]
@@ -415,8 +415,8 @@ mod tests {
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(3)),
             avec![
-                Points::new("triple", 501),
-                Points::new("cancel_back_to_back", 0)
+                Points::new(b"triple", 501),
+                Points::new(b"cancel_back_to_back", 0)
             ]
         );
         assert_eq!(
@@ -426,25 +426,25 @@ mod tests {
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
             avec![
-                Points::new("single", 101),
-                Points::new("combo", 101),
-                Points::new("cancel_back_to_back", 0)
+                Points::new(b"single", 101),
+                Points::new(b"combo", 101),
+                Points::new(b"cancel_back_to_back", 0)
             ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(0)),
-            avec![Points::new("cancel_combo", 0)]
+            avec![Points::new(b"cancel_combo", 0)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
-            avec![Points::new("tetris", 801)]
+            avec![Points::new(b"tetris", 801)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
             avec![
-                Points::new("double", 201),
-                Points::new("combo", 101),
-                Points::new("cancel_back_to_back", 0)
+                Points::new(b"double", 201),
+                Points::new(b"combo", 101),
+                Points::new(b"cancel_back_to_back", 0)
             ]
         );
     }
@@ -455,34 +455,34 @@ mod tests {
         let level = 1;
         assert_eq!(
             score_computer.compute(avec![ScoredAction::MiniTSpin], level, None),
-            avec![Points::new("mini_t_spin", 101)]
+            avec![Points::new(b"mini_t_spin", 101)]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(2)),
             avec![
-                Points::new("double", 201),
-                Points::new("cancel_back_to_back", 0)
+                Points::new(b"double", 201),
+                Points::new(b"cancel_back_to_back", 0)
             ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(4)),
-            avec![Points::new("tetris", 801), Points::new("combo", 101)]
+            avec![Points::new(b"tetris", 801), Points::new(b"combo", 101)]
         );
         assert_eq!(
             score_computer.compute(avec![ScoredAction::TSpin], level, Some(1)),
             avec![
-                Points::new("t_spin_single", 803),
-                Points::new("single", 101),
-                Points::new("combo", 151),
-                Points::new("back_to_back", 0)
+                Points::new(b"t_spin_single", 803),
+                Points::new(b"single", 101),
+                Points::new(b"combo", 151),
+                Points::new(b"back_to_back", 0)
             ]
         );
         assert_eq!(
             score_computer.compute(ArrayVec::new(), level, Some(1)),
             avec![
-                Points::new("single", 101),
-                Points::new("combo", 201),
-                Points::new("cancel_back_to_back", 0),
+                Points::new(b"single", 101),
+                Points::new(b"combo", 201),
+                Points::new(b"cancel_back_to_back", 0),
             ]
         );
         assert_eq!(

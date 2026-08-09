@@ -11,28 +11,11 @@ pub struct Point {
 }
 
 impl Point {
-    pub const DOWN: Self = Self::new(0, 1);
-    pub const LEFT: Self = Self::new(-1, 0);
-    pub const MAX: Self = Self::from(i32::MAX);
-    pub const MIN: Self = Self::from(i32::MIN);
-    pub const ONE: Self = Self::from(1);
-    pub const RIGHT: Self = Self::new(1, 0);
-    pub const UP: Self = Self::new(0, -1);
-    pub const ZERO: Self = Self::from(0);
+    pub const ZERO: Self = Self::new(0, 0);
 
     #[must_use]
     pub const fn new(x: i32, y: i32) -> Self {
         Self { x, y }
-    }
-
-    #[must_use]
-    pub const fn y(y: i32) -> Self {
-        Self::new(0, y)
-    }
-
-    #[must_use]
-    pub const fn x(x: i32) -> Self {
-        Self::new(x, 0)
     }
 
     #[must_use]
@@ -106,12 +89,6 @@ const impl SubAssign for Point {
 const impl From<Size> for Point {
     fn from(value: Size) -> Self {
         Self::new(value.width as i32, value.height as i32)
-    }
-}
-
-const impl From<i32> for Point {
-    fn from(value: i32) -> Self {
-        Self::new(value, value)
     }
 }
 
@@ -307,13 +284,6 @@ mod tests {
     #[test_case(Size::new(0, 0), Point::new(0, 0); "zero")]
     fn test_from_size(size: Size, expected: Point) {
         assert_eq!(Point::from(size), expected);
-    }
-
-    #[test_case(1, Point::new(1, 1); "positive")]
-    #[test_case(-3, Point::new(-3, -3); "negative")]
-    #[test_case(0, Point::new(0, 0); "zero")]
-    fn test_from_i32(i: i32, expected: Point) {
-        assert_eq!(Point::from(i), expected);
     }
 
     #[test_case(Point::new(1, -1), Point::new(-1, 1); "y negative")]

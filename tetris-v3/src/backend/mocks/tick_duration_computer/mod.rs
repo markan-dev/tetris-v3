@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use crate::computers::TickDurationComputer;
+use crate::computer::TickDurationComputer;
 
 pub struct TickDurationComputerMock;
 

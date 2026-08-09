@@ -1,7 +1,7 @@
 use crate::Board;
 use crate::block::{BlockBag, BlockQueue};
-use crate::computers::score_computer::ScoreComputer;
-use crate::computers::{LevelComputer, TickDurationComputer};
+use crate::computer::score::ScoreComputer;
+use crate::computer::{LevelComputer, TickDurationComputer};
 use crate::time::Timer;
 
 pub struct GameComponents<

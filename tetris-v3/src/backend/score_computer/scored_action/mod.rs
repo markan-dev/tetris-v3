@@ -1,10 +1,10 @@
 use crate::backend::score_computer::{BackToBack, LevelMultiplier};
-use crate::computers::score_computer::Points;
+use crate::computer::score::Points;
 
 #[derive(Debug, Clone)]
 pub struct ScoredActionConfig {
     pub points: u64,
-    pub label: &'static str,
+    pub label: &'static [u8],
     pub back_to_back: BackToBack,
     pub level_multiplier: LevelMultiplier,
 }
@@ -13,7 +13,7 @@ impl ScoredActionConfig {
     #[must_use]
     pub const fn new(
         points: u64,
-        label: &'static str,
+        label: &'static [u8],
         back_to_back: BackToBack,
         level_multiplier: LevelMultiplier,
     ) -> Self {
@@ -66,20 +66,20 @@ mod tests {
     fn test_new() {
         let config = ScoredActionConfig::new(
             1,
-            "label",
+            b"label",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         );
 
         assert_eq!(config.points, 1);
-        assert_eq!(config.label, "label");
+        assert_eq!(config.label, b"label");
     }
 
     #[test]
     fn test_with_multiplied_points() {
         let action_config = ScoredActionConfig::new(
             2,
-            "label",
+            b"label",
             BackToBack::Ignore,
             LevelMultiplier::Ignore,
         );
@@ -91,7 +91,7 @@ mod tests {
     #[test_case(
         &ScoredActionConfig::new(
             4,
-            "",
+            b"",
             BackToBack::Ignore,
             LevelMultiplier::Ignore
         ),
@@ -102,7 +102,7 @@ mod tests {
     #[test_case(
         &ScoredActionConfig::new(
             4,
-            "",
+            b"",
             BackToBack::Apply(b2b_applier),
             LevelMultiplier::Ignore
         ),
@@ -113,7 +113,7 @@ mod tests {
     #[test_case(
         &ScoredActionConfig::new(
             4,
-            "",
+            b"",
             BackToBack::Apply(b2b_applier),
             LevelMultiplier::Ignore
         ),
@@ -124,7 +124,7 @@ mod tests {
     #[test_case(
         &ScoredActionConfig::new(
             4,
-            "",
+            b"",
             BackToBack::Ignore,
             LevelMultiplier::Apply(level_applier)
         ),
@@ -135,7 +135,7 @@ mod tests {
     #[test_case(
         &ScoredActionConfig::new(
             4,
-            "",
+            b"",
             BackToBack::Apply(b2b_applier),
             LevelMultiplier::Apply(level_applier)
         ),

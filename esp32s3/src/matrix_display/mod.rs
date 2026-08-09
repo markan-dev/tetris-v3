@@ -4,7 +4,7 @@ use esp_hub75::framebuffer::bitplane::plain::DmaFrameBuffer;
 use esp_hub75::{Color as ESPColor, Hub75};
 use tetris_v3::math::Point;
 use tetris_v3::matrix_ui::MatrixDisplay;
-use tetris_v3::ui::Color;
+use tetris_v3::matrix_ui::color::Color;
 
 pub struct Hub75MatrixDisplayImpl<
     const NROWS: usize,

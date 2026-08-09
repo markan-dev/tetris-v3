@@ -1,4 +1,4 @@
-use crate::computers::LevelComputer;
+use crate::computer::LevelComputer;
 
 pub struct LevelComputerMock {
     initial_level: u64,

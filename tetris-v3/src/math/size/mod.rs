@@ -10,8 +10,6 @@ pub struct Size {
 }
 
 impl Size {
-    pub const MAX: Self = Self::from(usize::MAX);
-    pub const MIN: Self = Self::from(usize::MIN);
     pub const ZERO: Self = Self::from(0);
 
     #[must_use]
