@@ -14,20 +14,19 @@
 
 ## Overview
 
-**Tetris V3** is a Rust crate providing core game logic and UI components to
-build Tetris for embedded devices. It's written in bare-metal `no_std` Rust.
+Core game logic and UI components for building Tetris on embedded devices.
+Written in bare-metal `no_std` Rust.
 
-There are many Tetris
-([variants](https://en.wikipedia.org/wiki/List_of_Tetris_variants)), so
-the game logic is split into several traits. This makes it easy to replace
-individual components - for example, you can replace the score computer, or
-display implementation with alternative versions without touching the rest of
-the codebase.
+There are many Tetris variants
+([list](https://en.wikipedia.org/wiki/List_of_Tetris_variants)), so the game
+logic is split into traits for easy component replacement. You can swap the
+score computer, block generator, or display implementation without touching the
+rest of the codebase.
 
 ### Traits
 
-| Trait | Description |
-|-------|-------------|
+| Trait | Purpose |
+|-------|---------|
 | `Game` | Orchestrates game state and player actions |
 | `Board` | Validates block positions, inserts pieces, detects line clears |
 | `ScoreComputer` | Calculates points for lines, T-spins, combos, perfect clears |
@@ -41,25 +40,25 @@ the codebase.
 
 ### Macros
 
-| Macro | Description |
-|-------|-------------|
+| Macro | Purpose |
+|-------|---------|
 | `avec!` | Creates an `ArrayVec` from comma-separated expressions |
-| `board!` | Creates a 2D `Option<BlockId>` array using `.` for `None` and numeric IDs for `Some(BlockId(id))` |
-| `points!` | Creates an array of `Point` from comma-separated `(x, y)` tuples |
-| `const_for!` | Const-compatible loop over a range for use in `const fn` contexts |
+| `board!` | Creates a 2D `Option<BlockId>` array (. = `None`, numbers = `Some(BlockId(id))`) |
+| `points!` | Creates an array of `Point` from `(x, y)` tuples |
+| `const_for!` | Const-compatible loop over a range for `const fn` contexts |
 
 ### Features
 
 This crate provides two features:
 
-| Feature | Description | Default |
-|---------|-------------|---------|
+| Feature | Purpose | Default |
+|---------|---------|---------|
 | `backend` | Game component implementations | Yes |
 | `matrix_ui` | Matrix display with widget system | No |
 
 #### Backend
 
-Enables core game logic with concrete trait implementations:
+Enables concrete trait implementations:
 
 - `GameImpl`
 - `BoardImpl`
@@ -69,24 +68,26 @@ Enables core game logic with concrete trait implementations:
 - `BlockBagImpl`
 - `BlockQueueImpl`
 
-It also provides the `App` struct - main application loop that coordinates
-`Time`, `EventEmitter`, `Game`, and `Ui` components. It Handles input, advances
-game state and renders UI.
+`App` - main application loop coordinating `Time`, `EventEmitter`, `Game`, and
+`Ui` traits. Handles input, advances game state and renders UI with UI lock
+support.
 
 #### Matrix UI
 
 Enables `MatrixUiImpl` with a widget system and compile-time bitmap rendering:
 
-| Trait / Type | Description |
-|--------------|-------------|
+| Trait / Type | Purpose |
+|--------------|---------|
 | `StatelessWidget` | Renders directly from game state, no frame memory |
 | `StatefulWidget` | Maintains internal state; returns `bool` to trigger UI lock (pauses gravity/input) |
 | `Bitmap` | Const-evaluated pixel buffers supporting compile-time drawing of text, glyphs, borders, rectangles, and bitmaps |
 
+Widgets assemble into an array — render order determines layering (last entry
+on top).
+
 ### Compiler Features
 
-Because of current const-evaluation limitations, this crate requires the
-following unstable features:
+Requires these unstable features due to const-evaluation limitations:
 
 - `const_cmp`
 - `const_clone`
