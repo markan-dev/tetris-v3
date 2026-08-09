@@ -3,7 +3,7 @@
 <!--toc:start-->
 - [Tetris V3](#tetris-v3)
   - [Overview](#overview)
-    - [Architecture](#architecture)
+  - [Architecture](#architecture)
     - [Frontends](#frontends)
   - [Quick Start](#quick-start)
     - [Prerequisites](#prerequisites)
@@ -30,7 +30,7 @@
 **Tetris V3** bare-metal Tetris game playable on both terminal
 and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix).
 
-This repository contains a Rust workspace with four crates:
+This is a Rust workspace with four crates:
 
 | Crate | Type | Description |
 |-------|------|-------------|
@@ -39,31 +39,35 @@ This repository contains a Rust workspace with four crates:
 | [esp32s3](esp32s3) | Binary | **ESP32-S3** embedded frontend (**HUB75** LED + buttons) |
 | [config](config) | Library | Shared configuration |
 
-### Architecture
+## Architecture
 
-Platform-specific frontends (`terminal` and `esp32s3`) implement four traits
-(`Rng`, `Time`, `EventEmitter`, `MatrixDisplay`) to abstract hardware
-differences.
+- **Frontend Layer** (`terminal`, `esp32s3`) - Implements `Rng`, `Time`,
+`EventEmitter`, `MatrixDisplay` traits to abstract hardware differences.
 
-The `config` crate centralizes all parameters (board dimensions, scoring,
-colors, widget layouts).
+- **Configuration Layer** (`config`) - Centralizes parameters (board dimensions,
+scoring, colors, widget layouts).
 
-The `tetris-v3` library contains pure `no_std` game mechanics (piece
+- **Core Library** (`tetris-v3`) - Pure `no_std` game mechanics (piece
 definitions, collision detection, line clearing, scoring, state management).
 
-### Frontends
+## Frontends
 
-- `terminal`: Runs in any terminal emulator using `crossterm` for
-keyboard input and colored character output.
+### Terminal
 
-- `esp32s3`: Bare-metal firmware for **ESP32-S3** with:
-  - **Display:** 64×64 RGB LED matrix (**HUB75** interface)
-  - **Input:** 16-button matrix (**GPIO** pins)
+Runs in any terminal emulator using `crossterm` for keyboard input and colored
+character output.
 
-**Wiring (HUB75 LED Matrix):**
+### ESP32-S3
 
-| HUB75 | ESP32-S3 |
-|-------|----------|
+Bare-metal firmware for ESP32-S3 with:
+
+- **Display:** 64×64 RGB LED matrix (HUB75 interface)
+- **Input:** 16-button matrix (GPIO pins)
+
+### HUB75 Wiring
+
+| HUB75 | ESP32-S3 GPIO |
+|-------|---------------|
 | R1 | GPIO 16 |
 | G1 | GPIO 4 |
 | B1 | GPIO 17 |
@@ -80,8 +84,8 @@ keyboard input and colored character output.
 | OE | GPIO 25 |
 
 > [!NOTE]
-> Power the LED matrix from external 5V supply (USB power alone may not
-> suffice).
+> Power the LED matrix from an external 5V supply. USB power alone may not
+suffice at full brightness.
 
 ## Quick Start
 
@@ -91,27 +95,27 @@ keyboard input and colored character output.
 
 ### Setup
 
-First, enter the development shell:
+Enter the development shell first:
 
 ```bash
 nix develop
 ```
 
-Now you can run commands directly.
+Then you can run commands directly.
 
 ### Flashing to ESP32-S3
 
 1. Connect your **ESP32-S3** via USB
 
-2. Compile and flash the firmware:
+2. Flash the firmware:
 
 ```bash
 cargo run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=core
 ```
 
-### Running on terminal
+### Terminal Version
 
-1. Reduce your terminal font size to fit the **64×64** display grid
+1. Reduce terminal font size to fit the 64×64 display grid
 
 2. Run the game:
 
@@ -137,82 +141,76 @@ cargo run --release --bin terminal
 
 ## Configuration
 
-As a `no_std` embedded application, Tetris V3 uses **compile-time
-configuration** via Rust constants. To customize the game, modify the relevant
-constants in the [config](config) crate.
+Tetris V3 uses **compile-time configuration** via Rust constants. Modify the
+relevant constants in the [config](config) crate.
 
 ### Game Settings
 
-In ([config/src/backend/mod.rs](config/src/backend/mod.rs)).
+Located in [config/src/backend/mod.rs](config/src/backend/mod.rs).
 
 | Constant | Description |
 |----------|-------------|
 | `BOARD_X` | Playfield width |
 | `BOARD_Y` | Playfield height |
 | `BLOCK_QUEUE_L` | Number of queued preview pieces |
-| `BLOCK_CUBE_C` | Block size |
-| `BLOCK_C` | Number of tetromino types |
+| `BLOCK_CUBE_C` | Block size (cubes per block unit) |
 | `LINES_PER_LEVEL` | Lines cleared before leveling up |
 | `POOL_DURATION` | Event polling interval |
-| `GAME_CONFIG` | Tetrimino shapes, initial spawn position, and starting level |
-| `SCORE_COMPUTER_CONFIG` | Scoring config for lines, T-spins, and bonuses |
+| `GAME_CONFIG` | Tetrimino shapes, spawn position, starting level |
+| `SCORE_COMPUTER_CONFIG` | Scoring config (lines, T-spins, combo, b2b) |
 
 ### UI Settings
 
-In ([config/src/frontend/mod.rs](config/src/frontend/mod.rs)).
+Located in [config/src/frontend/mod.rs](config/src/frontend/mod.rs).
 
 | Constant | Description |
 |----------|-------------|
 | `PALETTE` | Color palette |
-| `BLOCK_COLORS` | Block colors |
-| `BG_BITMAP` | Borders and static text labels |
-| `BOARD_CONFIG` | Main playfield at |
-| `HOLD_BLOCK_FRAME` | Hold block area |
-| `BLOCK_QUEUE_FRAME` | Next pieces area |
-| `SCORE_VALUE_CONFIG` | Live score at |
-| `LEVEL_VALUE_CONFIG` | Current level |
-| `B2B_COMBO_COUNTER_CONFIG` | Back-to-back indicator |
-| `LINES_COMBO_COUNTER_CONFIG` | Line combo indicator |
-| `LINES_PROGRESS_BAR_CONFIG` | Lines to next level |
-| `POINTS_MODAL_CONFIG` | Pop-up for scored actions |
+| `BLOCK_COLORS` | Tetromino color mapping |
+| `BG_BITMAP` | Static background and labels |
+| `BOARD_CONFIG` | Main playfield layout |
+| `HOLD_BLOCK_FRAME` | Hold piece area |
+| `BLOCK_QUEUE_FRAME` | Next pieces preview |
+| `SCORE_VALUE_CONFIG` | Score display |
+| `LEVEL_VALUE_CONFIG` | Level display |
+| `B2B_COMBO_COUNTER_CONFIG` | Back-to-back counter |
+| `LINES_COMBO_COUNTER_CONFIG` | Line combo counter |
+| `LINES_PROGRESS_BAR_CONFIG` | Level progress bar |
+| `POINTS_MODAL_CONFIG` | Scored action popup |
 | `STATUS_MODAL_CONFIG` | Game state overlays |
-| `LINES_ANIMATION_CONFIG` | Clear animation |
+| `LINES_ANIMATION_CONFIG` | Line clear animation |
 
 ### UI Widgets
 
-In ([config/src/app/mod.rs](config/src/app/mod.rs)).
+Located in [config/src/app/mod.rs](config/src/app/mod.rs).
 
-Widgets come in two flavors, both wrapped in the `Widget` enum:
+Widgets come in two flavors, wrapped in the `Widget` enum:
 
-- `StatelessWidget`: Pure rendering with no memory between frames. Each
-`render()` call draws directly from the current game state. Use
-for static elements: boards, backgrounds, blocks.
-
+- `StatelessWidget`: Pure rendering with no frame memory.Draws directly from
+game state. Use for boards, backgrounds, blocks.
 - `StatefulWidget`: Maintains internal state across frames. The `update()`
-method receives game state and delta time, returns bool: true triggers global UI
-lock (halting input and gravity). `render()` draws from internal state. Use for
-animations: progress bars, combo counters, line-clear effects, modal pop-ups.
+method receives game state and delta time, returning bool: `true` triggers a
+global UI lock (halting input and gravity). Use for animations: progress bars,
+combo counters, line-clear effects, modal pop-ups.
 
 #### Disabling UI Widgets
 
-To remove a UI element, simply omit its corresponding widget instance
-from the `widgets` array in `run_tetris()`. For example, to disable the ghost
-piece:
+Remove a UI element by omitting its widget instance from the `widgets` array
+in `run_tetris()`:
 
 ```rust
 let widgets = [
     Widget::Stateless(&bg_widget),
     // ... other widgets ...
-    Widget::Stateless(&ghost_widget), // Remove this line to disable ghost
+    // Widget::Stateless(&ghost_widget), // Remove this line
     Widget::Stateless(&block_widget),
-    // ...
 ];
 ```
 
 > [!WARNING]
-> Delete both the widget definition and array entry in `run_tetris()`. Widget
-> arrays use const generics inferred from all elements. Leaving a definition
-> after removing it from the array causes type inference failures.
+> Delete **both** the widget definition and array entry. Widget arrays use const
+> generics inferred from all elements. Leaving a definition after removing it
+> from the array causes type inference failures.
 
 #### Creating UI Widgets
 
@@ -236,9 +234,9 @@ library
 | `default` | Production builds, ESP toolchain | `nix develop` |
 | `nightly` | IDE support, rust-analyzer | `nix develop .#nightly` |
 
-**Note:** The Xtensa ESP toolchain does not include LSP support or IDE
-completion. Use the `nightly` shell for rust-analyzer integration during
-development, and `default` for production builds and flashing.
+**Note:** The Xtensa ESP toolchain lacks LSP support. Use the `nightly` shell
+for rust-analyzer integration during development, and `default` for production
+builds and flashing.
 
 ### Adding New Frontends
 
