@@ -28,7 +28,7 @@
 ![showcase](examples/showcase.gif)
 
 **Tetris V3** bare-metal Tetris game playable on both terminal
-and embedded hardware (ESP32-S3 with 64x64 RGB LED matrix).
+and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix).
 
 This repository contains a Rust workspace with four crates:
 
@@ -36,7 +36,7 @@ This repository contains a Rust workspace with four crates:
 |-------|------|-------------|
 | [tetris-v3](tetris-v3/README.md) | Library | Core game logic and rendering (`no_std`) |
 | [terminal](terminal) | Binary | Terminal frontend using `crossterm` |
-| [esp32s3](esp32s3) | Binary | ESP32-S3 embedded frontend (HUB75 LED + buttons) |
+| [esp32s3](esp32s3) | Binary | **ESP32-S3** embedded frontend (**HUB75** LED + buttons) |
 | [config](config) | Library | Shared configuration |
 
 ### Architecture
@@ -53,12 +53,12 @@ definitions, collision detection, line clearing, scoring, state management).
 
 ### Frontends
 
-- [terminal](terminal): Runs in any terminal emulator using `crossterm` for
+- `terminal`: Runs in any terminal emulator using `crossterm` for
 keyboard input and colored character output.
 
-- [esp32s3](esp32s3): Bare-metal firmware for ESP32-S3 with:
-  - **Display:** 64×64 RGB LED matrix (HUB75 interface)
-  - **Input:** 16-button matrix (GPIO pins)
+- `esp32s3`: Bare-metal firmware for **ESP32-S3** with:
+  - **Display:** 64×64 RGB LED matrix (**HUB75** interface)
+  - **Input:** 16-button matrix (**GPIO** pins)
 
 **Wiring (HUB75 LED Matrix):**
 
@@ -101,7 +101,7 @@ Now you can run commands directly.
 
 ### Flashing to ESP32-S3
 
-1. Connect your ESP32-S3 via USB
+1. Connect your **ESP32-S3** via USB
 
 2. Compile and flash the firmware:
 
@@ -111,7 +111,7 @@ cargo run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=c
 
 ### Running on terminal
 
-1. Reduce your terminal font size to fit the 64×64 display grid
+1. Reduce your terminal font size to fit the **64×64** display grid
 
 2. Run the game:
 
