@@ -82,7 +82,7 @@ Enables `MatrixUiImpl` with a widget system and compile-time bitmap rendering:
 | `StatefulWidget` | Maintains internal state; returns `bool` to trigger UI lock (pauses gravity/input) |
 | `Bitmap` | Const-evaluated pixel buffer supporting compile-time drawing of text, glyphs, borders, rectangles, and bitmaps |
 
-Widgets assemble into an array — render order determines layering (last entry
+Widgets assemble into an array - render order determines layering (last entry
 on top).
 
 ### Compiler Features
