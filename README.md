@@ -7,7 +7,7 @@
   - [Frontends](#frontends)
     - [Terminal](#terminal)
     - [ESP32-S3](#esp32-s3)
-    - [HUB75 Wiring](#hub75-wiring)
+      - [HUB75 Wiring](#hub75-wiring)
   - [Quick Start](#quick-start)
     - [Prerequisites](#prerequisites)
     - [Setup](#setup)
@@ -67,7 +67,7 @@ Bare-metal firmware for ESP32-S3 with:
 - **Display:** 64×64 RGB LED matrix (HUB75 interface)
 - **Input:** 16-button matrix (GPIO pins)
 
-### HUB75 Wiring
+#### HUB75 Wiring
 
 | HUB75 | ESP32-S3 GPIO |
 |-------|---------------|
