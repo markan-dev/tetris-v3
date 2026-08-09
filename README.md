@@ -87,7 +87,7 @@ Bare-metal firmware for **ESP32-S3** with:
 | OE | GPIO 25 |
 
 > [!NOTE]
-> Power the LED matrix from an external 5V supply. USB power alone may not
+> Power the LED matrix from an external **5V** supply. USB power alone may not
 suffice at full brightness.
 
 ## Quick Start
@@ -118,7 +118,7 @@ cargo run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=c
 
 ### Terminal Version
 
-1. Reduce terminal font size to fit the 64×64 display grid
+1. Reduce terminal font size to fit the **64×64** display grid
 
 2. Run the game:
 
