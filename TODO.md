@@ -1,13 +1,12 @@
 # TO-DO
 
-- Showcase GIF
 - Keyboard
+- Showcase GIF
 - Bitmap Tests
 - Move Reset Lock Delay
 - SRS
 - T-spins
-- LedMatrixDisplayImpl
-- ButtonMatrixEventEmitterImpl
-- Sounds
-- Music
-- High Scores Storage
+- Extras
+  - Sounds
+  - Music
+  - High Scores Storage
