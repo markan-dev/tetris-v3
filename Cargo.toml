@@ -21,6 +21,7 @@ esp-hub75 = {
   version = "0.14.0",
   features = ["lead-blank-8", "skip-black-pixels", "trail-blank-8"]
 }
+nostd_cow = "0.1"
 panic-halt = "1.0"
 panic-semihosting = "0.7"
 pretty_assertions = "1.4"

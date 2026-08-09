@@ -8,9 +8,9 @@ use core::iter;
 pub use back_to_back::*;
 pub use config::*;
 pub use level_multiplier::*;
+use nostd_cow::RefCow;
 pub use scored_action::*;
 
-use crate::Cow;
 use crate::arrayvec::ArrayVec;
 use crate::computer::score::{Points, ScoreComputer, ScoredAction};
 
@@ -40,8 +40,8 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
     const fn line_clear_action(
         &self,
         lines: usize,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
-        Some(Cow::Borrowed(match lines {
+    ) -> Option<RefCow<'a, ScoredActionConfig>> {
+        Some(RefCow::Borrowed(match lines {
             1 => &self.config.single,
             2 => &self.config.double,
             3 => &self.config.triple,
@@ -53,8 +53,8 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
     const fn mini_t_spin_action(
         &self,
         lines: usize,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
-        Some(Cow::Borrowed(match lines {
+    ) -> Option<RefCow<'a, ScoredActionConfig>> {
+        Some(RefCow::Borrowed(match lines {
             0 => &self.config.mini_t_spin,
             1 => &self.config.mini_t_spin_single,
             2 => &self.config.mini_t_spin_double,
@@ -65,8 +65,8 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
     const fn t_spin_action(
         &self,
         lines: usize,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
-        Some(Cow::Borrowed(match lines {
+    ) -> Option<RefCow<'a, ScoredActionConfig>> {
+        Some(RefCow::Borrowed(match lines {
             0 => &self.config.t_spin,
             1 => &self.config.t_spin_single,
             2 => &self.config.t_spin_double,
@@ -78,8 +78,8 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
     const fn perfect_clear_action(
         &self,
         lines: usize,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
-        Some(Cow::Borrowed(match lines {
+    ) -> Option<RefCow<'a, ScoredActionConfig>> {
+        Some(RefCow::Borrowed(match lines {
             1 => &self.config.perfect_clear_single,
             2 => &self.config.perfect_clear_double,
             3 => &self.config.perfect_clear_triple,
@@ -88,31 +88,33 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
         }))
     }
 
-    const fn soft_drop_action(&self) -> Cow<'a, ScoredActionConfig> {
-        Cow::Borrowed(&self.config.soft_drop)
+    const fn soft_drop_action(&self) -> RefCow<'a, ScoredActionConfig> {
+        RefCow::Borrowed(&self.config.soft_drop)
     }
 
-    fn combo_action(&self) -> Cow<'a, ScoredActionConfig> {
-        Cow::Owned(self.config.combo.with_multiplied_points(self.line_combo))
+    fn combo_action(&self) -> RefCow<'a, ScoredActionConfig> {
+        RefCow::Owned(self.config.combo.with_multiplied_points(self.line_combo))
     }
 
-    const fn cancel_combo_action(&self) -> Cow<'a, ScoredActionConfig> {
-        Cow::Borrowed(&self.config.cancel_combo)
+    const fn cancel_combo_action(&self) -> RefCow<'a, ScoredActionConfig> {
+        RefCow::Borrowed(&self.config.cancel_combo)
     }
 
-    const fn back_to_back_action(&self) -> Cow<'a, ScoredActionConfig> {
-        Cow::Borrowed(&self.config.back_to_back)
+    const fn back_to_back_action(&self) -> RefCow<'a, ScoredActionConfig> {
+        RefCow::Borrowed(&self.config.back_to_back)
     }
 
-    const fn cancel_back_to_back_action(&self) -> Cow<'a, ScoredActionConfig> {
-        Cow::Borrowed(&self.config.cancel_back_to_back)
+    const fn cancel_back_to_back_action(
+        &self,
+    ) -> RefCow<'a, ScoredActionConfig> {
+        RefCow::Borrowed(&self.config.cancel_back_to_back)
     }
 
     fn hard_drop_action(
         &self,
         distance: u8,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
-        (distance > 0).then_some(Cow::Owned(
+    ) -> Option<RefCow<'a, ScoredActionConfig>> {
+        (distance > 0).then_some(RefCow::Owned(
             self.config
                 .hard_drop
                 .with_multiplied_points(u64::from(distance)),
@@ -123,7 +125,7 @@ impl<'a, const MAX_SCORED_ACTION_C: usize, const MAX_POINTS_C: usize>
         &self,
         action: ScoredAction,
         lines: usize,
-    ) -> Option<Cow<'a, ScoredActionConfig>> {
+    ) -> Option<RefCow<'a, ScoredActionConfig>> {
         match action {
             ScoredAction::MiniTSpin => self.mini_t_spin_action(lines),
             ScoredAction::TSpin => self.t_spin_action(lines),

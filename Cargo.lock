@@ -1177,6 +1177,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8d5439c4ad607c3c23abf66de8c8bf57ba8adcd1f129e699851a6e43935d339d"
 
 [[package]]
+name = "nostd_cow"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6187017b056ab4d09a6eb54ec657242fcd5b2d6cebf1afb5497f9578363cf942"
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1696,6 +1702,7 @@ version = "0.1.0"
 dependencies = [
  "arrayvec",
  "const_for",
+ "nostd_cow",
  "pretty_assertions",
  "rand_core 0.10.1",
  "test-case",

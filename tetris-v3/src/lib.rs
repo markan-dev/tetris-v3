@@ -11,12 +11,10 @@
 )]
 
 mod board;
-mod cow;
 mod game;
 mod macros;
 
 pub use board::*;
-pub use cow::*;
 pub use game::*;
 
 pub mod block;

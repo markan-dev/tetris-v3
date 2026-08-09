@@ -12,6 +12,7 @@ categories.workspace = true
 [dependencies]
 arrayvec.workspace = true
 const_for.workspace = true
+nostd_cow.workspace = true
 rand_core.workspace = true
 thiserror.workspace = true
 
