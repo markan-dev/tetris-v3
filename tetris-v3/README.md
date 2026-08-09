@@ -45,7 +45,6 @@ rest of the codebase.
 | `avec!` | Creates an `ArrayVec` from comma-separated expressions |
 | `board!` | Creates a 2D `Option<BlockId>` array (. = `None`, numbers = `Some(BlockId(id))`) |
 | `points!` | Creates an array of `Point` from `(x, y)` tuples |
-| `const_for!` | Const-compatible loop over a range for `const fn` contexts |
 
 ### Features
 

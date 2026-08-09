@@ -12,10 +12,10 @@ use core::ops::{Index, IndexMut};
 pub use block::*;
 pub use border::*;
 pub use buffer_bounds::*;
+use const_for::const_for;
 pub use fill_type::*;
 pub use glyph::*;
 
-use crate::const_for;
 use crate::math::{Point, Rect, Size};
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::color::Color;

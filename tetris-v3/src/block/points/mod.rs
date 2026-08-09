@@ -3,8 +3,8 @@ mod block_shape;
 
 pub use block_id::*;
 pub use block_shape::*;
+use const_for::const_for;
 
-use crate::const_for;
 use crate::math::Point;
 
 pub const ROTATION_C: usize = 4;
