@@ -62,10 +62,10 @@ character output.
 
 ### ESP32-S3
 
-Bare-metal firmware for ESP32-S3 with:
+Bare-metal firmware for **ESP32-S3** with:
 
-- **Display:** 64×64 RGB LED matrix (HUB75 interface)
-- **Input:** 16-button matrix (GPIO pins)
+- **Display:** 64×64 RGB LED matrix (**HUB75** interface)
+- **Input:** 16-button matrix (**GPIO** pins)
 
 #### HUB75 Wiring
 
@@ -234,12 +234,12 @@ library
 
 | Shell | Purpose | Command |
 |-------|---------|---------|
-| `default` | Production builds, ESP toolchain | `nix develop` |
-| `nightly` | IDE support, rust-analyzer | `nix develop .#nightly` |
+| `default` | Production builds, `ESP` toolchain | `nix develop` |
+| `nightly` | IDE support, `nightly` toolchain | `nix develop .#nightly` |
 
-**Note:** The Xtensa ESP toolchain lacks LSP support. Use the `nightly` shell
-for rust-analyzer integration during development, and `default` for production
-builds and flashing.
+**Note:** The Xtensa `ESP` toolchain lacks LSP support. Use the `nightly`
+shell for rust-analyzer integration during development, and `default` for
+production builds and flashing.
 
 ### Adding New Frontends
 
