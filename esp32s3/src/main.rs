@@ -16,7 +16,7 @@ use esp_hal::time::Rate;
 use esp_hub75::{Hub75, Hub75Pins16};
 
 use crate::hardware_config::{BUF1, BUF2, FBType};
-use crate::input_source::GpioMatrixInputSourceImpl;
+use crate::input_source::ButtonMatrixInputSourceImpl;
 use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
 
@@ -67,7 +67,7 @@ fn main() -> ! {
     .unwrap();
 
     let time = Esp32TimeImpl::new();
-    let input = GpioMatrixInputSourceImpl::new(POOL_DURATION);
+    let input = ButtonMatrixInputSourceImpl::new(POOL_DURATION);
     let rng = Rng::new();
     let display = Hub75MatrixDisplayImpl::new(buf2, hub75);
 
