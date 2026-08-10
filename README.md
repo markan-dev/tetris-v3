@@ -98,7 +98,7 @@ suffice at full brightness.
 
 The ESP32-S3 uses the Xtensa architecture, which upstream LLVM and Rust do
 not support. Espressif maintains a fork with Xtensa support. `espup` installs
-this toolchain, including `rustc`, linker, and flashing utilities.
+this toolchain.
 
 #### Option 1: Nix Development Shell (Recommended)
 
