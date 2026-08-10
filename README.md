@@ -108,8 +108,8 @@ nix develop
 #### NixOS Setup
 
 If you're using NixOS, you'll need to enable
-[nix-ld](https://github.com/nix-community/nix-ld) to allow the ESP Rust
-toolchain binaries installed via espup to execute properly:
+[nix-ld](https://github.com/nix-community/nix-ld) to allow the `ESP` Rust
+toolchain binaries installed via `espup` to execute properly:
 
 ```nix
 programs.nix-ld.enable = true;
