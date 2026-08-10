@@ -38,28 +38,31 @@ This is a Rust workspace with four crates:
 
 | Crate | Type | Description |
 |-------|------|-------------|
-| [tetris-v3](tetris-v3/README.md) | Library | Core game logic and rendering (`no_std`) |
-| [terminal](terminal) | Binary | Terminal frontend using `crossterm` |
-| [esp32s3](esp32s3) | Binary | **ESP32-S3** embedded frontend (**HUB75** LED + buttons) |
-| [config](config) | Library | Shared configuration |
+| [`tetris-v3`](tetris-v3/README.md) | Library | Core game logic and rendering (`no_std`) |
+| [`terminal`](terminal) | Binary | Terminal frontend using `crossterm` |
+| [`esp32s3`](esp32s3) | Binary | **ESP32-S3** embedded frontend (**HUB75** LED + buttons) |
+| [`config`](config) | Library | Shared configuration |
 
 ## Architecture
 
-- **Frontend Layer** (`terminal`, `esp32s3`) - Implements `Rng`, `Time`,
-`InputSource`, `MatrixDisplay` traits to abstract hardware differences.
+- **Frontend Layer** ([`terminal`](terminal), [`esp32s3`](esp32s3)) - Implements
+`Rng`, `Time`, `InputSource`, `MatrixDisplay` traits to abstract hardware
+differences.
 
-- **Configuration Layer** (`config`) - Centralizes parameters (board dimensions,
-scoring, colors, widget layouts).
+- **Configuration Layer** ([`config`](config)) - Centralizes parameters (board
+dimensions, scoring, colors, widget layouts).
 
-- **Core Library** (`tetris-v3`) - Pure `no_std` game mechanics (piece
-definitions, collision detection, line clearing, scoring, state management).
+- **Core Library** ([`tetris-v3`](tetris-v3/README.md)) - Pure `no_std` game
+mechanics (piece definitions, collision detection, line clearing, scoring, state
+management).
 
 ## Frontends
 
 ### Terminal
 
-Runs in any terminal emulator using `crossterm` for keyboard input and colored
-character output.
+Runs in any terminal emulator using
+[`crossterm`](https://github.com/crossterm-rs/crossterm) for keyboard input and
+colored character output.
 
 ### ESP32-S3
 
@@ -99,8 +102,9 @@ suffice at full brightness.
 
 #### NixOS Users
 
-Enable [`nix-ld`](https://github.com/nix-community/nix-ld) to allow ESP Rust
-toolchain binaries installed via `espup` to execute:
+Enable [nix-ld](https://github.com/nix-community/nix-ld) to allow ESP Rust
+toolchain binaries installed via [`espup`](https://github.com/esp-rs/espup)
+to execute:
 
 ```nix
 programs.nix-ld.enable = true;
@@ -155,7 +159,7 @@ cargo run --release --bin terminal
 ## Configuration
 
 Tetris V3 uses **compile-time configuration** via Rust constants. Modify the
-relevant constants in the [config](config) crate.
+relevant constants in the [`config`](config) crate.
 
 ### Game Settings
 
@@ -262,7 +266,7 @@ To create a new platform frontend, implement these four traits:
 | `InputSource` | Input event handling (keyboard, buttons) |
 | `MatrixDisplay` | Rendering output (characters, LEDs) |
 
-Example skeleton (from [terminal/src/main.rs](terminal/src/main.rs)):
+Example from [terminal/src/main.rs](terminal/src/main.rs):
 
 ```rust
 fn main() {
