@@ -1,4 +1,4 @@
-use std::io::{self, Write, stdout};
+use std::io::{self, stdout, Write};
 
 #[cfg(not(debug_assertions))]
 use crossterm::cursor::Show;
@@ -8,20 +8,13 @@ use crossterm::style::{StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
 use tetris_v3::math::{Point, Size};
-use tetris_v3::matrix_ui::MatrixDisplay;
 use tetris_v3::matrix_ui::bitmap::layout::Alignment;
 use tetris_v3::matrix_ui::color::Color;
-use thiserror::Error;
+use tetris_v3::matrix_ui::MatrixDisplay;
 
 #[derive(Debug, Clone)]
 pub struct TerminalMatrixDisplayImpl {
     position: Point,
-}
-
-#[derive(Error, Debug)]
-enum TerminalMatrixDisplayError {
-    #[error(transparent)]
-    Io(#[from] io::Error),
 }
 
 impl TerminalMatrixDisplayImpl {
@@ -48,9 +41,7 @@ impl TerminalMatrixDisplayImpl {
 
     #[must_use]
     fn centered_pos(size: Size) -> Point {
-        let (terminal_x, terminal_y) = terminal::size()
-            .map_err(TerminalMatrixDisplayError::Io)
-            .unwrap();
+        let (terminal_x, terminal_y) = terminal::size().unwrap();
         let terminal_size = Size::new(terminal_x as usize, terminal_y as usize);
         let matrix_x = size.width * Self::PIXEL.chars().count();
         let matrix_size = Size::new(matrix_x, size.height);
@@ -70,10 +61,7 @@ impl MatrixDisplay for TerminalMatrixDisplayImpl {
     }
 
     fn flush(&mut self) {
-        stdout()
-            .flush()
-            .map_err(TerminalMatrixDisplayError::Io)
-            .unwrap();
+        stdout().flush().unwrap();
     }
 }
 
@@ -87,8 +75,5 @@ impl Drop for TerminalMatrixDisplayImpl {
 }
 
 fn execute(command: impl Command) {
-    io::stdout()
-        .execute(command)
-        .map_err(TerminalMatrixDisplayError::Io)
-        .unwrap();
+    io::stdout().execute(command).unwrap();
 }
