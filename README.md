@@ -9,9 +9,10 @@
     - [ESP32-S3](#esp32-s3)
       - [HUB75 Wiring](#hub75-wiring)
   - [Quick Start](#quick-start)
-    - [Prerequisites](#prerequisites)
-      - [NixOS Users](#nixos-users)
-    - [Setup](#setup)
+    - [ESP Toolchain Setup](#esp-toolchain-setup)
+      - [Option 1: Nix Development Shell (Recommended)](#option-1-nix-development-shell-recommended)
+        - [NixOS Users](#nixos-users)
+      - [Option 2: Manual Installation](#option-2-manual-installation)
     - [Flashing to ESP32-S3](#flashing-to-esp32-s3)
     - [Terminal Version](#terminal-version)
       - [Controls](#controls)
@@ -60,13 +61,11 @@ management).
 
 ### Terminal
 
-Runs in any terminal emulator using
-[`crossterm`](https://github.com/crossterm-rs/crossterm) for keyboard input and
-colored character output.
+Runs in any terminal emulator.
 
 ### ESP32-S3
 
-Bare-metal firmware for **ESP32-S3** with:
+Bare-metal firmware for **ESP32-S3**:
 
 - **Display:** 64×64 RGB LED matrix (**HUB75** interface)
 - **Input:** 16-button matrix (**GPIO** pins)
@@ -96,29 +95,44 @@ suffice at full brightness.
 
 ## Quick Start
 
-### Prerequisites
+### ESP Toolchain Setup
 
-- [nix](https://nixos.org)
+The **ESP32-S3** uses the Xtensa architecture, which upstream LLVM and Rust do
+not support. Espressif maintains a fork with Xtensa support. `espup` installs
+this toolchain, including `rustc`, linker, and flashing utilities.
 
-#### NixOS Users
+#### Option 1: Nix Development Shell (Recommended)
 
-Enable [nix-ld](https://github.com/nix-community/nix-ld) to allow ESP Rust
-toolchain binaries installed via [`espup`](https://github.com/esp-rs/espup)
-to execute:
-
-```nix
-programs.nix-ld.enable = true;
-```
-
-### Setup
-
-Enter the development shell first:
+Enter the development shell to load all dependencies:
 
 ```bash
 nix develop
 ```
 
-You can now run `cargo` commands directly.
+##### NixOS Users
+
+Enable `nix-ld` to allow dynamically-linked toolchain binaries to execute:
+
+```nix
+programs.nix-ld.enable = true;
+```
+
+#### Option 2: Manual Installation
+
+Install the Xtensa toolchain using `espup`:
+
+```bash
+cargo install espup
+espup install --targets esp32s3
+source "$HOME/export-esp.sh"
+```
+
+Add the following to your shell configuration (`~/.bashrc`, `~/.zshrc`, etc.) to
+persist the environment variables:
+
+```bash
+source "$HOME/export-esp.sh"
+```
 
 ### Flashing to ESP32-S3
 
