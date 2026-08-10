@@ -1,5 +1,5 @@
 mod block_bag;
-mod event_emitter;
+mod input_source;
 mod game;
 mod level_computer;
 mod rng;
@@ -9,7 +9,7 @@ mod time;
 mod ui;
 
 pub use block_bag::*;
-pub use event_emitter::*;
+pub use input_source::*;
 pub use game::*;
 pub use level_computer::*;
 pub use rng::*;

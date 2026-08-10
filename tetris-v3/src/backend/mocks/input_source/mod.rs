@@ -1,13 +1,13 @@
-use crate::event_emitter::{EventEmitter, InputEvent};
+use crate::input_source::{InputSource, InputEvent};
 
 #[derive(Debug, Clone)]
-pub struct EventEmitterMock<const N: usize> {
+pub struct InputSourceMock<const N: usize> {
     input_actions: [InputEvent; N],
     index: usize,
     default_action: InputEvent,
 }
 
-impl<const N: usize> EventEmitterMock<N> {
+impl<const N: usize> InputSourceMock<N> {
     #[must_use]
     pub const fn new(
         input_actions: [InputEvent; N],
@@ -21,7 +21,7 @@ impl<const N: usize> EventEmitterMock<N> {
     }
 }
 
-impl<const N: usize> EventEmitter for EventEmitterMock<N> {
+impl<const N: usize> InputSource for InputSourceMock<N> {
     fn read(&mut self) -> Option<InputEvent> {
         let key = self.input_actions.get(self.index);
         if key.is_some() {

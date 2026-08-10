@@ -12,7 +12,7 @@ use tetris_v3::backend::{
     TickDurationComputerImpl,
 };
 use tetris_v3::computer::TickDurationComputer;
-use tetris_v3::event_emitter::EventEmitter;
+use tetris_v3::input_source::InputSource;
 use tetris_v3::math::Point;
 use tetris_v3::matrix_ui::widget::Widget;
 use tetris_v3::matrix_ui::widget::stateful::{
@@ -68,7 +68,7 @@ use crate::frontend::{
 pub fn run_tetris(
     mut rng: impl Rng,
     mut time: impl Time,
-    mut emitter: impl EventEmitter,
+    mut input: impl InputSource,
     mut display: impl MatrixDisplay,
 ) {
     let mut block_bag: BlockBagImpl<BLOCK_C> = BlockBagImpl::new(&mut rng);
@@ -187,7 +187,7 @@ pub fn run_tetris(
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 
-    let app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
+    let app = App::new(&mut time, &mut input, &mut game, &mut ui);
 
     let _ = app.run();
 }

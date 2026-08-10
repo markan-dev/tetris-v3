@@ -9,29 +9,29 @@ use crossterm::terminal::{
     enable_raw_mode,
 };
 use crossterm::{ExecutableCommand, event};
-use tetris_v3::event_emitter::{EventEmitter, InputEvent};
+use tetris_v3::input_source::{InputEvent, InputSource};
 use thiserror::Error;
 
 #[derive(Debug, Clone)]
-pub struct TerminalEventEmitterImpl {
+pub struct TerminalInputSourceImpl {
     key_events: fn(KeyCode) -> Option<InputEvent>,
     pool_duration: Duration,
 }
 
 #[derive(Error, Debug)]
-enum TerminalEventEmitterError {
+enum TerminalInputSourceError {
     #[error(transparent)]
     Io(#[from] io::Error),
 }
 
-impl TerminalEventEmitterImpl {
+impl TerminalInputSourceImpl {
     #[must_use]
     pub fn new(
         key_events: fn(KeyCode) -> Option<InputEvent>,
         pool_duration: Duration,
     ) -> Self {
         enable_raw_mode()
-            .map_err(TerminalEventEmitterError::Io)
+            .map_err(TerminalInputSourceError::Io)
             .unwrap();
         Self {
             key_events,
@@ -40,9 +40,8 @@ impl TerminalEventEmitterImpl {
     }
 
     fn read_key() -> Option<KeyCode> {
-        let event = event::read()
-            .map_err(TerminalEventEmitterError::Io)
-            .unwrap();
+        let event =
+            event::read().map_err(TerminalInputSourceError::Io).unwrap();
         match event {
             Event::Key(key) if key.kind == KeyEventKind::Press => {
                 return Some(key.code);
@@ -50,7 +49,7 @@ impl TerminalEventEmitterImpl {
             Event::Resize(..) => {
                 io::stdout()
                     .execute(Clear(ClearType::All))
-                    .map_err(TerminalEventEmitterError::Io)
+                    .map_err(TerminalInputSourceError::Io)
                     .unwrap();
             }
             _ => (),
@@ -59,18 +58,18 @@ impl TerminalEventEmitterImpl {
     }
 }
 
-impl Drop for TerminalEventEmitterImpl {
+impl Drop for TerminalInputSourceImpl {
     fn drop(&mut self) {
         disable_raw_mode()
-            .map_err(TerminalEventEmitterError::Io)
+            .map_err(TerminalInputSourceError::Io)
             .unwrap();
     }
 }
 
-impl EventEmitter for TerminalEventEmitterImpl {
+impl InputSource for TerminalInputSourceImpl {
     fn read(&mut self) -> Option<InputEvent> {
         event::poll(self.pool_duration)
-            .map_err(TerminalEventEmitterError::Io)
+            .map_err(TerminalInputSourceError::Io)
             .unwrap()
             .then(Self::read_key)?
             .and_then(|key| (self.key_events)(key))

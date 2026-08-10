@@ -1,5 +1,5 @@
 use crossterm::event::KeyCode;
-use tetris_v3::event_emitter::InputEvent;
+use tetris_v3::input_source::InputEvent;
 
 #[must_use]
 pub const fn key_events(key_code: KeyCode) -> Option<InputEvent> {

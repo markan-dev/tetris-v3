@@ -45,7 +45,7 @@ This is a Rust workspace with four crates:
 ## Architecture
 
 - **Frontend Layer** (`terminal`, `esp32s3`) - Implements `Rng`, `Time`,
-`EventEmitter`, `MatrixDisplay` traits to abstract hardware differences.
+`InputSource`, `MatrixDisplay` traits to abstract hardware differences.
 
 - **Configuration Layer** (`config`) - Centralizes parameters (board dimensions,
 scoring, colors, widget layouts).
@@ -249,7 +249,7 @@ To create a new platform frontend, implement these four traits:
 |-------|----------------|
 | `Rng` | Random number generation (piece selection) |
 | `Time` | Timing interface (gravity ticks, animation) |
-| `EventEmitter` | Input event handling (keyboard, buttons) |
+| `InputSource` | Input event handling (keyboard, buttons) |
 | `MatrixDisplay` | Rendering output (characters, LEDs) |
 
 Example skeleton (from [terminal/src/main.rs](terminal/src/main.rs)):
@@ -257,11 +257,11 @@ Example skeleton (from [terminal/src/main.rs](terminal/src/main.rs)):
 ```rust
 fn main() {
     let time = SystemTimeImpl::new();
-    let emitter = TerminalEventEmitterImpl::new(key_events, POOL_DURATION);
+    let input = TerminalInputSourceImpl::new(key_events, POOL_DURATION);
     let rng = rand::rng();
     let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
 
-    run_tetris(rng, time, emitter, display);
+    run_tetris(rng, time, input, display);
 }
 ```
 

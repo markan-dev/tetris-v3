@@ -19,7 +19,7 @@ pub use game::*;
 
 pub mod block;
 pub mod computer;
-pub mod event_emitter;
+pub mod input_source;
 pub mod math;
 pub mod time;
 pub mod ui;

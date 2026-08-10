@@ -2,7 +2,7 @@ use core::ops::ControlFlow;
 
 use crate::Game;
 use crate::backend::game::{GameState, GameStatus};
-use crate::event_emitter::{EventEmitter, InputEvent};
+use crate::input_source::{InputEvent, InputSource};
 use crate::time::Time;
 use crate::ui::Ui;
 
@@ -15,7 +15,7 @@ pub struct App<
     const MAX_POINTS_C: usize,
 > {
     time: &'a mut dyn Time,
-    event_emitter: &'a mut dyn EventEmitter,
+    input: &'a mut dyn InputSource,
     game: &'a mut dyn Game<
         BOARD_X,
         BOARD_Y,
@@ -59,7 +59,7 @@ impl<
     #[must_use]
     pub fn new(
         time: &'a mut dyn Time,
-        event_emitter: &'a mut dyn EventEmitter,
+        input: &'a mut dyn InputSource,
         game: &'a mut dyn Game<
             BOARD_X,
             BOARD_Y,
@@ -91,7 +91,7 @@ impl<
     ) -> Self {
         Self {
             time,
-            event_emitter,
+            input,
             game,
             ui,
             ui_lock: false,
@@ -105,7 +105,7 @@ impl<
     {
         loop {
             let status = self.game.state().status;
-            if let Some(event) = self.event_emitter.read()
+            if let Some(event) = self.input.read()
                 && let ControlFlow::Break(state) =
                     self.handle_event(status, event)
             {
@@ -156,7 +156,7 @@ mod tests {
     use test_case::test_case;
 
     use super::*;
-    use crate::backend::mocks::{EventEmitterMock, GameMock, TimeMock, UiMock};
+    use crate::backend::mocks::{GameMock, InputSourceMock, TimeMock, UiMock};
 
     #[test_case(
         [
@@ -316,11 +316,11 @@ mod tests {
         expected_called_methods: &[&str],
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
-        let mut emitter = EventEmitterMock::new(input_events, InputEvent::Quit);
+        let mut input = InputSourceMock::new(input_events, InputEvent::Quit);
         let mut game = GameMock::<0, 0, 0, 0, 0, 32>::new(end_after);
         let mut ui = UiMock;
 
-        let app = App::new(&mut time, &mut emitter, &mut game, &mut ui);
+        let app = App::new(&mut time, &mut input, &mut game, &mut ui);
         let _ = app.run();
 
         assert_eq!(game.called_methods.as_slice(), expected_called_methods);
