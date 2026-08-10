@@ -11,7 +11,6 @@
   - [Quick Start](#quick-start)
     - [ESP Toolchain Setup](#esp-toolchain-setup)
       - [Option 1: Nix Development Shell (Recommended)](#option-1-nix-development-shell-recommended)
-        - [NixOS Users](#nixos-users)
       - [Option 2: Manual Installation](#option-2-manual-installation)
     - [Flashing to ESP32-S3](#flashing-to-esp32-s3)
     - [Terminal Version](#terminal-version)
@@ -41,7 +40,7 @@ This is a Rust workspace with four crates:
 |-------|------|-------------|
 | [`tetris-v3`](tetris-v3/README.md) | Library | Core game logic and rendering (`no_std`) |
 | [`terminal`](terminal) | Binary | Terminal frontend using `crossterm` |
-| [`esp32s3`](esp32s3) | Binary | **ESP32-S3** embedded frontend (**HUB75** LED + buttons) |
+| [`esp32s3`](esp32s3) | Binary | ESP32-S3 embedded frontend (HUB75 LED + button matrix) |
 | [`config`](config) | Library | Shared configuration |
 
 ## Architecture
@@ -65,10 +64,10 @@ Runs in any terminal emulator.
 
 ### ESP32-S3
 
-Bare-metal firmware for **ESP32-S3**:
+Bare-metal firmware for ESP32-S3:
 
-- **Display:** 64×64 RGB LED matrix (**HUB75** interface)
-- **Input:** 16-button matrix (**GPIO** pins)
+- **Display:** 64×64 RGB LED matrix (HUB75 interface)
+- **Input:** 16-button matrix (GPIO pins)
 
 #### HUB75 Wiring
 
@@ -90,14 +89,14 @@ Bare-metal firmware for **ESP32-S3**:
 | OE | GPIO 25 |
 
 > [!NOTE]
-> Power the LED matrix from an external **5V** supply. USB power alone may not
+> Power the LED matrix from an external 5V supply. USB power alone may not
 suffice at full brightness.
 
 ## Quick Start
 
 ### ESP Toolchain Setup
 
-The **ESP32-S3** uses the Xtensa architecture, which upstream LLVM and Rust do
+The ESP32-S3 uses the Xtensa architecture, which upstream LLVM and Rust do
 not support. Espressif maintains a fork with Xtensa support. `espup` installs
 this toolchain, including `rustc`, linker, and flashing utilities.
 
@@ -109,9 +108,8 @@ Enter the development shell to load all dependencies:
 nix develop
 ```
 
-##### NixOS Users
-
-Enable `nix-ld` to allow dynamically-linked toolchain binaries to execute:
+**NixOS Users**: enable `nix-ld` to allow dynamically-linked toolchain binaries
+to execute:
 
 ```nix
 programs.nix-ld.enable = true;
@@ -136,7 +134,7 @@ source "$HOME/export-esp.sh"
 
 ### Flashing to ESP32-S3
 
-1. Connect your **ESP32-S3** via USB
+1. Connect your ESP32-S3 via USB
 
 2. Flash the firmware:
 
@@ -146,7 +144,7 @@ cargo run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=c
 
 ### Terminal Version
 
-1. Reduce terminal font size to fit the **64×64** display grid
+1. Reduce terminal font size to fit the 64×64 display grid
 
 2. Run the game:
 
