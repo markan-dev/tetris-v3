@@ -25,8 +25,8 @@ rest of the codebase.
 
 ### Traits
 
-| Trait | Purpose |
-|-------|---------|
+| Trait | Description |
+|-------|-------------|
 | `Game` | Orchestrates game state and player actions |
 | `Board` | Validates block positions, inserts pieces, detects line clears |
 | `ScoreComputer` | Calculates points for lines, T-spins, combos, perfect clears |
@@ -40,8 +40,8 @@ rest of the codebase.
 
 ### Macros
 
-| Macro | Purpose |
-|-------|---------|
+| Macro | Description |
+|-------|-------------|
 | `avec!` | Creates an `ArrayVec` from comma-separated expressions |
 | `board!` | Creates a 2D `Option<BlockId>` array (. = `None`, numbers = `Some(BlockId(id))`) |
 | `points!` | Creates an array of `Point` from `(x, y)` tuples |
@@ -50,8 +50,8 @@ rest of the codebase.
 
 This crate provides two features:
 
-| Feature | Purpose | Default |
-|---------|---------|---------|
+| Feature | Description | Default |
+|---------|-------------|---------|
 | `backend` | Game component implementations | Yes |
 | `matrix_ui` | Matrix display with widget system | No |
 
@@ -75,8 +75,8 @@ support.
 
 Enables `MatrixUiImpl` with a widget system and compile-time bitmap rendering:
 
-| Trait / Type | Purpose |
-|--------------|---------|
+| Trait / Type | Description |
+|--------------|-------------|
 | `StatelessWidget` | Renders directly from game state, no frame memory |
 | `StatefulWidget` | Maintains internal state; returns `bool` to trigger UI lock (pauses gravity/input) |
 | `Bitmap` | Const-evaluated pixel buffer supporting compile-time drawing of text, glyphs, borders, rectangles, and bitmaps |
