@@ -7,7 +7,7 @@
   - [Frontends](#frontends)
     - [Terminal](#terminal)
     - [ESP32-S3](#esp32-s3)
-      - [HUB75 Wiring](#hub75-wiring)
+      - [Wiring](#wiring)
   - [Quick Start](#quick-start)
     - [ESP Toolchain Setup](#esp-toolchain-setup)
       - [Option 1: Nix Development Shell (Recommended)](#option-1-nix-development-shell-recommended)
@@ -36,12 +36,12 @@ and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix).
 
 This is a Rust workspace with four crates:
 
-| Crate | Type | Description |
-|-------|------|-------------|
-| [`tetris-v3`](tetris-v3/README.md) | Library | Core game logic and rendering (`no_std`) |
-| [`terminal`](terminal) | Binary | Terminal frontend using `crossterm` |
-| [`esp32s3`](esp32s3) | Binary | ESP32-S3 embedded frontend (HUB75 LED + button matrix) |
-| [`config`](config) | Library | Shared configuration |
+| Crate | Type |
+|-------|------|
+| [`tetris-v3`](tetris-v3/README.md) | Library |
+| [`terminal`](terminal) | Binary |
+| [`esp32s3`](esp32s3) | Binary |
+| [`config`](config) | Library |
 
 ## Architecture
 
@@ -52,9 +52,9 @@ differences.
 - **Configuration Layer** ([`config`](config)) - Centralizes parameters (board
 dimensions, scoring, colors, widget layouts).
 
-- **Core Library** ([`tetris-v3`](tetris-v3/README.md)) - Pure `no_std` game
-mechanics (piece definitions, collision detection, line clearing, scoring, state
-management).
+- **Core Library** ([`tetris-v3`](tetris-v3/README.md)): Pure `no_std` game
+mechanics including piece definitions, collision detection, line clearing,
+scoring, and state management.
 
 ## Frontends
 
@@ -69,7 +69,7 @@ Bare-metal firmware for ESP32-S3:
 - **Display:** 64×64 RGB LED matrix (HUB75 interface)
 - **Input:** 16-button matrix (GPIO pins)
 
-#### HUB75 Wiring
+#### Wiring
 
 | HUB75 | ESP32-S3 GPIO |
 |-------|---------------|
@@ -96,9 +96,9 @@ suffice at full brightness.
 
 ### ESP Toolchain Setup
 
-The ESP32-S3 uses the Xtensa architecture, which upstream LLVM and Rust do
-not support. Espressif maintains a fork with Xtensa support. `espup` installs
-this toolchain.
+The ESP32-S3 uses the Xtensa CPU architecture. Upstream LLVM and Rust don't
+support Xtensa, so Espressif maintains a special fork. `espup` installs this
+complete toolchain, including `rustc`, `cargo`, and the linker.
 
 #### Option 1: Nix Development Shell (Recommended)
 
@@ -271,8 +271,8 @@ production builds and flashing.
 
 To create a new platform frontend, implement these four traits:
 
-| Trait | Purpose |
-|-------|----------------|
+| Trait | Description |
+|-------|-------------|
 | `Rng` | Random number generation (piece selection) |
 | `Time` | Timing interface (gravity ticks, animation) |
 | `InputSource` | Input event handling (keyboard, buttons) |
