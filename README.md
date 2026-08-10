@@ -11,6 +11,7 @@
   - [Quick Start](#quick-start)
     - [Prerequisites](#prerequisites)
     - [Setup](#setup)
+      - [NixOS Setup](#nixos-setup)
     - [Flashing to ESP32-S3](#flashing-to-esp32-s3)
     - [Terminal Version](#terminal-version)
       - [Controls](#controls)
@@ -102,6 +103,16 @@ Enter the development shell first:
 
 ```bash
 nix develop
+```
+
+#### NixOS Setup
+
+If you're using NixOS, you'll need to enable
+[nix-ld](https://github.com/nix-community/nix-ld) to allow the ESP Rust
+toolchain binaries installed via espup to execute properly:
+
+```nix
+programs.nix-ld.enable = true;
 ```
 
 Then you can run commands directly.
