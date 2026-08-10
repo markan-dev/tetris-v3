@@ -10,8 +10,8 @@
       - [HUB75 Wiring](#hub75-wiring)
   - [Quick Start](#quick-start)
     - [Prerequisites](#prerequisites)
+      - [NixOS Users](#nixos-users)
     - [Setup](#setup)
-      - [NixOS Setup](#nixos-setup)
     - [Flashing to ESP32-S3](#flashing-to-esp32-s3)
     - [Terminal Version](#terminal-version)
       - [Controls](#controls)
@@ -97,6 +97,15 @@ suffice at full brightness.
 
 - [nix](https://nixos.org)
 
+#### NixOS Users
+
+Enable [`nix-ld`](https://github.com/nix-community/nix-ld) to allow ESP Rust
+toolchain binaries installed via `espup` to execute:
+
+```nix
+programs.nix-ld.enable = true;
+```
+
 ### Setup
 
 Enter the development shell first:
@@ -105,17 +114,7 @@ Enter the development shell first:
 nix develop
 ```
 
-#### NixOS Setup
-
-If you're using NixOS, you'll need to enable
-[nix-ld](https://github.com/nix-community/nix-ld) to allow the `ESP` Rust
-toolchain binaries installed via `espup` to execute properly:
-
-```nix
-programs.nix-ld.enable = true;
-```
-
-Then you can run commands directly.
+You can now run `cargo` commands directly.
 
 ### Flashing to ESP32-S3
 
@@ -245,10 +244,10 @@ library
 
 | Shell | Purpose | Command |
 |-------|---------|---------|
-| `default` | Production builds, `ESP` toolchain | `nix develop` |
-| `nightly` | IDE support, `nightly` toolchain | `nix develop .#nightly` |
+| `default` | Production builds, ESP toolchain | `nix develop` |
+| `nightly` | IDE support, nightly toolchain | `nix develop .#nightly` |
 
-**Note:** The Xtensa `ESP` toolchain lacks LSP support. Use the `nightly`
+**Note:** The Xtensa ESP toolchain lacks LSP support. Use the `nightly`
 shell for rust-analyzer integration during development, and `default` for
 production builds and flashing.
 
@@ -256,7 +255,7 @@ production builds and flashing.
 
 To create a new platform frontend, implement these four traits:
 
-| Trait | Responsibility |
+| Trait | Purpose |
 |-------|----------------|
 | `Rng` | Random number generation (piece selection) |
 | `Time` | Timing interface (gravity ticks, animation) |
