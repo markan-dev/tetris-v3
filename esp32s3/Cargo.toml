@@ -22,8 +22,7 @@ embedded-graphics.workspace = true
 esp-bootloader-esp-idf = { workspace = true, features = ["esp32s3"] }
 esp-hal = { workspace = true, features = ["esp32s3"] }
 esp-hub75 = { workspace = true, features = ["circular-dma", "esp32s3"] }
-panic-halt.workspace = true
-panic-semihosting.workspace = true
+panic-abort.workspace = true
 tetris-v3 = { path = "../tetris-v3", features = ["backend", "matrix-ui"] }
 
 [lints]

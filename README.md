@@ -139,7 +139,7 @@ source "$HOME/export-esp.sh"
 2. Flash the firmware:
 
 ```bash
-cargo run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=core
+cargo esp32s3
 ```
 
 ### Terminal Version
@@ -149,7 +149,7 @@ cargo run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=c
 2. Run the game:
 
 ```bash
-cargo run --release --bin terminal
+cargo terminal
 ```
 
 #### Controls

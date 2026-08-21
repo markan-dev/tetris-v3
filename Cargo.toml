@@ -22,8 +22,7 @@ esp-hub75 = {
   features = ["lead-blank-8", "skip-black-pixels", "trail-blank-8"]
 }
 nostd_cow = "0.1"
-panic-halt = "1.0"
-panic-semihosting = "0.7"
+panic-abort = "0.3"
 pretty_assertions = "1.4"
 rand = { version = "0.10", default-features = false }
 rand_core = "0.10"

@@ -21,12 +21,7 @@ use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
 
 esp_bootloader_esp_idf::esp_app_desc!();
-
-#[cfg(debug_assertions)]
-extern crate panic_semihosting;
-
-#[cfg(not(debug_assertions))]
-extern crate panic_halt;
+extern crate panic_abort;
 
 #[main]
 fn main() -> ! {
