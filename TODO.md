@@ -1,6 +1,5 @@
 # TO-DO
 
-- Renderers
 - Keyboard
 - Showcase GIF
 - Bitmap Tests
