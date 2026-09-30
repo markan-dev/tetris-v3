@@ -34,7 +34,6 @@ pub struct MatrixUiImpl<
         DISPLAY_Y,
     >; WIDGET_C],
     display: &'a mut dyn MatrixDisplay,
-    buf: Bitmap<DISPLAY_X, DISPLAY_Y>,
 }
 
 impl<
@@ -76,29 +75,7 @@ impl<
         >; WIDGET_C],
         display: &'a mut dyn MatrixDisplay,
     ) -> Self {
-        Self {
-            widgets,
-            display,
-            buf: Bitmap::new(),
-        }
-    }
-
-    fn render_buf(&mut self, buf: &Bitmap<DISPLAY_X, DISPLAY_Y>) {
-        let mut changed = false;
-        for y in 0..DISPLAY_Y {
-            for x in 0..DISPLAY_X {
-                let position = Point::new(x as i32, y as i32);
-                let color = buf[position];
-                if color != self.buf[position] {
-                    self.display.draw(position, color.unwrap_or_default());
-                    self.buf[position] = color;
-                    changed = true;
-                }
-            }
-        }
-        if changed {
-            self.display.flush();
-        }
+        Self { widgets, display }
     }
 }
 
@@ -144,7 +121,14 @@ impl<
                 }
             }
         }
-        self.render_buf(&buf);
+        for y in 0..DISPLAY_Y {
+            for x in 0..DISPLAY_X {
+                let position = Point::new(x as i32, y as i32);
+                let color = buf[position];
+                self.display.draw(position, color.unwrap_or_default());
+            }
+        }
+        self.display.flush();
         locked
     }
 }
