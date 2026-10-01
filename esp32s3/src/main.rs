@@ -14,9 +14,11 @@ use esp_hal::main;
 use esp_hal::rng::Rng;
 use esp_hal::time::Rate;
 use esp_hub75::{Hub75, Hub75Pins16};
+use esp_println::println;
+use tetris_v3::input_source::{InputEvent, InputSource};
 
 use crate::hardware_config::{BUF1, BUF2, FBType};
-use crate::input_source::ButtonMatrixInputSourceImpl;
+use crate::input_source::{ButtonMatrixInputSourceImpl, PinMatrix};
 use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
 
@@ -31,7 +33,43 @@ fn main() -> ! {
 
     let tx_descriptors = esp_hub75::hub75_dma_descriptors!(FBType);
 
-    let pins = Hub75Pins16 {
+    #[must_use]
+    pub const fn key_events(key_code: usize) -> Option<InputEvent> {
+        Some(match key_code {
+            0 => InputEvent::Move(-1),
+            1 => InputEvent::SoftDrop,
+            2 => InputEvent::Move(1),
+            3 => InputEvent::Rotate(1),
+            4 => InputEvent::Rotate(-1),
+            5 => InputEvent::HardDrop(false),
+            6 => InputEvent::HardDrop(true),
+            7 => InputEvent::Hold,
+            8 => InputEvent::Play,
+            9 => InputEvent::Pause,
+            10 => InputEvent::Quit,
+            _ => return None,
+        })
+    }
+
+    let input_pins = PinMatrix {
+        rows: [
+            peripherals.GPIO0.degrade(),
+            peripherals.GPIO1.degrade(),
+            peripherals.GPIO4.degrade(),
+            peripherals.GPIO5.degrade(),
+            peripherals.GPIO6.degrade(),
+            peripherals.GPIO7.degrade(),
+        ],
+        cols: [
+            peripherals.GPIO8.degrade(),
+            peripherals.GPIO15.degrade(),
+            peripherals.GPIO16.degrade(),
+            peripherals.GPIO17.degrade(),
+            peripherals.GPIO18.degrade(),
+        ],
+    };
+
+    let display_pins = Hub75Pins16 {
         red1: peripherals.GPIO38.degrade(),
         grn1: peripherals.GPIO42.degrade(),
         blu1: peripherals.GPIO48.degrade(),
@@ -53,7 +91,7 @@ fn main() -> ! {
 
     let hub75 = Hub75::new(
         peripherals.LCD_CAM,
-        pins,
+        display_pins,
         peripherals.DMA_CH0,
         tx_descriptors,
         Rate::from_mhz(20),
@@ -61,10 +99,11 @@ fn main() -> ! {
     )
     .unwrap();
 
-    let time = Esp32TimeImpl::new();
-    let input = ButtonMatrixInputSourceImpl::new(POOL_DURATION);
     let rng = Rng::new();
-    let display = Hub75MatrixDisplayImpl::new(buf2, hub75);
+    let time = Esp32TimeImpl::new();
+    let input =
+        ButtonMatrixInputSourceImpl::new(input_pins, key_events, POOL_DURATION);
+    let display = Hub75MatrixDisplayImpl::new(hub75, buf2);
 
     run_tetris(rng, time, input, display);
 

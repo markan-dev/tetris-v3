@@ -19,8 +19,8 @@ impl<const NROWS: usize, const COLS: usize, const PLANES: usize>
     Hub75MatrixDisplayImpl<NROWS, COLS, PLANES>
 {
     pub const fn new(
-        buf: &'static mut DmaFrameBuffer<NROWS, COLS, PLANES>,
         hub75: Hub75<Blocking, DmaFrameBuffer<NROWS, COLS, PLANES>>,
+        buf: &'static mut DmaFrameBuffer<NROWS, COLS, PLANES>,
     ) -> Self {
         Self {
             buf: Some(buf),

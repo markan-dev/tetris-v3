@@ -291,13 +291,13 @@ impl<const X: usize, const Y: usize> Default for Bitmap<X, Y> {
     }
 }
 
-const impl<const X: usize, const Y: usize> IndexMut<Point> for Bitmap<X, Y> {
+impl<const X: usize, const Y: usize> const IndexMut<Point> for Bitmap<X, Y> {
     fn index_mut(&mut self, index: Point) -> &mut Self::Output {
         &mut self.buf[index]
     }
 }
 
-const impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
+impl<const X: usize, const Y: usize> const Index<Point> for Bitmap<X, Y> {
     type Output = Option<Color>;
 
     fn index(&self, index: Point) -> &Self::Output {
@@ -305,7 +305,7 @@ const impl<const X: usize, const Y: usize> Index<Point> for Bitmap<X, Y> {
     }
 }
 
-const impl<const X: usize, const Y: usize> Clone for Bitmap<X, Y> {
+impl<const X: usize, const Y: usize> const Clone for Bitmap<X, Y> {
     fn clone(&self) -> Self {
         Self {
             buf: self.buf,

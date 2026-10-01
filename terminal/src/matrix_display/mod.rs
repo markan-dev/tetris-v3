@@ -1,4 +1,4 @@
-use std::io::{self, stdout, Write};
+use std::io::{Write, stdout};
 
 #[cfg(not(debug_assertions))]
 use crossterm::cursor::Show;
@@ -8,9 +8,9 @@ use crossterm::style::{StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
 use tetris_v3::math::{Point, Size};
+use tetris_v3::matrix_ui::MatrixDisplay;
 use tetris_v3::matrix_ui::bitmap::layout::Alignment;
 use tetris_v3::matrix_ui::color::Color;
-use tetris_v3::matrix_ui::MatrixDisplay;
 
 #[derive(Debug, Clone)]
 pub struct TerminalMatrixDisplayImpl {
@@ -75,5 +75,5 @@ impl Drop for TerminalMatrixDisplayImpl {
 }
 
 fn execute(command: impl Command) {
-    io::stdout().execute(command).unwrap();
+    stdout().execute(command).unwrap();
 }

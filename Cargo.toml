@@ -37,6 +37,8 @@ cast_precision_loss = "allow"
 cast_sign_loss = "allow"
 complexity = { level = "warn", priority = -1 }
 correctness = { level = "deny", priority = -1 }
+large_stack_frames = "deny"
+mem_forget = "deny"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
 multiple_crate_versions = "allow"
