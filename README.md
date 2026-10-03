@@ -282,9 +282,11 @@ Example from [terminal/src/main.rs](terminal/src/main.rs):
 
 ```rust
 fn main() {
+    // ...
+
+    let rng = rand::rng();
     let time = SystemTimeImpl::new();
     let input = TerminalInputSourceImpl::new(key_events, POOL_DURATION);
-    let rng = rand::rng();
     let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
 
     run_tetris(rng, time, input, display);
