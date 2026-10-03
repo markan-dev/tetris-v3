@@ -12,10 +12,10 @@ use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
 use esp_hal::main;
 use esp_hal::rng::Rng;
+use esp_hal::system::software_reset;
 use esp_hal::time::Rate;
 use esp_hub75::{Hub75, Hub75Pins16};
-use esp_println::println;
-use tetris_v3::input_source::{InputEvent, InputSource};
+use tetris_v3::input_source::InputEvent;
 
 use crate::hardware_config::{BUF1, BUF2, FBType};
 use crate::input_source::{ButtonMatrixInputSourceImpl, PinMatrix};
@@ -33,28 +33,27 @@ fn main() -> ! {
 
     let tx_descriptors = esp_hub75::hub75_dma_descriptors!(FBType);
 
-    #[must_use]
-    pub const fn key_events(key_code: usize) -> Option<InputEvent> {
+    let key_events = |key_code: usize| {
         Some(match key_code {
-            0 => InputEvent::Move(-1),
-            1 => InputEvent::SoftDrop,
-            2 => InputEvent::Move(1),
-            3 => InputEvent::Rotate(1),
-            4 => InputEvent::Rotate(-1),
-            5 => InputEvent::HardDrop(false),
-            6 => InputEvent::HardDrop(true),
-            7 => InputEvent::Hold,
-            8 => InputEvent::Play,
-            9 => InputEvent::Pause,
-            10 => InputEvent::Quit,
+            6 => InputEvent::Move(-1),
+            7 => InputEvent::SoftDrop,
+            8 => InputEvent::Move(1),
+            2 => InputEvent::Rotate(1),
+            11 => InputEvent::Rotate(-1),
+            12 => InputEvent::HardDrop(false),
+            14 => InputEvent::HardDrop(true),
+            18 => InputEvent::Hold,
+            21 => InputEvent::Play,
+            22 => InputEvent::Pause,
+            5 => InputEvent::Quit,
             _ => return None,
         })
-    }
+    };
 
     let input_pins = PinMatrix {
         rows: [
-            peripherals.GPIO0.degrade(),
-            peripherals.GPIO1.degrade(),
+            peripherals.GPIO19.degrade(),
+            peripherals.GPIO20.degrade(),
             peripherals.GPIO4.degrade(),
             peripherals.GPIO5.degrade(),
             peripherals.GPIO6.degrade(),
@@ -107,5 +106,5 @@ fn main() -> ! {
 
     run_tetris(rng, time, input, display);
 
-    loop {}
+    software_reset();
 }
