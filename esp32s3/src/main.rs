@@ -9,10 +9,10 @@ mod time;
 use config::app::run_tetris;
 use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
+use esp_hal::main;
 use esp_hal::rng::Rng;
 use esp_hal::system::software_reset;
 use esp_hal::time::Rate;
-use esp_hal::{main, Config};
 use esp_hub75::{Hub75, Hub75Config, Hub75Pins16};
 use tetris_v3::input_source::InputEvent;
 
