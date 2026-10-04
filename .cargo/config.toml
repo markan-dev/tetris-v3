@@ -1,6 +1,0 @@
-[target.xtensa-esp32s3-none-elf]
-runner = "espflash flash --monitor --chip esp32s3"
-
-[alias]
-esp32s3 = "run --release --bin esp32s3 --target xtensa-esp32s3-none-elf -Zbuild-std=core"
-terminal = "run --release --bin terminal"

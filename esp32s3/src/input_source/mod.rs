@@ -27,7 +27,7 @@ impl<const X: usize, const Y: usize> ButtonMatrixInputSourceImpl<X, Y> {
         key_events: fn(usize) -> Option<InputEvent>,
     ) -> Self {
         let o_config = OutputConfig::default();
-        let i_config = InputConfig::with_pull(InputConfig::default(), Pull::Up);
+        let i_config = InputConfig::default().with_pull(Pull::Up);
         let level = Level::High;
 
         let mut rows = pins.rows.map(|pin| Output::new(pin, level, o_config));

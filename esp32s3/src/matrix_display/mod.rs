@@ -3,8 +3,8 @@ use esp_hal::Blocking;
 use esp_hub75::framebuffer::bitplane::plain::DmaFrameBuffer;
 use esp_hub75::{Color as ESPColor, Hub75};
 use tetris_v3::math::Point;
-use tetris_v3::matrix_ui::MatrixDisplay;
 use tetris_v3::matrix_ui::color::Color;
+use tetris_v3::matrix_ui::MatrixDisplay;
 
 pub struct Hub75MatrixDisplayImpl<
     const NROWS: usize,
@@ -44,7 +44,7 @@ impl<const NROWS: usize, const COLS: usize, const PLANES: usize> MatrixDisplay
 
     fn flush(&mut self) {
         let prev = self.buf.take().unwrap();
-        let new = self.hub75.swap(prev).wait().unwrap();
+        let new = self.hub75.swap(prev).unwrap().wait().unwrap();
         self.buf = Some(new);
         self.buf().erase();
     }

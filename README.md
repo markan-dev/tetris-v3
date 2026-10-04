@@ -105,6 +105,7 @@ complete toolchain, including `rustc`, `cargo`, and the linker.
 Enter the development shell to load all dependencies:
 
 ```bash
+cd tetris-v3/esp32s3
 nix develop
 ```
 
@@ -139,7 +140,8 @@ source "$HOME/export-esp.sh"
 2. Flash the firmware:
 
 ```bash
-cargo esp32s3
+cd tetris-v3/esp32s3
+cargo run --release
 ```
 
 ### Terminal Version
@@ -149,7 +151,8 @@ cargo esp32s3
 2. Run the game:
 
 ```bash
-cargo terminal
+cd tetris-v3
+cargo run --release
 ```
 
 #### Controls
@@ -184,7 +187,6 @@ Located in [config/src/backend/mod.rs](config/src/backend/mod.rs).
 | `BLOCK_QUEUE_L` | Number of queued preview pieces |
 | `BLOCK_CUBE_C` | Block size (cubes per block unit) |
 | `LINES_PER_LEVEL` | Lines cleared before leveling up |
-| `POOL_DURATION` | Event polling interval |
 | `GAME_CONFIG` | Tetrimino shapes, spawn position, starting level |
 | `SCORE_COMPUTER_CONFIG` | Scoring config (lines, T-spins, combo, b2b) |
 

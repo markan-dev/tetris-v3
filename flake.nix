@@ -21,24 +21,10 @@
         mkShells = builtins.mapAttrs (name: config: pkgs.mkShell config);
       in {
         devShells = mkShells {
-          nightly = {
-            buildInputs = with pkgs; [
-              rust-bin.nightly.latest.default
-            ];
-          };
           default = {
             buildInputs = with pkgs; [
-              espflash
-              espup
-              rustup
+              (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
             ];
-
-            shellHook = ''
-              if [ ! -f "export-esp.sh" ]; then
-                espup install -t "esp32s3" -f "export-esp.sh"
-              fi
-              source "export-esp.sh"
-            '';
           };
         };
       }

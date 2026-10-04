@@ -9,14 +9,14 @@ mod time;
 use config::app::run_tetris;
 use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
-use esp_hal::main;
 use esp_hal::rng::Rng;
 use esp_hal::system::software_reset;
 use esp_hal::time::Rate;
-use esp_hub75::{Hub75, Hub75Pins16};
+use esp_hal::{main, Config};
+use esp_hub75::{Hub75, Hub75Config, Hub75Pins16};
 use tetris_v3::input_source::InputEvent;
 
-use crate::hardware_config::{BUF1, BUF2, FBType};
+use crate::hardware_config::{FBType, BUF1, BUF2};
 use crate::input_source::{ButtonMatrixInputSourceImpl, PinMatrix};
 use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
@@ -87,12 +87,14 @@ fn main() -> ! {
     let buf1 = BUF1.init(FBType::new());
     let buf2 = BUF2.init(FBType::new());
 
+    let hub75_config = Hub75Config::new().with_frequency(Rate::from_mhz(20));
+
     let hub75 = Hub75::new(
         peripherals.LCD_CAM,
         display_pins,
         peripherals.DMA_CH0,
         tx_descriptors,
-        Rate::from_mhz(20),
+        hub75_config,
         buf1,
     )
     .unwrap();

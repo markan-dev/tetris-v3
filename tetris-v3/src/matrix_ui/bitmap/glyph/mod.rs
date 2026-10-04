@@ -40,10 +40,9 @@ impl<const X: usize, const Y: usize> Debug for Glyph<X, Y> {
             return Ok(());
         }
         writeln!(f)?;
-        for y in 0..Y {
+        for row in &self.buf {
             write!(f, "[")?;
 
-            let row = self.buf[y];
             let mut separator = "";
             for pixel in row {
                 write!(f, "{separator}")?;
