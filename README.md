@@ -286,7 +286,7 @@ fn main() {
 
     let rng = rand::rng();
     let time = SystemTimeImpl::new();
-    let input = TerminalInputSourceImpl::new(key_events, POOL_DURATION);
+    let input = TerminalInputSourceImpl::new(key_events, pool_duration);
     let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
 
     run_tetris(rng, time, input, display);

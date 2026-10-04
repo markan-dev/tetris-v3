@@ -7,7 +7,6 @@ mod matrix_display;
 mod time;
 
 use config::app::run_tetris;
-use config::backend::POOL_DURATION;
 use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
 use esp_hal::main;
@@ -42,7 +41,7 @@ fn main() -> ! {
             11 => InputEvent::Rotate(-1),
             12 => InputEvent::HardDrop(false),
             14 => InputEvent::HardDrop(true),
-            18 => InputEvent::Hold,
+            13 => InputEvent::Hold,
             21 => InputEvent::Play,
             22 => InputEvent::Pause,
             5 => InputEvent::Quit,
@@ -100,8 +99,7 @@ fn main() -> ! {
 
     let rng = Rng::new();
     let time = Esp32TimeImpl::new();
-    let input =
-        ButtonMatrixInputSourceImpl::new(input_pins, key_events, POOL_DURATION);
+    let input = ButtonMatrixInputSourceImpl::new(input_pins, key_events);
     let display = Hub75MatrixDisplayImpl::new(hub75, buf2);
 
     run_tetris(rng, time, input, display);

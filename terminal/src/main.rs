@@ -2,8 +2,9 @@ mod input_source;
 mod matrix_display;
 mod time;
 
+use core::time::Duration;
+
 use config::app::run_tetris;
-use config::backend::POOL_DURATION;
 use config::frontend::DISPLAY_S;
 use crossterm::event::KeyCode;
 use tetris_v3::input_source::InputEvent;
@@ -30,9 +31,11 @@ fn main() {
         })
     };
 
+    let pool_duration = Duration::from_millis(8);
+
     let rng = rand::rng();
     let time = SystemTimeImpl::new();
-    let input = TerminalInputSourceImpl::new(key_events, POOL_DURATION);
+    let input = TerminalInputSourceImpl::new(key_events, pool_duration);
     let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
 
     run_tetris(rng, time, input, display);

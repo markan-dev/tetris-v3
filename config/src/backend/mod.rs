@@ -1,5 +1,3 @@
-use core::time::Duration;
-
 use tetris_v3::backend::game::GameConfig;
 use tetris_v3::backend::score_computer::{
     BackToBack,
@@ -32,8 +30,6 @@ pub static GAME_CONFIG: GameConfig<BLOCK_CUBE_C, BLOCK_C> = GameConfig {
     initial_block_position: Point::new(4, 2),
     level: 1,
 };
-
-pub const POOL_DURATION: Duration = Duration::from_millis(8);
 
 const fn level_applier(points: u64, level: u64) -> u64 {
     points * level
