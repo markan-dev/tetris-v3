@@ -1,28 +1,34 @@
 #![no_std]
 #![no_main]
 
-mod hardware_config;
 mod input_source;
 mod matrix_display;
 mod time;
 
 use config::app::run_tetris;
+use config::frontend::{DISPLAY_X, DISPLAY_Y};
 use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
 use esp_hal::main;
 use esp_hal::rng::Rng;
 use esp_hal::system::software_reset;
 use esp_hal::time::Rate;
+use esp_hub75::framebuffer::bitplane::plain::DmaFrameBuffer;
+use esp_hub75::framebuffer::compute_rows;
+use esp_hub75::static_cell::StaticCell;
 use esp_hub75::{Hub75, Hub75Config, Hub75Pins16};
 use tetris_v3::input_source::InputEvent;
 
-use crate::hardware_config::{FBType, BUF1, BUF2};
 use crate::input_source::{ButtonMatrixInputSourceImpl, PinMatrix};
 use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 extern crate panic_abort;
+
+pub type FBType = DmaFrameBuffer<{ compute_rows(DISPLAY_Y) }, DISPLAY_X, 7>;
+pub static BUF1: StaticCell<FBType> = StaticCell::new();
+pub static BUF2: StaticCell<FBType> = StaticCell::new();
 
 #[main]
 fn main() -> ! {
