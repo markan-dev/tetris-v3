@@ -31,7 +31,7 @@ fn main() {
         })
     };
 
-    let pool_duration = Duration::from_millis(8);
+    let pool_duration = Duration::from_millis(6);
 
     let rng = rand::rng();
     let time = SystemTimeImpl::new();
