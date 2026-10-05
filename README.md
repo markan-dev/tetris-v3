@@ -222,11 +222,10 @@ Located in [config/src/app/mod.rs](config/src/app/mod.rs).
 
 Widgets come in two flavors, wrapped in the `Widget` enum:
 
-- `StatelessWidget`: Pure rendering with no frame memory.Draws directly from
+- `StatelessWidget`: Pure rendering with no frame memory. Draws directly from
 game state. Use for boards, backgrounds, blocks.
-- `StatefulWidget`: Maintains internal state across frames. The `update()`
-method receives game state and delta time, returning bool: `true` triggers a
-global UI lock (halting input and gravity). Use for animations: progress bars,
+- `StatefulWidget`: Maintains internal state across frames. Optionally triggers
+a global UI lock (halting input and gravity). Use for animations: progress bars,
 combo counters, line-clear effects, modal pop-ups.
 
 #### Disabling UI Widgets
