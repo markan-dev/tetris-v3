@@ -301,17 +301,12 @@ impl<
         }
     }
 
-    fn hard_drop(&mut self, lock: bool) {
+    fn hard_drop(&mut self) {
         let distance = self.state.drop_distance;
         self.state.block.position += Point::new(0, distance);
-        let should_place = distance == 0 || lock;
-        if should_place {
-            self.place_block();
-        } else {
-            self.state.drop_distance = 0;
-        }
+        self.place_block();
         let scored_action = ScoredAction::HardDrop(distance as u8);
-        self.set_points(avec![scored_action], should_place);
+        self.set_points(avec![scored_action], true);
         self.cp.timer.reset();
     }
 
@@ -504,7 +499,6 @@ mod tests {
             [. . . . . .]
             [. . . . . .]
         ],
-        true,
         (
             BlockId(1),
             Point::new(2, 1),
@@ -513,90 +507,6 @@ mod tests {
             1,
             0,
             &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
-        );
-        "locked_empty"
-    )]
-    #[test_case(
-        &board![
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-            [. . 1 1 . .]
-            [. . . . . .]
-            [. . . . . .]
-        ],
-        true,
-        (
-            BlockId(1),
-            Point::new(2, 1),
-            GameStatus::Initialized,
-            1,
-            1,
-            0,
-            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
-        );
-        "locked_center"
-    )]
-    #[test_case(
-        &board![
-            [. . . . . .]
-            [. . . . . .]
-            [. . 1 1 . .]
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-        ],
-        true,
-        (
-            BlockId(1),
-            Point::new(2, 0),
-            GameStatus::Initialized,
-            1,
-            1,
-            0,
-            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
-        );
-        "locked_top"
-    )]
-    #[test_case(
-        &board![
-            [. . 1 . . .]
-            [. . . . . .]
-            [. . 1 1 . .]
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-        ],
-        true,
-        (
-            BlockId(1),
-            Point::new(2, 0),
-            GameStatus::Ended,
-            1,
-            1,
-            0,
-            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
-        );
-        "locked_game_end"
-    )]
-    #[test_case(
-        &board![
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-            [. . . . . .]
-        ],
-        false,
-        (
-            BlockId(0),
-            Point::new(2, 5),
-            GameStatus::Initialized,
-            1,
-            1,
-            0,
-            &[Points::new(b"HardDrop", 1)],
         );
         "empty"
     )]
@@ -609,15 +519,14 @@ mod tests {
             [. . . . . .]
             [. . . . . .]
         ],
-        false,
         (
-            BlockId(0),
-            Point::new(2, 2),
+            BlockId(1),
+            Point::new(2, 1),
             GameStatus::Initialized,
             1,
             1,
             0,
-            &[Points::new(b"HardDrop", 1)],
+            &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
         "center"
     )]
@@ -630,7 +539,6 @@ mod tests {
             [. . . . . .]
             [. . . . . .]
         ],
-        false,
         (
             BlockId(1),
             Point::new(2, 0),
@@ -640,7 +548,7 @@ mod tests {
             0,
             &[Points::new(b"HardDrop", 1), Points::new(b"Lines", 0)],
         );
-        "new_block"
+        "top"
     )]
     #[test_case(
         &board![
@@ -651,7 +559,6 @@ mod tests {
             [. . . . . .]
             [. . . . . .]
         ],
-        false,
         (
             BlockId(1),
             Point::new(2, 0),
@@ -665,13 +572,12 @@ mod tests {
     )]
     fn test_hard_drop(
         board: &[[Option<BlockId>; BOARD_X]; BOARD_Y],
-        lock: bool,
         expected: (BlockId, Point, GameStatus, u64, u64, u64, &[Points]),
     ) {
         with_game(|game| {
             game.state.board_buf = *board;
             game.state.drop_distance = game.drop_distance();
-            game.hard_drop(lock);
+            game.hard_drop();
 
             assert_eq!(game.state.block.id, expected.0);
             assert_eq!(game.state.block.position, expected.1);
@@ -773,7 +679,7 @@ mod tests {
             assert_eq!(game.state.block.id, BlockId(1));
             assert_eq!(game.state.hold_block, Some(BlockId(0)));
 
-            game.hard_drop(true);
+            game.hard_drop();
 
             game.hold();
             assert_eq!(game.state.block.id, BlockId(0));

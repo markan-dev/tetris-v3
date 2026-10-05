@@ -92,8 +92,8 @@ impl<
         self.add_method_name(format!("rotate({by:?})").into());
     }
 
-    fn hard_drop(&mut self, lock: bool) {
-        self.add_method_name(format!("hard_drop({lock:?})").into());
+    fn hard_drop(&mut self) {
+        self.add_method_name("hard_drop()".into());
     }
 
     fn soft_drop(&mut self) {

@@ -15,9 +15,5 @@ crossterm.workspace = true
 rand = { workspace = true, default-features = true }
 tetris-v3 = { path = "../tetris-v3", features = ["matrix-ui"] }
 
-[dev-dependencies]
-pretty_assertions.workspace = true
-test-case.workspace = true
-
 [lints]
 workspace = true

@@ -2,7 +2,7 @@
 pub enum InputEvent {
     Move(i32),
     Rotate(i32),
-    HardDrop(bool),
+    HardDrop,
     SoftDrop,
     Hold,
     Pause,
