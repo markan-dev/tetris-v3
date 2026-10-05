@@ -34,12 +34,12 @@ and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix).
 
 This is a Rust workspace with four crates:
 
-| Crate | Type |
-|-------|------|
+| Crate                              | Type    |
+|------------------------------------|---------|
 | [`tetris-v3`](tetris-v3/README.md) | Library |
-| [`terminal`](terminal) | Binary |
-| [`esp32s3`](esp32s3) | Binary |
-| [`config`](config) | Library |
+| [`terminal`](terminal)             | Binary  |
+| [`esp32s3`](esp32s3)               | Binary  |
+| [`config`](config)                 | Library |
 
 ## Architecture
 
@@ -65,30 +65,49 @@ Runs in any terminal emulator.
 Bare-metal firmware for ESP32-S3:
 
 - **Display:** 64×64 RGB LED matrix (HUB75 interface)
-- **Input:** 16-button matrix (GPIO pins)
+- **Input:** 5x6 button matrix (GPIO pins)
 
-#### Wiring
+#### Wiring Display
 
-| HUB75 | ESP32-S3 GPIO |
-|-------|---------------|
-| R1 | GPIO 16 |
-| G1 | GPIO 4 |
-| B1 | GPIO 17 |
-| R2 | GPIO 18 |
-| G2 | GPIO 5 |
-| B2 | GPIO 19 |
-| A | GPIO 15 |
-| B | GPIO 13 |
-| C | GPIO 12 |
-| D | GPIO 14 |
-| E | GPIO 2 |
-| CLK | GPIO 27 |
-| LAT | GPIO 26 |
-| OE | GPIO 25 |
+| HUB75 | ESP32-S3 |
+|-------|----------|
+| R1    | GPIO 16  |
+| G1    | GPIO 4   |
+| B1    | GPIO 17  |
+| R2    | GPIO 18  |
+| G2    | GPIO 5   |
+| B2    | GPIO 19  |
+| A     | GPIO 15  |
+| B     | GPIO 13  |
+| C     | GPIO 12  |
+| D     | GPIO 14  |
+| E     | GPIO 2   |
+| CLK   | GPIO 27  |
+| LAT   | GPIO 26  |
+| OE    | GPIO 25  |
 
 > [!NOTE]
 > Power the LED matrix from an external 5V supply. USB power alone may not
 suffice at full brightness.
+
+#### Wiring Button Matrix
+
+| ROW | ESP32-S3 |
+|-----|----------|
+| 1   | GPIO 19  |
+| 2   | GPIO 20  |
+| 3   | GPIO 4   |
+| 4   | GPIO 5   |
+| 5   | GPIO 6   |
+| 6   | GPIO 7   |
+
+| COLUMN | ESP32-S3 |
+|--------|----------|
+| 1      | GPIO 8   |
+| 2      | GPIO 15  |
+| 3      | GPIO 16  |
+| 4      | GPIO 17  |
+| 5      | GPIO 18  |
 
 ## Quick Start
 
@@ -155,19 +174,18 @@ cargo run --release
 
 #### Controls
 
-| Input | Action |
-|-------|--------|
-| `←` / `h` | Move left |
-| `→` / `l` | Move right |
-| `↑` / `k` | Rotate clockwise |
-| `↓` / `j` | Soft drop |
-| `z` | Rotate counter-clockwise |
-| `x` | Hard drop (no lock delay) |
-| `Space` | Hard drop (with lock delay) |
-| `c` | Hold piece |
-| `p` | Pause/resume |
-| `s` | Start game |
-| `q` | Quit |
+| Input     | Action                   |
+|-----------|--------------------------|
+| `←` / `h` | Move left                |
+| `→` / `l` | Move right               |
+| `↑` / `k` | Rotate clockwise         |
+| `↓` / `j` | Soft drop                |
+| `z`       | Rotate counter-clockwise |
+| `Space`   | Hard drop                |
+| `c`       | Hold piece               |
+| `p`       | Pause/resume             |
+| `s`       | Start game               |
+| `q`       | Quit                     |
 
 ## Configuration
 
@@ -178,36 +196,36 @@ relevant constants in the [`config`](config) crate.
 
 Located in [config/src/backend/mod.rs](config/src/backend/mod.rs).
 
-| Constant | Description |
-|----------|-------------|
-| `BOARD_X` | Playfield width |
-| `BOARD_Y` | Playfield height |
-| `BLOCK_QUEUE_L` | Number of queued preview pieces |
-| `BLOCK_CUBE_C` | Block size (cubes per block unit) |
-| `LINES_PER_LEVEL` | Lines cleared before leveling up |
-| `GAME_CONFIG` | Tetrimino shapes, spawn position, starting level |
-| `SCORE_COMPUTER_CONFIG` | Scoring config (lines, T-spins, combo, b2b) |
+| Constant                | Description                                     |
+|-------------------------|-------------------------------------------------|
+| `BOARD_X`               | Playfield width                                 |
+| `BOARD_Y`               | Playfield height                                |
+| `BLOCK_QUEUE_L`         | Number of queued preview pieces                 |
+| `BLOCK_CUBE_C`          | Block size (cubes per block unit)               |
+| `LINES_PER_LEVEL`       | Lines cleared before leveling up                |
+| `GAME_CONFIG`           | Tetrimino shapes, spawn position, initial level |
+| `SCORE_COMPUTER_CONFIG` | Scoring config (lines, T-spins, combo, b2b)     |
 
 ### UI Settings
 
 Located in [config/src/frontend/mod.rs](config/src/frontend/mod.rs).
 
-| Constant | Description |
-|----------|-------------|
-| `PALETTE` | Color palette |
-| `BLOCK_COLORS` | Tetromino color mapping |
-| `BG_BITMAP` | Static background and labels |
-| `BOARD_CONFIG` | Main playfield layout |
-| `HOLD_BLOCK_FRAME` | Hold piece area |
-| `BLOCK_QUEUE_FRAME` | Next pieces preview |
-| `SCORE_VALUE_CONFIG` | Score display |
-| `LEVEL_VALUE_CONFIG` | Level display |
-| `B2B_COMBO_COUNTER_CONFIG` | Back-to-back counter |
-| `LINES_COMBO_COUNTER_CONFIG` | Line combo counter |
-| `LINES_PROGRESS_BAR_CONFIG` | Level progress bar |
-| `POINTS_MODAL_CONFIG` | Scored action popup |
-| `STATUS_MODAL_CONFIG` | Game state overlays |
-| `LINES_ANIMATION_CONFIG` | Line clear animation |
+| Constant                     | Description             |
+|------------------------------|-------------------------|
+| `PALETTE`                    | Color palette           |
+| `BLOCK_COLORS`               | Tetromino color mapping |
+| `BG_BITMAP`                  | Static background       |
+| `BOARD_CONFIG`               | Main playfield layout   |
+| `HOLD_BLOCK_FRAME`           | Hold piece area         |
+| `BLOCK_QUEUE_FRAME`          | Next pieces preview     |
+| `SCORE_VALUE_CONFIG`         | Score display           |
+| `LEVEL_VALUE_CONFIG`         | Level display           |
+| `B2B_COMBO_COUNTER_CONFIG`   | Back-to-back counter    |
+| `LINES_COMBO_COUNTER_CONFIG` | Line combo counter      |
+| `LINES_PROGRESS_BAR_CONFIG`  | Level progress bar      |
+| `POINTS_MODAL_CONFIG`        | Scored action popup     |
+| `STATUS_MODAL_CONFIG`        | Game state overlays     |
+| `LINES_ANIMATION_CONFIG`     | Line clear animation    |
 
 ### UI Widgets
 
@@ -258,12 +276,12 @@ library
 
 To create a new platform frontend, implement these four traits:
 
-| Trait | Description |
-|-------|-------------|
-| `Rng` | Random number generation (piece selection) |
-| `Time` | Timing interface (gravity ticks, animation) |
-| `InputSource` | Input event handling (keyboard, buttons) |
-| `MatrixDisplay` | Rendering output (characters, LEDs) |
+| Trait           | Description              |
+|-----------------|--------------------------|
+| `Rng`           | Random number generation |
+| `Time`          | Elapsed time getter      |
+| `InputSource`   | Generating input events  |
+| `MatrixDisplay` | Rendering output         |
 
 Example from [terminal/src/main.rs](terminal/src/main.rs):
 
