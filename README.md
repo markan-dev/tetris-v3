@@ -21,9 +21,7 @@
     - [UI Widgets](#ui-widgets)
       - [Disabling UI Widgets](#disabling-ui-widgets)
       - [Creating UI Widgets](#creating-ui-widgets)
-  - [Development](#development)
-    - [Nix Shells](#nix-shells)
-    - [Adding New Frontends](#adding-new-frontends)
+  - [Adding New Frontends](#adding-new-frontends)
   - [License](#license)
 <!--toc:end-->
 
@@ -256,20 +254,7 @@ library
 > Widgets are drawn sequentially in array order - the first entry is the bottom
 > layer, and the last entry renders on top.
 
-## Development
-
-### Nix Shells
-
-| Shell | Purpose | Command |
-|-------|---------|---------|
-| `default` | Production builds, ESP toolchain | `nix develop` |
-| `nightly` | IDE support, nightly toolchain | `nix develop .#nightly` |
-
-**Note:** The Xtensa ESP toolchain lacks LSP support. Use the `nightly`
-shell for rust-analyzer integration during development, and `default` for
-production builds and flashing.
-
-### Adding New Frontends
+## Adding New Frontends
 
 To create a new platform frontend, implement these four traits:
 
