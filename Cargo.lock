@@ -394,9 +394,7 @@ version = "0.1.0"
 dependencies = [
  "config",
  "crossterm",
- "pretty_assertions",
  "rand",
- "test-case",
  "tetris-v3",
 ]
 
