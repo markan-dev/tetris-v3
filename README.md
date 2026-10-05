@@ -32,17 +32,6 @@
 **Tetris V3** bare-metal Tetris game playable on both terminal
 and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix).
 
-This is a Rust workspace with four crates:
-
-| Crate                              | Type    |
-|------------------------------------|---------|
-| [`tetris-v3`](tetris-v3/README.md) | Library |
-| [`terminal`](terminal)             | Binary  |
-| [`esp32s3`](esp32s3)               | Binary  |
-| [`config`](config)                 | Library |
-
-## Architecture
-
 - **Frontend Layer** ([`terminal`](terminal), [`esp32s3`](esp32s3)) - Implements
 `Rng`, `Time`, `InputSource`, `MatrixDisplay` traits to abstract hardware
 differences.
@@ -60,108 +49,7 @@ scoring, and state management.
 
 Runs in any terminal emulator.
 
-### ESP32-S3
-
-Bare-metal firmware for ESP32-S3:
-
-- **Display:** 64×64 RGB LED matrix (HUB75 interface)
-- **Input:** 5x6 button matrix (GPIO pins)
-
-#### Wiring Display
-
-| HUB75 | ESP32-S3 |
-|-------|----------|
-| R1    | GPIO 16  |
-| G1    | GPIO 4   |
-| B1    | GPIO 17  |
-| R2    | GPIO 18  |
-| G2    | GPIO 5   |
-| B2    | GPIO 19  |
-| A     | GPIO 15  |
-| B     | GPIO 13  |
-| C     | GPIO 12  |
-| D     | GPIO 14  |
-| E     | GPIO 2   |
-| CLK   | GPIO 27  |
-| LAT   | GPIO 26  |
-| OE    | GPIO 25  |
-
-> [!NOTE]
-> Power the LED matrix from an external 5V supply. USB power alone may not
-suffice at full brightness.
-
-#### Wiring Button Matrix
-
-| ROW | ESP32-S3 |
-|-----|----------|
-| 1   | GPIO 19  |
-| 2   | GPIO 20  |
-| 3   | GPIO 4   |
-| 4   | GPIO 5   |
-| 5   | GPIO 6   |
-| 6   | GPIO 7   |
-
-| COLUMN | ESP32-S3 |
-|--------|----------|
-| 1      | GPIO 8   |
-| 2      | GPIO 15  |
-| 3      | GPIO 16  |
-| 4      | GPIO 17  |
-| 5      | GPIO 18  |
-
-## Quick Start
-
-### ESP Toolchain Setup
-
-The ESP32-S3 uses the Xtensa CPU architecture. Upstream LLVM and Rust don't
-support Xtensa, so Espressif maintains a special fork. `espup` installs this
-complete toolchain, including `rustc`, `cargo`, and the linker.
-
-#### Option 1: Nix Development Shell (Recommended)
-
-Enter the development shell to load all dependencies:
-
-```bash
-cd tetris-v3/esp32s3
-nix develop
-```
-
-**NixOS Users**: enable `nix-ld` to allow dynamically-linked toolchain binaries
-to execute:
-
-```nix
-programs.nix-ld.enable = true;
-```
-
-#### Option 2: Manual Installation
-
-Install the Xtensa toolchain using `espup`:
-
-```bash
-cargo install espup
-espup install --targets esp32s3
-source "$HOME/export-esp.sh"
-```
-
-Add the following to your shell configuration (`~/.bashrc`, `~/.zshrc`, etc.) to
-persist the environment variables:
-
-```bash
-source "$HOME/export-esp.sh"
-```
-
-### Flashing to ESP32-S3
-
-1. Connect your ESP32-S3 via USB
-
-2. Flash the firmware:
-
-```bash
-cd tetris-v3/esp32s3
-cargo run --release
-```
-
-### Terminal Version
+#### Running
 
 1. Reduce terminal font size to fit the 64×64 display grid
 
@@ -186,6 +74,107 @@ cargo run --release
 | `p`       | Pause/resume             |
 | `s`       | Start game               |
 | `q`       | Quit                     |
+
+### ESP32-S3
+
+Bare-metal firmware for ESP32-S3:
+
+- **Display:** 64×64 RGB LED matrix (HUB75 interface)
+- **Input:** 5x6 button matrix (GPIO pins)
+
+#### Wiring
+
+##### Display
+
+| HUB75 | ESP32-S3 |
+|-------|----------|
+| R1    | GPIO 16  |
+| G1    | GPIO 4   |
+| B1    | GPIO 17  |
+| R2    | GPIO 18  |
+| G2    | GPIO 5   |
+| B2    | GPIO 19  |
+| A     | GPIO 15  |
+| B     | GPIO 13  |
+| C     | GPIO 12  |
+| D     | GPIO 14  |
+| E     | GPIO 2   |
+| CLK   | GPIO 27  |
+| LAT   | GPIO 26  |
+| OE    | GPIO 25  |
+
+> [!NOTE]
+> Power the LED matrix from an external 5V supply. USB power alone may not
+suffice at full brightness.
+
+##### Button Matrix
+
+| ROW | ESP32-S3 |
+|-----|----------|
+| 1   | GPIO 19  |
+| 2   | GPIO 20  |
+| 3   | GPIO 4   |
+| 4   | GPIO 5   |
+| 5   | GPIO 6   |
+| 6   | GPIO 7   |
+
+| COLUMN | ESP32-S3 |
+|--------|----------|
+| 1      | GPIO 8   |
+| 2      | GPIO 15  |
+| 3      | GPIO 16  |
+| 4      | GPIO 17  |
+| 5      | GPIO 18  |
+
+#### ESP Toolchain Setup
+
+The ESP32-S3 uses the Xtensa CPU architecture. Upstream LLVM and Rust don't
+support Xtensa, so Espressif maintains a special fork. `espup` installs this
+complete toolchain, including `rustc`, `cargo`, and the linker.
+
+##### Option 1: Nix (Recommended)
+
+Add this line to your configuration to allow dynamically-linked toolchain
+binaries:
+
+```nix
+programs.nix-ld.enable = true;
+```
+
+Enter the development shell to load all dependencies:
+
+```bash
+cd tetris-v3/esp32s3
+nix develop
+```
+
+##### Option 2: Manual Installation
+
+Install the Xtensa toolchain using `espup`:
+
+```bash
+cargo install espup
+espup install --targets esp32s3
+source "$HOME/export-esp.sh"
+```
+
+Add the following to your shell configuration (`~/.bashrc`, `~/.zshrc`, etc.) to
+persist the environment variables:
+
+```bash
+source "$HOME/export-esp.sh"
+```
+
+#### Flashing
+
+1. Connect the ESP32-S3 to your machine via USB
+
+2. Flash the firmware:
+
+```bash
+cd tetris-v3/esp32s3
+cargo run --release
+```
 
 ## Configuration
 
