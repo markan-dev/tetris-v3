@@ -3,10 +3,8 @@
 <!--toc:start-->
 - [Tetris V3](#tetris-v3)
   - [Overview](#overview)
+    - [Project structure](#project-structure)
   - [Frontends](#frontends)
-    - [Terminal](#terminal)
-      - [Running](#running)
-      - [Controls](#controls)
     - [ESP32-S3](#esp32-s3)
       - [Wiring](#wiring)
         - [Display](#display)
@@ -15,6 +13,9 @@
         - [Option 1: Nix (Recommended)](#option-1-nix-recommended)
         - [Option 2: Manual Installation](#option-2-manual-installation)
       - [Flashing](#flashing)
+    - [Terminal](#terminal)
+      - [Running](#running)
+      - [Controls](#controls)
   - [Configuration](#configuration)
     - [Game Settings](#game-settings)
     - [UI Settings](#ui-settings)
@@ -29,8 +30,11 @@
 
 ![showcase](examples/showcase.gif)
 
-**Tetris V3** bare-metal Tetris game playable on both terminal
-and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix).
+**Tetris V3** is a bare-metal, heapless Tetris game playable on both terminal
+and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix, and
+button matrix).
+
+### Project structure
 
 - **Frontend Layer** ([`terminal`](terminal), [`esp32s3`](esp32s3)) - Implements
 `Rng`, `Time`, `InputSource`, `MatrixDisplay` traits to abstract hardware
@@ -44,36 +48,6 @@ mechanics including piece definitions, collision detection, line clearing,
 scoring, and state management.
 
 ## Frontends
-
-### Terminal
-
-Runs in any terminal emulator.
-
-#### Running
-
-1. Reduce terminal font size to fit the 64×64 display grid
-
-2. Run the game:
-
-```bash
-cd tetris-v3
-cargo run --release
-```
-
-#### Controls
-
-| Input     | Action                   |
-|-----------|--------------------------|
-| `←` / `h` | Move left                |
-| `→` / `l` | Move right               |
-| `↑` / `k` | Rotate clockwise         |
-| `↓` / `j` | Soft drop                |
-| `z`       | Rotate counter-clockwise |
-| `Space`   | Hard drop                |
-| `c`       | Hold piece               |
-| `p`       | Pause/resume             |
-| `s`       | Start game               |
-| `q`       | Quit                     |
 
 ### ESP32-S3
 
@@ -175,6 +149,36 @@ source "$HOME/export-esp.sh"
 cd tetris-v3/esp32s3
 cargo run --release
 ```
+
+### Terminal
+
+Runs in any terminal emulator.
+
+#### Running
+
+1. Reduce terminal font size to fit the 64×64 display grid
+
+2. Run the game:
+
+```bash
+cd tetris-v3
+cargo run --release
+```
+
+#### Controls
+
+| Input     | Action                   |
+|-----------|--------------------------|
+| `←` / `h` | Move left                |
+| `→` / `l` | Move right               |
+| `↑` / `k` | Rotate clockwise         |
+| `↓` / `j` | Soft drop                |
+| `z`       | Rotate counter-clockwise |
+| `Space`   | Hard drop                |
+| `c`       | Hold piece               |
+| `p`       | Pause/resume             |
+| `s`       | Start game               |
+| `q`       | Quit                     |
 
 ## Configuration
 
