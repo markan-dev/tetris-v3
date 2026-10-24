@@ -122,15 +122,15 @@ impl<const X: usize, const Y: usize> Bitmap<X, Y> {
         self
     }
 
-    pub const fn draw_text<T, const CHAR_X: usize, const CHAR_Y: usize>(
+    pub const fn draw_text<F, const CHAR_X: usize, const CHAR_Y: usize>(
         &mut self,
         layout: Layout,
         text: &[u8],
-        font: &T,
+        font: &F,
         color: Color,
     ) -> &mut Self
     where
-        T: const Font<CHAR_X, CHAR_Y>,
+        F: const Font<CHAR_X, CHAR_Y>,
     {
         let text_len = text.len();
         let mut text_width = text_len.saturating_sub(1);
