@@ -21,7 +21,7 @@ impl<const MAX_METHOD_NAME_C: usize> GameMock<MAX_METHOD_NAME_C> {
             called_methods: ArrayVec::new(),
             end_after,
             counter: 0,
-            status: GameStatus::Active,
+            status: GameStatus::Initialized,
         }
     }
 
