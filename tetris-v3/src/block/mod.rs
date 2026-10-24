@@ -6,9 +6,9 @@ pub use bag::*;
 pub use points::*;
 pub use queue::*;
 
-use crate::math::Point;
+use crate::math::{Point, Translate};
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Block {
     pub id: BlockId,
     pub position: Point,
@@ -22,6 +22,15 @@ impl Block {
             id,
             position,
             rotation,
+        }
+    }
+}
+
+const impl Translate for Block {
+    fn translated(self, offset: Point) -> Self {
+        Self {
+            position: self.position + offset,
+            ..self
         }
     }
 }

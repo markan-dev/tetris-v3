@@ -1,6 +1,5 @@
 # TO-DO
 
-- Showcase GIF
 - Bitmap Tests
 - Move Reset Lock Delay
 - SRS

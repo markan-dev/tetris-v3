@@ -10,7 +10,6 @@ use core::time::Duration;
 
 pub use display::*;
 
-use crate::backend::game::GameState;
 use crate::math::Point;
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::widget::Widget;
@@ -18,91 +17,38 @@ use crate::ui::Ui;
 
 pub struct MatrixUiImpl<
     'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
+    'b,
+    S,
     const WIDGET_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
 > {
-    widgets: [Widget<
-        'a,
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >; WIDGET_C],
-    display: &'a mut dyn MatrixDisplay,
+    widgets: [Widget<'a, S, DISPLAY_X, DISPLAY_Y>; WIDGET_C],
+    display: &'b mut dyn MatrixDisplay,
 }
 
 impl<
     'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
+    'b,
+    S,
     const WIDGET_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
->
-    MatrixUiImpl<
-        'a,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        WIDGET_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
+> MatrixUiImpl<'a, 'b, S, WIDGET_C, DISPLAY_X, DISPLAY_Y>
 {
     #[must_use]
     pub fn new(
-        widgets: [Widget<
-            'a,
-            GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-            DISPLAY_X,
-            DISPLAY_Y,
-        >; WIDGET_C],
-        display: &'a mut dyn MatrixDisplay,
+        widgets: [Widget<'a, S, DISPLAY_X, DISPLAY_Y>; WIDGET_C],
+        display: &'b mut dyn MatrixDisplay,
     ) -> Self {
         Self { widgets, display }
     }
 }
 
-impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const WIDGET_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> Ui<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
-    for MatrixUiImpl<
-        '_,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        WIDGET_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
+impl<S, const WIDGET_C: usize, const DISPLAY_X: usize, const DISPLAY_Y: usize>
+    Ui for MatrixUiImpl<'_, '_, S, WIDGET_C, DISPLAY_X, DISPLAY_Y>
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn render(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         let mut locked = false;

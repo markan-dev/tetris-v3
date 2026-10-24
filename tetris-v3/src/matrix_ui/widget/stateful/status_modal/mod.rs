@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use crate::backend::game::{GameState, GameStatus};
+use crate::backend::game::GameStatus;
 use crate::math::Point;
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
@@ -12,15 +12,9 @@ pub struct StatusModalConfig {
     pub max_offset: usize,
 }
 
-pub struct StatusModalWidget<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> {
+pub struct StatusModalWidget<S, const DISPLAY_X: usize, const DISPLAY_Y: usize>
+{
+    get_status: fn(&S) -> GameStatus,
     get_modal: fn(GameStatus) -> &'static Bitmap<DISPLAY_X, DISPLAY_Y>,
     timer: Timer,
     status: GameStatus,
@@ -28,30 +22,16 @@ pub struct StatusModalWidget<
     max_offset: usize,
 }
 
-impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
->
-    StatusModalWidget<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
+impl<S, const DISPLAY_X: usize, const DISPLAY_Y: usize>
+    StatusModalWidget<S, DISPLAY_X, DISPLAY_Y>
 {
     pub fn new(
+        get_status: fn(&S) -> GameStatus,
         get_modal: fn(GameStatus) -> &'static Bitmap<DISPLAY_X, DISPLAY_Y>,
         cfg: &StatusModalConfig,
     ) -> Self {
         Self {
+            get_status,
             get_modal,
             timer: Timer::new(cfg.duration / cfg.max_offset as u32),
             status: GameStatus::Initialized,
@@ -61,36 +41,21 @@ impl<
     }
 }
 
-impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> StatefulWidget<DISPLAY_X, DISPLAY_Y>
-    for StatusModalWidget<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
+impl<S, const DISPLAY_X: usize, const DISPLAY_Y: usize>
+    StatefulWidget<DISPLAY_X, DISPLAY_Y>
+    for StatusModalWidget<S, DISPLAY_X, DISPLAY_Y>
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
-        if state.status != self.status && state.status != GameStatus::Active {
+        let status = (self.get_status)(state);
+        if status != self.status && status != GameStatus::Active {
             self.offset = self.max_offset;
-            self.status = state.status;
+            self.status = status;
         }
-        let tick_count = self.timer.tick_count(delta);
 
-        self.offset = if state.status == GameStatus::Active {
+        let tick_count = self.timer.tick_count(delta);
+        self.offset = if status == GameStatus::Active {
             (self.offset + tick_count).min(self.max_offset)
         } else {
             self.offset.saturating_sub(tick_count)

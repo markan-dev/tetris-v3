@@ -1,7 +1,6 @@
 use core::cmp::Ordering;
 use core::time::Duration;
 
-use crate::backend::game::GameState;
 use crate::math::{Point, Size};
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
@@ -17,22 +16,9 @@ pub struct ComboCounterConfig {
     pub color: Color,
 }
 
-pub struct ComboCounterWidget<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> {
-    combo_increased: fn(
-        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    ) -> bool,
-    combo_reset: fn(
-        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    ) -> bool,
+pub struct ComboCounterWidget<'a, S> {
+    combo_increased: fn(&S) -> bool,
+    combo_reset: fn(&S) -> bool,
     combo_count: usize,
     progress: usize,
     max_progress: usize,
@@ -40,46 +26,10 @@ pub struct ComboCounterWidget<
     cfg: &'a ComboCounterConfig,
 }
 
-impl<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
->
-    ComboCounterWidget<
-        'a,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
-{
+impl<'a, S> ComboCounterWidget<'a, S> {
     pub fn new(
-        combo_increased: fn(
-            &GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        ) -> bool,
-        combo_reset: fn(
-            &GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        ) -> bool,
+        combo_increased: fn(&S) -> bool,
+        combo_reset: fn(&S) -> bool,
         cfg: &'a ComboCounterConfig,
     ) -> Self {
         Self {
@@ -100,28 +50,10 @@ impl<
     }
 }
 
-impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> StatefulWidget<DISPLAY_X, DISPLAY_Y>
-    for ComboCounterWidget<
-        '_,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
+impl<S, const DISPLAY_X: usize, const DISPLAY_Y: usize>
+    StatefulWidget<DISPLAY_X, DISPLAY_Y> for ComboCounterWidget<'_, S>
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         if (self.combo_increased)(state) {

@@ -1,6 +1,5 @@
 use core::time::Duration;
 
-use crate::backend::game::GameState;
 use crate::math::Point;
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
@@ -28,13 +27,7 @@ pub struct ValueConfig<
 pub struct ValueWidget<
     'a,
     F,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
+    S,
     const MAX_DIGITS_C: usize,
     const CHAR_BMP_X: usize,
     const CHAR_BMP_Y: usize,
@@ -42,9 +35,7 @@ pub struct ValueWidget<
 > where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
-    get_value: fn(
-        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    ) -> u64,
+    get_value: fn(&S) -> u64,
     value_digits: [u8; MAX_DIGITS_C],
     timer: Timer,
     first_render: bool,
@@ -54,47 +45,18 @@ pub struct ValueWidget<
 impl<
     'a,
     F,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
+    S,
     const MAX_DIGITS_C: usize,
     const CHAR_BMP_X: usize,
     const CHAR_BMP_Y: usize,
     const WRAP_AT: usize,
->
-    ValueWidget<
-        'a,
-        F,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-        MAX_DIGITS_C,
-        CHAR_BMP_X,
-        CHAR_BMP_Y,
-        WRAP_AT,
-    >
+> ValueWidget<'a, F, S, MAX_DIGITS_C, CHAR_BMP_X, CHAR_BMP_Y, WRAP_AT>
 where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
     #[must_use]
     pub fn new(
-        get_value: fn(
-            &GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        ) -> u64,
+        get_value: fn(&S) -> u64,
         cfg: &'a ValueConfig<
             'a,
             F,
@@ -132,11 +94,7 @@ fn digits<const N: usize>(mut number: u64) -> [u8; N] {
 
 impl<
     F,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
+    S,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
     const MAX_DIGITS_C: usize,
@@ -144,26 +102,11 @@ impl<
     const CHAR_BMP_Y: usize,
     const WRAP_AT: usize,
 > StatefulWidget<DISPLAY_X, DISPLAY_Y>
-    for ValueWidget<
-        '_,
-        F,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-        MAX_DIGITS_C,
-        CHAR_BMP_X,
-        CHAR_BMP_Y,
-        WRAP_AT,
-    >
+    for ValueWidget<'_, F, S, MAX_DIGITS_C, CHAR_BMP_X, CHAR_BMP_Y, WRAP_AT>
 where
     F: const Font<CHAR_BMP_X, CHAR_BMP_Y>,
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         if self.first_render {

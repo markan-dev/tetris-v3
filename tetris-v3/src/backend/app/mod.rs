@@ -1,95 +1,31 @@
 use core::ops::ControlFlow;
 
 use crate::Game;
-use crate::backend::game::{GameState, GameStatus};
+use crate::backend::game::GameStatus;
 use crate::input_source::{InputEvent, InputSource};
 use crate::time::Time;
 use crate::ui::Ui;
 
-pub struct App<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-> {
+pub struct App<'a, S> {
+    get_status: fn(&S) -> GameStatus,
     time: &'a mut dyn Time,
     input: &'a mut dyn InputSource,
-    game: &'a mut dyn Game<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        State = GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-        >,
-    >,
-    ui: &'a mut dyn Ui<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        GameState = GameState<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-        >,
-    >,
+    game: &'a mut dyn Game<State = S>,
+    ui: &'a mut dyn Ui<GameState = S>,
     ui_lock: bool,
 }
 
-impl<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-> App<'a, BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
-{
+impl<'a, S> App<'a, S> {
     #[must_use]
     pub fn new(
+        get_status: fn(&S) -> GameStatus,
         time: &'a mut dyn Time,
         input: &'a mut dyn InputSource,
-        game: &'a mut dyn Game<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-            State = GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        >,
-        ui: &'a mut dyn Ui<
-            BOARD_X,
-            BOARD_Y,
-            BLOCK_CUBE_C,
-            BLOCK_QUEUE_L,
-            MAX_POINTS_C,
-            GameState = GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        >,
+        game: &'a mut dyn Game<State = S>,
+        ui: &'a mut dyn Ui<GameState = S>,
     ) -> Self {
         Self {
+            get_status,
             time,
             input,
             game,
@@ -98,21 +34,16 @@ impl<
         }
     }
 
-    #[must_use]
-    pub fn run(
-        mut self,
-    ) -> GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
-    {
+    pub fn run(mut self) {
         loop {
-            let status = self.game.state().status;
+            let status = self.status();
             if let Some(event) = self.input.read()
-                && let ControlFlow::Break(state) =
-                    self.handle_event(status, event)
+                && self.handle_event(status, event) == ControlFlow::Break(())
             {
-                break state;
+                return;
             }
             let delta_time = self.time.elapsed_time();
-            if self.game.state().status == GameStatus::Active && !self.ui_lock {
+            if self.status() == GameStatus::Active && !self.ui_lock {
                 self.game.process(delta_time);
             }
             self.ui_lock = self.ui.render(self.game.state(), delta_time);
@@ -120,16 +51,18 @@ impl<
         }
     }
 
+    fn status(&self) -> GameStatus {
+        (self.get_status)(self.game.state())
+    }
+
     fn handle_event(
         &mut self,
         status: GameStatus,
         action: InputEvent,
-    ) -> ControlFlow<
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    > {
+    ) -> ControlFlow<()> {
         match (action, status) {
             (InputEvent::Quit, _) => {
-                return ControlFlow::Break(self.game.state().clone());
+                return ControlFlow::Break(());
             }
             (InputEvent::Play, GameStatus::Initialized) => self.game.play(),
             (InputEvent::Pause, GameStatus::Active) => self.game.pause(),
@@ -308,13 +241,19 @@ mod tests {
     ) {
         let mut time = TimeMock::new(Duration::from_millis(5));
         let mut input = InputSourceMock::new(input_events, InputEvent::Quit);
-        let mut game = GameMock::<0, 0, 0, 0, 0, 32>::new(end_after);
-        let mut ui = UiMock;
+        let mut game = GameMock::<32>::new(end_after);
+        let mut ui = UiMock::<GameStatus>::new();
 
-        let app = App::new(&mut time, &mut input, &mut game, &mut ui);
-        let _ = app.run();
+        let app = App::new(
+            |status| *status,
+            &mut time,
+            &mut input,
+            &mut game,
+            &mut ui,
+        );
+        app.run();
 
         assert_eq!(game.called_methods.as_slice(), expected_called_methods);
-        assert_eq!(game.state().status, expected_status);
+        assert_eq!(*game.state(), expected_status);
     }
 }

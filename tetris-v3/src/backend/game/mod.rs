@@ -258,7 +258,7 @@ impl<
     const BLOCK_QUEUE_L: usize,
     const MAX_SCORED_ACTION_C: usize,
     const MAX_POINTS_C: usize,
-> Game<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
+> Game
     for GameImpl<
         '_,
         '_,
@@ -274,10 +274,7 @@ impl<
     type State =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
-    fn state(
-        &self,
-    ) -> &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>
-    {
+    fn state(&self) -> &Self::State {
         &self.state
     }
 

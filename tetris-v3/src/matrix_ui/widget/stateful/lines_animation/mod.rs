@@ -1,7 +1,6 @@
 use core::time::Duration;
 
 use crate::arrayvec::ArrayVec;
-use crate::backend::game::GameState;
 use crate::block::{Block, BlockId};
 use crate::math::{Point, Size};
 use crate::matrix_ui::bitmap::layout::Layout;
@@ -23,18 +22,19 @@ pub struct LinesAnimationConfig {
 
 pub struct LinesAnimationWidget<
     'a,
+    S,
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
     const BLOCK_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
     const CUBE_BMP_S: usize,
 > {
+    get_line_indices: fn(&S) -> &ArrayVec<usize, BLOCK_CUBE_C>,
+    get_line_board_buf: fn(&S) -> &[[Option<BlockId>; BOARD_X]; BOARD_Y],
+    get_block: fn(&S) -> Block,
+    get_drop_distance: fn(&S) -> i32,
     line_indices: ArrayVec<usize, BLOCK_CUBE_C>,
     board_cfg: &'a BoardConfig,
     block_colors: &'a BlockColors<BLOCK_C>,
@@ -49,13 +49,10 @@ pub struct LinesAnimationWidget<
 
 impl<
     'a,
+    S,
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
     const BLOCK_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
@@ -63,13 +60,10 @@ impl<
 >
     LinesAnimationWidget<
         'a,
+        S,
         BOARD_X,
         BOARD_Y,
         BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
         BLOCK_C,
         BMP_S,
         BMP_C,
@@ -77,7 +71,12 @@ impl<
     >
 {
     #[must_use]
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
+        get_line_indices: fn(&S) -> &ArrayVec<usize, BLOCK_CUBE_C>,
+        get_line_board_buf: fn(&S) -> &[[Option<BlockId>; BOARD_X]; BOARD_Y],
+        get_block: fn(&S) -> Block,
+        get_drop_distance: fn(&S) -> i32,
         cfg: &LinesAnimationConfig,
         board_cfg: &'a BoardConfig,
         block_colors: &'a BlockColors<BLOCK_C>,
@@ -86,6 +85,10 @@ impl<
     ) -> Self {
         let frame_count = BOARD_X * board_cfg.cube_size;
         Self {
+            get_line_indices,
+            get_line_board_buf,
+            get_block,
+            get_drop_distance,
             line_indices: ArrayVec::new(),
             board_cfg,
             block_colors,
@@ -101,11 +104,10 @@ impl<
 }
 
 impl<
+    S,
     const BOARD_X: usize,
     const BOARD_Y: usize,
     const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
     const BLOCK_C: usize,
@@ -115,27 +117,24 @@ impl<
 > StatefulWidget<DISPLAY_X, DISPLAY_Y>
     for LinesAnimationWidget<
         '_,
+        S,
         BOARD_X,
         BOARD_Y,
         BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
         BLOCK_C,
         BMP_S,
         BMP_C,
         CUBE_BMP_S,
     >
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
-        if !state.line_indices.is_empty() {
+        let line_indices = (self.get_line_indices)(state);
+        if !line_indices.is_empty() {
             self.mask_width = 0;
             self.timer.reset();
-            self.line_indices.clone_from(&state.line_indices);
+            self.line_indices.clone_from(line_indices);
         }
         let max_width = BOARD_X * self.board_cfg.cube_size;
         let tick_count = self.timer.tick_count(delta);
@@ -147,8 +146,11 @@ impl<
 
         let animation_active = !self.line_indices.is_empty();
         if !animation_active {
-            self.cache = Some((state.block.clone(), state.drop_distance));
-            self.board_buf = state.board_buf;
+            self.cache = Some((
+                (self.get_block)(state),
+                (self.get_drop_distance)(state),
+            ));
+            self.board_buf = *(self.get_line_board_buf)(state);
         }
         animation_active
     }

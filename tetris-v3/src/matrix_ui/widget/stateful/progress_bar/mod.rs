@@ -1,6 +1,5 @@
 use core::time::Duration;
 
-use crate::backend::game::GameState;
 use crate::math::{Point, Size};
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
@@ -16,58 +15,16 @@ pub struct ProgressBarConfig {
     pub color: Color,
 }
 
-pub struct ProgressBarWidget<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> {
-    get_value: fn(
-        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    ) -> u64,
+pub struct ProgressBarWidget<'a, S> {
+    get_value: fn(&S) -> u64,
     progress: usize,
     max_progress: usize,
     timer: Timer,
     cfg: &'a ProgressBarConfig,
 }
 
-impl<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
->
-    ProgressBarWidget<
-        'a,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
-{
-    pub fn new(
-        get_value: fn(
-            &GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        ) -> u64,
-        cfg: &'a ProgressBarConfig,
-    ) -> Self {
+impl<'a, S> ProgressBarWidget<'a, S> {
+    pub fn new(get_value: fn(&S) -> u64, cfg: &'a ProgressBarConfig) -> Self {
         Self {
             get_value,
             progress: 0,
@@ -82,28 +39,10 @@ impl<
     }
 }
 
-impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const DISPLAY_X: usize,
-    const DISPLAY_Y: usize,
-> StatefulWidget<DISPLAY_X, DISPLAY_Y>
-    for ProgressBarWidget<
-        '_,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        DISPLAY_X,
-        DISPLAY_Y,
-    >
+impl<S, const DISPLAY_X: usize, const DISPLAY_Y: usize>
+    StatefulWidget<DISPLAY_X, DISPLAY_Y> for ProgressBarWidget<'_, S>
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
         let value = (self.get_value)(state);

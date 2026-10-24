@@ -1,5 +1,4 @@
 use crate::arrayvec::ArrayVec;
-use crate::backend::game::GameState;
 use crate::block::BlockId;
 use crate::math::{Point, Rect, Translate};
 use crate::matrix_ui::bitmap::layout::{Alignment, Layout};
@@ -8,53 +7,22 @@ use crate::matrix_ui::widget::stateless::StatelessWidget;
 
 pub struct CenteredBlocksWidget<
     'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
+    S,
     const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
 > {
     frame: Rect,
-    get_blocks: fn(
-        &GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>,
-    ) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
+    get_blocks: fn(&S) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
     bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
 }
 
-impl<
-    'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
-    const BMP_S: usize,
-    const BMP_C: usize,
->
-    CenteredBlocksWidget<
-        'a,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        BMP_S,
-        BMP_C,
-    >
+impl<'a, S, const BLOCK_QUEUE_L: usize, const BMP_S: usize, const BMP_C: usize>
+    CenteredBlocksWidget<'a, S, BLOCK_QUEUE_L, BMP_S, BMP_C>
 {
     #[must_use]
     pub const fn new(
-        get_blocks: fn(
-            &GameState<
-                BOARD_X,
-                BOARD_Y,
-                BLOCK_CUBE_C,
-                BLOCK_QUEUE_L,
-                MAX_POINTS_C,
-            >,
-        ) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
+        get_blocks: fn(&S) -> ArrayVec<BlockId, BLOCK_QUEUE_L>,
         frame: Rect,
         bitmaps: &'a FilledBlockBitmaps<BMP_S, BMP_C>,
     ) -> Self {
@@ -67,29 +35,16 @@ impl<
 }
 
 impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
+    S,
     const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
     const BMP_S: usize,
     const BMP_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
 > StatelessWidget<DISPLAY_X, DISPLAY_Y>
-    for CenteredBlocksWidget<
-        '_,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-        BMP_S,
-        BMP_C,
-    >
+    for CenteredBlocksWidget<'_, S, BLOCK_QUEUE_L, BMP_S, BMP_C>
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn render(
         &self,

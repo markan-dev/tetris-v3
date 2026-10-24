@@ -1,7 +1,7 @@
 use core::time::Duration;
 
 use crate::arrayvec::ArrayVec;
-use crate::backend::game::GameState;
+use crate::computer::score::Points;
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::widget::stateful::StatefulWidget;
@@ -14,15 +14,13 @@ pub struct PointsModalConfig<const IGNORED_LABELS_C: usize> {
 
 pub struct PointsModalWidget<
     'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
+    S,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
     const IGNORED_LABELS_C: usize,
 > {
+    get_points: fn(&S) -> &ArrayVec<Points, MAX_POINTS_C>,
     create_modal: fn(&[u8]) -> Bitmap<DISPLAY_X, DISPLAY_Y>,
     labels: ArrayVec<&'static [u8], MAX_POINTS_C>,
     timer: Timer,
@@ -31,10 +29,7 @@ pub struct PointsModalWidget<
 
 impl<
     'a,
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
+    S,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
@@ -42,10 +37,7 @@ impl<
 >
     PointsModalWidget<
         'a,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
+        S,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
@@ -53,10 +45,12 @@ impl<
     >
 {
     pub fn new(
+        get_points: fn(&S) -> &ArrayVec<Points, MAX_POINTS_C>,
         create_modal: fn(&[u8]) -> Bitmap<DISPLAY_X, DISPLAY_Y>,
         cfg: &'a PointsModalConfig<IGNORED_LABELS_C>,
     ) -> Self {
         Self {
+            get_points,
             create_modal,
             labels: ArrayVec::new(),
             timer: Timer::new(cfg.duration),
@@ -66,10 +60,7 @@ impl<
 }
 
 impl<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
+    S,
     const MAX_POINTS_C: usize,
     const DISPLAY_X: usize,
     const DISPLAY_Y: usize,
@@ -77,23 +68,19 @@ impl<
 > StatefulWidget<DISPLAY_X, DISPLAY_Y>
     for PointsModalWidget<
         '_,
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
+        S,
         MAX_POINTS_C,
         DISPLAY_X,
         DISPLAY_Y,
         IGNORED_LABELS_C,
     >
 {
-    type GameState =
-        GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+    type GameState = S;
 
     fn update(&mut self, state: &Self::GameState, delta: Duration) -> bool {
-        if !state.points.is_empty() {
-            self.labels = state
-                .points
+        let points = (self.get_points)(state);
+        if !points.is_empty() {
+            self.labels = points
                 .iter()
                 .map(|points| points.label)
                 .filter(|label| !label.is_empty())

@@ -1,5 +1,4 @@
 use rand_core::Rng;
-use tetris_v3::arrayvec::ArrayVec;
 use tetris_v3::avec;
 use tetris_v3::backend::game::{GameComponents, GameImpl, GameState};
 use tetris_v3::backend::score_computer::ScoreComputerImpl;
@@ -13,7 +12,6 @@ use tetris_v3::backend::{
 };
 use tetris_v3::computer::TickDurationComputer;
 use tetris_v3::input_source::InputSource;
-use tetris_v3::math::Point;
 use tetris_v3::matrix_ui::widget::Widget;
 use tetris_v3::matrix_ui::widget::stateful::{
     ComboCounterWidget,
@@ -65,6 +63,9 @@ use crate::frontend::{
     status_modals,
 };
 
+type GS =
+    GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
+
 pub fn run_tetris(
     mut rng: impl Rng,
     mut time: impl Time,
@@ -94,17 +95,15 @@ pub fn run_tetris(
         tick_duration_computer: &tick_duration_computer,
     };
 
-    let state: GameState<
-        BOARD_X,
-        BOARD_Y,
-        BLOCK_CUBE_C,
-        BLOCK_QUEUE_L,
-        MAX_POINTS_C,
-    > = GameState::new(&mut components, &GAME_CONFIG);
+    let state = GameState::new(&mut components, &GAME_CONFIG);
 
     let mut game = GameImpl::new(&GAME_CONFIG, state, components);
 
     let mut lines_animation_widget = LinesAnimationWidget::new(
+        GS::line_indices,
+        GS::board_buf,
+        GS::block,
+        GS::drop_distance,
         &LINES_ANIMATION_CONFIG,
         &BOARD_CONFIG,
         &BLOCK_COLORS,
@@ -112,61 +111,64 @@ pub fn run_tetris(
         &FILLED_BLOCK_BITMAPS,
     );
 
-    let bg_widget = BackgroundWidget::new(&BG_BITMAP);
+    let bg_widget = BackgroundWidget::<GS, _, _>::new(&BG_BITMAP);
 
-    let hold_block_widget = CenteredBlocksWidget::new(
-        |state| state.hold_block.map_or_else(ArrayVec::new, |b| avec![b]),
-        HOLD_BLOCK_FRAME,
-        &FILLED_BLOCK_BITMAPS,
+    let hold_block_widget =
+        CenteredBlocksWidget::<GS, BLOCK_QUEUE_L, _, _>::new(
+            |state: &GS| state.hold_block.map_or_default(|b| avec![b]),
+            HOLD_BLOCK_FRAME,
+            &FILLED_BLOCK_BITMAPS,
+        );
+
+    let board_widget = BoardWidget::new(
+        GS::board_buf,
+        BOARD_CONFIG.position,
+        &BLOCK_COLORS,
+        &CUBE_GLYPH,
     );
 
-    let board_widget =
-        BoardWidget::new(BOARD_CONFIG.position, &BLOCK_COLORS, &CUBE_GLYPH);
-
     let ghost_widget = BlockWidget::new(
-        |state| state.block.position + Point::new(0, state.drop_distance),
+        GS::ghost_block,
         &BOARD_CONFIG,
         &BLOCK_OUTLINE_BITMAPS,
     );
 
-    let block_widget = BlockWidget::new(
-        |state| state.block.position,
-        &BOARD_CONFIG,
-        &FILLED_BLOCK_BITMAPS,
-    );
+    let block_widget =
+        BlockWidget::new(GS::block, &BOARD_CONFIG, &FILLED_BLOCK_BITMAPS);
 
     let block_queue_widget = CenteredBlocksWidget::new(
-        |state| state.block_queue.into(),
+        |state: &GS| state.block_queue.into(),
         BLOCK_QUEUE_FRAME,
         &FILLED_BLOCK_BITMAPS,
     );
 
-    let mut score_widget =
-        ValueWidget::new(|state| state.score, &SCORE_VALUE_CONFIG);
+    let mut score_widget = ValueWidget::new(GS::score, &SCORE_VALUE_CONFIG);
 
-    let mut level_widget =
-        ValueWidget::new(|state| state.level, &LEVEL_VALUE_CONFIG);
+    let mut level_widget = ValueWidget::new(GS::level, &LEVEL_VALUE_CONFIG);
 
     let mut b2b_widget = ComboCounterWidget::new(
-        |state| state.points.iter().any(|points| points.label == b"B2B"),
+        |state: &GS| state.points.iter().any(|points| points.label == b"B2B"),
         |state| state.points.iter().any(|points| points.label == b"C-B2B"),
         &B2B_COMBO_COUNTER_CONFIG,
     );
 
     let mut combo_widget = ComboCounterWidget::new(
-        |state| state.points.iter().any(|points| points.label == b"COMBO"),
+        |state: &GS| state.points.iter().any(|points| points.label == b"COMBO"),
         |state| state.points.iter().any(|points| points.label == b"C-COMBO"),
         &LINES_COMBO_COUNTER_CONFIG,
     );
 
     let mut lines_widget =
-        ProgressBarWidget::new(|state| state.lines, &LINES_PROGRESS_BAR_CONFIG);
+        ProgressBarWidget::new(GS::lines, &LINES_PROGRESS_BAR_CONFIG);
 
-    let mut points_widget =
-        PointsModalWidget::new(create_points_modal, &POINTS_MODAL_CONFIG);
+    let mut points_widget = PointsModalWidget::new(
+        GS::points,
+        create_points_modal,
+        &POINTS_MODAL_CONFIG,
+    );
 
     let mut status_widget =
-        StatusModalWidget::new(status_modals, &STATUS_MODAL_CONFIG);
+        StatusModalWidget::new(GS::status, status_modals, &STATUS_MODAL_CONFIG);
 
     let widgets = [
         Widget::Stateless(&bg_widget),
@@ -187,7 +189,7 @@ pub fn run_tetris(
 
     let mut ui = MatrixUiImpl::new(widgets, &mut display);
 
-    let app = App::new(&mut time, &mut input, &mut game, &mut ui);
+    let app = App::new(GS::status, &mut time, &mut input, &mut game, &mut ui);
 
-    let _ = app.run();
+    app.run();
 }

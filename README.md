@@ -246,11 +246,6 @@ let widgets = [
 ];
 ```
 
-> [!WARNING]
-> Delete **both** the widget definition and array entry. Widget arrays use const
-> generics inferred from all elements. Leaving a definition after removing it
-> from the array causes type inference failures.
-
 #### Creating UI Widgets
 
 To create a custom widget:

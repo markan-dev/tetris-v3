@@ -1,13 +1,6 @@
 use core::time::Duration;
 
-pub trait Game<
-    const BOARD_X: usize,
-    const BOARD_Y: usize,
-    const BLOCK_CUBE_C: usize,
-    const BLOCK_QUEUE_L: usize,
-    const MAX_POINTS_C: usize,
->
-{
+pub trait Game {
     type State;
     #[must_use]
     fn state(&self) -> &Self::State;
