@@ -17,15 +17,11 @@
         pkgs = import nixpkgs {
           inherit system overlays;
         };
-
-        mkShells = builtins.mapAttrs (name: config: pkgs.mkShell config);
       in {
-        devShells = mkShells {
-          default = {
-            buildInputs = with pkgs; [
-              (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
-            ];
-          };
+        devShells.default = pkgs.mkShell {
+          buildInputs = with pkgs; [
+            (rust-bin.fromRustupToolchainFile ./rust-toolchain.toml)
+          ];
         };
       }
     );
