@@ -115,7 +115,7 @@ pub fn run_tetris(
 
     let hold_block_widget =
         CenteredBlocksWidget::<GS, BLOCK_QUEUE_L, _, _>::new(
-            |state: &GS| state.hold_block.map_or_default(|b| avec![b]),
+            |state: &GS| state.hold_block.map_or_else(|| avec![], |b| avec![b]),
             HOLD_BLOCK_FRAME,
             &FILLED_BLOCK_BITMAPS,
         );
