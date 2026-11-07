@@ -1,14 +1,7 @@
-mod filled;
-mod outline;
+mod block_bitmaps;
+mod block_outline_bitmaps;
+mod filled_block_bitmaps;
 
-pub use filled::*;
-pub use outline::*;
-
-use crate::block::BlockId;
-use crate::math::Point;
-use crate::matrix_ui::bitmap::Bitmap;
-
-pub const trait BlockBitmaps<const S: usize> {
-    #[must_use]
-    fn get(&self, id: BlockId, rotation: usize) -> (&Bitmap<S>, Point);
-}
+pub use block_bitmaps::*;
+pub use block_outline_bitmaps::*;
+pub use filled_block_bitmaps::*;

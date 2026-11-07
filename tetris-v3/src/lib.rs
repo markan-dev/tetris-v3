@@ -12,16 +12,22 @@
 
 mod board;
 mod game;
+mod input_event;
+mod input_source;
 mod macros;
+mod time;
+mod timer;
 
 pub use board::*;
 pub use game::*;
+pub use input_event::*;
+pub use input_source::*;
+pub use time::*;
+pub use timer::*;
 
 pub mod block;
 pub mod computer;
-pub mod input_source;
 pub mod math;
-pub mod time;
 pub mod ui;
 
 #[cfg(feature = "matrix-ui")]

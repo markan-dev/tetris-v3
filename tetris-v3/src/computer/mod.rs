@@ -1,7 +1,7 @@
-mod level;
-mod tick_duration;
+mod level_computer;
+mod tick_duration_computer;
 
-pub mod score;
+pub mod score_computer;
 
-pub use level::*;
-pub use tick_duration::*;
+pub use level_computer::*;
+pub use tick_duration_computer::*;
