@@ -7,7 +7,7 @@ use core::time::Duration;
 use config::app::run_tetris;
 use config::frontend::DISPLAY_S;
 use crossterm::event::KeyCode;
-use tetris_v3::InputEvent;
+use tetris_v3::core::InputEvent;
 
 use crate::input_source::TerminalInputSourceImpl;
 use crate::matrix_display::TerminalMatrixDisplayImpl;

@@ -1,7 +1,7 @@
 use core::time::Duration;
 use std::time::Instant;
 
-use tetris_v3::Time;
+use tetris_v3::core::Time;
 
 #[derive(Debug, Clone)]
 pub struct SystemTimeImpl {

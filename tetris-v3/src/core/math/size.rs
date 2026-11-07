@@ -1,6 +1,6 @@
 use core::ops::{Add, AddAssign, Sub, SubAssign};
 
-use crate::math::Point;
+use crate::core::math::Point;
 
 #[derive_const(Clone, PartialEq, Eq)]
 #[derive(Debug, Copy, Hash, Default)]

@@ -1,5 +1,5 @@
-use crate::block::BlockId;
-use crate::math::{Point, Translate};
+use crate::core::block::BlockId;
+use crate::core::math::{Point, Translate};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Block {

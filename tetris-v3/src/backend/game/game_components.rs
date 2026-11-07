@@ -1,7 +1,10 @@
-use crate::block::{BlockBag, BlockQueue};
-use crate::computer::score_computer::ScoreComputer;
-use crate::computer::{LevelComputer, TickDurationComputer};
-use crate::{Board, Timer};
+use crate::core::block::{BlockBag, BlockQueue};
+use crate::core::computer::{
+    LevelComputer,
+    ScoreComputer,
+    TickDurationComputer,
+};
+use crate::core::{Board, Timer};
 
 pub struct GameComponents<
     'a,

@@ -1,5 +1,5 @@
-use crate::block::BlockPoints;
-use crate::math::Point;
+use crate::core::block::BlockPoints;
+use crate::core::math::Point;
 
 #[derive(Debug, Clone)]
 pub struct GameConfig<const BLOCK_CUBE_C: usize, const BLOCK_C: usize> {

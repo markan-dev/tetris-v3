@@ -1,4 +1,4 @@
-use crate::math::{Point, Rect, Size};
+use crate::core::math::{Point, Rect, Size};
 use crate::matrix_ui::bitmap::layout::{Alignment, AlignmentAxis};
 
 #[derive(Debug, Clone, Copy)]

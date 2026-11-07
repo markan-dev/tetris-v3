@@ -1,4 +1,5 @@
 use rand_core::Rng;
+use tetris_v3::avec;
 use tetris_v3::backend::game::{GameComponents, GameImpl, GameState};
 use tetris_v3::backend::score_computer::ScoreComputerImpl;
 use tetris_v3::backend::{
@@ -9,7 +10,8 @@ use tetris_v3::backend::{
     LevelComputerImpl,
     TickDurationComputerImpl,
 };
-use tetris_v3::computer::TickDurationComputer;
+use tetris_v3::core::computer::TickDurationComputer;
+use tetris_v3::core::{InputSource, Time, Timer};
 use tetris_v3::matrix_ui::widget::Widget;
 use tetris_v3::matrix_ui::widget::stateful::{
     ComboCounterWidget,
@@ -26,7 +28,6 @@ use tetris_v3::matrix_ui::widget::stateless::{
     CenteredBlocksWidget,
 };
 use tetris_v3::matrix_ui::{MatrixDisplay, MatrixUiImpl};
-use tetris_v3::{InputSource, Time, Timer, avec};
 
 use crate::backend::{
     BLOCK_C,

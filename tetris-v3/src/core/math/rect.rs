@@ -1,4 +1,4 @@
-use crate::math::{Point, Size, Translate};
+use crate::core::math::{Point, Size, Translate};
 
 #[derive_const(Clone)]
 #[derive(Debug, Copy, PartialEq, Eq)]

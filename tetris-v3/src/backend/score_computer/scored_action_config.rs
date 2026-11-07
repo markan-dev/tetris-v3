@@ -1,5 +1,5 @@
 use crate::backend::score_computer::{BackToBack, LevelMultiplier};
-use crate::computer::score_computer::Points;
+use crate::core::Points;
 
 #[derive(Debug, Clone)]
 pub struct ScoredActionConfig {

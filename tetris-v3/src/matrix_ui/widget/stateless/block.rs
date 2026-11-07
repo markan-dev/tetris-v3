@@ -1,4 +1,4 @@
-use crate::block::Block;
+use crate::core::block::Block;
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::bitmap::{Bitmap, BlockBitmaps};
 use crate::matrix_ui::widget::stateless::{BoardConfig, StatelessWidget};

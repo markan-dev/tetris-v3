@@ -2,7 +2,7 @@ use core::marker::Destruct;
 
 use const_for::const_for;
 
-use crate::math::Point;
+use crate::core::math::Point;
 
 pub const trait Translate {
     #[must_use]

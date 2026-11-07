@@ -1,4 +1,4 @@
-use crate::block::{BlockId, BlockQueue};
+use crate::core::block::{BlockId, BlockQueue};
 
 #[derive(Clone, Debug)]
 pub struct BlockQueueImpl<const N: usize>;

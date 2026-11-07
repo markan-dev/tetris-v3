@@ -1,6 +1,6 @@
 use const_for::const_for;
 
-use crate::math::Point;
+use crate::core::math::Point;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockShape<const POINT_C: usize> {

@@ -1,4 +1,4 @@
-use crate::math::Point;
+use crate::core::math::Point;
 use crate::matrix_ui::color::Color;
 
 pub trait MatrixDisplay {

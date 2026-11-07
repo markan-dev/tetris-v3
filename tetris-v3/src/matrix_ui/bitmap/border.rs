@@ -1,4 +1,4 @@
-use crate::math::{Point, Rect, Size};
+use crate::core::math::{Point, Rect, Size};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Border {

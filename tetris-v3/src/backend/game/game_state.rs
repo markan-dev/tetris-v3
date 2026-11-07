@@ -2,9 +2,9 @@ use core::array::from_fn;
 
 use crate::arrayvec::ArrayVec;
 use crate::backend::game::{GameComponents, GameConfig, GameStatus};
-use crate::block::{Block, BlockId};
-use crate::computer::score_computer::Points;
-use crate::math::{Point, Translate};
+use crate::core::Points;
+use crate::core::block::{Block, BlockId};
+use crate::core::math::{Point, Translate};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GameState<

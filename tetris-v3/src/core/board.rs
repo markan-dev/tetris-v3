@@ -1,7 +1,7 @@
 use arrayvec::ArrayVec;
 
-use crate::block::BlockId;
-use crate::math::Point;
+use crate::core::block::BlockId;
+use crate::core::math::Point;
 
 pub trait Board<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize> {
     #[must_use]

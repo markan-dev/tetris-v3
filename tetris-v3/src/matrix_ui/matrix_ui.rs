@@ -1,10 +1,10 @@
 use core::time::Duration;
 
-use crate::math::Point;
+use crate::core::Ui;
+use crate::core::math::Point;
 use crate::matrix_ui::MatrixDisplay;
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::widget::Widget;
-use crate::ui::Ui;
 
 pub struct MatrixUiImpl<
     'a,

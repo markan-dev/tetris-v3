@@ -1,8 +1,8 @@
 use core::time::Duration;
 
 use tetris_v3::backend::game::GameStatus;
+use tetris_v3::core::math::{Point, Rect, Size};
 use tetris_v3::glyph;
-use tetris_v3::math::{Point, Rect, Size};
 use tetris_v3::matrix_ui::bitmap::layout::Layout;
 use tetris_v3::matrix_ui::bitmap::{
     Bitmap,

@@ -1,7 +1,7 @@
 use core::ops::{Add, AddAssign, Index, IndexMut, Neg, Sub, SubAssign};
 
 use super::Size;
-use crate::math::Translate;
+use crate::core::math::Translate;
 
 #[derive_const(Clone, PartialEq, Eq)]
 #[derive(Debug, Copy, Hash, Default)]

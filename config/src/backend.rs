@@ -5,8 +5,8 @@ use tetris_v3::backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
-use tetris_v3::block::{BlockPoints, BlockShape};
-use tetris_v3::math::Point;
+use tetris_v3::core::block::{BlockPoints, BlockShape};
+use tetris_v3::core::math::Point;
 
 pub const BOARD_X: usize = 10;
 pub const BOARD_Y: usize = 21;

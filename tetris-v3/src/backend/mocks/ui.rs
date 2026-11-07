@@ -1,7 +1,7 @@
 use core::marker::PhantomData;
 use core::time::Duration;
 
-use crate::ui::Ui;
+use crate::core::Ui;
 
 #[derive(Debug, Clone)]
 pub struct UiMock<S> {

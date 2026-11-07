@@ -1,8 +1,7 @@
 use core::time::Duration;
 
-use crate::Timer;
 use crate::arrayvec::ArrayVec;
-use crate::computer::score_computer::Points;
+use crate::core::{Points, Timer};
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::widget::stateful::StatefulWidget;

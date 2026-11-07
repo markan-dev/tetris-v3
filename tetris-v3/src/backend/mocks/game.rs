@@ -2,9 +2,9 @@ use core::time::Duration;
 use std::borrow::Cow;
 use std::format;
 
-use crate::Game;
 use crate::arrayvec::ArrayVec;
 use crate::backend::game::GameStatus;
+use crate::core::Game;
 
 #[derive(Debug, Clone)]
 pub struct GameMock<const MAX_METHOD_NAME_C: usize> {

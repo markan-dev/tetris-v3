@@ -3,7 +3,7 @@ use core::time::Duration;
 use crossterm::event;
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
-use tetris_v3::{InputEvent, InputSource};
+use tetris_v3::core::{InputEvent, InputSource};
 
 #[derive(Debug, Clone)]
 pub struct TerminalInputSourceImpl {

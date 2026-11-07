@@ -1,7 +1,7 @@
-use crate::Board;
 use crate::arrayvec::ArrayVec;
-use crate::block::BlockId;
-use crate::math::{Point, Rect, Size};
+use crate::core::Board;
+use crate::core::block::BlockId;
+use crate::core::math::{Point, Rect, Size};
 
 #[derive(Clone, Debug)]
 pub struct BoardImpl;
@@ -70,9 +70,9 @@ impl<const X: usize, const Y: usize, const BLOCK_CUBE_C: usize>
 mod tests {
     use pretty_assertions::assert_eq;
     use test_case::test_case;
-    use crate::{board, points};
 
     use super::*;
+    use crate::{board, points};
 
     type BoardBuf<const X: usize, const Y: usize> = [[Option<BlockId>; X]; Y];
 

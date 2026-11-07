@@ -2,7 +2,7 @@ use core::array::from_fn;
 
 use rand_core::Rng;
 
-use crate::block::{BlockBag, BlockId};
+use crate::core::block::{BlockBag, BlockId};
 
 pub fn shuffle<T>(rng: &mut impl Rng, slice: &mut [T]) {
     let n = slice.len();
@@ -46,7 +46,7 @@ mod tests {
 
     use super::*;
     use crate::backend::mocks::RngMock;
-    use crate::block::BlockId;
+    use crate::core::block::BlockId;
 
     #[test]
     fn test_next() {

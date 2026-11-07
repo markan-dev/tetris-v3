@@ -1,6 +1,6 @@
 use core::ops::Index;
 
-use crate::block::BlockId;
+use crate::core::block::BlockId;
 use crate::matrix_ui::color::Color;
 
 #[derive(Clone, Debug)]

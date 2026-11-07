@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! points {
     ( $( ($x:expr, $y:expr) ),* $(,)? ) => {
-        [$( $crate::math::Point::new($x, $y) ),*]
+        [$( $crate::core::math::Point::new($x, $y) ),*]
     };
 }
 
@@ -9,7 +9,7 @@ macro_rules! points {
 mod tests {
     use pretty_assertions::assert_eq;
 
-    use crate::math::Point;
+    use crate::core::math::Point;
 
     #[test]
     fn test_points() {

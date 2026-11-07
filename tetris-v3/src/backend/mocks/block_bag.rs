@@ -1,4 +1,4 @@
-use crate::block::{BlockBag, BlockId};
+use crate::core::block::{BlockBag, BlockId};
 
 #[derive(Debug, Clone)]
 pub struct BlockBagMock {

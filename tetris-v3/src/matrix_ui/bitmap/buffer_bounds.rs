@@ -1,6 +1,6 @@
 use const_for::const_for;
 
-use crate::math::{Point, Rect, Size};
+use crate::core::math::{Point, Rect, Size};
 
 #[must_use]
 pub const fn buffer_bounds<T, const X: usize, const Y: usize>(

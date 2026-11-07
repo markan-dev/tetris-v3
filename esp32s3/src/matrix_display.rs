@@ -2,7 +2,7 @@ use embedded_graphics::geometry::Point as EGPoint;
 use esp_hal::Blocking;
 use esp_hub75::framebuffer::bitplane::plain::DmaFrameBuffer;
 use esp_hub75::{Color as ESPColor, Hub75};
-use tetris_v3::math::Point;
+use tetris_v3::core::math::Point;
 use tetris_v3::matrix_ui::color::Color;
 use tetris_v3::matrix_ui::MatrixDisplay;
 

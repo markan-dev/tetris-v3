@@ -1,10 +1,7 @@
 use core::ops::ControlFlow;
 
 use crate::backend::game::GameStatus;
-use crate::input_source::InputSource;
-use crate::time::Time;
-use crate::ui::Ui;
-use crate::{Game, InputEvent};
+use crate::core::{Game, InputEvent, InputSource, Time, Ui};
 
 pub struct App<'a, S> {
     get_status: fn(&S) -> GameStatus,

@@ -8,7 +8,7 @@ use crossterm::style::Color::Rgb;
 use crossterm::style::{StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
-use tetris_v3::math::{Point, Size};
+use tetris_v3::core::math::{Point, Size};
 use tetris_v3::matrix_ui::MatrixDisplay;
 use tetris_v3::matrix_ui::bitmap::layout::Alignment;
 use tetris_v3::matrix_ui::color::Color;

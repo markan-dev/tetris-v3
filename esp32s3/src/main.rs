@@ -17,7 +17,7 @@ use esp_hub75::framebuffer::bitplane::plain::DmaFrameBuffer;
 use esp_hub75::framebuffer::compute_rows;
 use esp_hub75::static_cell::StaticCell;
 use esp_hub75::{Hub75, Hub75Config, Hub75Pins16};
-use tetris_v3::InputEvent;
+use tetris_v3::core::InputEvent;
 
 use crate::input_source::{ButtonMatrixInputSourceImpl, PinMatrix};
 use crate::matrix_display::Hub75MatrixDisplayImpl;

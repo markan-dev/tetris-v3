@@ -1,6 +1,6 @@
 use crate::arrayvec::ArrayVec;
-use crate::block::BlockId;
-use crate::math::{Point, Rect, Translate};
+use crate::core::block::BlockId;
+use crate::core::math::{Point, Rect, Translate};
 use crate::matrix_ui::bitmap::layout::{Alignment, Layout};
 use crate::matrix_ui::bitmap::{Bitmap, BlockBitmaps, FilledBlockBitmaps};
 use crate::matrix_ui::widget::stateless::StatelessWidget;

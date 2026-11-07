@@ -1,7 +1,7 @@
 use const_for::const_for;
 
-use crate::block::{BlockId, BlockShape};
-use crate::math::Point;
+use crate::core::block::{BlockId, BlockShape};
+use crate::core::math::Point;
 
 pub const ROTATION_C: usize = 4;
 

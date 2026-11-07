@@ -7,7 +7,7 @@ use esp_hal::gpio::{
     OutputConfig,
     Pull,
 };
-use tetris_v3::{InputEvent, InputSource};
+use tetris_v3::core::{InputEvent, InputSource};
 
 pub struct PinMatrix<const X: usize, const Y: usize> {
     pub rows: [AnyPin<'static>; Y],

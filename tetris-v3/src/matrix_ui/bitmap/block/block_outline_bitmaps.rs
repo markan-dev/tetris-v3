@@ -1,7 +1,7 @@
 use const_for::const_for;
 
-use crate::block::{BlockId, ROTATION_C};
-use crate::math::Point;
+use crate::core::block::{BlockId, ROTATION_C};
+use crate::core::math::Point;
 use crate::matrix_ui::bitmap::{Bitmap, BlockBitmaps, FilledBlockBitmaps};
 
 #[derive(Debug, Clone)]

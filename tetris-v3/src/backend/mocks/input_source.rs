@@ -1,4 +1,4 @@
-use crate::{InputEvent, InputSource};
+use crate::core::{InputEvent, InputSource};
 
 #[derive(Debug, Clone)]
 pub struct InputSourceMock<const N: usize> {

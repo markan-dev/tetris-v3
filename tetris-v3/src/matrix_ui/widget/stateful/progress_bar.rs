@@ -1,7 +1,7 @@
 use core::time::Duration;
 
-use crate::Timer;
-use crate::math::{Point, Size};
+use crate::core::Timer;
+use crate::core::math::{Point, Size};
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::color::Color;

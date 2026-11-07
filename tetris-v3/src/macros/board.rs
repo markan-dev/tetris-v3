@@ -8,7 +8,7 @@ macro_rules! board {
         ),*]
     };
     ($id:expr) => {
-        Some($crate::block::BlockId($id))
+        Some($crate::core::block::BlockId($id))
     };
     (.) => {
         None
@@ -19,7 +19,7 @@ macro_rules! board {
 mod tests {
     use pretty_assertions::assert_eq;
 
-    use crate::block::BlockId;
+    use crate::core::block::BlockId;
 
     #[test]
     fn test_board() {

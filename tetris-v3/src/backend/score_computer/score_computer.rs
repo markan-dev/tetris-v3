@@ -8,7 +8,8 @@ use crate::backend::score_computer::{
     ScoreComputerConfig,
     ScoredActionConfig,
 };
-use crate::computer::score_computer::{Points, ScoreComputer, ScoredAction};
+use crate::core::computer::ScoreComputer;
+use crate::core::{Points, ScoredAction};
 
 #[derive(Debug, Clone)]
 pub struct ScoreComputerImpl<

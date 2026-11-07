@@ -1,6 +1,6 @@
 use core::time::Duration;
 
-use crate::computer::TickDurationComputer;
+use crate::core::computer::TickDurationComputer;
 
 pub struct TickDurationComputerImpl;
 

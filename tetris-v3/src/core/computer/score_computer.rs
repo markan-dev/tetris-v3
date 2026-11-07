@@ -1,6 +1,6 @@
 use arrayvec::ArrayVec;
 
-use crate::computer::score_computer::{Points, ScoredAction};
+use crate::core::{Points, ScoredAction};
 
 pub trait ScoreComputer<
     const MAX_SCORED_ACTION_C: usize,

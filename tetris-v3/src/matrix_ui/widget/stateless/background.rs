@@ -1,6 +1,6 @@
 use core::marker::PhantomData;
 
-use crate::math::Point;
+use crate::core::math::Point;
 use crate::matrix_ui::bitmap::Bitmap;
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::widget::stateless::StatelessWidget;

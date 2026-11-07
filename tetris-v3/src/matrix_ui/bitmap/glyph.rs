@@ -1,7 +1,7 @@
 use core::fmt::{self, Debug};
 use core::ops::Index;
 
-use crate::math::{Point, Rect};
+use crate::core::math::{Point, Rect};
 use crate::matrix_ui::bitmap::buffer_bounds;
 
 #[derive(Clone, PartialEq, Eq)]

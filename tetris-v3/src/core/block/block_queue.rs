@@ -1,4 +1,4 @@
-use crate::block::BlockId;
+use crate::core::block::BlockId;
 
 pub trait BlockQueue<const N: usize> {
     #[must_use]

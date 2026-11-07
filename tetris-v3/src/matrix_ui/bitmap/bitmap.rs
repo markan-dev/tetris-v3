@@ -3,7 +3,7 @@ use core::ops::{Index, IndexMut};
 
 use const_for::const_for;
 
-use crate::math::{Point, Rect, Size};
+use crate::core::math::{Point, Rect, Size};
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::bitmap::{Border, FillType, Glyph, buffer_bounds};
 use crate::matrix_ui::color::Color;

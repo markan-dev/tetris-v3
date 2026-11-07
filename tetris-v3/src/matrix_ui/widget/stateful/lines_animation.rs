@@ -1,9 +1,9 @@
 use core::time::Duration;
 
-use crate::Timer;
 use crate::arrayvec::ArrayVec;
-use crate::block::{Block, BlockId};
-use crate::math::{Point, Size};
+use crate::core::Timer;
+use crate::core::block::{Block, BlockId};
+use crate::core::math::{Point, Size};
 use crate::matrix_ui::bitmap::layout::Layout;
 use crate::matrix_ui::bitmap::{
     Bitmap,

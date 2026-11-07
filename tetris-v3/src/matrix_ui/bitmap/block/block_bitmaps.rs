@@ -1,5 +1,5 @@
-use crate::block::BlockId;
-use crate::math::Point;
+use crate::core::block::BlockId;
+use crate::core::math::Point;
 use crate::matrix_ui::bitmap::Bitmap;
 
 pub const trait BlockBitmaps<const S: usize> {

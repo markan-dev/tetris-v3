@@ -1,4 +1,4 @@
-use crate::InputEvent;
+use crate::core::InputEvent;
 
 pub trait InputSource {
     #[must_use]

@@ -1,11 +1,11 @@
 use core::time::Duration;
 
 use crate::arrayvec::ArrayVec;
+use crate::avec;
 use crate::backend::game::{GameComponents, GameConfig, GameState, GameStatus};
-use crate::block::{Block, BlockId, ROTATION_C};
-use crate::computer::score_computer::ScoredAction;
-use crate::math::{Point, Translate};
-use crate::{Game, avec};
+use crate::core::block::{Block, BlockId, ROTATION_C};
+use crate::core::math::{Point, Translate};
+use crate::core::{Game, ScoredAction};
 
 pub struct GameImpl<
     'a,
@@ -352,9 +352,9 @@ mod tests {
         TickDurationComputerMock,
     };
     use crate::backend::{BlockQueueImpl, BoardImpl};
-    use crate::block::{BlockPoints, BlockShape};
-    use crate::computer::score_computer::Points;
-    use crate::{Timer, board};
+    use crate::board;
+    use crate::core::block::{BlockPoints, BlockShape};
+    use crate::core::{Points, Timer};
 
     const BOARD_X: usize = 6;
     const BOARD_Y: usize = 6;
