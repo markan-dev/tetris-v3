@@ -187,7 +187,7 @@ relevant constants in the [`config`](config) crate.
 
 ### Game Settings
 
-Located in [config/src/backend/mod.rs](config/src/backend/mod.rs).
+Located in [config/src/backend.rs](config/src/backend.rs).
 
 | Constant                | Description                                     |
 |-------------------------|-------------------------------------------------|
@@ -201,7 +201,7 @@ Located in [config/src/backend/mod.rs](config/src/backend/mod.rs).
 
 ### UI Settings
 
-Located in [config/src/frontend/mod.rs](config/src/frontend/mod.rs).
+Located in [config/src/frontend.rs](config/src/frontend.rs).
 
 | Constant                     | Description             |
 |------------------------------|-------------------------|
@@ -222,7 +222,7 @@ Located in [config/src/frontend/mod.rs](config/src/frontend/mod.rs).
 
 ### UI Widgets
 
-Located in [config/src/app/mod.rs](config/src/app/mod.rs).
+Located in [config/src/app.rs](config/src/app.rs).
 
 Widgets come in two flavors, wrapped in the `Widget` enum:
 
