@@ -5,7 +5,7 @@ members = ["config", "terminal", "tetris-v3"]
 [workspace.package]
 edition = "2024"
 readme = "README.md"
-repository = "https://codeberg.org/supersas/tetris_v3"
+repository = "https://codeberg.org/markan/tetris-v3"
 license = "MIT"
 keywords = ["game", "tetris"]
 categories = ["game"]
