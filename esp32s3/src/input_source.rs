@@ -31,7 +31,7 @@ impl<const X: usize, const Y: usize> ButtonMatrixInputSourceImpl<X, Y> {
         let level = Level::High;
 
         let mut rows = pins.rows.map(|pin| Output::new(pin, level, o_config));
-        rows.iter_mut().for_each(|row| row.set_high());
+        rows.iter_mut().for_each(Output::set_high);
 
         Self {
             rows,
