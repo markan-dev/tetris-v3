@@ -24,7 +24,7 @@ use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
 
 esp_bootloader_esp_idf::esp_app_desc!();
-extern crate panic_abort;
+extern crate panic_halt;
 
 pub type FBType = DmaFrameBuffer<{ compute_rows(DISPLAY_Y) }, DISPLAY_X, 7>;
 pub static BUF1: StaticCell<FBType> = StaticCell::new();

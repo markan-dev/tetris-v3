@@ -58,7 +58,7 @@ esp-hub75 = {
     "trail-blank-8",
   ]
 }
-panic-abort = "0.3"
+panic-halt = "1.0"
 tetris-v3 = { path = "../tetris-v3", features = ["backend", "matrix-ui"] }
 
 [lints.clippy]
