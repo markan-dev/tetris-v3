@@ -37,7 +37,7 @@ button matrix).
 ### Project structure
 
 - **Frontend Layer** ([`terminal`](terminal), [`esp32s3`](esp32s3)) - Implements
-`Rng`, `Time`, `InputSource`, `MatrixDisplay` traits to abstract hardware
+`Rng`, `Time`, `Keyboard`, `MatrixDisplay` traits to abstract hardware
 differences.
 
 - **Configuration Layer** ([`config`](config)) - Centralizes parameters (board
@@ -267,7 +267,7 @@ To create a new platform frontend, implement these four traits:
 |-----------------|--------------------------|
 | `Rng`           | Random number generation |
 | `Time`          | Elapsed time getter      |
-| `InputSource`   | Generating input events  |
+| `Keyboard`   | Generating input events  |
 | `MatrixDisplay` | Rendering output         |
 
 Example from [terminal/src/main.rs](terminal/src/main.rs):
@@ -278,7 +278,7 @@ fn main() {
 
     let rng = rand::rng();
     let time = SystemTimeImpl::new();
-    let input = TerminalInputSourceImpl::new(key_events, pool_duration);
+    let input = TerminalKeyboardImpl::new(key_events, pool_duration);
     let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
 
     run_tetris(rng, time, input, display);

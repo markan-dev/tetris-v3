@@ -265,6 +265,10 @@ impl<
     type State =
         GameState<BOARD_X, BOARD_Y, BLOCK_CUBE_C, BLOCK_QUEUE_L, MAX_POINTS_C>;
 
+    fn status(&self) -> GameStatus {
+        self.state.status
+    }
+
     fn state(&self) -> &Self::State {
         &self.state
     }

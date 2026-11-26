@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 
-mod input_source;
+mod keyboard;
 mod matrix_display;
 mod time;
 
@@ -19,7 +19,7 @@ use esp_hub75::static_cell::StaticCell;
 use esp_hub75::{Hub75, Hub75Config, Hub75Pins16};
 use tetris_v3::core::InputEvent;
 
-use crate::input_source::{ButtonMatrixInputSourceImpl, PinMatrix};
+use crate::keyboard::{ButtonMatrixKeyboardImpl, PinMatrix};
 use crate::matrix_display::Hub75MatrixDisplayImpl;
 use crate::time::Esp32TimeImpl;
 
@@ -106,7 +106,7 @@ fn main() -> ! {
 
     let rng = Rng::new();
     let time = Esp32TimeImpl::new();
-    let input = ButtonMatrixInputSourceImpl::new(input_pins, keymap);
+    let input = ButtonMatrixKeyboardImpl::new(input_pins, keymap);
     let display = Hub75MatrixDisplayImpl::new(hub75, buf2);
 
     run_tetris(rng, time, input, display);

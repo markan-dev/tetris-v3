@@ -1,7 +1,7 @@
 mod board;
 mod game;
 mod input_event;
-mod input_source;
+mod keyboard;
 mod points;
 mod scored_action;
 mod time;
@@ -11,7 +11,7 @@ mod ui;
 pub use board::*;
 pub use game::*;
 pub use input_event::*;
-pub use input_source::*;
+pub use keyboard::*;
 pub use points::*;
 pub use scored_action::*;
 pub use time::*;

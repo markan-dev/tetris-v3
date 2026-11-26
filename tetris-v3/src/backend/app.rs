@@ -1,28 +1,26 @@
 use core::ops::ControlFlow;
 
 use crate::backend::game::GameStatus;
-use crate::core::{Game, InputEvent, InputSource, Time, Ui};
+use crate::core::{Game, InputEvent, Keyboard, Time, Ui};
 
-pub struct App<'a, S> {
-    get_status: fn(&S) -> GameStatus,
-    time: &'a mut dyn Time,
-    input: &'a mut dyn InputSource,
-    game: &'a mut dyn Game<State = S>,
-    ui: &'a mut dyn Ui<GameState = S>,
+pub struct App<T, K, G, U> {
+    time: T,
+    input: K,
+    game: G,
+    ui: U,
     ui_lock: bool,
 }
 
-impl<'a, S> App<'a, S> {
+impl<T, K, G, U, S> App<T, K, G, U>
+where
+    T: Time,
+    K: Keyboard,
+    G: Game<State = S>,
+    U: Ui<GameState = S>,
+{
     #[must_use]
-    pub fn new(
-        get_status: fn(&S) -> GameStatus,
-        time: &'a mut dyn Time,
-        input: &'a mut dyn InputSource,
-        game: &'a mut dyn Game<State = S>,
-        ui: &'a mut dyn Ui<GameState = S>,
-    ) -> Self {
+    pub const fn new(time: T, input: K, game: G, ui: U) -> Self {
         Self {
-            get_status,
             time,
             input,
             game,
@@ -33,23 +31,19 @@ impl<'a, S> App<'a, S> {
 
     pub fn run(mut self) {
         loop {
-            let status = self.status();
+            let status = self.game.status();
             if let Some(event) = self.input.read()
                 && self.handle_event(status, event) == ControlFlow::Break(())
             {
                 return;
             }
             let delta_time = self.time.elapsed_time();
-            if self.status() == GameStatus::Active && !self.ui_lock {
+            if self.game.status() == GameStatus::Active && !self.ui_lock {
                 self.game.process(delta_time);
             }
             self.ui_lock = self.ui.render(self.game.state(), delta_time);
             self.game.clear_state();
         }
-    }
-
-    fn status(&self) -> GameStatus {
-        (self.get_status)(self.game.state())
     }
 
     fn handle_event(
@@ -80,13 +74,15 @@ impl<'a, S> App<'a, S> {
 
 #[cfg(test)]
 mod tests {
+    use core::cell::RefCell;
     use core::time::Duration;
+    use std::rc::Rc;
 
     use pretty_assertions::assert_eq;
     use test_case::test_case;
 
     use super::*;
-    use crate::backend::mocks::{GameMock, InputSourceMock, TimeMock, UiMock};
+    use crate::backend::mocks::{GameMock, KeyboardMock, TimeMock, UiMock};
 
     #[test_case(
         [
@@ -236,21 +232,19 @@ mod tests {
         expected_status: GameStatus,
         expected_called_methods: &[&str],
     ) {
-        let mut time = TimeMock::new(Duration::from_millis(5));
-        let mut input = InputSourceMock::new(input_events, InputEvent::Quit);
-        let mut game = GameMock::<32>::new(end_after);
-        let mut ui = UiMock::<GameStatus>::new();
-
+        let game_state = Rc::new(RefCell::default());
+        let game = GameMock::new(game_state.clone(), end_after);
         let app = App::new(
-            |status| *status,
-            &mut time,
-            &mut input,
-            &mut game,
-            &mut ui,
+            TimeMock::new(Duration::from_millis(5)),
+            KeyboardMock::new(input_events, InputEvent::Quit),
+            game,
+            UiMock::<_>::new(),
         );
         app.run();
 
-        assert_eq!(game.called_methods.as_slice(), expected_called_methods);
-        assert_eq!(*game.state(), expected_status);
+        let state = game_state.borrow();
+
+        assert_eq!(state.called_methods.as_slice(), expected_called_methods);
+        assert_eq!(state.status, expected_status);
     }
 }

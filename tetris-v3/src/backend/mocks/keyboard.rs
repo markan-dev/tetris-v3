@@ -1,13 +1,13 @@
-use crate::core::{InputEvent, InputSource};
+use crate::core::{InputEvent, Keyboard};
 
 #[derive(Debug, Clone)]
-pub struct InputSourceMock<const N: usize> {
+pub struct KeyboardMock<const N: usize> {
     input_actions: [InputEvent; N],
     index: usize,
     default_action: InputEvent,
 }
 
-impl<const N: usize> InputSourceMock<N> {
+impl<const N: usize> KeyboardMock<N> {
     #[must_use]
     pub const fn new(
         input_actions: [InputEvent; N],
@@ -21,7 +21,7 @@ impl<const N: usize> InputSourceMock<N> {
     }
 }
 
-impl<const N: usize> InputSource for InputSourceMock<N> {
+impl<const N: usize> Keyboard for KeyboardMock<N> {
     fn read(&mut self) -> Option<InputEvent> {
         let key = self.input_actions.get(self.index);
         if key.is_some() {

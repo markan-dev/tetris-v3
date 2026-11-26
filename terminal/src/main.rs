@@ -1,4 +1,4 @@
-mod input_source;
+mod keyboard;
 mod matrix_display;
 mod time;
 
@@ -9,7 +9,7 @@ use config::frontend::DISPLAY_S;
 use crossterm::event::KeyCode;
 use tetris_v3::core::InputEvent;
 
-use crate::input_source::TerminalInputSourceImpl;
+use crate::keyboard::TerminalKeyboardImpl;
 use crate::matrix_display::TerminalMatrixDisplayImpl;
 use crate::time::SystemTimeImpl;
 
@@ -34,7 +34,7 @@ fn main() {
 
     let rng = rand::rng();
     let time = SystemTimeImpl::new();
-    let input = TerminalInputSourceImpl::new(key_events, pool_duration);
+    let input = TerminalKeyboardImpl::new(key_events, pool_duration);
     let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
 
     run_tetris(rng, time, input, display);

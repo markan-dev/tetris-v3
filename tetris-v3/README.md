@@ -35,7 +35,7 @@ rest of the codebase.
 | `BlockBag` | Bag randomizer for fair piece distribution |
 | `BlockQueue` | Manages upcoming piece preview buffer |
 | `Time` | Provides elapsed time between frames |
-| `InputSource` | Reads input events from keyboard/buttons |
+| `Keyboard` | Reads input events from keyboard/buttons |
 | `Ui` | Renders game state to display |
 
 ### Macros
@@ -67,7 +67,7 @@ Enables concrete trait implementations:
 - `BlockBagImpl`
 - `BlockQueueImpl`
 
-`App` - main application loop coordinating `Time`, `InputSource`, `Game`, and
+`App` - main application loop coordinating `Time`, `Keyboard`, `Game`, and
 `Ui` traits. Handles input, advances game state and renders UI with UI lock
 support.
 

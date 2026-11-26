@@ -1,6 +1,6 @@
 mod block_bag;
 mod game;
-mod input_source;
+mod keyboard;
 mod level_computer;
 mod rng;
 mod score_computer;
@@ -10,7 +10,7 @@ mod ui;
 
 pub use block_bag::*;
 pub use game::*;
-pub use input_source::*;
+pub use keyboard::*;
 pub use level_computer::*;
 pub use rng::*;
 pub use score_computer::*;

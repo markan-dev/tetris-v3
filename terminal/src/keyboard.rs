@@ -3,15 +3,15 @@ use core::time::Duration;
 use crossterm::event;
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use crossterm::terminal::{disable_raw_mode, enable_raw_mode};
-use tetris_v3::core::{InputEvent, InputSource};
+use tetris_v3::core::{InputEvent, Keyboard};
 
 #[derive(Debug, Clone)]
-pub struct TerminalInputSourceImpl {
+pub struct TerminalKeyboardImpl {
     key_events: fn(KeyCode) -> Option<InputEvent>,
     pool_duration: Duration,
 }
 
-impl TerminalInputSourceImpl {
+impl TerminalKeyboardImpl {
     #[must_use]
     pub fn new(
         key_events: fn(KeyCode) -> Option<InputEvent>,
@@ -35,13 +35,13 @@ impl TerminalInputSourceImpl {
     }
 }
 
-impl Drop for TerminalInputSourceImpl {
+impl Drop for TerminalKeyboardImpl {
     fn drop(&mut self) {
         disable_raw_mode().unwrap();
     }
 }
 
-impl InputSource for TerminalInputSourceImpl {
+impl Keyboard for TerminalKeyboardImpl {
     fn read(&mut self) -> Option<InputEvent> {
         event::poll(self.pool_duration)
             .unwrap()

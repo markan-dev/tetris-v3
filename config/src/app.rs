@@ -11,7 +11,7 @@ use tetris_v3::backend::{
     TickDurationComputerImpl,
 };
 use tetris_v3::core::computer::TickDurationComputer;
-use tetris_v3::core::{InputSource, Time, Timer};
+use tetris_v3::core::{Keyboard, Time, Timer};
 use tetris_v3::matrix_ui::widget::Widget;
 use tetris_v3::matrix_ui::widget::stateful::{
     ComboCounterWidget,
@@ -67,8 +67,8 @@ type GS =
 
 pub fn run_tetris(
     mut rng: impl Rng,
-    mut time: impl Time,
-    mut input: impl InputSource,
+    time: impl Time,
+    input: impl Keyboard,
     mut display: impl MatrixDisplay,
 ) {
     let mut block_bag: BlockBagImpl<BLOCK_C> = BlockBagImpl::new(&mut rng);
@@ -96,7 +96,7 @@ pub fn run_tetris(
 
     let state = GameState::new(&mut components, &GAME_CONFIG);
 
-    let mut game = GameImpl::new(&GAME_CONFIG, state, components);
+    let game = GameImpl::new(&GAME_CONFIG, state, components);
 
     let mut lines_animation_widget = LinesAnimationWidget::new(
         GS::line_indices,
@@ -186,9 +186,9 @@ pub fn run_tetris(
         Widget::Stateful(&mut status_widget),
     ];
 
-    let mut ui = MatrixUiImpl::new(widgets, &mut display);
+    let ui = MatrixUiImpl::new(widgets, &mut display);
 
-    let app = App::new(GS::status, &mut time, &mut input, &mut game, &mut ui);
+    let app = App::new(time, input, game, ui);
 
     app.run();
 }
