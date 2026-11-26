@@ -35,25 +35,29 @@ impl<const X: usize, const Y: usize> ButtonMatrixInputSourceImpl<X, Y> {
             key_states: [[false; _]; _],
         }
     }
+
+    fn scan_row(&mut self, y: usize) -> Option<InputEvent> {
+        let row = &mut self.rows[y];
+        row.set_low();
+
+        let columns = self.cols.iter().zip(&mut self.key_states[y]);
+        let event = columns.enumerate().find_map(|(x, (col, is_pressed))| {
+            let was_pressed = *is_pressed;
+            *is_pressed = col.is_low();
+            (*is_pressed && !was_pressed)
+                .then(|| (self.keymap)(x, y))
+                .unwrap_or_default()
+        });
+
+        row.set_high();
+        event
+    }
 }
 
 impl<const X: usize, const Y: usize> InputSource
     for ButtonMatrixInputSourceImpl<X, Y>
 {
     fn read(&mut self) -> Option<InputEvent> {
-        for (y, row) in self.rows.iter_mut().enumerate() {
-            row.set_low();
-            for (x, column) in self.cols.iter().enumerate() {
-                let is_pressed = &mut self.key_states[y][x];
-                let was_pressed = *is_pressed;
-                *is_pressed = column.is_low();
-                if *is_pressed && !was_pressed {
-                    row.set_high();
-                    return (self.keymap)(x, y);
-                }
-            }
-            row.set_high();
-        }
-        None
+        (0..Y).find_map(|y| self.scan_row(y))
     }
 }
