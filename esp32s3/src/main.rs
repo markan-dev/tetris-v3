@@ -38,18 +38,18 @@ fn main() -> ! {
 
     let tx_descriptors = esp_hub75::hub75_dma_descriptors!(FBType);
 
-    let key_events = |key_code: usize| {
-        Some(match key_code {
-            6 => InputEvent::Move(-1),
-            7 => InputEvent::SoftDrop,
-            8 => InputEvent::Move(1),
-            2 => InputEvent::Rotate(1),
-            11 => InputEvent::Rotate(-1),
-            14 => InputEvent::HardDrop,
-            13 => InputEvent::Hold,
-            21 => InputEvent::Play,
-            22 => InputEvent::Pause,
-            5 => InputEvent::Quit,
+    let keymap = |x: usize, y: usize| {
+        Some(match (x, y) {
+            (1, 1) => InputEvent::Move(-1),
+            (2, 1) => InputEvent::SoftDrop,
+            (3, 1) => InputEvent::Move(1),
+            (2, 0) => InputEvent::Rotate(1),
+            (1, 2) => InputEvent::Rotate(-1),
+            (4, 2) => InputEvent::HardDrop,
+            (3, 2) => InputEvent::Hold,
+            (1, 4) => InputEvent::Play,
+            (2, 4) => InputEvent::Pause,
+            (0, 1) => InputEvent::Quit,
             _ => return None,
         })
     };
@@ -106,7 +106,7 @@ fn main() -> ! {
 
     let rng = Rng::new();
     let time = Esp32TimeImpl::new();
-    let input = ButtonMatrixInputSourceImpl::new(input_pins, key_events);
+    let input = ButtonMatrixInputSourceImpl::new(input_pins, keymap);
     let display = Hub75MatrixDisplayImpl::new(hub75, buf2);
 
     run_tetris(rng, time, input, display);

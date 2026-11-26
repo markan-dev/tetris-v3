@@ -14,29 +14,24 @@ pub struct PinMatrix<const X: usize, const Y: usize> {
     pub cols: [AnyPin<'static>; X],
 }
 
+type KeyMap = fn(usize, usize) -> Option<InputEvent>;
+
 pub struct ButtonMatrixInputSourceImpl<const X: usize, const Y: usize> {
     rows: [Output<'static>; Y],
     cols: [Input<'static>; X],
-    key_events: fn(usize) -> Option<InputEvent>,
+    keymap: KeyMap,
     key_states: [[bool; X]; Y],
 }
 
 impl<const X: usize, const Y: usize> ButtonMatrixInputSourceImpl<X, Y> {
-    pub fn new(
-        pins: PinMatrix<X, Y>,
-        key_events: fn(usize) -> Option<InputEvent>,
-    ) -> Self {
-        let o_config = OutputConfig::default();
-        let i_config = InputConfig::default().with_pull(Pull::Up);
-        let level = Level::High;
-
-        let mut rows = pins.rows.map(|pin| Output::new(pin, level, o_config));
-        rows.iter_mut().for_each(Output::set_high);
+    pub fn new(pins: PinMatrix<X, Y>, keymap: KeyMap) -> Self {
+        let output = OutputConfig::default();
+        let input = InputConfig::default().with_pull(Pull::Up);
 
         Self {
-            rows,
-            cols: pins.cols.map(|pin| Input::new(pin, i_config)),
-            key_events,
+            rows: pins.rows.map(|pin| Output::new(pin, Level::High, output)),
+            cols: pins.cols.map(|pin| Input::new(pin, input)),
+            keymap,
             key_states: [[false; _]; _],
         }
     }
@@ -49,13 +44,12 @@ impl<const X: usize, const Y: usize> InputSource
         for (y, row) in self.rows.iter_mut().enumerate() {
             row.set_low();
             for (x, column) in self.cols.iter().enumerate() {
-                let key_state = &mut self.key_states[y][x];
-                let previous_state = *key_state;
-                *key_state = column.is_low();
-                if *key_state && !previous_state {
+                let is_pressed = &mut self.key_states[y][x];
+                let was_pressed = *is_pressed;
+                *is_pressed = column.is_low();
+                if *is_pressed && !was_pressed {
                     row.set_high();
-                    let key_id = y * X + x;
-                    return (self.key_events)(key_id);
+                    return (self.keymap)(x, y);
                 }
             }
             row.set_high();
