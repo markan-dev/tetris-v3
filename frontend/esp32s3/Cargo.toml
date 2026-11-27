@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Tetris for esp32s3 with 64x64 LED HUB75 Matrix"
-readme = "../README.md"
+readme = "../../README.md"
 repository = "https://codeberg.org/markan/tetris-v3"
 license = "MIT"
 keywords = ["game", "tetris"]
@@ -41,7 +41,7 @@ path = "src/main.rs"
 test = false
 
 [dependencies]
-config.path = "../config"
+config.path = "../../backend/config"
 embedded-graphics = "0.8"
 esp-bootloader-esp-idf = { version = "0.5.0", features = ["esp32s3"] }
 esp-hal = { version = "1.2", features = ["esp32s3", "unstable"] }
@@ -59,7 +59,13 @@ esp-hub75 = {
   ]
 }
 panic-halt = "1.0"
-tetris-v3 = { path = "../tetris-v3", features = ["backend", "matrix-ui"] }
+tetris-v3 = {
+  path = "../../backend/tetris-v3",
+  features = [
+    "backend",
+    "matrix-ui",
+  ]
+}
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

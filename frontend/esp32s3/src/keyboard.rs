@@ -44,9 +44,11 @@ impl<const X: usize, const Y: usize> ButtonMatrixKeyboardImpl<X, Y> {
         let event = columns.enumerate().find_map(|(x, (col, is_pressed))| {
             let was_pressed = *is_pressed;
             *is_pressed = col.is_low();
-            (*is_pressed && !was_pressed)
-                .then(|| (self.keymap)(x, y))
-                .unwrap_or_default()
+            if *is_pressed && !was_pressed {
+                (self.keymap)(x, y)
+            } else {
+                Option::default()
+            }
         });
 
         row.set_high();

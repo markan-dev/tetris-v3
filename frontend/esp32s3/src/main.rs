@@ -5,8 +5,8 @@ mod keyboard;
 mod matrix_display;
 mod time;
 
-use config::app::run_tetris;
 use config::frontend::{DISPLAY_X, DISPLAY_Y};
+use config::run_tetris;
 use esp_hal::clock::CpuClock;
 use esp_hal::gpio::Pin;
 use esp_hal::main;
