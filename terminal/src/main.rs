@@ -4,8 +4,8 @@ mod time;
 
 use core::time::Duration;
 
-use config::app::run_tetris;
 use config::frontend::DISPLAY_S;
+use config::run_tetris;
 use crossterm::event::KeyCode;
 use tetris_v3::core::InputEvent;
 
