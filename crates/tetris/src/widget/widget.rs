@@ -1,0 +1,11 @@
+use crate::widget::stateful::StatefulWidget;
+use crate::widget::stateless::StatelessWidget;
+
+pub enum Widget<'a, GameState, const DISPLAY_X: usize, const DISPLAY_Y: usize> {
+    Stateless(
+        &'a dyn StatelessWidget<DISPLAY_X, DISPLAY_Y, GameState = GameState>,
+    ),
+    Stateful(
+        &'a mut dyn StatefulWidget<DISPLAY_X, DISPLAY_Y, GameState = GameState>,
+    ),
+}

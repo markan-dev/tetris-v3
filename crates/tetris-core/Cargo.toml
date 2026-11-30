@@ -1,0 +1,21 @@
+[package]
+name = "tetris-core"
+version = "0.1.0"
+edition.workspace = true
+description = "tetris-core"
+readme = "../../README.md"
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+arrayvec.workspace = true
+const_for.workspace = true
+
+[dev-dependencies]
+pretty_assertions.workspace = true
+test-case.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+[package]
+name = "tetris-terminal"
+version = "0.1.0"
+edition.workspace = true
+description = "tetris-terminal"
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+crossterm.workspace = true
+rand = { workspace = true, default-features = true }
+tetris.workspace = true
+
+[lints]
+workspace = true
