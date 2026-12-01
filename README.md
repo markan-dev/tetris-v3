@@ -64,7 +64,7 @@ toolchain because the ESP32-S3 uses the Xtensa architecture.
 | OE    | GPIO 25  |
 
 > [!NOTE]
-> Power the LED matrix from an external 5 V supply. USB power alone may not be
+> Power the LED matrix from an external 5V supply. USB power alone may not be
 sufficient at full brightness.
 
 #### Button Matrix
@@ -242,6 +242,7 @@ implementations to `run_tetris`.
 From [`crates/tetris-terminal/src/main.rs`](crates/tetris-terminal/src/main.rs):
 
 ```rust
+// ...
 fn main() {
     let poll_duration = Duration::from_millis(6);
 
