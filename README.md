@@ -19,9 +19,9 @@ Both binaries build on the game library, which builds on the core library:
 
 ```mermaid
 flowchart LR
-    esp[tetris-esp32s3] --> tetris
-    term[tetris-terminal] --> tetris
-    tetris --> core[tetris-core]
+  esp[tetris-esp32s3] --> tetris
+  term[tetris-terminal] --> tetris
+  tetris --> core[tetris-core]
 ```
 
 The repository is split by toolchain:
@@ -121,10 +121,10 @@ source "$HOME/export-esp.sh"
 1. Connect the ESP32-S3 to your machine via USB.
 2. Flash the firmware:
 
-   ```bash
-   cd firmware/tetris-esp32s3
-   cargo run --release
-   ```
+```bash
+cd firmware/tetris-esp32s3
+cargo run --release
+```
 
 ## Testing in the Terminal
 
@@ -135,10 +135,10 @@ The terminal binary lets you test the game without hardware.
 1. Reduce your terminal font size so the 64×64 display grid fits.
 2. Run the game:
 
-   ```bash
-   cd crates
-   cargo run --release
-   ```
+```bash
+cd crates
+cargo run --release
+```
 
 ### Controls
 
