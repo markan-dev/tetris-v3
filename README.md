@@ -17,7 +17,7 @@ tetris-v3/
 │   ├── tetris-core/       -> base traits, structs and macros
 │   └── tetris-terminal/   -> terminal binary for testing
 └── firmware/
-    └── tetris-esp32s3/    -> ESP32-S3 binary (Rng, Time, Keyboard, Display)
+    └── tetris-esp32s3/    -> ESP32-S3 firmware
 ```
 
 Both binaries build on the game library, which builds on the core library:
