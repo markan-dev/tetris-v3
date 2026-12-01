@@ -2,6 +2,8 @@
 
 ![showcase](examples/showcase.gif)
 
+## Overview
+
 **Tetris V3** is a bare-metal, heapless Tetris game that runs on embedded
 hardware and in the terminal. The embedded target is an **ESP32-S3** with a
 64×64 **HUB75** RGB LED matrix and a button matrix.
