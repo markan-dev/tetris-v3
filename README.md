@@ -11,7 +11,7 @@ hardware and in the terminal. The embedded target is an **ESP32-S3** with a
 ## Project Structure
 
 ```text
-.
+tetris-v3/
 ├── crates/
 │   ├── tetris/            -> no_std game mechanics with tests
 │   ├── tetris-core/       -> base traits, structs and macros
