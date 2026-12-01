@@ -16,8 +16,8 @@ Dependencies point in one direction:
 
 | Crate | Role | Description |
 |---|---|---|
-| [`firmware/tetris-esp32`](firmware/tetris-esp32s3) | Firmware | ESP32-S3 binary. Implements the `Rng`, `Timer`, `Keyboard` and `MatrixDisplay` traits to abstract hardware differences. |
-| [`crates/tetris`](crates/tetris) | Game library | `no_std` game mechanics: piece definitions, collision detection, line clearing, scoring and state management. |
+| [`firmware/tetris-esp32`](firmware/tetris-esp32s3) | Firmware | ESP32-S3 binary. Implements the `Rng`, `Timer`, `Keyboard` and `MatrixDisplay` traits. |
+| [`crates/tetris`](crates/tetris) | Game library | `no_std` game mechanics with tests. |
 | [`crates/tetris-core`](crates/tetris-core) | Core library | Base traits, structs and macros. |
 
 The repository is split by toolchain:
