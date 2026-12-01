@@ -10,12 +10,15 @@ hardware and in the terminal. The embedded target is an **ESP32-S3** with a
 
 ## Project Structure
 
-| Crate | Role | Description |
-|---|---|---|
-| [`firmware/tetris-esp32s3`](firmware/tetris-esp32s3) | Firmware | ESP32-S3 binary. Implements the `Rng`, `Time`, `Keyboard` and `Display` traits. |
-| [`crates/tetris-terminal`](crates/tetris-terminal) | Host binary | Terminal version for testing. |
-| [`crates/tetris`](crates/tetris) | Game library | `no_std` game mechanics with tests. |
-| [`crates/tetris-core`](crates/tetris-core) | Core library | Base traits, structs and macros. |
+```text
+.
+├── crates/
+│   ├── tetris/            -> no_std game mechanics with tests
+│   ├── tetris-core/       -> base traits, structs and macros
+│   └── tetris-terminal/   -> terminal binary for testing
+└── firmware/
+    └── tetris-esp32s3/    -> ESP32-S3 binary (Rng, Time, Keyboard, Display)
+```
 
 Both binaries build on the game library, which builds on the core library:
 
