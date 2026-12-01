@@ -822,6 +822,7 @@ name = "esp32s3"
 version = "0.1.0"
 dependencies = [
  "embedded-graphics",
+ "embedded-hal 1.0.0",
  "esp-bootloader-esp-idf",
  "esp-hal",
  "esp-hub75",
@@ -1454,6 +1455,7 @@ name = "tetris"
 version = "0.1.0"
 dependencies = [
  "const_for",
+ "embedded-hal 1.0.0",
  "nostd_cow",
  "rand_core 0.10.1",
  "tetris-core",

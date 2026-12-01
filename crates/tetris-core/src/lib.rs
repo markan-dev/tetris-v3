@@ -22,6 +22,7 @@ mod points;
 mod score_computer;
 mod scored_action;
 mod tick_duration_computer;
+mod time;
 mod timer;
 mod ui;
 
@@ -36,6 +37,7 @@ pub use points::*;
 pub use score_computer::*;
 pub use scored_action::*;
 pub use tick_duration_computer::*;
+pub use time::*;
 pub use timer::*;
 pub use ui::*;
 

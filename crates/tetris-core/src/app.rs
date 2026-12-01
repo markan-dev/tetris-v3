@@ -3,8 +3,8 @@ use core::ops::ControlFlow;
 use crate::{Game, GameStatus, InputEvent, Keyboard, Timer, Ui};
 
 pub struct App<T, K, G, U> {
-    time: T,
-    input: K,
+    timer: T,
+    keyboard: K,
     game: G,
     ui: U,
     ui_lock: bool,
@@ -18,10 +18,10 @@ where
     U: Ui<GameState = S>,
 {
     #[must_use]
-    pub const fn new(time: T, input: K, game: G, ui: U) -> Self {
+    pub const fn new(timer: T, keyboard: K, game: G, ui: U) -> Self {
         Self {
-            time,
-            input,
+            timer,
+            keyboard,
             game,
             ui,
             ui_lock: false,
@@ -31,12 +31,12 @@ where
     pub fn run(mut self) {
         loop {
             let status = self.game.status();
-            if let Some(event) = self.input.read()
+            if let Some(event) = self.keyboard.pool_event()
                 && self.handle_event(status, event) == ControlFlow::Break(())
             {
                 return;
             }
-            let delta_time = self.time.elapsed_time();
+            let delta_time = self.timer.elapsed_time();
             if self.game.status() == GameStatus::Active && !self.ui_lock {
                 self.game.process(delta_time);
             }

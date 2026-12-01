@@ -42,7 +42,7 @@ impl Drop for TerminalKeyboard {
 }
 
 impl Keyboard for TerminalKeyboard {
-    fn read(&mut self) -> Option<InputEvent> {
+    fn pool_event(&mut self) -> Option<InputEvent> {
         event::poll(self.pool_duration)
             .unwrap()
             .then(Self::read_key)?

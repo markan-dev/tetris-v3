@@ -19,7 +19,7 @@
         pkgs = nixpkgs.legacyPackages.${system};
         toolchain = fenix.packages.${system}.fromToolchainFile {
           file = ./rust-toolchain.toml;
-          sha256 = "sha256-IDsdo5ktDojLRCAw2fQf63tRh4UkuG5AK/bcHdR4UNo=";
+          sha256 = "sha256-g4IRGaswD2lnu3POfqmHlVmEA9/e5KwTKvcfWJi4b30=";
         };
       in {
         devShells.default = pkgs.mkShell {

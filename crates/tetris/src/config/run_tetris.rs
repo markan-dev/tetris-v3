@@ -63,8 +63,8 @@ type GS =
 
 pub fn run_tetris(
     mut rng: impl Rng,
-    time: impl Timer,
-    input: impl Keyboard,
+    timer: impl Timer,
+    keyboard: impl Keyboard,
     mut display: impl MatrixDisplay,
 ) {
     let mut block_bag: DefaultBlockBag<BLOCK_C> =
@@ -185,7 +185,7 @@ pub fn run_tetris(
 
     let ui = MatrixUi::new(widgets, &mut display);
 
-    let app = App::new(time, input, game, ui);
+    let app = App::new(timer, keyboard, game, ui);
 
     app.run();
 }
