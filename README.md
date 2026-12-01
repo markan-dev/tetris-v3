@@ -1,37 +1,41 @@
 # Tetris V3
 
-## Overview
-
 ![showcase](examples/showcase.gif)
 
-**Tetris V3** is a bare-metal, heapless Tetris game playable on both terminal
-and embedded hardware (**ESP32-S3** with 64x64 **HUB75** RGB LED matrix, and
-button matrix).
+**Tetris V3** is a bare-metal, heapless Tetris game that runs on embedded
+hardware and in the terminal. The embedded target is an **ESP32-S3** with a
+64×64 **HUB75** RGB LED matrix and a button matrix.
 
-### Project structure
-
-Dependencies point in one direction:
-
-`firmware/tetris-esp32` -> `crates/tetris` -> `crates/tetris-core`
+## Project Structure
 
 | Crate | Role | Description |
 |---|---|---|
-| [`firmware/tetris-esp32`](firmware/tetris-esp32s3) | Firmware | ESP32-S3 binary. Implements the `Rng`, `Timer`, `Keyboard` and `MatrixDisplay` traits. |
+| [`firmware/tetris-esp32s3`](firmware/tetris-esp32s3) | Firmware | ESP32-S3 binary. Implements the `Rng`, `Time`, `Keyboard` and `Display` traits. |
+| [`crates/tetris-terminal`](crates/tetris-terminal) | Host binary | Terminal version for testing. |
 | [`crates/tetris`](crates/tetris) | Game library | `no_std` game mechanics with tests. |
 | [`crates/tetris-core`](crates/tetris-core) | Core library | Base traits, structs and macros. |
 
+Both binaries build on the game library, which builds on the core library:
+
+```mermaid
+flowchart LR
+    esp[tetris-esp32s3] --> tetris
+    term[tetris-terminal] --> tetris
+    tetris --> core[tetris-core]
+```
+
 The repository is split by toolchain:
 
-- **`crates/:`** `no_std` platform-independent libraries, built with the
-standard Rust nightly toolchain.
-- **`firmware/:`** hardware-specific code. `tetris-esp32` requires the `esp`
+- **`crates/`**: platform-independent `no_std` libraries and the terminal
+binary, built with the standard Rust nightly toolchain.
+- **`firmware/`**: hardware-specific code. `tetris-esp32s3` requires the `esp`
 toolchain because the ESP32-S3 uses the Xtensa architecture.
 
 ## Hardware
 
 - **Board:** ESP32-S3
 - **Display:** 64×64 RGB LED matrix (HUB75 interface)
-- **Input:** 5x6 button matrix (GPIO pins)
+- **Input:** 6×5 button matrix (GPIO pins)
 
 ### Wiring
 
@@ -55,12 +59,12 @@ toolchain because the ESP32-S3 uses the Xtensa architecture.
 | OE    | GPIO 25  |
 
 > [!NOTE]
-> Power the LED matrix from an external 5V supply. USB power alone may not
-suffice at full brightness.
+> Power the LED matrix from an external 5 V supply. USB power alone may not be
+sufficient at full brightness.
 
 #### Button Matrix
 
-| ROW | ESP32-S3 |
+| Row | ESP32-S3 |
 |-----|----------|
 | 1   | GPIO 19  |
 | 2   | GPIO 20  |
@@ -69,7 +73,7 @@ suffice at full brightness.
 | 5   | GPIO 6   |
 | 6   | GPIO 7   |
 
-| COLUMN | ESP32-S3 |
+| Column | ESP32-S3 |
 |--------|----------|
 | 1      | GPIO 8   |
 | 2      | GPIO 15  |
@@ -81,14 +85,14 @@ suffice at full brightness.
 
 ### Option 1: Nix (Recommended)
 
-Add this line to your configuration to allow dynamically-linked toolchain
-binaries:
+On NixOS, add this line to your configuration to allow dynamically linked
+toolchain binaries:
 
 ```nix
 programs.nix-ld.enable = true;
 ```
 
-Enter the development shell to load all dependencies:
+Then enter the development shell to load all dependencies:
 
 ```bash
 cd firmware/tetris-esp32s3
@@ -100,45 +104,41 @@ nix develop
 Install the Xtensa toolchain using `espup`:
 
 ```bash
-cd firmware/tetris-esp32s3
 cargo install espup
 espup install --targets esp32s3
 source "$HOME/export-esp.sh"
 ```
 
-Add the following to your shell configuration (`~/.bashrc`, `~/.zshrc`, etc.) to
-persist the environment variables:
+To persist the environment variables, add this line to your shell configuration
+(`~/.bashrc`, `~/.zshrc`, etc.):
 
 ```bash
 source "$HOME/export-esp.sh"
 ```
 
-### Flashing
+## Flashing
 
-1. Connect the ESP32-S3 to your machine via USB
-
+1. Connect the ESP32-S3 to your machine via USB.
 2. Flash the firmware:
 
-```bash
-cd firmware/tetris-esp32s3
-cargo run --release
-```
+   ```bash
+   cd firmware/tetris-esp32s3
+   cargo run --release
+   ```
 
-## Testing
+## Testing in the Terminal
 
-This project includes terminal firmware implementation for testing
-purposesfirmware implementation for testing purposes.
+The terminal binary lets you test the game without hardware.
 
 ### Running
 
-1. Reduce terminal font size to fit the 64×64 display grid
-
+1. Reduce your terminal font size so the 64×64 display grid fits.
 2. Run the game:
 
-```bash
-cd crates
-cargo run --release
-```
+   ```bash
+   cd crates
+   cargo run --release
+   ```
 
 ### Controls
 
@@ -148,7 +148,7 @@ cargo run --release
 | `→` / `l` | Move right               |
 | `↑` / `k` | Rotate clockwise         |
 | `↓` / `j` | Soft drop                |
-| `z`       | Rotate counter-clockwise |
+| `z`       | Rotate counterclockwise  |
 | `Space`   | Hard drop                |
 | `c`       | Hold piece               |
 | `p`       | Pause/resume             |
@@ -157,12 +157,11 @@ cargo run --release
 
 ## Configuration
 
-Tetris V3 uses **compile-time configuration** via Rust constants. Configuration
-can be found here: [`crates/tetris/src/config`](crates/tetris/src/config).
+Tetris V3 is configured at **compile time** through Rust constants in [`crates/tetris/src/config`](crates/tetris/src/config).
 
 ### Game
 
-Located in [crates/tetris/src/config/game_config.rs](crates/tetris/src/config/game_config.rs).
+Defined in [`game_config.rs`](crates/tetris/src/config/game_config.rs).
 
 | Constant                | Description                                     |
 |-------------------------|-------------------------------------------------|
@@ -171,12 +170,12 @@ Located in [crates/tetris/src/config/game_config.rs](crates/tetris/src/config/ga
 | `BLOCK_QUEUE_L`         | Number of queued preview pieces                 |
 | `BLOCK_CUBE_C`          | Block size (cubes per block unit)               |
 | `LINES_PER_LEVEL`       | Lines cleared before leveling up                |
-| `GAME_CONFIG`           | Tetrimino shapes, spawn position, initial level |
-| `SCORE_COMPUTER_CONFIG` | Scoring config (lines, T-spins, combo, b2b)     |
+| `GAME_CONFIG`           | Tetromino shapes, spawn position, initial level |
+| `SCORE_COMPUTER_CONFIG` | Scoring (lines, T-spins, combo, back-to-back)   |
 
 ### UI
 
-Located in [crates/tetris/src/config/ui_config.rs](crates/tetris/src/config/ui_config.rs).
+Defined in [`ui_config.rs`](crates/tetris/src/config/ui_config.rs).
 
 | Constant                     | Description             |
 |------------------------------|-------------------------|
@@ -197,47 +196,41 @@ Located in [crates/tetris/src/config/ui_config.rs](crates/tetris/src/config/ui_c
 
 ### UI Widgets
 
-Located in [crates/tetris/src/config/run_tetris.rs](crates/tetris/src/config/run_tetris.rs).
+Widgets are set up in [`run_tetris.rs`](crates/tetris/src/config/run_tetris.rs).
+They are wrapped in the `Widget` enum and come in two kinds:
 
-Widgets come in two flavors, wrapped in the `Widget` enum:
+- **`StatelessWidget`**: pure rendering with no frame memory. It draws directly
+from game state. Use it for boards, backgrounds and blocks.
+- **`StatefulWidget`**: keeps internal state across frames and can trigger a
+global UI lock, which halts input and gravity. Use it for animations such as
+progress bars, combo counters, line-clear effects and modal pop-ups.
 
-- `StatelessWidget`: Pure rendering with no frame memory. Draws directly from
-game state. Use for boards, backgrounds, blocks.
-- `StatefulWidget`: Maintains internal state across frames. Optionally triggers
-a global UI lock (halting input and gravity). Use for animations: progress bars,
-combo counters, line-clear effects, modal pop-ups.
+> [!NOTE]
+> Widgets are drawn in array order. The first entry is the bottom layer, and the
+last is on top.
 
-#### Disabling UI Widgets
+#### Disabling a Widget
 
-Remove a UI element by omitting its widget instance from the `widgets` array
-in `run_tetris()`:
+Omit its instance from the `widgets` array in `run_tetris()`:
 
 ```rust
 let widgets = [
     Widget::Stateless(&bg_widget),
     // ... other widgets ...
-    // Widget::Stateless(&ghost_widget), // Remove this line
+    // Widget::Stateless(&ghost_widget), // Disabled
     Widget::Stateless(&block_widget),
 ];
 ```
 
-#### Creating UI Widgets
+#### Creating a Widget
 
-To create a custom widget:
+1. Implement `StatelessWidget` or `StatefulWidget` from [`tetris-core`](crates/tetris-core).
+2. Add the widget to the `widgets` array passed to `MatrixUiImpl::new()`.
 
-1. Implement `StatelessWidget` or `StatefulWidget` from the `tetris-v3` core
-library
+## Porting to Other Platforms
 
-2. Add it to the `widgets` array passed to `MatrixUiImpl::new()`
-
-> [!NOTE]
-> Widgets are drawn sequentially in array order - the first entry is the bottom
-> layer, and the last entry renders on top.
-
-## Porting to Other Boards
-
-To run the game on another platform, implement the `Rng`, `Time`, `Keyboard` and
-`Display` traits and pass the implementations to `run_tetris`.
+Implement the `Rng`, `Time`, `Keyboard` and `Display` traits, then pass the
+implementations to `run_tetris`.
 
 ### Example: Terminal
 
@@ -258,5 +251,5 @@ fn main() {
 
 ## License
 
-This project is licensed under the `MIT` License.
-See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for
+details.
