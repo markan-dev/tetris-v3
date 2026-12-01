@@ -1,7 +1,7 @@
-mod backend_config;
-mod frontend_config;
+mod game_config;
 mod run_tetris;
+mod ui_config;
 
-pub use backend_config::*;
-pub use frontend_config::*;
+pub use game_config::*;
 pub use run_tetris::*;
+pub use ui_config::*;

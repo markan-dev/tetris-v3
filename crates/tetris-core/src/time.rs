@@ -1,3 +1,5 @@
+use core::time::Duration;
+
 pub trait Time {
-    fn now_micros(&self) -> u64;
+    fn now(&self) -> Duration;
 }

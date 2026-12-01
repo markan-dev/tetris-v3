@@ -32,7 +32,7 @@ use crate::config::{
     status_modals,
 };
 use crate::game::{DefaultGame, GameComponents, GameState};
-use crate::matrix_ui::{MatrixDisplay, MatrixUi};
+use crate::matrix_ui::{Display, MatrixUi};
 use crate::score_computer::DefaultScoreComputer;
 use crate::widget::Widget;
 use crate::widget::stateful::{
@@ -65,7 +65,7 @@ pub fn run_tetris(
     mut rng: impl Rng,
     timer: impl Timer,
     keyboard: impl Keyboard,
-    mut display: impl MatrixDisplay,
+    mut display: impl Display,
 ) {
     let mut block_bag: DefaultBlockBag<BLOCK_C> =
         DefaultBlockBag::new(&mut rng);

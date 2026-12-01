@@ -8,7 +8,7 @@ use esp_hub75::static_cell::ConstStaticCell;
 use esp_hub75::{Color as ESPColor, Hub75, Hub75Config, Hub75Pins16};
 use tetris::config::{DISPLAY_X, DISPLAY_Y};
 use tetris::core::math::Point;
-use tetris::matrix_ui::MatrixDisplay;
+use tetris::matrix_ui::Display;
 use tetris::matrix_ui::color::Color;
 
 pub type FrameBuffer =
@@ -53,7 +53,7 @@ impl Esp32s3Hub75Display {
     }
 }
 
-impl MatrixDisplay for Esp32s3Hub75Display {
+impl Display for Esp32s3Hub75Display {
     fn draw(&mut self, position: Point, color: Color) {
         let point = EGPoint::new(position.x, position.y);
         let color = ESPColor::new(color.r, color.g, color.b);

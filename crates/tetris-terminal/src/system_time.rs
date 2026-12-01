@@ -1,27 +1,28 @@
 use core::time::Duration;
 use std::time::Instant;
 
-use tetris::core::Timer;
+use tetris::core::Time;
 
-#[derive(Debug, Clone)]
 pub struct SystemTime {
-    last_update_time: Instant,
+    start: Instant,
 }
 
 impl SystemTime {
-    #[must_use]
     pub fn new() -> Self {
         Self {
-            last_update_time: Instant::now(),
+            start: Instant::now(),
         }
     }
 }
 
-impl Timer for SystemTime {
-    fn elapsed_time(&mut self) -> Duration {
-        let new_time = Instant::now();
-        let time_elapsed = self.last_update_time.elapsed();
-        self.last_update_time = new_time;
-        time_elapsed
+impl Default for SystemTime {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Time for SystemTime {
+    fn now(&self) -> Duration {
+        self.start.elapsed()
     }
 }

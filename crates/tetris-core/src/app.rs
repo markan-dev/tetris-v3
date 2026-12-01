@@ -31,7 +31,7 @@ where
     pub fn run(mut self) {
         loop {
             let status = self.game.status();
-            if let Some(event) = self.keyboard.pool_event()
+            if let Some(event) = self.keyboard.poll_event()
                 && self.handle_event(status, event) == ControlFlow::Break(())
             {
                 return;

@@ -2,7 +2,7 @@ use core::time::Duration;
 
 use tetris_core::Ui;
 use tetris_core::math::Point;
-use crate::matrix_ui::MatrixDisplay;
+use crate::matrix_ui::Display;
 use crate::bitmap::Bitmap;
 use crate::widget::Widget;
 
@@ -15,7 +15,7 @@ pub struct MatrixUi<
     const DISPLAY_Y: usize,
 > {
     widgets: [Widget<'a, S, DISPLAY_X, DISPLAY_Y>; WIDGET_C],
-    display: &'b mut dyn MatrixDisplay,
+    display: &'b mut dyn Display,
 }
 
 impl<
@@ -30,7 +30,7 @@ impl<
     #[must_use]
     pub fn new(
         widgets: [Widget<'a, S, DISPLAY_X, DISPLAY_Y>; WIDGET_C],
-        display: &'b mut dyn MatrixDisplay,
+        display: &'b mut dyn Display,
     ) -> Self {
         Self { widgets, display }
     }

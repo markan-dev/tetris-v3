@@ -1,31 +1,5 @@
 # Tetris V3
 
-<!--toc:start-->
-- [Tetris V3](#tetris-v3)
-  - [Overview](#overview)
-    - [Project structure](#project-structure)
-  - [Frontends](#frontends)
-    - [ESP32-S3](#esp32-s3)
-      - [Wiring](#wiring)
-        - [Display](#display)
-        - [Button Matrix](#button-matrix)
-      - [ESP Toolchain Setup](#esp-toolchain-setup)
-        - [Option 1: Nix (Recommended)](#option-1-nix-recommended)
-        - [Option 2: Manual Installation](#option-2-manual-installation)
-      - [Flashing](#flashing)
-    - [Terminal](#terminal)
-      - [Running](#running)
-      - [Controls](#controls)
-  - [Configuration](#configuration)
-    - [Game Settings](#game-settings)
-    - [UI Settings](#ui-settings)
-    - [UI Widgets](#ui-widgets)
-      - [Disabling UI Widgets](#disabling-ui-widgets)
-      - [Creating UI Widgets](#creating-ui-widgets)
-  - [Adding New Frontends](#adding-new-frontends)
-  - [License](#license)
-<!--toc:end-->
-
 ## Overview
 
 ![showcase](examples/showcase.gif)
@@ -36,29 +10,32 @@ button matrix).
 
 ### Project structure
 
-- **Frontend Layer** ([`terminal`](terminal), [`esp32s3`](esp32s3)) - Implements
-`Rng`, `Time`, `Keyboard`, `MatrixDisplay` traits to abstract hardware
-differences.
+Dependencies point in one direction:
 
-- **Configuration Layer** ([`config`](config)) - Centralizes parameters (board
-dimensions, scoring, colors, widget layouts).
+`firmware/tetris-esp32` -> `crates/tetris` -> `crates/tetris-core`
 
-- **Core Library** ([`tetris-v3`](tetris-v3/README.md)): Pure `no_std` game
-mechanics including piece definitions, collision detection, line clearing,
-scoring, and state management.
+| Crate | Role | Description |
+|---|---|---|
+| [`firmware/tetris-esp32`](firmware/tetris-esp32s3) | Firmware | ESP32-S3 binary. Implements the `Rng`, `Timer`, `Keyboard` and `MatrixDisplay` traits to abstract hardware differences. |
+| [`crates/tetris`](crates/tetris) | Game library | `no_std` game mechanics: piece definitions, collision detection, line clearing, scoring and state management. |
+| [`crates/tetris-core`](crates/tetris-core) | Core library | Base traits, structs and macros. |
 
-## Frontends
+The repository is split by toolchain:
 
-### ESP32-S3
+- **`crates/:`** `no_std` platform-independent libraries, built with the
+standard Rust nightly toolchain.
+- **`firmware/:`** hardware-specific code. `tetris-esp32` requires the `esp`
+toolchain because the ESP32-S3 uses the Xtensa architecture.
 
-Bare-metal firmware for ESP32-S3:
+## Hardware
 
+- **Board:** ESP32-S3
 - **Display:** 64×64 RGB LED matrix (HUB75 interface)
 - **Input:** 5x6 button matrix (GPIO pins)
 
-#### Wiring
+### Wiring
 
-##### Display
+#### Display
 
 | HUB75 | ESP32-S3 |
 |-------|----------|
@@ -81,7 +58,7 @@ Bare-metal firmware for ESP32-S3:
 > Power the LED matrix from an external 5V supply. USB power alone may not
 suffice at full brightness.
 
-##### Button Matrix
+#### Button Matrix
 
 | ROW | ESP32-S3 |
 |-----|----------|
@@ -100,13 +77,9 @@ suffice at full brightness.
 | 4      | GPIO 17  |
 | 5      | GPIO 18  |
 
-#### ESP Toolchain Setup
+## ESP Toolchain Setup
 
-The ESP32-S3 uses the Xtensa CPU architecture. Upstream LLVM and Rust don't
-support Xtensa, so Espressif maintains a special fork. `espup` installs this
-complete toolchain, including `rustc`, `cargo`, and the linker.
-
-##### Option 1: Nix (Recommended)
+### Option 1: Nix (Recommended)
 
 Add this line to your configuration to allow dynamically-linked toolchain
 binaries:
@@ -118,15 +91,16 @@ programs.nix-ld.enable = true;
 Enter the development shell to load all dependencies:
 
 ```bash
-cd tetris-v3/esp32s3
+cd firmware/tetris-esp32s3
 nix develop
 ```
 
-##### Option 2: Manual Installation
+### Option 2: Manual Installation
 
 Install the Xtensa toolchain using `espup`:
 
 ```bash
+cd firmware/tetris-esp32s3
 cargo install espup
 espup install --targets esp32s3
 source "$HOME/export-esp.sh"
@@ -139,33 +113,34 @@ persist the environment variables:
 source "$HOME/export-esp.sh"
 ```
 
-#### Flashing
+### Flashing
 
 1. Connect the ESP32-S3 to your machine via USB
 
 2. Flash the firmware:
 
 ```bash
-cd tetris-v3/esp32s3
+cd firmware/tetris-esp32s3
 cargo run --release
 ```
 
-### Terminal
+## Testing
 
-Runs in any terminal emulator.
+This project includes terminal firmware implementation for testing
+purposesfirmware implementation for testing purposes.
 
-#### Running
+### Running
 
 1. Reduce terminal font size to fit the 64×64 display grid
 
 2. Run the game:
 
 ```bash
-cd tetris-v3
+cd crates
 cargo run --release
 ```
 
-#### Controls
+### Controls
 
 | Input     | Action                   |
 |-----------|--------------------------|
@@ -182,12 +157,12 @@ cargo run --release
 
 ## Configuration
 
-Tetris V3 uses **compile-time configuration** via Rust constants. Modify the
-relevant constants in the [`config`](config) crate.
+Tetris V3 uses **compile-time configuration** via Rust constants. Configuration
+can be found here: [`crates/tetris/src/config`](crates/tetris/src/config).
 
-### Game Settings
+### Game
 
-Located in [config/src/backend.rs](config/src/backend.rs).
+Located in [crates/tetris/src/config/game_config.rs](crates/tetris/src/config/game_config.rs).
 
 | Constant                | Description                                     |
 |-------------------------|-------------------------------------------------|
@@ -199,9 +174,9 @@ Located in [config/src/backend.rs](config/src/backend.rs).
 | `GAME_CONFIG`           | Tetrimino shapes, spawn position, initial level |
 | `SCORE_COMPUTER_CONFIG` | Scoring config (lines, T-spins, combo, b2b)     |
 
-### UI Settings
+### UI
 
-Located in [config/src/frontend.rs](config/src/frontend.rs).
+Located in [crates/tetris/src/config/ui_config.rs](crates/tetris/src/config/ui_config.rs).
 
 | Constant                     | Description             |
 |------------------------------|-------------------------|
@@ -222,7 +197,7 @@ Located in [config/src/frontend.rs](config/src/frontend.rs).
 
 ### UI Widgets
 
-Located in [config/src/app.rs](config/src/app.rs).
+Located in [crates/tetris/src/config/run_tetris.rs](crates/tetris/src/config/run_tetris.rs).
 
 Widgets come in two flavors, wrapped in the `Widget` enum:
 
@@ -259,29 +234,25 @@ library
 > Widgets are drawn sequentially in array order - the first entry is the bottom
 > layer, and the last entry renders on top.
 
-## Adding New Frontends
+## Porting to Other Boards
 
-To create a new platform frontend, implement these four traits:
+To run the game on another platform, implement the `Rng`, `Time`, `Keyboard` and
+`Display` traits and pass the implementations to `run_tetris`.
 
-| Trait           | Description              |
-|-----------------|--------------------------|
-| `Rng`           | Random number generation |
-| `Time`          | Elapsed time getter      |
-| `Keyboard`   | Generating input events  |
-| `MatrixDisplay` | Rendering output         |
+### Example: Terminal
 
-Example from [terminal/src/main.rs](terminal/src/main.rs):
+From [`crates/tetris-terminal/src/main.rs`](crates/tetris-terminal/src/main.rs):
 
 ```rust
 fn main() {
-    // ...
+    let poll_duration = Duration::from_millis(6);
 
     let rng = rand::rng();
-    let time = SystemTimeImpl::new();
-    let input = TerminalKeyboardImpl::new(key_events, pool_duration);
-    let display = TerminalMatrixDisplayImpl::new(DISPLAY_S);
+    let timer = DeltaTimer::new(SystemTime::new());
+    let input = TerminalKeyboard::new(poll_duration, keymap);
+    let display = TerminalDisplay::new(DISPLAY_S);
 
-    run_tetris(rng, time, input, display);
+    run_tetris(rng, timer, input, display);
 }
 ```
 

@@ -8,13 +8,13 @@ use crossterm::style::Color::Rgb;
 use crossterm::style::{StyledContent, Stylize};
 use crossterm::terminal::{self, Clear, ClearType};
 use crossterm::{Command, ExecutableCommand};
-use tetris::core::math::{Point, Size};
-use tetris::matrix_ui::MatrixDisplay;
 use tetris::bitmap::layout::Alignment;
+use tetris::core::math::{Point, Size};
+use tetris::matrix_ui::Display;
 use tetris::matrix_ui::color::Color;
 
 #[derive(Debug, Clone)]
-pub struct TerminalMatrixDisplay {
+pub struct TerminalDisplay {
     display_pos: Point,
     buf: DisplayBuffer,
 }
@@ -51,7 +51,7 @@ impl IndexMut<Point> for DisplayBuffer {
     }
 }
 
-impl TerminalMatrixDisplay {
+impl TerminalDisplay {
     const PIXEL: &'static str = "● ";
 
     #[must_use]
@@ -86,7 +86,7 @@ impl TerminalMatrixDisplay {
     }
 }
 
-impl MatrixDisplay for TerminalMatrixDisplay {
+impl Display for TerminalDisplay {
     fn draw(&mut self, mut position: Point, color: Color) {
         let centered_pos = self.centered_pos();
         if centered_pos != self.display_pos {
@@ -115,7 +115,7 @@ impl MatrixDisplay for TerminalMatrixDisplay {
 }
 
 #[cfg(not(debug_assertions))]
-impl Drop for TerminalMatrixDisplay {
+impl Drop for TerminalDisplay {
     fn drop(&mut self) {
         execute(Clear(ClearType::All));
         execute(MoveTo(0, 0));

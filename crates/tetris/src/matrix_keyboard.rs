@@ -54,7 +54,7 @@ where
     R: OutputPin,
     C: InputPin,
 {
-    fn pool_event(&mut self) -> Option<InputEvent> {
+    fn poll_event(&mut self) -> Option<InputEvent> {
         (0..Y).find_map(|y| self.scan_row(y))
     }
 }

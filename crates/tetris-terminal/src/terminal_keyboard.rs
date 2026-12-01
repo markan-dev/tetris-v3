@@ -7,20 +7,20 @@ use tetris::core::{InputEvent, Keyboard};
 
 #[derive(Debug, Clone)]
 pub struct TerminalKeyboard {
-    key_events: fn(KeyCode) -> Option<InputEvent>,
-    pool_duration: Duration,
+    poll_duration: Duration,
+    keymap: fn(KeyCode) -> Option<InputEvent>,
 }
 
 impl TerminalKeyboard {
     #[must_use]
     pub fn new(
-        key_events: fn(KeyCode) -> Option<InputEvent>,
-        pool_duration: Duration,
+        poll_duration: Duration,
+        keymap: fn(KeyCode) -> Option<InputEvent>,
     ) -> Self {
         enable_raw_mode().unwrap();
         Self {
-            key_events,
-            pool_duration,
+            poll_duration,
+            keymap,
         }
     }
 
@@ -42,10 +42,10 @@ impl Drop for TerminalKeyboard {
 }
 
 impl Keyboard for TerminalKeyboard {
-    fn pool_event(&mut self) -> Option<InputEvent> {
-        event::poll(self.pool_duration)
+    fn poll_event(&mut self) -> Option<InputEvent> {
+        event::poll(self.poll_duration)
             .unwrap()
             .then(Self::read_key)?
-            .and_then(|key| (self.key_events)(key))
+            .and_then(|key| (self.keymap)(key))
     }
 }
