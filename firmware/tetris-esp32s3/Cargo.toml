@@ -59,7 +59,7 @@ esp-hub75 = {
   ]
 }
 panic-halt = "1.0"
-tetris = { path = "../../crates/tetris", version = "0.1.0" }
+tetris = { path = "../../lib/tetris", version = "0.1.0" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

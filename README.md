@@ -12,7 +12,7 @@ hardware and in the terminal. The embedded target is an **ESP32-S3** with a
 
 ```text
 tetris-v3/
-├── crates/
+├── lib/
 │   ├── tetris/            -> no_std game mechanics with tests
 │   ├── tetris-core/       -> base traits, structs and macros
 │   └── tetris-terminal/   -> terminal binary for testing
@@ -31,7 +31,7 @@ flowchart LR
 
 The repository is split by toolchain:
 
-- **`crates/`**: platform-independent `no_std` libraries and the terminal
+- **`lib/`**: platform-independent `no_std` libraries and the terminal
 binary, built with the standard Rust nightly toolchain.
 - **`firmware/`**: hardware-specific code. `tetris-esp32s3` requires the `esp`
 toolchain because the ESP32-S3 uses the Xtensa architecture.
@@ -141,7 +141,7 @@ The terminal binary lets you test the game without hardware.
 2. Run the game:
 
 ```bash
-cd crates
+cd lib
 cargo run --release
 ```
 
@@ -162,11 +162,11 @@ cargo run --release
 
 ## Configuration
 
-Tetris V3 is configured at **compile time** through Rust constants in [`crates/tetris/src/config`](crates/tetris/src/config).
+Tetris V3 is configured at **compile time** through Rust constants in [`lib/tetris/src/config`](lib/tetris/src/config).
 
 ### Game
 
-Defined in [`game_config.rs`](crates/tetris/src/config/game_config.rs).
+Defined in [`game_config.rs`](lib/tetris/src/config/game_config.rs).
 
 | Constant                | Description                                     |
 |-------------------------|-------------------------------------------------|
@@ -180,7 +180,7 @@ Defined in [`game_config.rs`](crates/tetris/src/config/game_config.rs).
 
 ### UI
 
-Defined in [`ui_config.rs`](crates/tetris/src/config/ui_config.rs).
+Defined in [`ui_config.rs`](lib/tetris/src/config/ui_config.rs).
 
 | Constant                     | Description             |
 |------------------------------|-------------------------|
@@ -201,7 +201,7 @@ Defined in [`ui_config.rs`](crates/tetris/src/config/ui_config.rs).
 
 ### UI Widgets
 
-Widgets are set up in [`run_tetris.rs`](crates/tetris/src/config/run_tetris.rs).
+Widgets are set up in [`run_tetris.rs`](lib/tetris/src/config/run_tetris.rs).
 They are wrapped in the `Widget` enum and come in two kinds:
 
 - **`StatelessWidget`**: pure rendering with no frame memory. It draws directly
@@ -229,7 +229,7 @@ let widgets = [
 
 #### Creating a Widget
 
-1. Implement `StatelessWidget` or `StatefulWidget` from [`tetris-core`](crates/tetris-core).
+1. Implement `StatelessWidget` or `StatefulWidget` from [`tetris-core`](lib/tetris-core).
 2. Add the widget to the `widgets` array passed to `MatrixUiImpl::new()`.
 
 ## Porting to Other Platforms
@@ -239,7 +239,7 @@ implementations to `run_tetris`.
 
 ### Example: Terminal
 
-From [`crates/tetris-terminal/src/main.rs`](crates/tetris-terminal/src/main.rs):
+From [`lib/tetris-terminal/src/main.rs`](lib/tetris-terminal/src/main.rs):
 
 ```rust
 // ...
