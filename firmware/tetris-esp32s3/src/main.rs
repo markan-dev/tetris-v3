@@ -23,19 +23,19 @@ esp_bootloader_esp_idf::esp_app_desc!();
 extern crate panic_halt;
 
 const fn keymap(key_pos: (usize, usize)) -> Option<InputEvent> {
-    Some(match key_pos {
-        (1, 1) => InputEvent::Move(-1),
-        (2, 1) => InputEvent::SoftDrop,
-        (3, 1) => InputEvent::Move(1),
-        (2, 0) => InputEvent::Rotate(1),
-        (1, 2) => InputEvent::Rotate(-1),
-        (4, 2) => InputEvent::HardDrop,
-        (3, 2) => InputEvent::Hold,
-        (1, 4) => InputEvent::Play,
-        (2, 4) => InputEvent::Pause,
-        (0, 1) => InputEvent::Quit,
-        _ => return None,
-    })
+    match key_pos {
+        (1, 1) => Some(InputEvent::Move(-1)),
+        (2, 1) => Some(InputEvent::SoftDrop),
+        (3, 1) => Some(InputEvent::Move(1)),
+        (2, 0) => Some(InputEvent::Rotate(1)),
+        (1, 2) => Some(InputEvent::Rotate(-1)),
+        (4, 2) => Some(InputEvent::HardDrop),
+        (3, 2) => Some(InputEvent::Hold),
+        (1, 4) => Some(InputEvent::Play),
+        (2, 4) => Some(InputEvent::Pause),
+        (0, 1) => Some(InputEvent::Quit),
+        _ => None,
+    }
 }
 
 #[main]

@@ -14,19 +14,19 @@ use crate::terminal_display::TerminalDisplay;
 use crate::terminal_keyboard::TerminalKeyboard;
 
 const fn keymap(key_code: KeyCode) -> Option<InputEvent> {
-    Some(match key_code {
-        KeyCode::Char('h') | KeyCode::Left => InputEvent::Move(-1),
-        KeyCode::Char('j') | KeyCode::Down => InputEvent::SoftDrop,
-        KeyCode::Char('l') | KeyCode::Right => InputEvent::Move(1),
-        KeyCode::Char('k') | KeyCode::Up => InputEvent::Rotate(1),
-        KeyCode::Char('z') => InputEvent::Rotate(-1),
-        KeyCode::Char(' ') => InputEvent::HardDrop,
-        KeyCode::Char('c') => InputEvent::Hold,
-        KeyCode::Char('s') => InputEvent::Play,
-        KeyCode::Char('p') => InputEvent::Pause,
-        KeyCode::Char('q') => InputEvent::Quit,
-        _ => return None,
-    })
+    match key_code {
+        KeyCode::Char('h') | KeyCode::Left => Some(InputEvent::Move(-1)),
+        KeyCode::Char('j') | KeyCode::Down => Some(InputEvent::SoftDrop),
+        KeyCode::Char('l') | KeyCode::Right => Some(InputEvent::Move(1)),
+        KeyCode::Char('k') | KeyCode::Up => Some(InputEvent::Rotate(1)),
+        KeyCode::Char('z') => Some(InputEvent::Rotate(-1)),
+        KeyCode::Char(' ') => Some(InputEvent::HardDrop),
+        KeyCode::Char('c') => Some(InputEvent::Hold),
+        KeyCode::Char('s') => Some(InputEvent::Play),
+        KeyCode::Char('p') => Some(InputEvent::Pause),
+        KeyCode::Char('q') => Some(InputEvent::Quit),
+        _ => None,
+    }
 }
 
 fn main() {
