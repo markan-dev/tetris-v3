@@ -5,10 +5,21 @@
 ## Overview
 
 **Tetris V3** is a bare-metal, heapless Tetris game that runs on embedded
-hardware and in the terminal. The embedded target is an **ESP32-S3** with a
-64×64 **HUB75** RGB LED matrix and a button matrix.
+hardware and in the terminal. The embedded target is an **ESP32-S3** with
+a 64×64 **HUB75** RGB LED matrix and a button matrix. The codebase strictly
+separates hardware-agnostic application logic from target-specific embedded
+firmware allowing game modules to remain reusable and testable independently of
+the underlying hardware.
 
 ## Project Structure
+
+The repository is split by target:
+
+- **`lib/`**: platform-independent `no_std` libraries and the terminal
+binary, built with the standard Rust nightly toolchain.
+- **`firmware/`**: board-specific firmware and peripheral setup.
+`tetris-esp32s3` requires the `esp` toolchain because the ESP32-S3 uses the
+Xtensa architecture.
 
 ```text
 tetris-v3/
@@ -20,6 +31,8 @@ tetris-v3/
     └── tetris-esp32s3/    -> ESP32-S3 firmware
 ```
 
+### Architecture
+
 Both binaries build on the game library, which builds on the core library:
 
 ```mermaid
@@ -28,13 +41,6 @@ flowchart LR
   term[tetris-terminal] --> tetris
   tetris --> core[tetris-core]
 ```
-
-The repository is split by toolchain:
-
-- **`lib/`**: platform-independent `no_std` libraries and the terminal
-binary, built with the standard Rust nightly toolchain.
-- **`firmware/`**: hardware-specific code. `tetris-esp32s3` requires the `esp`
-toolchain because the ESP32-S3 uses the Xtensa architecture.
 
 ## Hardware
 
@@ -86,7 +92,7 @@ sufficient at full brightness.
 | 4      | GPIO 17  |
 | 5      | GPIO 18  |
 
-## ESP Toolchain Setup
+## Toolchain Setup
 
 ### Option 1: Nix (Recommended)
 
@@ -97,16 +103,35 @@ toolchain binaries:
 programs.nix-ld.enable = true;
 ```
 
-Then enter the development shell to load all dependencies:
+Then enter the development shell to load all dependencies.
+
+For firmware binary:
 
 ```bash
 cd firmware/tetris-esp32s3
 nix develop
 ```
 
+For host library development:
+
+```bash
+cd lib
+nix develop
+```
+
 ### Option 2: Manual Installation
 
-Install the Xtensa toolchain using `espup`:
+1. Install [Rust](https://rust-lang.org/tools/install/) via rustup (running
+any cargo command in the repository will automatically install the toolchain
+specified in rust-toolchain.toml):
+
+2. Install [espflash](https://github.com/esp-rs/espflash) for flashing and serial monitoring:
+
+```bash
+cargo install espflash
+```
+
+3. Install the Xtensa toolchain using `espup`:
 
 ```bash
 cargo install espup
@@ -131,7 +156,7 @@ cd firmware/tetris-esp32s3
 cargo run --release
 ```
 
-## Testing in the Terminal
+## Terminal Simulator
 
 The terminal binary lets you test the game without hardware.
 
@@ -253,6 +278,15 @@ fn main() {
 
     run_tetris(rng, timer, input, display);
 }
+```
+
+## Testing
+
+Run unit tests for the platform-independent libraries on your host machine:
+
+```bash
+cd lib
+cargo test
 ```
 
 ## License
